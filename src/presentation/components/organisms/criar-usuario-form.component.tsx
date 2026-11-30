@@ -111,7 +111,12 @@ export function CriarUsuarioForm({
 
       {erroServidor && <FieldError>{erroServidor}</FieldError>}
 
-      <BotaoSalvar type="submit" rotulo="Cadastrar" rotuloOcupado="Cadastrando…" ocupado={pendente} />
+      <BotaoSalvar
+        type="submit"
+        rotulo="Cadastrar"
+        rotuloOcupado="Cadastrando…"
+        ocupado={pendente}
+      />
     </Pilha>
   );
 }

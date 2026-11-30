@@ -265,7 +265,12 @@ export function CriarClienteForm({
             <Button type="button" variant="destructive" onClick={onPedirLimpar} disabled={pendente}>
               Limpar
             </Button>
-            <BotaoSalvar type="submit" rotulo="Cadastrar" rotuloOcupado="Cadastrando…" ocupado={pendente} />
+            <BotaoSalvar
+              type="submit"
+              rotulo="Cadastrar"
+              rotuloOcupado="Cadastrando…"
+              ocupado={pendente}
+            />
           </>
         )}
       </Linha>
