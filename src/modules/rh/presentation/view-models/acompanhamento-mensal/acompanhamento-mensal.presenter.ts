@@ -5,6 +5,9 @@ import type {
   HoleriteDaLinhaDto,
 } from "@/modules/rh/application/dtos/acompanhamento.dto";
 
+export type { Servico } from "@/presentation/components/organisms/acompanhamento-do-cliente-rh.component";
+export type { EstadoDoServico };
+
 const MES_POR_EXTENSO = new Intl.DateTimeFormat("pt-BR", { month: "long", timeZone: "UTC" });
 
 export function rotuloDaCompetencia(competencia: string): string {

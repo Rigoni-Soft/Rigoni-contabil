@@ -1,0 +1,67 @@
+import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+
+import { mensagemDaFalha } from "@/presentation/lib/mensagem-da-falha";
+import { rotuloDaCompetencia } from "@/modules/rh/presentation/view-models/acompanhamento-mensal/acompanhamento-mensal.presenter";
+
+import { lerCartaoDePontoAction } from "./folha-de-ponto.actions";
+import { resumoDaLeitura } from "./folha-de-ponto.presenter";
+import { fotoDoCartaoSchema, recusaDaFoto } from "./folha-de-ponto.schema";
+
+export type Props = { clienteId: string; competencia: string };
+
+export function useLeituraDeCartao({ clienteId, competencia }: Props) {
+  const router = useRouter();
+  const [pendente, iniciar] = useTransition();
+  const [arquivo, setArquivo] = useState<File>();
+  const [erro, setErro] = useState<string>();
+  const [erroNoCampo, setErroNoCampo] = useState(false);
+  const [resultado, setResultado] = useState<string>();
+
+  const ler = (campos: FormData) => {
+    if (pendente) return;
+    setResultado(undefined);
+    const recusa = recusaDaFoto(fotoDoCartaoSchema, arquivo);
+    if (recusa || !arquivo) {
+      setErroNoCampo(true);
+      return setErro(recusa);
+    }
+    setErro(undefined);
+    setErroNoCampo(false);
+    const formData = new FormData();
+    formData.set("clienteId", clienteId);
+    formData.set("competencia", competencia);
+    formData.set("quinzena", String(campos.get("quinzena") ?? "1"));
+    formData.set("imagem", arquivo);
+    iniciar(async () => {
+      try {
+        const resposta = await lerCartaoDePontoAction(formData);
+        if (!resposta.ok) {
+          setErroNoCampo(false);
+          return setErro(resposta.error.message);
+        }
+        setArquivo(undefined);
+        setResultado(resumoDaLeitura(resposta.data));
+        router.refresh();
+      } catch (falha) {
+        console.error("Falha ao ler a foto do cartão", falha);
+        setErro(mensagemDaFalha(falha));
+      }
+    });
+  };
+  return {
+    rotuloMes: rotuloDaCompetencia(competencia),
+    arquivo,
+    pendente,
+    erro,
+    erroNoCampo,
+    resultado,
+    onArquivo: (escolhido: File | undefined) => {
+      setArquivo(escolhido);
+      setErro(undefined);
+      setErroNoCampo(false);
+      setResultado(undefined);
+    },
+    onLer: ler,
+  };
+}
