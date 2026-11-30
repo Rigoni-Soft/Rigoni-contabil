@@ -12,7 +12,7 @@ jest.mock("@/main/atendimento.factory", () => ({
 describe("listarAtendimentosDaEquipeAction (integração)", () => {
   beforeEach(() => executeMock.mockReset());
 
-  it.each([[undefined], ["inexistente"], [42]])(
+  it.each([[undefined], ["Setor Inválido"], [42]])(
     "setor %p: VALIDATION_ERROR, sem chamar o caso de uso",
     async (setor) => {
       expect(await listarAtendimentosDaEquipeAction(setor)).toMatchObject({

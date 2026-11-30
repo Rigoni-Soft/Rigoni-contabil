@@ -232,7 +232,7 @@ describe("POST /api/webhooks/whatsapp (notificação)", () => {
     expect(r.status).toBe(200);
     expect(envio.enviadas).toHaveLength(3);
     expect(envio.enviadas[0].texto).toContain("Com qual setor você quer falar?");
-    expect(envio.enviadas[1].texto).toContain("setor Tributário");
+    expect(envio.enviadas[1].texto).toContain("setor Condomínios");
   });
 
   it("na lista de setores, '0' encaminha o contato reconhecido à recepção", async () => {
