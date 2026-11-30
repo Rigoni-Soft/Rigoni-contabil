@@ -172,3 +172,18 @@ input[type="radio"] {
     opacity: 0;
   }
 }
+
+/* Movimento só de entrada e transição de cor/posição some para quem pede menos
+   movimento. O giro do spinner fica: é o único sinal de que algo está carregando. */
+@media (prefers-reduced-motion: reduce) {
+  .animate-arraste-entrada,
+  .animate-carregando {
+    animation: none;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -36,6 +36,13 @@ describe("TelaDeTrabalhoTemplate", () => {
     expect(main).not.toContainElement(screen.getByText("abas"));
   });
 
+  it("o link de pular leva ao main", () => {
+    render(<TelaDeTrabalhoTemplate header={null} largura="lista" conteudo="x" />);
+
+    const link = screen.getByRole("link", { name: "Pular para o conteúdo" });
+    expect(link).toHaveAttribute("href", `#${screen.getByRole("main").id}`);
+  });
+
   it("a largura vem da categoria da tela", () => {
     render(<TelaDeTrabalhoTemplate header={null} largura="cadastro" conteudo="x" />);
 
