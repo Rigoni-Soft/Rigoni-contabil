@@ -12,7 +12,7 @@ export function BotaoDaGuia({ ocupado, className, ...props }: BotaoDaGuiaProps) 
       size="sm"
       aria-disabled={ocupado || undefined}
       className={cn(
-        "relative before:absolute before:inset-x-0 before:-inset-y-1.5 pointer-coarse:min-h-11 pointer-coarse:before:hidden",
+        "relative before:absolute before:inset-x-0 before:-inset-y-1.5 pointer-coarse:before:hidden",
         className,
       )}
       {...props}

@@ -78,7 +78,7 @@ export function LeituraDeAtestado({
               <BotaoSalvar type="submit" ocupado={pendente}>
                 {pendente ? "Lendo o atestado…" : "Abonar pelo atestado"}
               </BotaoSalvar>
-              <BotaoCancelar ocupado={pendente} onClick={aoFechar} />
+              <BotaoCancelar onClick={aoFechar} />
             </Linha>
           </Pilha>
         </Caixa>

@@ -24,7 +24,7 @@ export function AcoesDoFormulario({
     <Linha espaco={2} quebra className="sm:col-span-2 lg:col-span-4">
       <BotaoSalvar
         type="submit"
-        ocupado={Boolean(motivoDoBloqueio)}
+        bloqueado={Boolean(motivoDoBloqueio)}
         aria-describedby={motivoDoBloqueio ? "salvar-bloqueado" : undefined}
       >
         {pendente ? "Salvando…" : "Salvar"}

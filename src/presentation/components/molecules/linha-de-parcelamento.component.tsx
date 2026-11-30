@@ -94,7 +94,7 @@ export function LinhaDeParcelamento({
             <BotaoExcluir
               modo="icone"
               rotulo={`Remover parcelamento ${indice + 1}`}
-              ocupado={bloqueadoPorEnvio}
+              bloqueado={bloqueadoPorEnvio}
               onClick={onRemover}
               aria-describedby={bloqueadoPorEnvio ? idDoMotivo : undefined}
             />

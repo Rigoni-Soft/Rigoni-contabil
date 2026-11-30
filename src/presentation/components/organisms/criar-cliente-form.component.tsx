@@ -1,7 +1,7 @@
 import { Plus } from "lucide-react";
 import { Controller, type Control, type FieldErrors, type UseFormRegister } from "react-hook-form";
 
-import { BotaoDeEnvio } from "@/presentation/components/atoms/botao-de-envio.component";
+import { BotaoSalvar } from "@/presentation/components/atoms/botoes-de-acao.component";
 import { Caixa, Grade, Linha, Pilha } from "@/presentation/components/atoms/caixa.component";
 import { FieldError } from "@/presentation/components/atoms/field-error.component";
 import { FileInput } from "@/presentation/components/atoms/file-input.component";
@@ -265,7 +265,7 @@ export function CriarClienteForm({
             <Button type="button" variant="destructive" onClick={onPedirLimpar} disabled={pendente}>
               Limpar
             </Button>
-            <BotaoDeEnvio pendente={pendente} rotulo="Cadastrar" rotuloPendente="Cadastrando…" />
+            <BotaoSalvar type="submit" rotulo="Cadastrar" rotuloOcupado="Cadastrando…" ocupado={pendente} />
           </>
         )}
       </Linha>

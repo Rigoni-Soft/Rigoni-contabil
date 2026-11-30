@@ -66,4 +66,21 @@ describe("botões de ação", () => {
     expect(onClick).toHaveBeenCalledTimes(1);
     expect(screen.getByRole("button", { name: "Salvar" })).toHaveAttribute("type", "submit");
   });
+
+  it("bloqueado por regra não anuncia ocupado, não gira e não dispara o clique", async () => {
+    const onClick = jest.fn();
+    render(<BotaoSalvar bloqueado onClick={onClick} />);
+    const botao = screen.getByRole("button", { name: "Salvar" });
+    expect(botao).toHaveAttribute("aria-disabled", "true");
+    expect(botao).not.toHaveAttribute("aria-busy");
+    expect(botao.querySelector("svg")).toBeNull();
+    await userEvent.click(botao, { pointerEventsCheck: 0 });
+    expect(onClick).not.toHaveBeenCalled();
+  });
+
+  it("ocupado no Salvar de texto gira o ícone; children substitui o rótulo", () => {
+    render(<BotaoSalvar ocupado>Abonar</BotaoSalvar>);
+    const botao = screen.getByRole("button", { name: "Abonar" });
+    expect(botao.querySelector("svg")).toHaveClass("motion-safe:animate-spin");
+  });
 });

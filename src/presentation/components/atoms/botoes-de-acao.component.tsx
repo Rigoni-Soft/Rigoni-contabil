@@ -11,8 +11,10 @@ type BotaoDeAcaoProps = Omit<React.ComponentProps<typeof Button>, "variant" | "s
   rotulo?: string;
   /** Texto enquanto `ocupado` (modo texto). */
   rotuloOcupado?: string;
-  /** Ação em andamento: fica focável, `aria-disabled`, e o clique não faz nada. */
+  /** Ação em andamento: fica focável, `aria-disabled` e `aria-busy`, gira o ícone, e o clique não faz nada. */
   ocupado?: boolean;
+  /** Bloqueio por regra (sem ação em andamento): só `aria-disabled`, sem `aria-busy` nem giro. */
+  bloqueado?: boolean;
   /** Altura do botão de texto; no modo ícone o tamanho é sempre o mesmo. */
   tamanho?: "default" | "sm";
 };
@@ -29,6 +31,7 @@ function criarBotaoDeAcao({ variant, Icone, rotuloPadrao }: Estilo) {
     rotulo = rotuloPadrao,
     rotuloOcupado,
     ocupado,
+    bloqueado,
     tamanho = "default",
     type = "button",
     onClick,
@@ -36,18 +39,19 @@ function criarBotaoDeAcao({ variant, Icone, rotuloPadrao }: Estilo) {
     ...props
   }: BotaoDeAcaoProps) {
     const icone = modo === "icone";
-    const Glifo = ocupado && variant === "default" ? LoaderCircle : Icone;
+    const girando = ocupado && variant === "default";
+    const Glifo = girando ? LoaderCircle : Icone;
     return (
       <Button
         type={type}
         variant={variant}
         size={icone ? "icon-sm" : tamanho}
-        aria-disabled={ocupado || undefined}
+        aria-disabled={ocupado || bloqueado || undefined}
         aria-busy={ocupado || undefined}
         aria-label={icone ? rotulo : undefined}
         title={icone ? rotulo : undefined}
         onClick={(evento) => {
-          if (ocupado) {
+          if (ocupado || bloqueado) {
             evento.preventDefault();
             return;
           }
@@ -61,7 +65,10 @@ function criarBotaoDeAcao({ variant, Icone, rotuloPadrao }: Estilo) {
             aria-hidden="true"
           />
         ) : (
-          (children ?? (ocupado && rotuloOcupado ? rotuloOcupado : rotulo))
+          <>
+            {girando && <LoaderCircle className="motion-safe:animate-spin" aria-hidden="true" />}
+            {children ?? (ocupado && rotuloOcupado ? rotuloOcupado : rotulo)}
+          </>
         )}
       </Button>
     );
