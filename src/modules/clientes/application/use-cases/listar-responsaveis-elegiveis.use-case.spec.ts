@@ -19,7 +19,12 @@ const query = {
 describe("ListarResponsaveisElegiveis", () => {
   it("devolve a lista com sessão válida", async () => {
     const sessao: SessaoPort = {
-      usuarioAtual: async () => ({ id: "u1", papel: "lider_setor", setor: "simples_nacional" }),
+      usuarioAtual: async () => ({
+        id: "u1",
+        papel: "lider_setor",
+        setor: "simples_nacional",
+        setorEhRecepcao: false,
+      }),
     };
 
     const r = await new ListarResponsaveisElegiveis(sessao, query).execute();
@@ -30,7 +35,12 @@ describe("ListarResponsaveisElegiveis", () => {
   it("o Líder de outro Setor lista os Funcionários do próprio Setor", async () => {
     consultados.length = 0;
     const sessao: SessaoPort = {
-      usuarioAtual: async () => ({ id: "u1", papel: "lider_setor", setor: "financeiro" }),
+      usuarioAtual: async () => ({
+        id: "u1",
+        papel: "lider_setor",
+        setor: "financeiro",
+        setorEhRecepcao: false,
+      }),
     };
 
     const r = await new ListarResponsaveisElegiveis(sessao, query).execute();
@@ -44,7 +54,9 @@ describe("ListarResponsaveisElegiveis", () => {
     ["lider_setor", "recepcao"],
     ["admin", "administrativo"],
   ])("recusa %s do setor %s", async (papel, setor) => {
-    const sessao: SessaoPort = { usuarioAtual: async () => ({ id: "u1", papel, setor }) };
+    const sessao: SessaoPort = {
+      usuarioAtual: async () => ({ id: "u1", papel, setor, setorEhRecepcao: setor === "recepcao" }),
+    };
 
     const r = await new ListarResponsaveisElegiveis(sessao, query).execute();
 

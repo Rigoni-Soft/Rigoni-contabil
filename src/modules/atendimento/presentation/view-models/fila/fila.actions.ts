@@ -6,10 +6,10 @@ import { makeAssumirAtendimento, makeListarFila } from "@/main/atendimento.facto
 import type { ItemDaFilaVisto } from "@/modules/atendimento/application/ports/in/listar-fila.provider";
 import { atendimentoIdSchema } from "@/modules/atendimento/presentation/view-models/conversa/conversa.schema";
 import type { ActionResult } from "@/shared/dtos/action-result.dto";
-import { SETORES } from "@/shared/kernel/setores";
+import { SLUG_DE_SETOR } from "@/shared/kernel/setores";
 import { toActionResult } from "@/shared/kernel/to-action-result";
 
-const setorSchema = z.enum(SETORES).optional();
+const setorSchema = z.string().regex(SLUG_DE_SETOR, "Setor inválido").optional();
 
 export async function listarFilaAction(setor: unknown): Promise<ActionResult<ItemDaFilaVisto[]>> {
   const parsed = setorSchema.safeParse(setor);

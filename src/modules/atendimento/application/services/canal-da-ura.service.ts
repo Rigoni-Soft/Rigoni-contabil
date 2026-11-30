@@ -8,11 +8,13 @@ import type {
 } from "@/modules/atendimento/application/ports/out/envio-mensagem.provider";
 import type { ContatoIdentificado } from "@/modules/atendimento/application/ports/out/identificacao-contato.provider";
 import type { SessaoAtendimentoPort } from "@/modules/atendimento/application/ports/out/sessao-atendimento.provider";
+import type { SetoresProvider } from "@/modules/atendimento/application/ports/out/setores.provider";
 import { AVISO_AGUARDE } from "@/modules/atendimento/domain/services/aviso-fila.service";
 import type { AppError } from "@/shared/errors/app.error";
+import { PersistenciaError } from "@/shared/errors/persistencia.error";
 import { ServicoExternoError } from "@/shared/errors/servico-externo.error";
 import { err, ok, type Result } from "@/shared/kernel/result";
-import { SETOR_RECEPCAO, type SetorSlug } from "@/shared/kernel/setores";
+import type { SetorSlug } from "@/shared/kernel/setores";
 
 export type Remetente = { telefone: string; chave: string; idExterno?: string };
 
@@ -40,6 +42,7 @@ export class CanalDaUra {
     private readonly sessoes: SessaoAtendimentoPort,
     private readonly atendimentos: AbrirAtendimentoPort,
     private readonly mensagens: AnexarMensagemAtendimentoPort,
+    private readonly setores: SetoresProvider,
   ) {}
 
   async enviar(telefone: string, texto: string): Promise<Result<void, AppError>> {
@@ -58,15 +61,25 @@ export class CanalDaUra {
     }
   }
 
+  private async recepcao(): Promise<Result<SetorSlug, AppError>> {
+    const ativos = await this.setores.ativos();
+    if (!ativos.ok) return ativos;
+    const recepcao = ativos.value.find((setor) => setor.recepcao);
+    return recepcao ? ok(recepcao.slug) : err(new PersistenciaError("Não há recepção designada."));
+  }
+
   async encaminhar(
     { telefone, chave, idExterno, textoDoContato, clienteId }: Origem,
     {
       resumo,
       aviso: textoAviso = AVISO_RECEPCAO_SEM_CADASTRO,
       cnpj,
-      setor = SETOR_RECEPCAO,
+      setor: setorEscolhido,
     }: Encaminhamento,
   ): Promise<Result<void, AppError>> {
+    const destino = setorEscolhido ? ok(setorEscolhido) : await this.recepcao();
+    if (!destino.ok) return destino;
+    const setor = destino.value;
     const aviso = await this.enviar(telefone, textoAviso);
     if (!aviso.ok) return aviso;
     const aberto = await this.atendimentos.execute({

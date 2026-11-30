@@ -28,7 +28,12 @@ function cadastro(regime = "simples_nacional"): CadastroOperacionalClienteDto {
 }
 
 class SessaoFalsa implements SessaoPort {
-  ator: AtorSessaoDto | null = { id: "lider-1", papel: "lider_setor", setor: "simples_nacional" };
+  ator: AtorSessaoDto | null = {
+    id: "lider-1",
+    papel: "lider_setor",
+    setor: "simples_nacional",
+    setorEhRecepcao: false,
+  };
   async usuarioAtual() {
     return this.ator;
   }
@@ -136,7 +141,7 @@ describe("AtribuirResponsavelCliente", () => {
     ["lider_setor", "recepcao"],
   ])("recusa %s do setor %s", async (papel, setor) => {
     const { useCase, sessao, responsaveis } = montar();
-    sessao.ator = { id: "x", papel, setor };
+    sessao.ator = { id: "x", papel, setor, setorEhRecepcao: setor === "recepcao" };
 
     const r = await useCase.execute({ clienteId: CLIENTE_ID, responsavelId: FUNC_ID });
 
@@ -146,7 +151,12 @@ describe("AtribuirResponsavelCliente", () => {
 
   it("Líder de Setor fora do SN atribui, troca e remove no próprio Setor", async () => {
     const { useCase, sessao, query, responsaveis, auditoria } = montar();
-    sessao.ator = { id: "lider-fin", papel: "lider_setor", setor: "financeiro" };
+    sessao.ator = {
+      id: "lider-fin",
+      papel: "lider_setor",
+      setor: "financeiro",
+      setorEhRecepcao: false,
+    };
 
     await useCase.execute({ clienteId: CLIENTE_ID, responsavelId: FUNC_ID });
     query.doSetor = { id: FUNC_ID, nome: "Funcionário do Setor" };
@@ -164,7 +174,12 @@ describe("AtribuirResponsavelCliente", () => {
 
   it("Líder de Setor fora do SN recusa quem não é Funcionário do Setor e audita a falha", async () => {
     const { useCase, sessao, responsaveis, auditoria } = montar();
-    sessao.ator = { id: "lider-fin", papel: "lider_setor", setor: "financeiro" };
+    sessao.ator = {
+      id: "lider-fin",
+      papel: "lider_setor",
+      setor: "financeiro",
+      setorEhRecepcao: false,
+    };
 
     const r = await useCase.execute({ clienteId: CLIENTE_ID, responsavelId: OUTRO_FUNC_ID });
 

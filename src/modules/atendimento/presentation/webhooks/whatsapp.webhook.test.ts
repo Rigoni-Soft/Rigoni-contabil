@@ -14,6 +14,7 @@ import { HmacAutenticacaoWebhookGateway } from "@/modules/atendimento/infra/gate
 import { ServicoExternoError } from "@/shared/errors/servico-externo.error";
 import { err, ok } from "@/shared/kernel/result";
 
+import { setoresDeTeste } from "../../../../../test-support/setores-de-teste";
 import { GET, POST } from "./whatsapp.webhook";
 
 const erros: RegistroDeErrosPort = { registrar: jest.fn() };
@@ -106,6 +107,7 @@ jest.mock("@/main/atendimento.factory", () => ({
       ),
       { execute: async () => ok(undefined) },
       erros,
+      setoresDeTeste(),
     ),
   makeAutenticarWebhook: () =>
     new AutenticarWebhook(new HmacAutenticacaoWebhookGateway(SEGREDO, TOKEN)),

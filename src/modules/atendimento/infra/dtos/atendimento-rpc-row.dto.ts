@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import { REGIMES } from "@/shared/kernel/regimes";
-import { SETORES } from "@/shared/kernel/setores";
+import { SLUG_DE_SETOR } from "@/shared/kernel/setores";
 
 export const aberturaRowSchema = z.object({ id: z.string() });
 export const anexoRowSchema = z.boolean();
@@ -22,7 +22,7 @@ export const transferenciaRowSchema = z.discriminatedUnion("status", [
 export const atendimentoEmAndamentoRowSchema = z.object({
   id: z.string(),
   cliente_id: z.string().nullable(),
-  setor: z.enum(SETORES),
+  setor: z.string().regex(SLUG_DE_SETOR, "Setor inválido"),
   funcionario_id: z.string().nullable(),
   telefone: z.string(),
   chave_telefone: z.string(),
@@ -30,7 +30,12 @@ export const atendimentoEmAndamentoRowSchema = z.object({
 
 export const roteamentoDoClienteRowSchema = z.object({
   regime: z.enum(REGIMES),
-  cliente_responsaveis: z.array(z.object({ setor: z.enum(SETORES), responsavel_id: z.string() })),
+  cliente_responsaveis: z.array(
+    z.object({
+      setor: z.string().regex(SLUG_DE_SETOR, "Setor inválido"),
+      responsavel_id: z.string(),
+    }),
+  ),
 });
 
 export const liderRowSchema = z.object({ id: z.string() });
@@ -53,7 +58,7 @@ export const filaRowSchema = z.object({
   empresa: z.string().nullable(),
   cnpj: z.string().nullable(),
   resumo: z.string().nullable(),
-  origem_setor: z.enum(SETORES).nullable(),
+  origem_setor: z.string().regex(SLUG_DE_SETOR, "Setor inválido").nullable(),
   origem_nome: z.string().nullable(),
 });
 
@@ -91,13 +96,15 @@ export const mensagemDaConversaRowSchema = z.object({
   anexo_caminho: z.string().nullable(),
   anexo_tamanho: z.number().nullable(),
   anexo_miniatura_caminho: z.string().nullable(),
-  perfis: z.object({ nome: z.string(), setor: z.enum(SETORES) }).nullable(),
+  perfis: z
+    .object({ nome: z.string(), setor: z.string().regex(SLUG_DE_SETOR, "Setor inválido") })
+    .nullable(),
 });
 
 export const conversaRowSchema = z.object({
   id: z.string(),
   status: z.enum(["em_andamento", "encerrado"]),
-  setor: z.enum(SETORES),
+  setor: z.string().regex(SLUG_DE_SETOR, "Setor inválido"),
   funcionario_id: z.string().nullable(),
   cliente_id: z.string().nullable(),
   telefone: z.string(),
@@ -108,7 +115,7 @@ export const conversaRowSchema = z.object({
   mensagens: z.array(mensagemDaConversaRowSchema),
   transferencias: z.array(
     z.object({
-      setor_origem: z.enum(SETORES),
+      setor_origem: z.string().regex(SLUG_DE_SETOR, "Setor inválido"),
       resumo: z.string(),
       origem: z.object({ nome: z.string() }).nullable(),
     }),
@@ -131,7 +138,7 @@ export const registroDoFuncionarioRowSchema = z.discriminatedUnion("status", [
 export const atendimentoIdRowSchema = z.object({ id: z.string() });
 
 export const mensagensAnterioresRowSchema = z.object({
-  setor: z.enum(SETORES),
+  setor: z.string().regex(SLUG_DE_SETOR, "Setor inválido"),
   funcionario_id: z.string().nullable(),
   mensagens: z.array(mensagemDaConversaRowSchema),
 });

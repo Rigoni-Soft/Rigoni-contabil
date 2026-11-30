@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { CampoResponsavel } from "@/presentation/components/molecules/campo-responsavel.component";
 import { FalhaDeCarga } from "@/presentation/components/molecules/falha-de-carga.component";
 import { EditarCadastroOperacionalPage } from "@/presentation/components/pages/editar-cadastro-operacional.page";
-import { carregarSessao, validarSessao } from "@/presentation/view-models/shell/shell.server";
+import { exigirSessao } from "@/presentation/view-models/shell/shell.server";
 import { AnexarAlteracaoContratualContainer } from "@/modules/clientes/presentation/view-models/anexar-alteracao-contratual/anexar-alteracao-contratual.container";
 import { CabecalhoDoShellContainer } from "@/modules/clientes/presentation/view-models/avisos-cadastro/cabecalho-do-shell.container";
 import { EditarCadastroOperacionalContainer } from "@/modules/clientes/presentation/view-models/editar-cadastro-operacional/editar-cadastro-operacional.container";
@@ -40,7 +40,7 @@ type CargaDoCliente = Awaited<ReturnType<typeof carregarClienteParaPagina>>;
 
 function montarFormulario(
   { rh, operacional, documentos }: CargaDoCliente,
-  sessao: { papel: string; setor: string },
+  sessao: { papel: string; setor: string; setorEhRecepcao: boolean },
   opcoes: {
     readOnly: boolean;
     atribuiNoCadastro: boolean;
@@ -73,7 +73,7 @@ function montarFormulario(
       podeAnexar={podeAnexarAlteracaoContratual(sessao.papel)}
       alteracaoEmFoco={alteracaoEmFocoDaUrl(opcoes.alteracao)}
       podeAtribuirResponsavel={
-        opcoes.atribuiNoCadastro && podeAtribuirResponsavel(sessao.papel, sessao.setor)
+        opcoes.atribuiNoCadastro && podeAtribuirResponsavel(sessao.papel, sessao.setorEhRecepcao)
       }
       aoSalvar={{ tipo: "voltar", href: hrefSeguro(opcoes.voltarPara) }}
     />
@@ -82,7 +82,7 @@ function montarFormulario(
 
 async function acompanhamentoRhDoCliente(
   clienteId: string,
-  sessao: { papel: string; setor: string },
+  sessao: { papel: string; setor: string; setorEhRecepcao: boolean },
 ) {
   if (!podeVerAcompanhamentoRh(sessao.papel, sessao.setor)) return undefined;
   const acompanhamento = await carregarAcompanhamentoMensal(undefined);
@@ -106,7 +106,7 @@ function tituloDaPagina(readOnly: boolean) {
 export default async function Page({ params, searchParams }: Props) {
   const { id } = await params;
   const { voltarPara, alteracao } = await searchParams;
-  const sessao = validarSessao(await carregarSessao());
+  const sessao = await exigirSessao();
   const cadastroRhDoAdmin =
     sessao.papel === "admin" ? carregarCadastroRhCliente(id) : Promise.resolve(null);
   const cadastroDoRh = usaCadastroDoRh(sessao.papel, sessao.setor);
@@ -135,6 +135,7 @@ export default async function Page({ params, searchParams }: Props) {
   const { noCadastro: atribuiNoCadastro, noSetor: atribuiNoSetor } = ondeAtribuirResponsavel(
     sessao.papel,
     sessao.setor,
+    sessao.setorEhRecepcao,
   );
   const responsavelDoSetor = atribuiNoSetor ? await carregarResponsavelDoSetor(id) : null;
   const readOnly = cadastroDoRh

@@ -1,48 +1,60 @@
+import { SETORES_DE_TESTE } from "../../../../../test-support/setores-de-teste";
 import { listaDeSetores, setoresDaUra } from "./setores-da-ura.service";
+
+const slugs = (regime: string | null) => setoresDaUra(SETORES_DE_TESTE, regime).map((s) => s.slug);
 
 describe("setoresDaUra", () => {
   it("nunca oferece a Recepção (ela é a saída de quem não escolhe)", () => {
-    expect(setoresDaUra("simples_nacional")).not.toContain("recepcao");
-    expect(setoresDaUra(null)).not.toContain("recepcao");
+    expect(slugs("simples_nacional")).not.toContain("recepcao");
+    expect(slugs(null)).not.toContain("recepcao");
+  });
+
+  it("a recepção é a marcada como tal, não um slug fixo", () => {
+    const outra = [
+      { slug: "recepcao", nome: "Recepção", recepcao: false },
+      { slug: "portaria", nome: "Portaria", recepcao: true },
+    ];
+
+    expect(setoresDaUra(outra, null).map((s) => s.slug)).toEqual(["recepcao"]);
   });
 
   it.each(["simples_nacional", "mei"])("Cliente %s vê o Simples Nacional", (regime) => {
-    expect(setoresDaUra(regime)).toContain("simples_nacional");
+    expect(slugs(regime)).toContain("simples_nacional");
   });
 
   it.each(["lucro_presumido", "lucro_real", null])(
     "Cliente %p não vê o Simples Nacional",
     (regime) => {
-      expect(setoresDaUra(regime)).not.toContain("simples_nacional");
+      expect(slugs(regime)).not.toContain("simples_nacional");
     },
   );
 
-  it("oferece os demais setores do organograma", () => {
-    expect(setoresDaUra("mei")).toEqual([
-      "rh",
-      "tributario",
-      "simples_nacional",
-      "contabil",
-      "societario",
-      "condominios",
-      "financeiro",
+  it("oferece os demais setores na ordem em que o módulo os entrega (alfabética)", () => {
+    expect(slugs("mei")).toEqual([
       "administrativo",
+      "condominios",
+      "contabil",
+      "financeiro",
+      "rh",
+      "simples_nacional",
+      "societario",
+      "tributario",
     ]);
   });
 });
 
 describe("listaDeSetores", () => {
-  const oito = setoresDaUra("mei");
+  const oito = setoresDaUra(SETORES_DE_TESTE, "mei");
 
   it("primeira página: numera de 1, convida a ver mais e oferece a recepção e o menu", () => {
     expect(listaDeSetores(oito, 1)).toBe(
       [
         "Com qual setor você quer falar? (página 1 de 2)",
-        "1 - RH",
-        "2 - Tributário",
-        "3 - Simples Nacional",
-        "4 - Contábil",
-        "5 - Societário",
+        "1 - Administrativo",
+        "2 - Condomínios",
+        "3 - Contábil",
+        "4 - Financeiro",
+        "5 - RH",
         "Digite *mais* para ver as próximas.",
         "Digite *0* se não souber o setor, para falar com a recepção.",
         "Digite *menu* para voltar.",
@@ -54,8 +66,14 @@ describe("listaDeSetores", () => {
     const texto = listaDeSetores(oito, 2);
 
     expect(texto).toContain(
-      "(página 2 de 2)\n1 - Condomínios\n2 - Financeiro\n3 - Administrativo\n",
+      "(página 2 de 2)\n1 - Simples Nacional\n2 - Societário\n3 - Tributário\n",
     );
     expect(texto).not.toContain("*mais*");
+  });
+
+  it("mostra o nome que o ADM deu ao Setor", () => {
+    const renomeado = [{ slug: "rh", nome: "Pessoas e Cultura", recepcao: false }];
+
+    expect(listaDeSetores(renomeado, 1)).toContain("1 - Pessoas e Cultura");
   });
 });

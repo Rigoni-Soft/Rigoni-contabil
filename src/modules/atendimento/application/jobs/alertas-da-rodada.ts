@@ -8,7 +8,7 @@ import type {
 } from "@/modules/atendimento/application/ports/out/alerta-setor.provider";
 import type { AppError } from "@/shared/errors/app.error";
 import type { Result } from "@/shared/kernel/result";
-import { SETOR_LABEL, SETOR_SN, type SetorSlug } from "@/shared/kernel/setores";
+import { SETOR_SN, type SetorSlug } from "@/shared/kernel/setores";
 import type { TipoDeEnvio } from "@/shared/kernel/tipo-de-envio";
 
 const ROTULO_DO_ENVIO: Record<TipoDeEnvio, string> = {
@@ -45,11 +45,16 @@ export const noSetor = (andamento: Andamento, setor: SetorSlug): Andamento => ({
 
 export const falha = (mensagem: string) => comOcorrencia("falha_envio", mensagem);
 
-export const semDestinatario = (empresa: string, setor: SetorSlug, tipo: TipoDeEnvio) =>
+export const semDestinatario = (
+  empresa: string,
+  setor: SetorSlug,
+  tipo: TipoDeEnvio,
+  nomeDoSetor: string,
+) =>
   noSetor(
     comOcorrencia(
       "contato_ausente",
-      `${empresa}: sem meio de envio para ${ROTULO_DO_ENVIO[tipo]} (${SETOR_LABEL[setor]})`,
+      `${empresa}: sem meio de envio para ${ROTULO_DO_ENVIO[tipo]} (${nomeDoSetor})`,
     ),
     setor,
   );

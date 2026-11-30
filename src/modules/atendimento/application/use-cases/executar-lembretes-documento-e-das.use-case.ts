@@ -28,6 +28,7 @@ import {
   type DestinosDeEnvioPort,
 } from "@/modules/atendimento/application/ports/out/destinos-de-envio.provider";
 import type { RelogioPort } from "@/modules/atendimento/application/ports/out/relogio.provider";
+import type { SetoresProvider } from "@/modules/atendimento/application/ports/out/setores.provider";
 import type { AppError } from "@/shared/errors/app.error";
 import { ServicoExternoError } from "@/shared/errors/servico-externo.error";
 import { diaDoMes, hojeIso, mesAtual } from "@/shared/kernel/mes-atual";
@@ -45,6 +46,7 @@ export class ExecutarLembretesDocumentoEDas implements ExecutarLembretesDocument
     private readonly entrega: EntregarComunicacaoPorCanaisPort,
     private readonly alertas: AlertaSetorPort,
     private readonly relogio: RelogioPort,
+    private readonly setores: SetoresProvider,
   ) {}
 
   async execute(): Promise<Result<LembretesExecutados, AppError>> {
@@ -102,7 +104,11 @@ export class ExecutarLembretesDocumentoEDas implements ExecutarLembretesDocument
   ): Promise<Andamento> {
     const resolvidos = await this.destinos.resolver(cliente.clienteId, SETOR_SN, tipo);
     if (!resolvidos.ok) return falha(`${cliente.empresa}: ${resolvidos.error.message}`);
-    if (!haDestinoValido(resolvidos.value)) return semDestinatario(cliente.empresa, SETOR_SN, tipo);
+    if (!haDestinoValido(resolvidos.value)) {
+      const rotulos = await this.setores.rotulos();
+      const nome = (rotulos.ok && rotulos.value[SETOR_SN]) || SETOR_SN;
+      return semDestinatario(cliente.empresa, SETOR_SN, tipo, nome);
+    }
     return seguir(resolvidos.value);
   }
 

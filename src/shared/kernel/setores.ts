@@ -9,11 +9,12 @@ export const SETORES = [
   "administrativo",
   "recepcao",
 ] as const;
-export type SetorSlug = (typeof SETORES)[number];
+export type SetorSlug = string;
+export const SLUG_DE_SETOR = /^[a-z][a-z0-9_]*$/;
 
-export const SETOR_RH = "rh" satisfies SetorSlug;
-export const SETOR_RECEPCAO = "recepcao" satisfies SetorSlug;
-export const SETOR_SN = "simples_nacional" satisfies SetorSlug;
+export const SETOR_ADM = "administrativo";
+export const SETOR_RH = "rh";
+export const SETOR_SN = "simples_nacional";
 export const ROTA_SN = "/simples-nacional";
 export const ROTA_RH = "/rh";
 export const ROTA_RH_FUNCIONARIOS = `${ROTA_RH}/funcionarios`;
@@ -24,8 +25,7 @@ export const ROTA_POR_SETOR: Record<string, string> = {
   [SETOR_RH]: ROTA_RH,
 };
 
-export const ehSetor = (valor: string): valor is SetorSlug =>
-  (SETORES as readonly string[]).includes(valor);
+export const ehSetor = (valor: string): valor is SetorSlug => SLUG_DE_SETOR.test(valor);
 
 export const SETOR_LABEL: Record<string, string> = {
   rh: "RH",

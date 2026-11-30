@@ -81,6 +81,8 @@ import { SupabaseContatoDoClienteRepository } from "@/modules/clientes/infra/rep
 import { SupabaseGuiaParcelaPgfnRepository } from "@/modules/clientes/infra/repositories/guia-parcela-pgfn.repository";
 import { SupabaseResponsavelClienteRepository } from "@/modules/clientes/infra/repositories/responsavel-cliente.repository";
 import { SupabaseTiposDeEnvioDoContatoRepository } from "@/modules/clientes/infra/repositories/tipos-de-envio-do-contato.repository";
+import { ListarSetores } from "@/modules/setores/application/use-cases/listar-setores.use-case";
+import { SupabaseSetorRepository } from "@/modules/setores/infra/repositories/setor.repository";
 import { ObterSessao } from "@/modules/usuarios/application/use-cases/obter-sessao.use-case";
 import { SupabaseSessaoGateway } from "@/modules/usuarios/infra/gateways/supabase-sessao.gateway";
 import { SupabaseUsuarioRepository } from "@/modules/usuarios/infra/repositories/usuario.repository";
@@ -97,7 +99,14 @@ function sessaoViaUsuarios(supabase: SupabaseClient): SessaoPort {
   return {
     usuarioAtual: async (): Promise<AtorSessaoDto | null> => {
       const usuario = await obterSessao.execute();
-      return usuario ? { id: usuario.id, papel: usuario.papel, setor: usuario.setor } : null;
+      if (!usuario) return null;
+      const setores = await new ListarSetores(new SupabaseSetorRepository(supabase)).execute();
+      return {
+        id: usuario.id,
+        papel: usuario.papel,
+        setor: usuario.setor,
+        setorEhRecepcao: setores.ok && setores.value.recepcao === usuario.setor,
+      };
     },
   };
 }

@@ -5,6 +5,8 @@ import type {
 import type { AtendimentoRepositoryPort } from "@/modules/atendimento/application/ports/out/atendimento.repository";
 import type { RelogioPort } from "@/modules/atendimento/application/ports/out/relogio.provider";
 import type { SessaoPort } from "@/modules/atendimento/application/ports/out/sessao.provider";
+import type { SetoresProvider } from "@/modules/atendimento/application/ports/out/setores.provider";
+import { recepcaoDesignada } from "@/modules/atendimento/application/services/recepcao-designada.service";
 import type { AppError } from "@/shared/errors/app.error";
 import { ForbiddenError } from "@/shared/errors/forbidden.error";
 import { formatarEspera } from "@/shared/kernel/espera";
@@ -16,6 +18,7 @@ export class ListarFila implements ListarFilaPort {
     private readonly sessao: SessaoPort,
     private readonly repositorio: AtendimentoRepositoryPort,
     private readonly relogio: RelogioPort,
+    private readonly setores: SetoresProvider,
   ) {}
 
   async execute(input: { setor?: SetorSlug }): Promise<Result<ItemDaFilaVisto[], AppError>> {
@@ -33,7 +36,9 @@ export class ListarFila implements ListarFilaPort {
     if (!fila.ok) return fila;
     const agora = this.relogio.agora().getTime();
     const supervisiona = ator.papel === "admin" || ator.papel === "lider_setor";
-    const esperaComum = setor === "recepcao";
+    const recepcao = await recepcaoDesignada(this.setores);
+    if (!recepcao.ok) return recepcao;
+    const esperaComum = setor === recepcao.value;
     const visiveis = fila.value.filter((item) =>
       item.filaFuncionarioId === null
         ? supervisiona || esperaComum

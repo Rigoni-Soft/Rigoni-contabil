@@ -3,7 +3,7 @@ import { z } from "zod";
 import { DAS_STATUSES } from "@/shared/kernel/das-status";
 import { DOCUMENTO_OBRIGATORIO_STATUSES } from "@/shared/kernel/documento-obrigatorio-status";
 import { FORMAS_ENVIO } from "@/shared/kernel/forma-envio";
-import { SETORES } from "@/shared/kernel/setores";
+import { SLUG_DE_SETOR } from "@/shared/kernel/setores";
 import { telefoneAceito } from "@/shared/kernel/telefone";
 
 export const contatoSchema = z
@@ -77,7 +77,7 @@ const codigoDoParcelamento = z.string().trim().max(60, "máximo 60 caracteres");
 
 export const salvarParcelamentosSchema = z.object({
   clienteId: z.guid(),
-  setor: z.enum(SETORES),
+  setor: z.string().regex(SLUG_DE_SETOR, "Setor inválido"),
   parcelamentos: z
     .array(
       z.object({

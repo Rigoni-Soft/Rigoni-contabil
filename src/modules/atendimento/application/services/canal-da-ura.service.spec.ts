@@ -4,6 +4,8 @@ import { AVISO_AGUARDE } from "@/modules/atendimento/domain/services/aviso-fila.
 import { ServicoExternoError } from "@/shared/errors/servico-externo.error";
 import { err, ok } from "@/shared/kernel/result";
 
+import { setoresDeTeste } from "../../../../../test-support/setores-de-teste";
+
 const origem = {
   telefone: "5511912345678",
   chave: "chave-1",
@@ -25,6 +27,7 @@ function montar() {
     sessoes as never,
     atendimentos as never,
     mensagens as never,
+    setoresDeTeste(),
   );
   return { canal, envio, sessoes, atendimentos, mensagens };
 }

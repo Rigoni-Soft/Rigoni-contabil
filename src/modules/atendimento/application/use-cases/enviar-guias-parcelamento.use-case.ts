@@ -26,6 +26,7 @@ import type {
   ParcelamentoDoCliente,
   ParcelamentosDoClientePort,
 } from "@/modules/atendimento/application/ports/out/parcelamentos-do-cliente.provider";
+import type { SetoresProvider } from "@/modules/atendimento/application/ports/out/setores.provider";
 import { EntregaDeGuiasDeParcelamento } from "@/modules/atendimento/application/services/entrega-de-guias-de-parcelamento.service";
 import type {
   DestinosDoCliente,
@@ -47,9 +48,10 @@ export class EnviarGuiasParcelamento implements EnviarGuiasParcelamentoPort {
     entrega: EntregarComunicacaoPorCanaisPort,
     financeiro: FinanceiroDoEscritorio,
     private readonly pgfn: GuiasPgfnPort,
+    setores: SetoresProvider,
     esperaEntreTentativasMs: number = ESPERA_MS,
   ) {
-    this.triagem = new TriagemDeDestinosDeGuias(destinos, financeiro);
+    this.triagem = new TriagemDeDestinosDeGuias(destinos, financeiro, setores);
     this.entregaDeGuias = new EntregaDeGuiasDeParcelamento(
       parcelamentos,
       publicadas,

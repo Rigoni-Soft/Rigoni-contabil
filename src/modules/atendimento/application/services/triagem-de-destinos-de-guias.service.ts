@@ -7,6 +7,7 @@ import {
   type DestinosDeEnvioPort,
 } from "@/modules/atendimento/application/ports/out/destinos-de-envio.provider";
 import type { ParcelamentoDoCliente } from "@/modules/atendimento/application/ports/out/parcelamentos-do-cliente.provider";
+import type { SetoresProvider } from "@/modules/atendimento/application/ports/out/setores.provider";
 import {
   leituraFalhou,
   ocorrenciasDeLeitura,
@@ -23,6 +24,7 @@ export class TriagemDeDestinosDeGuias {
   constructor(
     private readonly destinos: DestinosDeEnvioPort,
     private readonly financeiro: FinanceiroDoEscritorio,
+    private readonly setores: SetoresProvider,
   ) {}
 
   destinosDoCliente(clienteId: string): DestinosDoCliente {
@@ -39,7 +41,12 @@ export class TriagemDeDestinosDeGuias {
     destinos: DestinosDoCliente,
     parcelamentos: ParcelamentoDoCliente[],
   ): Promise<Triagem> {
-    const triagem: Triagem = { entregaveis: new Set(), falhas: new Map() };
+    const rotulos = await this.setores.rotulos();
+    const triagem: Triagem = {
+      entregaveis: new Set(),
+      falhas: new Map(),
+      rotulos: rotulos.ok ? rotulos.value : {},
+    };
     for (const parcelamento of parcelamentos) {
       registrar(triagem, parcelamento, await this.temParaQuemEnviar(destinos, parcelamento));
     }
@@ -57,11 +64,12 @@ export class TriagemDeDestinosDeGuias {
   }
 
   private ocorrenciasSemDestino(
+    rotulos: Triagem["rotulos"],
     cliente: ClienteParaParcelamento,
     semDestino: ParcelamentoDoCliente[],
   ): OcorrenciaDeEntrega[] {
     return [...Map.groupBy(semDestino, (p) => p.setor)].flatMap(([setor, doSetor]) =>
-      this.ocorrenciasDoSetor(cliente, setor, doSetor),
+      this.ocorrenciasDoSetor(cliente, setor, doSetor, rotulos[setor] ?? setor),
     );
   }
 
@@ -69,6 +77,7 @@ export class TriagemDeDestinosDeGuias {
     cliente: ClienteParaParcelamento,
     setor: SetorSlug,
     doSetor: ParcelamentoDoCliente[],
+    nomeDoSetor: string,
   ): OcorrenciaDeEntrega[] {
     const internos = doSetor.filter((p) => p.interno);
     const semFinanceiro: OcorrenciaDeEntrega[] = [
@@ -81,7 +90,7 @@ export class TriagemDeDestinosDeGuias {
     return [
       ...(internos.length > 0 ? semFinanceiro : []),
       ...(doSetor.some((p) => !p.interno)
-        ? semDestinatario(cliente.empresa, setor, "guia_parcelamento").ocorrencias
+        ? semDestinatario(cliente.empresa, setor, "guia_parcelamento", nomeDoSetor).ocorrencias
         : []),
     ];
   }
@@ -91,13 +100,13 @@ export class TriagemDeDestinosDeGuias {
     descricao: string,
     emAberto: ParcelamentoDoCliente[],
     pendente: (p: ParcelamentoDoCliente) => boolean,
-    { entregaveis, falhas }: Triagem,
+    { entregaveis, falhas, rotulos }: Triagem,
   ): OcorrenciaDeEntrega[] {
     const pendentes = emAberto.filter(pendente);
     const semDestino = pendentes.filter((p) => !entregaveis.has(p.id) && !leituraFalhou(p, falhas));
     return [
       ...ocorrenciasDeLeitura(descricao, falhas, pendentes),
-      ...this.ocorrenciasSemDestino(cliente, semDestino),
+      ...this.ocorrenciasSemDestino(rotulos, cliente, semDestino),
     ];
   }
 }

@@ -44,6 +44,7 @@ import type {
   SessaoAtendimento,
   SessaoAtendimentoPort,
 } from "@/modules/atendimento/application/ports/out/sessao-atendimento.provider";
+import type { SetoresProvider } from "@/modules/atendimento/application/ports/out/setores.provider";
 import {
   CanalDaUra,
   origemDe,
@@ -61,11 +62,11 @@ import {
   SETORES_POR_PAGINA,
   setoresDaUra,
 } from "@/modules/atendimento/domain/services/setores-da-ura.service";
+import type { SetorOferecido } from "@/modules/atendimento/domain/value-objects/setor-oferecido.vo";
 import type { AppError } from "@/shared/errors/app.error";
 import { ForbiddenError } from "@/shared/errors/forbidden.error";
 import { ValidationError } from "@/shared/errors/validation.error";
 import { err, ok, type Result } from "@/shared/kernel/result";
-import { SETOR_LABEL, type SetorSlug } from "@/shared/kernel/setores";
 import { soDigitosNacionais } from "@/shared/kernel/telefone";
 
 export class ReceberMensagem implements ReceberMensagemPort {
@@ -86,8 +87,9 @@ export class ReceberMensagem implements ReceberMensagemPort {
     private readonly dasNaUra: EntregarNaUraPort,
     private readonly parcelamentoNaUra: EntregarNaUraPort,
     private readonly erros: RegistroDeErrosPort,
+    private readonly setores: SetoresProvider,
   ) {
-    this.canal = new CanalDaUra(envio, sessoes, atendimentos, mensagens);
+    this.canal = new CanalDaUra(envio, sessoes, atendimentos, mensagens, setores);
     this.novoContato = new IdentificacaoDeNovoContatoNaUra(contatos, sessoes, this.canal);
     this.documentosContratuais = new EscolhaDeDocumentoNaUra(documentos, sessoes, this.canal);
   }
@@ -191,14 +193,16 @@ export class ReceberMensagem implements ReceberMensagemPort {
 
   private async setoresDoContato(
     contato: ContatoIdentificado,
-  ): Promise<Result<SetorSlug[], AppError>> {
+  ): Promise<Result<SetorOferecido[], AppError>> {
     const regime = await this.contatos.regimeDoCliente(contato.clienteId);
-    return regime.ok ? ok(setoresDaUra(regime.value)) : regime;
+    if (!regime.ok) return regime;
+    const ativos = await this.setores.ativos();
+    return ativos.ok ? ok(setoresDaUra(ativos.value, regime.value)) : ativos;
   }
 
   private async mostrarSetores(
     { telefone, chave }: Conversa,
-    setores: SetorSlug[],
+    setores: SetorOferecido[],
     posicao: { pagina: number; invalidos: number },
   ): Promise<Result<void, AppError>> {
     const salva = await this.sessoes.salvar(chave, { etapa: "setor", ...posicao });
@@ -228,9 +232,9 @@ export class ReceberMensagem implements ReceberMensagemPort {
 
     const escolhido = exibida.escolher(texto);
     if (escolhido) {
-      const nome = SETOR_LABEL[escolhido];
+      const nome = escolhido.nome;
       return this.canal.encaminhar(origemDe(conversa, nome), {
-        setor: escolhido,
+        setor: escolhido.slug,
         resumo: `Cliente pediu o setor ${nome} pelo menu da URA.`,
         aviso: `Certo! Vamos te encaminhar para o setor ${nome}, que já vai te atender. Aguarde um instante, por favor.`,
       });

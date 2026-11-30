@@ -7,7 +7,12 @@ import { ROTA_RH } from "@/shared/kernel/setores";
 
 import { useBuscarCliente } from "./use-buscar-cliente.hook";
 
-export type EntradaDaBusca = { papel: string; setor: string; apenasSnMei?: boolean };
+export type EntradaDaBusca = {
+  papel: string;
+  setor: string;
+  setorEhRecepcao: boolean;
+  apenasSnMei?: boolean;
+};
 
 const ID_LISTA = "buscar-cliente-lista";
 const idOpcao = (indice: number) => `buscar-cliente-opcao-${indice}`;
@@ -18,7 +23,12 @@ function rotaDaTelaPropriaDoCliente(papel: string, setor: string, id: string): s
   return null;
 }
 
-export function useBuscaDeCliente({ papel, setor, apenasSnMei = false }: EntradaDaBusca) {
+export function useBuscaDeCliente({
+  papel,
+  setor,
+  setorEhRecepcao,
+  apenasSnMei = false,
+}: EntradaDaBusca) {
   const router = useRouter();
   const {
     termo,
@@ -30,7 +40,7 @@ export function useBuscaDeCliente({ papel, setor, apenasSnMei = false }: Entrada
     fecharPainel,
     readOnly,
     podeAtribuirResponsavel,
-  } = useBuscarCliente(papel, setor, apenasSnMei);
+  } = useBuscarCliente(papel, setor, setorEhRecepcao, apenasSnMei);
 
   const aoSelecionar = (id: string) => {
     const rota = rotaDaTelaPropriaDoCliente(papel, setor, id);

@@ -10,6 +10,7 @@ import { ServicoExternoError } from "@/shared/errors/servico-externo.error";
 import { err, ok, type Result } from "@/shared/kernel/result";
 import type { TipoDeEnvio } from "@/shared/kernel/tipo-de-envio";
 
+import { setoresDeTeste } from "../../../../../test-support/setores-de-teste";
 import { EntregarComunicacaoPorCanais } from "./entregar-comunicacao-por-canais.use-case";
 import { EnviarComunicacaoProativa } from "./enviar-comunicacao-proativa.use-case";
 import { ExecutarLembretesDocumentoEDas } from "./executar-lembretes-documento-e-das.use-case";
@@ -131,6 +132,7 @@ function montar(
       },
     },
     { agora: () => opcoes.agora ?? diaDoJob },
+    setoresDeTeste(),
   );
   return {
     job,
@@ -587,6 +589,7 @@ describe("ExecutarLembretesDocumentoEDas", () => {
       { execute: async () => err(new ServicoExternoError("x")) },
       { alertar: async () => ok(undefined), resolverNaoRenovados: resolver },
       { agora: () => diaDoJob },
+      setoresDeTeste(),
     );
     expect((await job.execute()).ok).toBe(false);
     expect(resolver).not.toHaveBeenCalled();
