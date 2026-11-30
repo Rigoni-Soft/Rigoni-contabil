@@ -5,7 +5,7 @@ import { AbasDeAtendimento } from "@/presentation/components/molecules/abas-de-a
 import { CampoSelect } from "@/presentation/components/molecules/campo-select.component";
 import { cn } from "@/presentation/lib/utils";
 
-export type AbaDoAtendimento = "espera" | "atendimento";
+type AbaDoAtendimento = "espera" | "atendimento";
 
 const plural = (n: number, palavra: string) => `${n} ${palavra}${n === 1 ? "" : "s"}`;
 

@@ -1,7 +1,7 @@
 import mammoth from "mammoth";
 import readXlsxFile from "read-excel-file/universal";
 
-export const PREVIA_LINHAS_MAXIMAS = 500;
+const PREVIA_LINHAS_MAXIMAS = 500;
 
 export type PreviaCarregada =
   | { tipo: "documento"; html: string }

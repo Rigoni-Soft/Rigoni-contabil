@@ -5,7 +5,7 @@ import {
   type CardDeConversaProps,
 } from "@/presentation/components/molecules/card-de-conversa.component";
 
-export type ConversaView = Omit<CardDeConversaProps, "aberto" | "onAbrir"> & { id: string };
+type ConversaView = Omit<CardDeConversaProps, "aberto" | "onAbrir"> & { id: string };
 
 type PainelDeEmAtendimentoProps = {
   itens: ConversaView[];

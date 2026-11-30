@@ -10,6 +10,8 @@ import { opcoesDe } from "@/shared/kernel/opcoes";
 import { rotuloResponsavel } from "@/shared/kernel/papeis";
 import { soDigitos } from "@/shared/kernel/telefone";
 
+export type { EditarCadastroOperacionalFormValues } from "@/presentation/components/organisms/editar-cadastro-operacional-form.component";
+
 type Opcao = { id: string; nome: string };
 
 export function opcoesResponsavel(

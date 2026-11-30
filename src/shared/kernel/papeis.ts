@@ -71,10 +71,6 @@ export function veCarteiraInteira(papel: string): boolean {
   return papel === "admin" || papel === "lider_setor";
 }
 
-export function podeVerComparativoDoSetor(papel: string, setor: string): boolean {
-  return ehLiderDeSetorComResponsavel(papel, setor);
-}
-
 export function podeAnexarAlteracaoContratual(papel: string): boolean {
   return papel === "admin";
 }

@@ -17,6 +17,13 @@ import type { CartaoLidoDto } from "@/modules/rh/application/ports/in/ler-cartao
 import { mesAtual, mesVizinho } from "@/shared/kernel/mes-atual";
 import { ROTA_RH_FOLHA_DE_PONTO } from "@/shared/kernel/setores";
 
+export { ID_DO_RESULTADO } from "@/presentation/components/organisms/quadro-de-funcionarios.component";
+
+export {
+  idDoFormDoDia,
+  type AvisoDoDia,
+} from "@/presentation/components/molecules/linha-do-cartao-de-ponto.component";
+
 const SEMANA = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
 // TODO(#235): valor fixo até a Totalização deduzir a jornada da convenção
 const MINUTOS_DE_UM_DIA_DE_SEMANA_DO_COMERCIO = 8 * 60 + 45;
@@ -36,7 +43,7 @@ export function hmParaMinutos(texto: string): number | null {
   return horario ? Number(horario[1]) * 60 + Number(horario[2]) : null;
 }
 
-function duracao(minutos: number): string {
+export function duracao(minutos: number): string {
   return `${Math.floor(minutos / 60)}h${String(minutos % 60).padStart(2, "0")}`;
 }
 

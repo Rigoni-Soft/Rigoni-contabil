@@ -26,7 +26,7 @@ const OPCOES_REGIME = REGIMES.map((valor) => ({ valor, rotulo: REGIME_LABEL[valo
 const TAMANHO_DO_CNPJ_MASCARADO = 18;
 const TAMANHO_MAXIMO_DE_EMAIL = 254;
 
-export type CriarClienteFormValues = {
+type CriarClienteFormValues = {
   empresa: string;
   cnpj: string;
   regime: (typeof REGIMES)[number];

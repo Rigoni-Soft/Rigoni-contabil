@@ -1,0 +1,196 @@
+import { useState, useSyncExternalStore } from "react";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useFieldArray, useForm } from "react-hook-form";
+
+import type { CadastroOperacionalClienteDto } from "@/modules/clientes/application/ports/out/cliente-query.provider";
+import { regimeTemCadastroOperacionalSn } from "@/shared/kernel/regimes";
+import { SETOR_SN } from "@/shared/kernel/setores";
+
+import {
+  contatoNovo,
+  descartarLinhasEmBranco,
+  nomeResponsavelAtual,
+  OPCOES_DOCUMENTO,
+  opcoesDeDas,
+  opcoesResponsavel,
+  parcelamentoNovo,
+  reposicionarErros,
+  type EditarCadastroOperacionalFormValues,
+} from "./editar-cadastro-operacional.presenter";
+import { editarCadastroOperacionalFormSchema } from "./editar-cadastro-operacional.schema";
+import { useResponsaveisElegiveis } from "./responsaveis.queries";
+import { contatosIniciais } from "./tipos-de-envio.presenter";
+import { useContatosDoCadastro } from "./use-contatos-do-cadastro.hook";
+import { useParcelamentosDoCadastro } from "./use-parcelamentos-do-cadastro.hook";
+import { useSalvarCadastroOperacional } from "./use-salvar-cadastro-operacional.hook";
+
+export type EntradaDoCadastroOperacional = {
+  dados: CadastroOperacionalClienteDto | null;
+  readOnly: boolean;
+  ator: { papel: string; setor: string };
+  podeAtribuirResponsavel: boolean;
+  onCancelar?: () => void;
+  aoSalvar?: { tipo: "fechar"; executar: () => void } | { tipo: "voltar"; href: string };
+};
+
+export function useEditarCadastroOperacional({
+  dados,
+  readOnly,
+  ator,
+  podeAtribuirResponsavel,
+  onCancelar,
+  aoSalvar,
+}: EntradaDoCadastroOperacional) {
+  const hidratado = useSyncExternalStore(
+    () => () => undefined,
+    () => true,
+    () => false,
+  );
+  const admin = ator.papel === "admin";
+  const valoresIniciais = dados
+    ? {
+        formaEnvio:
+          (dados.formaEnvio as EditarCadastroOperacionalFormValues["formaEnvio"]) ?? "whatsapp",
+        contatos: contatosIniciais(dados.contatos, dados.destinos, {
+          verTodos: admin || readOnly,
+          setor: SETOR_SN,
+          somenteLeitura: readOnly,
+        }),
+        documentoObrigatorio:
+          dados.documentoObrigatorio as EditarCadastroOperacionalFormValues["documentoObrigatorio"],
+        dasStatus: dados.dasStatus as EditarCadastroOperacionalFormValues["dasStatus"],
+        dataEnvioDas: dados.dataEnvioDas,
+        parcelamentos:
+          dados.parcelamentos.length || readOnly ? dados.parcelamentos : [parcelamentoNovo()],
+        observacoesGerais: dados.observacoesGerais,
+        atividadeMes: dados.atividadeMes,
+        responsavelId: dados.responsavelId ?? "",
+      }
+    : undefined;
+
+  const form = useForm<EditarCadastroOperacionalFormValues>({
+    resolver: async (valores, contexto, opcoes) => {
+      const semBranco = descartarLinhasEmBranco(valores);
+      const resultado = await zodResolver(editarCadastroOperacionalFormSchema)(
+        semBranco.valores,
+        contexto,
+        opcoes,
+      );
+      return {
+        ...resultado,
+        errors: {
+          ...resultado.errors,
+          ...(resultado.errors.contatos && {
+            contatos: reposicionarErros(resultado.errors.contatos, semBranco.contatos),
+          }),
+          ...(resultado.errors.parcelamentos && {
+            parcelamentos: reposicionarErros(
+              resultado.errors.parcelamentos,
+              semBranco.parcelamentos,
+            ),
+          }),
+        },
+      } as typeof resultado;
+    },
+    defaultValues: valoresIniciais,
+  });
+  const {
+    register,
+    control,
+    handleSubmit,
+    reset,
+    getValues,
+    setValue,
+    setError,
+    formState: { errors },
+  } = form;
+
+  const [listaAberta, setListaAberta] = useState(false);
+  const elegiveis = useResponsaveisElegiveis(podeAtribuirResponsavel && listaAberta);
+  const { fields, append, remove } = useFieldArray({ control, name: "contatos" });
+  const linhasDeContato = useContatosDoCadastro({
+    clienteId: dados?.id ?? "",
+    form,
+    campos: fields,
+    remover: remove,
+    destinos: dados?.destinos ?? [],
+    tiposDeEnvio: dados?.tiposDeEnvio ?? [],
+    setorDoCadastro: SETOR_SN,
+    admin,
+    verTodos: admin || readOnly,
+  });
+  const parcelamentos = useParcelamentosDoCadastro({
+    clienteId: dados?.id ?? "",
+    setor: "simples_nacional",
+    salvos: dados?.parcelamentos ?? [],
+    control,
+    getValues,
+    setValue,
+  });
+
+  const { salvar, pendente, erroServidor, sucesso, limparMensagens } = useSalvarCadastroOperacional(
+    {
+      dados,
+      podeAtribuirResponsavel,
+      aoSalvar,
+      salvarParcelamentos: parcelamentos.salvar,
+      setError,
+    },
+  );
+  const aoSubmeter = handleSubmit(salvar);
+
+  const aoLimpar = () => {
+    reset(valoresIniciais);
+    parcelamentos.esquecerLeituras();
+    limparMensagens();
+  };
+
+  const aplicavel = !!dados && regimeTemCadastroOperacionalSn(dados.regime);
+
+  return {
+    aplicavel,
+    view:
+      dados && aplicavel
+        ? {
+            cabecalho: { empresa: dados.empresa, cnpj: dados.cnpj, regime: dados.regime },
+            register,
+            control,
+            errors,
+            onSubmit: aoSubmeter,
+            pendente,
+            readOnly,
+            responsavel: {
+              editavel: podeAtribuirResponsavel,
+              nomeAtual: nomeResponsavelAtual(dados),
+              opcoes: opcoesResponsavel(dados, elegiveis.data ?? []),
+              onAbrir: () => setListaAberta(true),
+              estadoLista: (elegiveis.isError
+                ? "erro"
+                : elegiveis.isLoading
+                  ? "carregando"
+                  : "ok") as "erro" | "carregando" | "ok",
+              onTentarNovamente: () => void elegiveis.refetch(),
+            },
+            dasEnviadoPeloSistema: dados.dasStatus === "enviado",
+            opcoes: {
+              documento: OPCOES_DOCUMENTO,
+              das: opcoesDeDas(dados.dasStatus === "enviado"),
+            },
+            erroServidor,
+            sucesso,
+            oculto: !hidratado,
+            contatos: fields,
+            onAdicionarContato: () => append(contatoNovo()),
+            linhasDeContato,
+            parcelamentoCampos: parcelamentos.parcelamentoCampos,
+            parcelamentos: parcelamentos.parcelamentos,
+            onAdicionarParcelamento: parcelamentos.onAdicionarParcelamento,
+            onRemoverParcelamento: parcelamentos.onRemoverParcelamento,
+            leituras: parcelamentos.leituras,
+            onArquivoEscolhido: parcelamentos.onArquivoEscolhido,
+            onLimpar: aoLimpar,
+            onCancelar,
+          }
+        : undefined,
+  };
+}

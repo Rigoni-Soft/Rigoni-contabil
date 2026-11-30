@@ -2,7 +2,6 @@ import { FUSO_DE_NEGOCIO as FUSO } from "@/shared/kernel/mes-atual";
 
 const HORA_DE_ABERTURA = 8;
 const HORA_DE_FECHAMENTO = 18;
-const DESLOCAMENTO_DE_SAO_PAULO = "-03:00";
 const DOMINGO = 0;
 const SABADO = 6;
 const DIAS_SEMANA = [
@@ -125,24 +124,4 @@ function quandoVoltamos(hoje: string, volta: string): string {
   if (volta === somarDias(hoje, 1)) return "amanhã";
   const [, mes, dia] = volta.split("-");
   return `${DIAS_SEMANA[diaDaSemana(volta)]}, ${dia}/${mes}`;
-}
-
-function horaDoDia(data: string, hora: number): number {
-  return new Date(
-    `${data}T${String(hora).padStart(2, "0")}:00:00${DESLOCAMENTO_DE_SAO_PAULO}`,
-  ).getTime();
-}
-
-export function expedienteDecorrido(de: Date, ate: Date, extras: ReadonlySet<string>): number {
-  const inicio = de.getTime();
-  const fim = ate.getTime();
-  let total = 0;
-  const ultimo = partesEmSp(ate).data;
-  for (let dia = partesEmSp(de).data; dia <= ultimo; dia = somarDias(dia, 1)) {
-    if (!diaUtil(dia, extras)) continue;
-    const abre = horaDoDia(dia, HORA_DE_ABERTURA);
-    const fecha = horaDoDia(dia, HORA_DE_FECHAMENTO);
-    total += Math.max(0, Math.min(fim, fecha) - Math.max(inicio, abre));
-  }
-  return total;
 }

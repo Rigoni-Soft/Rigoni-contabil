@@ -4,7 +4,7 @@ import type { SugestaoClienteDto } from "@/modules/clientes/application/ports/ou
 import { buscarClientesAction } from "@/modules/clientes/presentation/view-models/buscar-cliente/buscar-cliente.actions";
 import { TAMANHO_MINIMO_TERMO } from "@/modules/clientes/presentation/view-models/buscar-cliente/buscar-cliente.schema";
 
-export const buscarClientesKeys = {
+const buscarClientesKeys = {
   lista: (termo: string, apenasSnMei: boolean) =>
     ["clientes", "buscar", termo, apenasSnMei] as const,
 };
