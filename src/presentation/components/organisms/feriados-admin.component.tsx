@@ -1,6 +1,7 @@
-import { Loader2, Trash2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import type { FieldErrors, UseFormRegister } from "react-hook-form";
 
+import { BotaoExcluir } from "@/presentation/components/atoms/botoes-de-acao.component";
 import { Caixa, Grade, Linha, Pilha } from "@/presentation/components/atoms/caixa.component";
 import { FieldError } from "@/presentation/components/atoms/field-error.component";
 import { Texto } from "@/presentation/components/atoms/texto.component";
@@ -80,16 +81,12 @@ export function FeriadosAdmin({
                 </Texto>{" "}
                 — {feriado.descricao}
               </Texto>
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
+              <BotaoExcluir
+                modo="icone"
                 disabled={pendente}
-                aria-label={`Remover feriado de ${formatarDataIso(feriado.data)}`}
+                rotulo={`Remover feriado de ${formatarDataIso(feriado.data)}`}
                 onClick={() => onRemover(feriado.data)}
-              >
-                <Trash2 aria-hidden="true" />
-              </Button>
+              />
             </Linha>
           ))}
         </Caixa>

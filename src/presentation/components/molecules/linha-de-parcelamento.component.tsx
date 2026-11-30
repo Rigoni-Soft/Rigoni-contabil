@@ -1,5 +1,4 @@
-import { Trash2 } from "lucide-react";
-
+import { BotaoExcluir } from "@/presentation/components/atoms/botoes-de-acao.component";
 import { CaixaDeMarcacao } from "@/presentation/components/atoms/caixa-de-marcacao.component";
 import { Linha, Pilha } from "@/presentation/components/atoms/caixa.component";
 import { Texto } from "@/presentation/components/atoms/texto.component";
@@ -8,8 +7,6 @@ import {
   SeloDeParcelamento,
   type SeloDoParcelamento,
 } from "@/presentation/components/molecules/selo-do-parcelamento.component";
-import { Button } from "@/presentation/components/ui/button";
-import { BOTAO_OCUPADO } from "@/presentation/lib/botao-ocupado";
 import { cn } from "@/presentation/lib/utils";
 
 const DICA_INTERNO = "Marcado: a guia vai ao WhatsApp do financeiro, não ao Cliente.";
@@ -94,18 +91,13 @@ export function LinhaDeParcelamento({
         >
           {selo && <SeloDeParcelamento selo={selo} />}
           {(onRemover || bloqueadoPorEnvio) && (
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              onClick={bloqueadoPorEnvio ? undefined : onRemover}
-              aria-disabled={bloqueadoPorEnvio || undefined}
-              className={BOTAO_OCUPADO}
-              aria-label={`Remover parcelamento ${indice + 1}`}
+            <BotaoExcluir
+              modo="icone"
+              rotulo={`Remover parcelamento ${indice + 1}`}
+              ocupado={bloqueadoPorEnvio}
+              onClick={onRemover}
               aria-describedby={bloqueadoPorEnvio ? idDoMotivo : undefined}
-            >
-              <Trash2 className="size-4" aria-hidden="true" />
-            </Button>
+            />
           )}
         </Linha>
       </Linha>

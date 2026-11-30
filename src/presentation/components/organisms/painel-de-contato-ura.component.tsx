@@ -1,10 +1,13 @@
 import { AvisoDeStatus } from "@/presentation/components/atoms/aviso-de-status.component";
+import {
+  BotaoCancelar,
+  BotaoSalvar,
+} from "@/presentation/components/atoms/botoes-de-acao.component";
 import { Linha, Pilha } from "@/presentation/components/atoms/caixa.component";
 import { Texto } from "@/presentation/components/atoms/texto.component";
 import { TituloDoGrupo } from "@/presentation/components/atoms/titulo-de-grupo.component";
 import { CampoDeTexto } from "@/presentation/components/molecules/campo-de-texto.component";
 import { Button } from "@/presentation/components/ui/button";
-import { BOTAO_OCUPADO } from "@/presentation/lib/botao-ocupado";
 
 type PainelDeContatoUraProps = {
   etapa: "fechado" | "cliente" | "contato";
@@ -85,12 +88,10 @@ export function PainelDeContatoUra({
             }
           />
           <Linha espaco={2}>
-            <Button type="submit" size="sm" aria-disabled={buscando} className={BOTAO_OCUPADO}>
+            <BotaoSalvar type="submit" tamanho="sm" ocupado={buscando}>
               {buscando ? "Buscando…" : "Buscar Cliente"}
-            </Button>
-            <Button type="button" size="sm" variant="destructive" onClick={onCancelar}>
-              Cancelar
-            </Button>
+            </BotaoSalvar>
+            <BotaoCancelar tamanho="sm" onClick={onCancelar} />
           </Linha>
         </Pilha>
       )}
@@ -137,12 +138,10 @@ export function PainelDeContatoUra({
             ajuda={`O WhatsApp é o do atendimento: ${telefone}.`}
           />
           <Linha espaco={2}>
-            <Button type="submit" size="sm" aria-disabled={cadastrando} className={BOTAO_OCUPADO}>
+            <BotaoSalvar type="submit" tamanho="sm" ocupado={cadastrando}>
               {cadastrando ? "Cadastrando…" : "Cadastrar contato"}
-            </Button>
-            <Button type="button" size="sm" variant="destructive" onClick={onCancelar}>
-              Cancelar
-            </Button>
+            </BotaoSalvar>
+            <BotaoCancelar tamanho="sm" onClick={onCancelar} />
           </Linha>
         </Pilha>
       )}

@@ -1,6 +1,11 @@
-import { CalendarCheck, CalendarX, Check, Pencil, X } from "lucide-react";
+import { CalendarCheck, CalendarX } from "lucide-react";
 
 import { AvisoDeStatus } from "@/presentation/components/atoms/aviso-de-status.component";
+import {
+  BotaoCancelar,
+  BotaoEditar,
+  BotaoSalvar,
+} from "@/presentation/components/atoms/botoes-de-acao.component";
 import { Caixa, Linha } from "@/presentation/components/atoms/caixa.component";
 import {
   CelulaDeTabela,
@@ -112,6 +117,7 @@ export function LinhaDoCartaoDePonto({
               name={nome}
               defaultValue={limpa ? "" : linha[nome]}
               readOnly={!destravada}
+              visualizacao={!destravada}
               disabled={campoDesabilitado}
               aria-label={`${rotulo} de ${linha.rotulo}`}
               aria-describedby={aviso ? idDoAviso : undefined}
@@ -143,7 +149,7 @@ export function LinhaDoCartaoDePonto({
             <Button
               type="button"
               variant="outline"
-              size="icon"
+              size="icon-sm"
               disabled={pendente}
               onClick={() => onDesfazerAbono(linha.data)}
               autoFocus={focar}
@@ -154,22 +160,18 @@ export function LinhaDoCartaoDePonto({
           )}
           {editavel && !emEdicao && !abonado && (
             <Linha espaco={1} alinhar="centro">
-              <Button
-                type="button"
-                variant="outline"
-                size="icon"
+              <BotaoEditar
+                modo="icone"
+                rotulo={`Editar ${linha.rotulo}`}
                 disabled={pendente}
                 onClick={() => onEditar(linha.data)}
                 autoFocus={focar}
-                aria-label={`Editar ${linha.rotulo}`}
-              >
-                <Pencil className="size-4" aria-hidden="true" />
-              </Button>
+              />
               {linha.situacao === "falta" && (
                 <Button
                   type="button"
                   variant="warning"
-                  size="icon"
+                  size="icon-sm"
                   disabled={pendente}
                   onClick={() => onAbonar(linha.data)}
                   aria-label={`Abonar ${linha.rotulo}`}
@@ -181,24 +183,18 @@ export function LinhaDoCartaoDePonto({
           )}
           {editavel && emEdicao && (
             <Linha espaco={1} alinhar="centro">
-              <Button
+              <BotaoSalvar
+                modo="icone"
                 type="submit"
-                size="icon"
+                rotulo={`Salvar ${linha.rotulo}`}
                 disabled={pendente}
-                aria-label={`Salvar ${linha.rotulo}`}
-              >
-                <Check className="size-4" aria-hidden="true" />
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                size="icon"
+              />
+              <BotaoCancelar
+                modo="icone"
+                rotulo={`Cancelar edição de ${linha.rotulo}`}
                 disabled={pendente}
                 onClick={() => onCancelar(linha.data)}
-                aria-label={`Cancelar edição de ${linha.rotulo}`}
-              >
-                <X className="size-4" aria-hidden="true" />
-              </Button>
+              />
             </Linha>
           )}
         </Caixa>

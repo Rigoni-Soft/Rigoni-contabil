@@ -113,7 +113,7 @@ export function PainelDeServicos({
             <Button
               type="submit"
               size="sm"
-              className="w-full pointer-coarse:h-11"
+              className="w-full"
               aria-label="Enviar alteração"
               disabled={enviando || alteracoes.length === 0}
             >

@@ -2,10 +2,14 @@ import { Loader2 } from "lucide-react";
 
 import { AvisoDeStatus } from "@/presentation/components/atoms/aviso-de-status.component";
 import { BotaoDeArquivo } from "@/presentation/components/atoms/botao-de-arquivo.component";
+import {
+  BotaoCancelar,
+  BotaoExcluir,
+  BotaoSalvar,
+} from "@/presentation/components/atoms/botoes-de-acao.component";
 import { Caixa, Linha, Pilha } from "@/presentation/components/atoms/caixa.component";
 import { Miniatura } from "@/presentation/components/atoms/miniatura.component";
 import { Texto } from "@/presentation/components/atoms/texto.component";
-import { Button } from "@/presentation/components/ui/button";
 
 const ID_DA_DICA = "avatar-dica";
 const ID_DO_ERRO = "avatar-erro";
@@ -25,8 +29,6 @@ type AvatarDaContaProps = {
   aoCancelar: () => void;
   aoRemover: () => void;
 };
-
-const CLASSE_DO_BOTAO_INATIVO = "aria-disabled:opacity-50";
 
 function RotuloDeAcao({
   emCurso,
@@ -76,30 +78,14 @@ export function AvatarDaConta({
         <Pilha espaco={2}>
           {previaSrc ? (
             <Linha espaco={2} quebra>
-              <Button
-                type="button"
-                size="sm"
-                autoFocus
-                className={CLASSE_DO_BOTAO_INATIVO}
-                aria-disabled={pendente || undefined}
-                onClick={pendente ? undefined : aoSalvar}
-              >
+              <BotaoSalvar tamanho="sm" autoFocus ocupado={pendente} onClick={aoSalvar}>
                 <RotuloDeAcao
                   emCurso={acao === "salvando"}
                   texto="Salvar foto"
                   andamento="Salvando…"
                 />
-              </Button>
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                className={CLASSE_DO_BOTAO_INATIVO}
-                aria-disabled={pendente || undefined}
-                onClick={pendente ? undefined : aoCancelar}
-              >
-                Cancelar
-              </Button>
+              </BotaoSalvar>
+              <BotaoCancelar tamanho="sm" ocupado={pendente} onClick={aoCancelar} />
             </Linha>
           ) : (
             <Linha espaco={2} quebra alinhar="centro">
@@ -114,20 +100,13 @@ export function AvatarDaConta({
                 onEscolher={aoEscolher}
               />
               {temFoto && (
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  className={CLASSE_DO_BOTAO_INATIVO}
-                  aria-disabled={pendente || undefined}
-                  onClick={pendente ? undefined : aoRemover}
-                >
+                <BotaoExcluir tamanho="sm" ocupado={pendente} onClick={aoRemover}>
                   <RotuloDeAcao
                     emCurso={acao === "removendo"}
                     texto="Remover foto"
                     andamento="Removendo…"
                   />
-                </Button>
+                </BotaoExcluir>
               )}
             </Linha>
           )}

@@ -90,7 +90,6 @@ export function CriarUsuarioForm({
           placeholderDesabilitado
           defaultValue={papelUnico ?? ""}
           disabled={!!papelUnico}
-          classeDoSelect={papelUnico ? "disabled:opacity-100" : undefined}
           erro={errors.papel?.message}
           {...register("papel")}
         />
@@ -105,7 +104,6 @@ export function CriarUsuarioForm({
           placeholderDesabilitado
           defaultValue={setorUnico ?? ""}
           disabled={!!setorUnico}
-          classeDoSelect={setorUnico ? "disabled:opacity-100" : undefined}
           erro={errors.setor?.message}
           {...register("setor")}
         />

@@ -1,9 +1,7 @@
-import { Trash2 } from "lucide-react";
-
+import { BotaoExcluir } from "@/presentation/components/atoms/botoes-de-acao.component";
 import { Caixa, Grade, Linha, Pilha } from "@/presentation/components/atoms/caixa.component";
 import { FieldError } from "@/presentation/components/atoms/field-error.component";
 import { Texto } from "@/presentation/components/atoms/texto.component";
-import { Button } from "@/presentation/components/ui/button";
 import { Input } from "@/presentation/components/ui/input";
 import { Label } from "@/presentation/components/ui/label";
 import { AJUDA_NUMERO_ALTERACAO, NUMERO_MAXIMO } from "@/shared/kernel/numero-alteracao";
@@ -50,15 +48,7 @@ export function LinhaDeAlteracao({
           como="span"
           className="font-medium"
         >{`Alteração ${indice + 1}`}</Texto>
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          aria-label={`Remover alteração ${indice + 1}`}
-          onClick={onRemover}
-        >
-          <Trash2 aria-hidden="true" />
-        </Button>
+        <BotaoExcluir modo="icone" rotulo={`Remover alteração ${indice + 1}`} onClick={onRemover} />
       </Linha>
 
       <Grade colunas="1>2>4" espaco={3}>

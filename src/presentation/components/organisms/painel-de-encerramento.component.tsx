@@ -3,7 +3,6 @@ import { Linha, Pilha } from "@/presentation/components/atoms/caixa.component";
 import { Texto } from "@/presentation/components/atoms/texto.component";
 import { TituloDoGrupo } from "@/presentation/components/atoms/titulo-de-grupo.component";
 import { Button } from "@/presentation/components/ui/button";
-import { BOTAO_OCUPADO } from "@/presentation/lib/botao-ocupado";
 
 type PainelDeEncerramentoProps = {
   confirmando: boolean;
@@ -40,7 +39,6 @@ export function PainelDeEncerramento({
               type="button"
               size="sm"
               variant="destructive"
-              className="pointer-coarse:h-11"
               disabled={encerrando}
               onClick={onConfirmar}
             >
@@ -52,7 +50,6 @@ export function PainelDeEncerramento({
               variant="outline"
               autoFocus
               aria-disabled={encerrando}
-              className={`${BOTAO_OCUPADO} pointer-coarse:h-11`}
               onClick={() => !encerrando && onCancelar()}
             >
               Cancelar
@@ -60,13 +57,7 @@ export function PainelDeEncerramento({
           </Linha>
         </Pilha>
       ) : (
-        <Button
-          type="button"
-          size="sm"
-          variant="outline"
-          className="pointer-coarse:h-11"
-          onClick={onPedir}
-        >
+        <Button type="button" size="sm" variant="outline" onClick={onPedir}>
           Encerrar atendimento
         </Button>
       )}

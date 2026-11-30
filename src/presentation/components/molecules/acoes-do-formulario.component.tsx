@@ -1,8 +1,11 @@
+import {
+  BotaoCancelar,
+  BotaoSalvar,
+} from "@/presentation/components/atoms/botoes-de-acao.component";
 import { Linha } from "@/presentation/components/atoms/caixa.component";
 import { LinkDeAcao } from "@/presentation/components/atoms/link-de-acao.component";
 import { Texto } from "@/presentation/components/atoms/texto.component";
 import { Button } from "@/presentation/components/ui/button";
-import { BOTAO_OCUPADO } from "@/presentation/lib/botao-ocupado";
 
 type AcoesDoFormularioProps = {
   pendente: boolean;
@@ -19,15 +22,13 @@ export function AcoesDoFormulario({
 }: AcoesDoFormularioProps) {
   return (
     <Linha espaco={2} quebra className="sm:col-span-2 lg:col-span-4">
-      <Button
+      <BotaoSalvar
         type="submit"
-        aria-disabled={motivoDoBloqueio ? true : undefined}
+        ocupado={Boolean(motivoDoBloqueio)}
         aria-describedby={motivoDoBloqueio ? "salvar-bloqueado" : undefined}
-        onClick={motivoDoBloqueio ? (evento) => evento.preventDefault() : undefined}
-        className={BOTAO_OCUPADO}
       >
         {pendente ? "Salvando…" : "Salvar"}
-      </Button>
+      </BotaoSalvar>
       {motivoDoBloqueio && (
         <Texto variante="nota" id="salvar-bloqueado" className="self-center">
           {motivoDoBloqueio}
@@ -37,9 +38,7 @@ export function AcoesDoFormulario({
         Limpar
       </Button>
       {onCancelar ? (
-        <Button type="button" variant="destructive" onClick={onCancelar} disabled={pendente}>
-          Cancelar
-        </Button>
+        <BotaoCancelar onClick={onCancelar} disabled={pendente} />
       ) : (
         <LinkDeAcao href="/" variant="destructive">
           Cancelar
