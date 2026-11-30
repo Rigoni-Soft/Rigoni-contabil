@@ -237,7 +237,7 @@ describe("Mensagem do Funcionário × fechamento, transferência, desativação 
 
     await expect(
       c.query(
-        "select public.registrar_mensagem_do_funcionario($1::uuid, $2::uuid, $3::public.papel, $4::public.setor_slug, 'oi', null)",
+        "select public.registrar_mensagem_do_funcionario($1::uuid, $2::uuid, $3::public.papel, $4::text, 'oi', null)",
         [id, colega, "lider_setor", SETOR],
       ),
     ).rejects.toThrow();
