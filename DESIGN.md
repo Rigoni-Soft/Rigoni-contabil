@@ -212,7 +212,7 @@ sem precisar de classe.
   e sem ponteiro no próprio `Button`: nenhuma tela repete `aria-disabled:opacity-50`
   nem `pointer-coarse:h-11` (o `sm` e o `default` já sobem a 44px em toque).
 
-  **Botões de ação (`atoms/botoes-de-acao.component.tsx`).** Salvar, Cancelar,
+  **Botões de ação (`BotoesDeAcao`, `atoms/botoes-de-acao.component.tsx`).** Salvar, Cancelar,
   Remover (lixeira) e Editar são átomos, não `Button` montado à mão: a cor e o
   ícone são da ação, nunca de quem a usa. `BotaoSalvar` é verde (`primary`,
   `Check`), `BotaoCancelar` é vermelho (`destructive`, `X`), `BotaoExcluir` é
