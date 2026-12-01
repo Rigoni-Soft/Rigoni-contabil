@@ -4,14 +4,14 @@ import { Caixa } from "@/presentation/components/atoms/caixa.component";
 import { FieldError } from "@/presentation/components/atoms/field-error.component";
 import { AuditoriaFeedFiltro } from "@/presentation/components/organisms/auditoria-feed-filtro.component";
 import { AuditoriaFeed } from "@/presentation/components/organisms/auditoria-feed.component";
-import type { RegistroAcaoDto } from "@/modules/auditoria/application/dtos/registro-acao.dto";
+import type { RegistroDoFeedDto } from "@/modules/auditoria/application/dtos/registro-acao.dto";
 import { useFeed } from "@/modules/auditoria/presentation/view-models/feed/use-feed.hook";
 
 export function FeedContainer({
   initialData,
   setores,
 }: {
-  initialData: RegistroAcaoDto[];
+  initialData: RegistroDoFeedDto[];
   setores: { slug: string; nome: string }[];
 }) {
   const { register, errors, aoSubmeter, aoLimpar, registros, carregando, erro } = useFeed(

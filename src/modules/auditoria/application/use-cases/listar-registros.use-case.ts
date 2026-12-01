@@ -1,13 +1,14 @@
-import type { RegistroAcaoDto } from "@/modules/auditoria/application/dtos/registro-acao.dto";
+import type { RegistroDoFeedDto } from "@/modules/auditoria/application/dtos/registro-acao.dto";
 import type {
   ListarRegistrosInput,
   ListarRegistrosPort,
 } from "@/modules/auditoria/application/ports/in/listar-registros.provider";
+import type { NomesDeAtoresPort } from "@/modules/auditoria/application/ports/out/nomes-de-atores.provider";
 import type { RegistroAcaoRepository } from "@/modules/auditoria/application/ports/out/registro-acao.repository";
 import type { SessaoPort } from "@/modules/auditoria/application/ports/out/sessao.provider";
 import type { AppError } from "@/shared/errors/app.error";
 import { ForbiddenError } from "@/shared/errors/forbidden.error";
-import { err, type Result } from "@/shared/kernel/result";
+import { err, ok, type Result } from "@/shared/kernel/result";
 
 const LIMITE_FEED = 50;
 
@@ -25,15 +26,16 @@ export class ListarRegistros implements ListarRegistrosPort {
   constructor(
     private readonly registros: RegistroAcaoRepository,
     private readonly sessao: SessaoPort,
+    private readonly nomes: NomesDeAtoresPort,
   ) {}
 
-  async execute(input: ListarRegistrosInput = {}): Promise<Result<RegistroAcaoDto[], AppError>> {
+  async execute(input: ListarRegistrosInput = {}): Promise<Result<RegistroDoFeedDto[], AppError>> {
     const ator = await this.sessao.usuarioAtual();
     if (!ator || ator.papel !== "admin") {
       return err(new ForbiddenError("Só Admin acessa o feed de auditoria."));
     }
 
-    return this.registros.listar({
+    const registros = await this.registros.listar({
       limite: LIMITE_FEED,
       setor: input.setor,
       ator: input.ator,
@@ -43,5 +45,15 @@ export class ListarRegistros implements ListarRegistrosPort {
       dataInicio: input.dataInicio ? inicioDoDia(input.dataInicio) : undefined,
       dataFim: input.dataFim ? fimDoDia(input.dataFim) : undefined,
     });
+    if (!registros.ok) return registros;
+    if (registros.value.length === 0) return ok([]);
+
+    const atores = [...new Set(registros.value.map((registro) => registro.ator))];
+    const nomes = await this.nomes.resolver(atores);
+    if (!nomes.ok) return nomes;
+
+    return ok(
+      registros.value.map((registro) => ({ ...registro, atorNome: nomes.value[registro.ator] })),
+    );
   }
 }

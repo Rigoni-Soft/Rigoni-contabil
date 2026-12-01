@@ -1,51 +1,45 @@
 import { registroAcaoParaView } from "@/modules/auditoria/presentation/view-models/feed/feed.presenter";
 
+const BASE = {
+  id: "1",
+  ator: "11111111-1111-1111-1111-111111111111",
+  atorNome: "Ana Admin",
+  setor: "administrativo",
+  acao: "usuario.criar",
+  alvo: "usuário x",
+  resultado: "sucesso",
+  dataHora: "2026-09-25T12:00:00.000Z",
+};
+
 describe("registroAcaoParaView", () => {
   it("formata dataHora em pt-BR no timezone de negócio (América/São Paulo), preservando os demais campos", () => {
-    const view = registroAcaoParaView({
-      id: "1",
-      ator: "admin-1",
-      setor: "administrativo",
-      acao: "usuario.criar",
-      alvo: "usuário x",
-      resultado: "sucesso",
-      dataHora: "2026-09-25T12:00:00.000Z",
-    });
+    const view = registroAcaoParaView(BASE);
 
     expect(view.dataHora).toBe("25/09/2026, 09:00:00");
     expect(view).toMatchObject({ id: "1", acao: "usuario.criar", resultado: "sucesso" });
   });
 
+  it("mostra o nome do ator na coluna, nunca o id", () => {
+    const view = registroAcaoParaView(BASE);
+
+    expect(view.ator).toBe("Ana Admin");
+    expect(JSON.stringify(view)).not.toContain(BASE.ator);
+  });
+
   it("troca o slug do Setor pelo nome, inclusive de Setor inativo, e mantém o slug sem rótulo", () => {
-    const base = {
-      id: "3",
-      ator: "admin-1",
-      acao: "usuario.criar",
-      alvo: "usuário x",
-      resultado: "sucesso",
-      dataHora: "2026-09-25T12:00:00.000Z",
-    };
     const rotulos = { simples_nacional: "Simples Nacional", extinto: "Extinto" };
 
-    expect(registroAcaoParaView({ ...base, setor: "simples_nacional" }, rotulos).setor).toBe(
+    expect(registroAcaoParaView({ ...BASE, setor: "simples_nacional" }, rotulos).setor).toBe(
       "Simples Nacional",
     );
-    expect(registroAcaoParaView({ ...base, setor: "extinto" }, rotulos).setor).toBe("Extinto");
-    expect(registroAcaoParaView({ ...base, setor: "sem_rotulo" }, rotulos).setor).toBe(
+    expect(registroAcaoParaView({ ...BASE, setor: "extinto" }, rotulos).setor).toBe("Extinto");
+    expect(registroAcaoParaView({ ...BASE, setor: "sem_rotulo" }, rotulos).setor).toBe(
       "sem_rotulo",
     );
   });
 
   it("um instante que é dia seguinte em UTC mostra o dia correto em São Paulo, perto da virada", () => {
-    const view = registroAcaoParaView({
-      id: "2",
-      ator: "admin-1",
-      setor: "administrativo",
-      acao: "usuario.criar",
-      alvo: "usuário x",
-      resultado: "sucesso",
-      dataHora: "2026-09-30T02:30:00.000Z",
-    });
+    const view = registroAcaoParaView({ ...BASE, id: "2", dataHora: "2026-09-30T02:30:00.000Z" });
 
     expect(view.dataHora).toBe("29/09/2026, 23:30:00");
   });

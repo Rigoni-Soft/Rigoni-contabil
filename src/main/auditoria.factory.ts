@@ -14,9 +14,11 @@ import type {
 import type { SessaoPort } from "@/modules/auditoria/application/ports/out/sessao.provider";
 import { ListarRegistros } from "@/modules/auditoria/application/use-cases/listar-registros.use-case";
 import { RegistrarAcao } from "@/modules/auditoria/application/use-cases/registrar-acao.use-case";
+import { NomesDeAtoresViaUsuariosGateway } from "@/modules/auditoria/infra/gateways/nomes-de-atores-via-usuarios.gateway";
 import { SupabaseRegistroAcaoRepository } from "@/modules/auditoria/infra/repositories/registro-acao.repository";
 import type { RegistroDeErrosPort } from "@/modules/usuarios/application/ports/out/registro-de-erros.provider";
 import { ObterSessao } from "@/modules/usuarios/application/use-cases/obter-sessao.use-case";
+import { ResolverNomesDeAtores } from "@/modules/usuarios/application/use-cases/resolver-nomes-de-atores.use-case";
 import { SupabaseSessaoGateway } from "@/modules/usuarios/infra/gateways/supabase-sessao.gateway";
 import { SupabaseUsuarioRepository } from "@/modules/usuarios/infra/repositories/usuario.repository";
 
@@ -40,6 +42,9 @@ export async function makeListarRegistros(): Promise<ListarRegistrosPort> {
   return new ListarRegistros(
     new SupabaseRegistroAcaoRepository(supabase),
     sessaoViaUsuarios(supabase),
+    new NomesDeAtoresViaUsuariosGateway(
+      new ResolverNomesDeAtores(new SupabaseUsuarioRepository(supabase)),
+    ),
   );
 }
 

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 
-import type { RegistroAcaoDto } from "@/modules/auditoria/application/dtos/registro-acao.dto";
+import type { RegistroDoFeedDto } from "@/modules/auditoria/application/dtos/registro-acao.dto";
 import { registroAcaoParaView } from "@/modules/auditoria/presentation/view-models/feed/feed.presenter";
 import { useFeedAuditoria } from "@/modules/auditoria/presentation/view-models/feed/feed.queries";
 import {
@@ -26,7 +26,10 @@ function removerCamposVazios(valores: FiltroFeedValues): FiltroFeedValues {
   ) as FiltroFeedValues;
 }
 
-export function useFeed(initialData: RegistroAcaoDto[], setores: { slug: string; nome: string }[]) {
+export function useFeed(
+  initialData: RegistroDoFeedDto[],
+  setores: { slug: string; nome: string }[],
+) {
   const rotulosDeSetor = Object.fromEntries(setores.map(({ slug, nome }) => [slug, nome]));
   const [filtroAplicado, setFiltroAplicado] = useState<FiltroFeedValues>({});
 
