@@ -13,7 +13,7 @@ export const ROTA_POR_SETOR: Record<string, string> = {
   [SETOR_RH]: ROTA_RH,
 };
 
-export const ehSetor = (valor: string): valor is SetorSlug => SLUG_DE_SETOR.test(valor);
+export const ehSetor = (valor: string): boolean => SLUG_DE_SETOR.test(valor);
 
 export const rotuloDoSetor = (rotulos: Record<string, string>, slug: string): string =>
   Object.hasOwn(rotulos, slug) ? rotulos[slug] : slug;

@@ -17,12 +17,16 @@ export type ItemDaFilaView = {
   assumivel: boolean;
 };
 
+type OpcoesDoItemDaFila = {
+  agora?: number;
+  usuarioId?: string;
+  podeAssumir?: boolean;
+  rotulosDeSetor?: Record<string, string>;
+};
+
 export function itemDaFilaParaView(
   item: ItemDaFilaVisto,
-  agora?: number,
-  usuarioId?: string,
-  podeAssumir = true,
-  rotulosDeSetor: Record<string, string> = {},
+  { agora, usuarioId, podeAssumir = true, rotulosDeSetor = {} }: OpcoesDoItemDaFila = {},
 ): ItemDaFilaView {
   const filaDesdeMs = new Date(item.filaDesde).getTime();
   const dirigidoAUmUsuario = item.filaDoFuncionarioId !== null;

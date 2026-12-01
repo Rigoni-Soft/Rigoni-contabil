@@ -30,7 +30,12 @@ export function useFila(
       if (ehSetor(valor)) setSetor(valor);
     },
     itens: (query.data ?? []).map((item) =>
-      itemDaFilaParaView(item, agora, usuarioId, !podeEscolherSetor, rotulosDeSetor),
+      itemDaFilaParaView(item, {
+        agora,
+        usuarioId,
+        podeAssumir: !podeEscolherSetor,
+        rotulosDeSetor,
+      }),
     ),
     carregando: query.isPending,
     indisponivel: query.isError,

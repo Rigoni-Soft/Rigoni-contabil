@@ -7,12 +7,19 @@ import { podeAtribuirResponsavel, podeEditarCadastroOperacional } from "@/shared
 
 const DEBOUNCE_MS = 300;
 
-export function useBuscarCliente(
-  papel: string,
-  setor: string,
-  setorEhRecepcao: boolean,
-  apenasSnMei: boolean,
-) {
+export type EntradaDaBusca = {
+  papel: string;
+  setor: string;
+  setorEhRecepcao: boolean;
+  apenasSnMei?: boolean;
+};
+
+export function useBuscarCliente({
+  papel,
+  setor,
+  setorEhRecepcao,
+  apenasSnMei = false,
+}: EntradaDaBusca) {
   const [termo, setTermo] = useState("");
   const [termoDebounced, setTermoDebounced] = useState("");
   const [clienteSelecionado, setClienteSelecionado] =

@@ -46,10 +46,7 @@ describe("itemDaFilaParaView", () => {
     const origem = (nome: string | null) =>
       itemDaFilaParaView(
         { ...ITEM, origem: { setor: "financeiro", nome } },
-        undefined,
-        undefined,
-        true,
-        { financeiro: "Financeiro" },
+        { rotulosDeSetor: { financeiro: "Financeiro" } },
       ).origem;
 
     expect(origem("Ana")).toBe("Transferido de Financeiro por Ana");
@@ -64,7 +61,7 @@ describe("itemDaFilaParaView", () => {
 
 describe("assumivel", () => {
   const assumivel = (parcial: Partial<ItemDaFilaVisto>, usuarioId = "u-1") =>
-    itemDaFilaParaView({ ...ITEM, ...parcial }, undefined, usuarioId).assumivel;
+    itemDaFilaParaView({ ...ITEM, ...parcial }, { usuarioId }).assumivel;
 
   it("espera comum (Recepção) é de todos; sem destinatário fora dela é só supervisão", () => {
     expect(assumivel({ filaDoFuncionarioId: null, esperaComum: true })).toBe(true);
@@ -79,7 +76,7 @@ describe("assumivel", () => {
 
 describe("quem não assume (Admin, sem Setor próprio)", () => {
   it("a espera comum vira leitura, sem deixar de ser do Setor", () => {
-    const view = itemDaFilaParaView(ITEM, undefined, "admin-1", false);
+    const view = itemDaFilaParaView(ITEM, { usuarioId: "admin-1", podeAssumir: false });
 
     expect(view).toMatchObject({ assumivel: false, dirigido: false });
   });

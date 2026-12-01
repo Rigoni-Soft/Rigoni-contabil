@@ -5,14 +5,9 @@ import { formatarCnpj } from "@/presentation/lib/cnpj-mask";
 import { usaCadastroDoRh } from "@/shared/kernel/papeis";
 import { ROTA_RH } from "@/shared/kernel/setores";
 
-import { useBuscarCliente } from "./use-buscar-cliente.hook";
+import { useBuscarCliente, type EntradaDaBusca } from "./use-buscar-cliente.hook";
 
-export type EntradaDaBusca = {
-  papel: string;
-  setor: string;
-  setorEhRecepcao: boolean;
-  apenasSnMei?: boolean;
-};
+export type { EntradaDaBusca };
 
 const ID_LISTA = "buscar-cliente-lista";
 const idOpcao = (indice: number) => `buscar-cliente-opcao-${indice}`;
@@ -40,7 +35,7 @@ export function useBuscaDeCliente({
     fecharPainel,
     readOnly,
     podeAtribuirResponsavel,
-  } = useBuscarCliente(papel, setor, setorEhRecepcao, apenasSnMei);
+  } = useBuscarCliente({ papel, setor, setorEhRecepcao, apenasSnMei });
 
   const aoSelecionar = (id: string) => {
     const rota = rotaDaTelaPropriaDoCliente(papel, setor, id);
