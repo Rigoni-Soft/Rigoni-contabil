@@ -236,8 +236,9 @@ sem precisar de classe.
   de ações. No menu cada item mostra o rótulo e ocupa a largura toda (Perfil, tema, Sair e, no Admin
   e no Líder, os cadastros); o rótulo "Tema escuro/claro" só aparece ali. Na `ShellNav` do Admin
   (9 Setores) os chips viram, abaixo de `sm`, um `Select` "Ir para o Setor" ao lado do link
-  Atendimento (sempre à vista, com o contador); os Setores sem tela aparecem desabilitados com "— em
-  breve", e Funcionário e Líder mantêm os chips (são 1 ou 2).** Os
+  Atendimento (sempre à vista, com o contador); o Setor sem tela fica fora do `Select` e dos
+  chips, e Funcionário e Líder mantêm os chips (são 1 ou 2). O ramo do `Select` só aparece com mais
+  de 2 Setores com tela, o que volta a valer quando houver a 3ª rota de Setor.** Os
   links de ação do `ShellHeader` (hoje "Cadastrar Líder"/"Cadastrar
   Funcionário", "Usuários" e "Meu perfil") escondem o texto do rótulo em telas
   estreitas (`Texto variante="soDesktop"`, `hidden lg:inline`) mantendo só o ícone —
