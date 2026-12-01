@@ -12,7 +12,7 @@ import type { SetoresProvider } from "@/modules/atendimento/application/ports/ou
 import { recepcaoDesignada } from "@/modules/atendimento/application/services/recepcao-designada.service";
 import { AVISO_AGUARDE } from "@/modules/atendimento/domain/services/aviso-fila.service";
 import type { AppError } from "@/shared/errors/app.error";
-import { PersistenciaError } from "@/shared/errors/persistencia.error";
+import { EstadoInconsistenteError } from "@/shared/errors/estado-inconsistente.error";
 import { ServicoExternoError } from "@/shared/errors/servico-externo.error";
 import { err, ok, type Result } from "@/shared/kernel/result";
 import type { SetorSlug } from "@/shared/kernel/setores";
@@ -67,7 +67,7 @@ export class CanalDaUra {
     if (!recepcao.ok) return recepcao;
     return recepcao.value
       ? ok(recepcao.value)
-      : err(new PersistenciaError("Não há recepção designada."));
+      : err(new EstadoInconsistenteError("Não há recepção designada.", "setores"));
   }
 
   async encaminhar(
