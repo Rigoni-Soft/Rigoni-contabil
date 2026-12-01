@@ -59,12 +59,8 @@ export function podeEditarCadastroRh(papel: string, setor: string): boolean {
   );
 }
 
-function ehLiderDeSetorComResponsavel(papel: string, setorEhRecepcao: boolean): boolean {
-  return papel === "lider_setor" && !setorEhRecepcao;
-}
-
 export function podeAtribuirResponsavel(papel: string, setorEhRecepcao: boolean): boolean {
-  return ehLiderDeSetorComResponsavel(papel, setorEhRecepcao);
+  return papel === "lider_setor" && !setorEhRecepcao;
 }
 
 export function veCarteiraInteira(papel: string): boolean {

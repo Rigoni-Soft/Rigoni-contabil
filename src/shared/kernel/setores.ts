@@ -1,7 +1,6 @@
 export type SetorSlug = string;
 export const SLUG_DE_SETOR = /^[a-z][a-z0-9_]*$/;
 
-export const SETOR_ADM = "administrativo";
 export const SETOR_RH = "rh";
 export const SETOR_SN = "simples_nacional";
 export const ROTA_SN = "/simples-nacional";
