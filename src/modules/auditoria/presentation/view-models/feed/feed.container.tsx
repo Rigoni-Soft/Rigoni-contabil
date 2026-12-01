@@ -14,8 +14,10 @@ export function FeedContainer({
   initialData: RegistroAcaoDto[];
   setores: { slug: string; nome: string }[];
 }) {
-  const { register, errors, aoSubmeter, aoLimpar, registros, carregando, erro } =
-    useFeed(initialData);
+  const { register, errors, aoSubmeter, aoLimpar, registros, carregando, erro } = useFeed(
+    initialData,
+    setores,
+  );
 
   return (
     <>

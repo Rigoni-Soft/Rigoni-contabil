@@ -10,7 +10,7 @@ jest.mock("@/modules/auditoria/presentation/view-models/feed/feed.actions", () =
 }));
 
 function Wrapper() {
-  const { register, errors, aoSubmeter, aoLimpar } = useFeed([]);
+  const { register, errors, aoSubmeter, aoLimpar } = useFeed([], []);
   return (
     <AuditoriaFeedFiltro
       setores={[]}
