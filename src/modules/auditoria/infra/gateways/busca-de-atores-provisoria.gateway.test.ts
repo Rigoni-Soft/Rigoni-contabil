@@ -1,5 +1,6 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
+import { criarAdminLocal } from "../../../../../test-support/admin-supabase-local";
 import { BuscaDeAtoresProvisoriaGateway } from "./busca-de-atores-provisoria.gateway";
 
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "http://127.0.0.1:54321";
@@ -19,9 +20,7 @@ async function comoAdmin(): Promise<SupabaseClient> {
 }
 
 async function criarPerfilDesativado(nome: string): Promise<string> {
-  const servico = createClient(SUPABASE_URL, SERVICE_ROLE_KEY, {
-    auth: { autoRefreshToken: false, persistSession: false },
-  });
+  const servico = criarAdminLocal(SERVICE_ROLE_KEY);
   const email = `busca-${crypto.randomUUID()}@rigonicontabil.local`;
   const { data, error } = await servico.auth.admin.createUser({
     email,

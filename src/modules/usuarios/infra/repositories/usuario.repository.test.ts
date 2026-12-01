@@ -1,7 +1,9 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
+import { ResolverNomesDeAtores } from "@/modules/usuarios/application/use-cases/resolver-nomes-de-atores.use-case";
 import { Usuario, type UsuarioId } from "@/modules/usuarios/domain/entities/usuario.entity";
 import { Setor } from "@/modules/usuarios/domain/value-objects/setor.vo";
+import { ATOR_DE_SISTEMA_ID } from "@/shared/kernel/ator-de-sistema";
 
 import { SupabaseUsuarioRepository } from "./usuario.repository";
 
@@ -297,6 +299,44 @@ describe("SupabaseUsuarioRepository (integração)", () => {
         [conta.id]: nomeDoDesativado,
       });
     }
+  });
+
+  it("ResolverNomesDeAtores pela porta real: ativo, desativado, sistema, ausente e repetido numa leitura", async () => {
+    const conta = await criarContaAuthDeTeste();
+    const servico = createClient(SUPABASE_URL, SERVICE_ROLE_KEY, {
+      auth: { autoRefreshToken: false, persistSession: false },
+    });
+    const nomeDoDesativado = `Desativado ${conta.id.slice(0, 8)}`;
+    const { error } = await servico.from("perfis").insert({
+      id: conta.id,
+      nome: nomeDoDesativado,
+      email: conta.email,
+      papel: "funcionario",
+      setor: "simples_nacional",
+      desativado_em: new Date().toISOString(),
+    });
+    if (error) throw new Error(`Falha ao salvar perfil de teste: ${error.message}`);
+    const { data: admin } = await servico.from("perfis").select("nome").eq("id", ADMIN_ID).single();
+    const ausente = crypto.randomUUID();
+    const resolver = new ResolverNomesDeAtores(new SupabaseUsuarioRepository(await comoAdmin()));
+
+    const resultado = await resolver.execute([
+      ADMIN_ID,
+      conta.id,
+      ATOR_DE_SISTEMA_ID,
+      ausente,
+      ADMIN_ID,
+    ]);
+
+    expect(resultado).toEqual({
+      ok: true,
+      value: {
+        [ADMIN_ID]: admin?.nome,
+        [conta.id]: nomeDoDesativado,
+        [ATOR_DE_SISTEMA_ID]: "Sistema",
+        [ausente]: "Usuário removido",
+      },
+    });
   });
 
   it("listarNomesPorIds com conjunto vazio devolve vazio", async () => {

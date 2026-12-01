@@ -726,7 +726,11 @@ para leitura (`visualizacao`) com o botão "Remover ator"; ao remover, o foco
 volta ao campo. A `<li>` ignora o `mousedown` para o foco não cair no `<body>`. O item ativo
 leva `bg-accent` mais `ring-2 ring-inset ring-ring` (o fundo sozinho não chega a
 3:1), a borda da lista é `border-input` e a mensagem de erro vive dentro da
-molécula, ligada ao campo por `aria-invalid` e `aria-describedby`.
+molécula, ligada ao campo por `aria-invalid` e `aria-describedby`. Não
+compartilha a marcação com `BuscaDeCliente` de propósito: aqui há valor escolhido
+(campo só de leitura com "Remover ator"), lista sobreposta e erro de formulário,
+que a busca de Clientes não tem. O listbox e o teclado comuns saem numa extração
+única quando o módulo `busca` trouxer o terceiro combobox.
 
 ### Resumo do setor (anéis de status, #36)
 
