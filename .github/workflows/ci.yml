@@ -141,7 +141,8 @@ jobs:
     name: E2E ${{ needs.plano-e2e.outputs.modo }} (${{ matrix.shard }})
     needs: plano-e2e
     if: needs.plano-e2e.outputs.modo != 'nenhum'
-    runs-on: ubuntu-latest
+    # Fixo no 24.04 (o que o Playwright suporta): o ubuntu-latest passou ao 26.04 e o apt dele falhou.
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     strategy:
       fail-fast: false
@@ -176,8 +177,25 @@ jobs:
           echo "NEXT_PUBLIC_SUPABASE_ANON_KEY=$(supabase status -o json | jq -r '.ANON_KEY')" >> "$GITHUB_ENV"
           echo "SUPABASE_SERVICE_ROLE_KEY=$(supabase status -o json | jq -r '.SERVICE_ROLE_KEY')" >> "$GITHUB_ENV"
 
+      - name: Cache dos browsers do Playwright
+        id: cache-playwright
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('yarn.lock') }}
+
+      # Browser em cache: baixa só no cache frio. As libs do sistema (apt) entram sempre, mas com nova
+      # tentativa: o espelho do Ubuntu falha de vez em quando e derrubava o job inteiro.
       - name: Instala os browsers do Playwright
-        run: npx playwright install --with-deps chromium
+        run: |
+          if [ "${{ steps.cache-playwright.outputs.cache-hit }}" != "true" ]; then
+            npx playwright install chromium
+          fi
+          for i in 1 2 3; do
+            npx playwright install-deps chromium && exit 0
+            sleep 10
+          done
+          exit 1
 
       - name: E2E completo (este shard)
         if: needs.plano-e2e.outputs.modo == 'completo'

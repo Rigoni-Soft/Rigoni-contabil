@@ -44,7 +44,7 @@ jobs:
     # (Settings > Secrets and variables > Actions > Variables) depois de conferir as variáveis do
     # Supabase nos ambientes Preview e Homolog da Vercel.
     if: needs.ramo.outputs.alvo != ''
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 60
     env:
       SHA: ${{ github.event.deployment.sha }}
@@ -67,7 +67,25 @@ jobs:
           cache: yarn
 
       - run: yarn install --frozen-lockfile
-      - run: npx playwright install --with-deps chromium
+      - name: Cache dos browsers do Playwright
+        id: cache-playwright
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('yarn.lock') }}
+
+      # Browser em cache: baixa só no cache frio. As libs do sistema (apt) entram sempre, mas com nova
+      # tentativa: o espelho do Ubuntu falha de vez em quando e derrubava o job inteiro.
+      - name: Instala os browsers do Playwright
+        run: |
+          if [ "${{ steps.cache-playwright.outputs.cache-hit }}" != "true" ]; then
+            npx playwright install chromium
+          fi
+          for i in 1 2 3; do
+            npx playwright install-deps chromium && exit 0
+            sleep 10
+          done
+          exit 1
 
       # docs/testes.md §5.6: a suíte completa começa do seed, com o banco de homologação restaurado.
       # Só contra o projeto cujo ref está em SUPABASE_HOMOLOG_PROJECT_REF — o
