@@ -136,6 +136,7 @@ Valem para todo o projeto. Os detalhes de cada um ficam na `constitution.md`; aq
   - ADRs (`docs/adr/`) e migrations já aplicadas são registro histórico: podem citar a PR e a devolutiva de onde a decisão saiu, e não se reescrevem só por isso.
   - Títulos de `describe`/`it` podem carregar `#NN`; o grep de limpeza ignora strings.
   - `yarn check:refs` (CI) reprova `#NN` em comentário de código fora de `TODO(#NN)`.
+  - `yarn check:comentarios <base>` (CI) reprova comentário novo nas linhas adicionadas do diff, salvo os de ferramenta (`eslint-disable`, `@ts-`, `istanbul`, `TODO(#NN)`).
 - **SOLID:** uma responsabilidade por classe; dependa de abstrações (portas), nunca de implementações; extensão por novas implementações de porta, não por `if` em código existente.
 - **DRY, KISS, YAGNI:** sem abstração antes da segunda repetição real; sem camada vazia. Uma feature de leitura trivial não ganha entidade nem builder só para "cumprir o padrão" (ver read models na seção 3.6).
 - **Object Calisthenics** (rigor em `domain` e `application`; na `presentation` valem as regras 1, 2, 5, 6 e 7):
