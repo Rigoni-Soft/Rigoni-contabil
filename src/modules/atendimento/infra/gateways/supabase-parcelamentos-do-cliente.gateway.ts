@@ -7,10 +7,10 @@ import type {
   ParcelamentoDoCliente,
   ParcelamentosDoClientePort,
 } from "@/modules/atendimento/application/ports/out/parcelamentos-do-cliente.provider";
+import { setorSlugSchema } from "@/modules/atendimento/infra/dtos/atendimento-rpc-row.dto";
 import type { AppError } from "@/shared/errors/app.error";
 import { ServicoExternoError } from "@/shared/errors/servico-externo.error";
 import { err, ok, type Result } from "@/shared/kernel/result";
-import { SLUG_DE_SETOR } from "@/shared/kernel/setores";
 
 export const COLUNAS_DO_PARCELAMENTO =
   "id, codigo, interno, setor, valor_parcela_centavos, parcelas_restantes, cliente_parcelamento_envios(parcela)";
@@ -19,7 +19,7 @@ export const parcelamentoSchema = z.object({
   id: z.string(),
   codigo: z.string(),
   interno: z.boolean(),
-  setor: z.string().regex(SLUG_DE_SETOR, "Setor inválido"),
+  setor: setorSlugSchema,
   valor_parcela_centavos: z.number().nullable(),
   parcelas_restantes: z.number(),
   cliente_parcelamento_envios: z.array(z.object({ parcela: z.string() })),
