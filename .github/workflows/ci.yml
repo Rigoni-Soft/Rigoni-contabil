@@ -31,9 +31,15 @@ jobs:
       - run: yarn lint
       - run: yarn check:naming
       - run: yarn check:refs
-      - run: yarn check:specs
-      - run: yarn check:design-doc ${{ github.base_ref }}
+      - run: yarn check:comentarios "$BASE_REF"
         if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
+      - run: yarn check:specs
+      - run: yarn check:design-doc "$BASE_REF"
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
       - run: yarn check:deps
       - run: yarn check:guard-senha
       - run: yarn check:rotas
@@ -139,7 +145,8 @@ jobs:
     name: E2E ${{ needs.plano-e2e.outputs.modo }} (${{ matrix.shard }})
     needs: plano-e2e
     if: needs.plano-e2e.outputs.modo != 'nenhum'
-    runs-on: ubuntu-latest
+    # Fixo no 24.04 (o que o Playwright suporta): o ubuntu-latest passou ao 26.04 e o apt dele falhou.
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     strategy:
       fail-fast: false
@@ -174,8 +181,7 @@ jobs:
           echo "NEXT_PUBLIC_SUPABASE_ANON_KEY=$(supabase status -o json | jq -r '.ANON_KEY')" >> "$GITHUB_ENV"
           echo "SUPABASE_SERVICE_ROLE_KEY=$(supabase status -o json | jq -r '.SERVICE_ROLE_KEY')" >> "$GITHUB_ENV"
 
-      - name: Instala os browsers do Playwright
-        run: npx playwright install --with-deps chromium
+      - uses: ./.github/actions/playwright
 
       - name: E2E completo (este shard)
         if: needs.plano-e2e.outputs.modo == 'completo'
@@ -202,7 +208,9 @@ jobs:
 
       - name: E2E rápido, arquivos e2e do diff
         if: needs.plano-e2e.outputs.modo == 'rapido'
-        run: yarn test:e2e --only-changed=origin/${{ github.base_ref }} --grep-invert @smoke --pass-with-no-tests
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: yarn test:e2e --only-changed="origin/$BASE_REF" --grep-invert @smoke --pass-with-no-tests
 
       - name: Guarda trace e capturas das falhas do E2E
         if: failure()

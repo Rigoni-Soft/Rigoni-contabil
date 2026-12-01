@@ -9,6 +9,7 @@ describe("ShellHeader", () => {
         nome="Cledson"
         papel="admin"
         setor="administrativo"
+        setorRotulo="administrativo"
         avisos={<button>Avisos</button>}
         sair={<button>Sair</button>}
       />,
@@ -18,7 +19,12 @@ describe("ShellHeader", () => {
   });
 
   it("Admin não vê o sino de avisos; Líder e Funcionário veem", () => {
-    const props = { nome: "N", setor: "simples_nacional", sair: <button>Sair</button> };
+    const props = {
+      nome: "N",
+      setor: "simples_nacional",
+      setorRotulo: "Simples Nacional",
+      sair: <button>Sair</button>,
+    };
     const { rerender } = render(
       <ShellHeader {...props} papel="admin" avisos={<button>Avisos</button>} />,
     );
@@ -36,6 +42,7 @@ describe("ShellHeader", () => {
         nome="Jéssica"
         papel="funcionario"
         setor="simples_nacional"
+        setorRotulo="Simples Nacional"
         avisos={<button>Avisos</button>}
         sair={<button>Sair</button>}
       />,
@@ -52,16 +59,27 @@ describe("ShellHeader", () => {
         .getByRole("link", { name: "Ir para o início" })
         .querySelector("img")
         ?.getAttribute("src");
-    const { rerender } = render(<ShellHeader {...props} papel="funcionario" setor="contabil" />);
+    const { rerender } = render(
+      <ShellHeader {...props} papel="funcionario" setor="contabil" setorRotulo="contabil" />,
+    );
     expect(logoDoAvatar()).toBe("/logos/logo-contabil.jpeg");
 
-    rerender(<ShellHeader {...props} papel="lider_setor" setor="simples_nacional" />);
+    rerender(
+      <ShellHeader
+        {...props}
+        papel="lider_setor"
+        setor="simples_nacional"
+        setorRotulo="simples_nacional"
+      />,
+    );
     expect(logoDoAvatar()).toBe("/logos/logo-simples-nacional.jpeg");
 
-    rerender(<ShellHeader {...props} papel="admin" setor="contabil" />);
+    rerender(<ShellHeader {...props} papel="admin" setor="contabil" setorRotulo="contabil" />);
     expect(logoDoAvatar()).toBe("/logos/logo-rigoni.jpeg");
 
-    rerender(<ShellHeader {...props} papel="funcionario" setor="recepcao" />);
+    rerender(
+      <ShellHeader {...props} papel="funcionario" setor="recepcao" setorRotulo="recepcao" />,
+    );
     expect(logoDoAvatar()).toBe("/logos/logo-rigoni.jpeg");
   });
 
@@ -77,13 +95,20 @@ describe("ShellHeader", () => {
         {...props}
         papel="funcionario"
         setor="contabil"
+        setorRotulo="contabil"
         avatarAtualizadoEm="2026-11-18T10:00:00.000Z"
       />,
     );
     expect(srcDoAvatar()).toBe("/api/avatar?v=2026-11-18T10%3A00%3A00.000Z");
 
     rerender(
-      <ShellHeader {...props} papel="funcionario" setor="contabil" avatarAtualizadoEm={null} />,
+      <ShellHeader
+        {...props}
+        papel="funcionario"
+        setor="contabil"
+        setorRotulo="contabil"
+        avatarAtualizadoEm={null}
+      />,
     );
     expect(srcDoAvatar()).toBe("/logos/logo-contabil.jpeg");
   });
@@ -94,6 +119,7 @@ describe("ShellHeader", () => {
         nome="Jéssica"
         papel="lider_setor"
         setor="contabil"
+        setorRotulo="contabil"
         avisos={<button>Avisos</button>}
         sair={<button>Sair</button>}
       />,
@@ -108,6 +134,7 @@ describe("ShellHeader", () => {
         nome="Jéssica"
         papel="funcionario"
         setor="simples_nacional"
+        setorRotulo="Simples Nacional"
         avisos={<button>Avisos</button>}
         sair={<button>Sair</button>}
       />,
@@ -123,6 +150,7 @@ describe("ShellHeader", () => {
         nome="Cledson"
         papel="admin"
         setor="administrativo"
+        setorRotulo="administrativo"
         avisos={<button>Avisos</button>}
         sair={<button>Sair</button>}
       />,
@@ -140,6 +168,7 @@ describe("ShellHeader", () => {
         nome="Jéssica"
         papel="lider_setor"
         setor="contabil"
+        setorRotulo="contabil"
         avisos={<button>Avisos</button>}
         sair={<button>Sair</button>}
       />,
@@ -157,6 +186,7 @@ describe("ShellHeader", () => {
         nome="Cledson"
         papel="admin"
         setor="administrativo"
+        setorRotulo="administrativo"
         avisos={<button>Avisos</button>}
         sair={<button>Sair</button>}
       />,
@@ -174,6 +204,7 @@ describe("ShellHeader", () => {
         nome="Jéssica"
         papel="lider_setor"
         setor="contabil"
+        setorRotulo="contabil"
         avisos={<button>Avisos</button>}
         sair={<button>Sair</button>}
       />,
@@ -188,6 +219,7 @@ describe("ShellHeader", () => {
         nome="Jéssica"
         papel="funcionario"
         setor="simples_nacional"
+        setorRotulo="Simples Nacional"
         avisos={<button>Avisos</button>}
         sair={<button>Sair</button>}
       />,
@@ -202,6 +234,7 @@ describe("ShellHeader", () => {
         nome="C"
         papel="admin"
         setor="administrativo"
+        setorRotulo="administrativo"
         avisos={null}
         sair={<button>Sair</button>}
       />,
@@ -216,6 +249,7 @@ describe("ShellHeader", () => {
         nome="L"
         papel="lider_setor"
         setor="contabil"
+        setorRotulo="contabil"
         avisos={null}
         sair={<button>Sair</button>}
       />,
@@ -229,6 +263,7 @@ describe("ShellHeader", () => {
         nome="C"
         papel="admin"
         setor="administrativo"
+        setorRotulo="administrativo"
         avisos={null}
         sair={<button>Sair</button>}
       />,
@@ -241,6 +276,7 @@ describe("ShellHeader", () => {
           nome="L"
           papel={papel}
           setor="contabil"
+          setorRotulo="contabil"
           avisos={null}
           sair={<button>Sair</button>}
         />,
@@ -253,6 +289,7 @@ describe("ShellHeader", () => {
     const base = {
       nome: "Jéssica",
       setor: "contabil",
+      setorRotulo: "contabil",
       avisos: <button>Avisos</button>,
       sair: <button>Sair</button>,
     };
@@ -295,6 +332,7 @@ describe("ShellHeader", () => {
       nome: "Jéssica",
       papel: "funcionario",
       setor: "simples_nacional",
+      setorRotulo: "simples_nacional",
       avisos: null,
       sair: <button>Sair</button>,
     };

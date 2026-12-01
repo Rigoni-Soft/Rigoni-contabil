@@ -136,6 +136,7 @@ Valem para todo o projeto. Os detalhes de cada um ficam na `constitution.md`; aq
   - ADRs (`docs/adr/`) e migrations já aplicadas são registro histórico: podem citar a PR e a devolutiva de onde a decisão saiu, e não se reescrevem só por isso.
   - Títulos de `describe`/`it` podem carregar `#NN`; o grep de limpeza ignora strings.
   - `yarn check:refs` (CI) reprova `#NN` em comentário de código fora de `TODO(#NN)`.
+  - `yarn check:comentarios <base>` (CI) reprova comentário novo nas linhas adicionadas do diff, salvo os de ferramenta (`eslint-disable`, `@ts-`, `istanbul`, `TODO(#NN)`).
 - **SOLID:** uma responsabilidade por classe; dependa de abstrações (portas), nunca de implementações; extensão por novas implementações de porta, não por `if` em código existente.
 - **DRY, KISS, YAGNI:** sem abstração antes da segunda repetição real; sem camada vazia. Uma feature de leitura trivial não ganha entidade nem builder só para "cumprir o padrão" (ver read models na seção 3.6).
 - **Object Calisthenics** (rigor em `domain` e `application`; na `presentation` valem as regras 1, 2, 5, 6 e 7):
@@ -168,8 +169,8 @@ src/
 │  └─ api/avatar/route.ts                exceção: GET da foto do próprio usuário, sessão por cookie (seção 3.13, ADR 0012)
 ├─ middleware.ts                 (proxy.ts no Next 16) somente refresh de sessão do Supabase
 ├─ shared/                       TypeScript puro, sem framework e sem biblioteca
-│  ├─ kernel/    result.ts · preconditions.ts · id.types.ts (Brand, Id) · setores.ts (SETORES,
-│  │             fonte única do organograma — domain e Views importam daqui, seção 3.4)
+│  ├─ kernel/    result.ts · preconditions.ts · id.types.ts (Brand, Id) · setores.ts (formato do slug, SETOR_RH/SETOR_SN, rotas, rotuloDoSetor;
+│  │             a lista de Setores é do módulo `setores`, ADR 0014; Views recebem o rótulo por props)
 │  ├─ errors/    app.error.ts · domain.error.ts · validation.error.ts · forbidden.error.ts · not-found.error.ts · estado-inconsistente.error.ts · servico-externo.error.ts · geracao-de-documento.error.ts
 │  └─ dtos/      action-result.dto.ts · error.dto.ts · paginated.dto.ts
 ├─ modules/
@@ -546,6 +547,22 @@ src/
 - **Exceções registradas:**
   1. `ui/password-input.tsx`, `ui/theme-toggle.tsx` e `ui/menu-suspenso.tsx` não vêm do shadcn: são átomos de cliente cuja única interação é estado visual local (mostrar senha, tema, abrir e fechar o menu), sem dado nem módulo. Moram em `ui/` porque `'use client'` só é permitido ali, em Containers e providers; o `PasswordInput` envolve o `Input` por isso. Não crie outros: componente com estado que não seja só isso é Container (seção 4.6).
   2. As Views de formulário (organismos `*-form`) recebem `register`, `errors` e `control` do React Hook Form do ViewModel e usam `Controller` para campos controlados. Elas continuam sem hook e sem conhecer módulo; o acoplamento é com a biblioteca de formulário, não com o domínio. Para trocar a biblioteca, o contrato seria o ViewModel entregar `campo(nome)` já resolvido.
+
+#### 4.4.1 Ferramentas de UI: quem faz o quê
+
+Ao construir ou alterar UI, as ferramentas trabalham juntas, cada uma no seu papel; nenhuma substitui a arquitetura das seções 4.3 e 4.4.
+
+| Ferramenta | Papel | Quando |
+|---|---|---|
+| `design-taste-frontend` | Referência de gosto e direção visual (copy, sistema único, hierarquia, movimento discreto, anti-"cara de IA") | Antes de desenhar: define a direção da tela |
+| `impeccable` | Contrato de design e qualidade (`init`/`shape`, `polish`, `audit`) | Direção no início; `audit` no `/gate-qualidade` |
+| **shadcn/ui** | Base de componentes, instalada pelo CLI em `presentation/components/ui/` | Primeiro: confira o registry antes de criar qualquer coisa |
+| **React Bits** ([docs](https://reactbits.dev/get-started/introduction)) | Efeitos e componentes animados (texto, fundos, interações), via registry do shadcn | Só quando a direção pede movimento; nunca como base de UI |
+
+- **React Bits**: `npx shadcn@latest add @react-bits/<Componente>-TS-TW` (usar sempre a variante **TS-TW**: TypeScript + Tailwind). O arquivo cai em `ui/` como código de terceiro: vale a regra de não envolver com wrapper, e o uso fica em atoms/molecules/organisms. Dependências (gsap, motion, three, ogl) são instaladas conforme a aba Code do componente; as docs não dizem se o componente já traz `'use client'`, então confira o arquivo gerado. Licença MIT + Commons Clause: uso livre no produto, sem redistribuir os componentes em si.
+- **Ordem de decisão** para qualquer elemento: (1) existe no shadcn? use; (2) é composição? molecule/organism; (3) efeito animado pedido pela direção? React Bits; (4) só então atom novo.
+- **Orçamento de movimento**: no máximo um ou dois efeitos React Bits por tela, respeitando `prefers-reduced-motion`; efeito pesado (shader, three/ogl) só com justificativa na spec.
+- Tokens e tema vêm do `globals.css`; as skills de design não introduzem cores, fontes ou espaçamentos fora dele.
 
 ### 4.5 `layout.tsx` e `page.tsx` × Atomic Design
 

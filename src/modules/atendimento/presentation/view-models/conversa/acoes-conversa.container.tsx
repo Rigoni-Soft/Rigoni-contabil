@@ -11,13 +11,15 @@ import { useAcoesConversa } from "@/modules/atendimento/presentation/view-models
 export function AcoesConversaContainer({
   atendimentoId,
   initialData,
+  rotulosDeSetor,
   aoSair,
 }: {
   atendimentoId: string;
   initialData: ConversaVista;
+  rotulosDeSetor: Record<string, string>;
   aoSair?: () => void;
 }) {
-  const acoes = useAcoesConversa(atendimentoId, initialData, aoSair);
+  const acoes = useAcoesConversa(atendimentoId, initialData, rotulosDeSetor, aoSair);
 
   if (!acoes.visivel) return null;
   return (

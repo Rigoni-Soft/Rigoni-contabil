@@ -14,7 +14,13 @@ jest.mock("./use-mensagens-conversa.hook", () => ({
 
 describe("MensagensConversaContainer", () => {
   it("passa as mensagens do hook pra View", () => {
-    render(<MensagensConversaContainer atendimentoId="at-1" initialData={{} as ConversaVista} />);
+    render(
+      <MensagensConversaContainer
+        rotulosDeSetor={{}}
+        atendimentoId="at-1"
+        initialData={{} as ConversaVista}
+      />,
+    );
 
     expect(screen.getByText("oi")).toBeInTheDocument();
   });

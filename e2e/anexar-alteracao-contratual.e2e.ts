@@ -8,7 +8,7 @@ async function sair(page: Page) {
 }
 
 test.describe("Admin anexa alteração contratual a Cliente existente (#141)", () => {
-  test("anexa a alteração nº 2 com nº sugerido, barra o nº repetido e avisa a divergência @smoke", async ({
+  test("anexa a alteração nº 2 com nº sugerido, barra o nº repetido e avisa a divergência", async ({
     page,
   }) => {
     const clienteId = await criarClienteComAlteracao1(

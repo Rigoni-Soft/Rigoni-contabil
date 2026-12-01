@@ -14,6 +14,7 @@ import { HmacAutenticacaoWebhookGateway } from "@/modules/atendimento/infra/gate
 import { ServicoExternoError } from "@/shared/errors/servico-externo.error";
 import { err, ok } from "@/shared/kernel/result";
 
+import { setoresDeTeste } from "../../../../../test-support/setores-de-teste";
 import { GET, POST } from "./whatsapp.webhook";
 
 const erros: RegistroDeErrosPort = { registrar: jest.fn() };
@@ -106,6 +107,7 @@ jest.mock("@/main/atendimento.factory", () => ({
       ),
       { execute: async () => ok(undefined) },
       erros,
+      setoresDeTeste(),
     ),
   makeAutenticarWebhook: () =>
     new AutenticarWebhook(new HmacAutenticacaoWebhookGateway(SEGREDO, TOKEN)),
@@ -230,7 +232,7 @@ describe("POST /api/webhooks/whatsapp (notificação)", () => {
     expect(r.status).toBe(200);
     expect(envio.enviadas).toHaveLength(3);
     expect(envio.enviadas[0].texto).toContain("Com qual setor você quer falar?");
-    expect(envio.enviadas[1].texto).toContain("setor Tributário");
+    expect(envio.enviadas[1].texto).toContain("setor Condomínios");
   });
 
   it("na lista de setores, '0' encaminha o contato reconhecido à recepção", async () => {

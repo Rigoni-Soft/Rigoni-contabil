@@ -31,7 +31,7 @@ describe("CriarUsuarioContainer", () => {
     render(
       <CriarUsuarioContainer
         papeisDisponiveis={["lider_setor", "funcionario"]}
-        setoresDisponiveis={["simples_nacional"]}
+        setoresDisponiveis={[{ slug: "simples_nacional", nome: "Simples Nacional" }]}
       />,
     );
 
@@ -51,7 +51,7 @@ describe("CriarUsuarioContainer", () => {
     render(
       <CriarUsuarioContainer
         papeisDisponiveis={["lider_setor", "funcionario"]}
-        setoresDisponiveis={["simples_nacional"]}
+        setoresDisponiveis={[{ slug: "simples_nacional", nome: "Simples Nacional" }]}
       />,
     );
 
@@ -82,7 +82,7 @@ describe("CriarUsuarioContainer", () => {
     render(
       <CriarUsuarioContainer
         papeisDisponiveis={["funcionario"]}
-        setoresDisponiveis={["contabil"]}
+        setoresDisponiveis={[{ slug: "contabil", nome: "Contábil" }]}
       />,
     );
 

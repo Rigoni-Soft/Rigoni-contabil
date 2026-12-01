@@ -1,5 +1,5 @@
 import { srcDoAvatar } from "@/shared/kernel/avatar";
-import { escopoDoUsuario } from "@/shared/kernel/escopo-do-usuario";
+import { logoDoUsuario } from "@/shared/kernel/escopo-do-usuario";
 
 const TIPOS_DA_FOTO = ["image/jpeg", "image/png", "image/webp"] as const;
 export const LIMITE_DA_FOTO_ENVIADA_BYTES = 5 * 1024 * 1024;
@@ -25,7 +25,7 @@ export function imagemDoAvatar({
   setor: string;
   avatarAtualizadoEm: string | null;
 }): { srcAtual: string; temFoto: boolean } {
-  const { logo } = escopoDoUsuario({ papel, setor });
+  const logo = logoDoUsuario({ papel, setor });
   return {
     srcAtual: srcDoAvatar({ avatarAtualizadoEm, logo }),
     temFoto: avatarAtualizadoEm !== null,

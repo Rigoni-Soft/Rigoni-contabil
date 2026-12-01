@@ -7,10 +7,19 @@ import {
   useTransferenciaConcluida,
 } from "@/modules/atendimento/presentation/view-models/conversa/conversa.queries";
 
-export function useConversa(atendimentoId: string, initialData: ConversaVista) {
+const SEM_ROTULOS: Record<string, string> = {};
+
+export function useConversa(
+  atendimentoId: string,
+  initialData: ConversaVista,
+  rotulosDeSetor: Record<string, string> = SEM_ROTULOS,
+) {
   const transferencia = useTransferenciaConcluida(atendimentoId);
   const query = useConversaQuery(atendimentoId, initialData, !transferencia);
-  const conversa = useMemo(() => conversaParaView(query.data), [query.data]);
+  const conversa = useMemo(
+    () => conversaParaView(query.data, rotulosDeSetor),
+    [query.data, rotulosDeSetor],
+  );
 
   return {
     conversa,

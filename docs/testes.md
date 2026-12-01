@@ -110,7 +110,7 @@ Branches: `main`, `homolog`, `develop` e `feature/*`.
 
 Fluxo (implementado em `.github/workflows/ci.yml`):
 
-- **PR de `feature/*` para `develop`:** unitário, integração completa e E2E rápido (os `*.e2e.ts` do diff mais todo `@smoke`), todos verdes para o merge.
+- **PR de `feature/*` para `develop`:** unitário, integração completa e E2E rápido (os `*.e2e.ts` do diff mais todo `@smoke`), todos verdes para o merge. O `@smoke` é uma amostra por área (login, leitura, escrita, Atendimento, URA, RH, Parcelamento; `yarn test:e2e --grep @smoke --list` lista os testes), não uma lista de testes importantes: o resto roda no completo e, no rápido, quando o arquivo está no diff. Teste novo só ganha `@smoke` se a área ainda não tem amostra. O job de E2E roda em `ubuntu-24.04` (o `ubuntu-latest` passou ao 26.04, fora do suporte do Playwright), com o browser em cache e nova tentativa nas libs do sistema.
 - **Merge na `develop`, PR e merge na `homolog`:** E2E completo, dividido em 3 shards em paralelo (`--shard`), cada um com o seu Supabase local. Na `homolog`, o `e2e-preview.yml` roda a suíte completa também contra o preview da Vercel. Só o que passa segue para `main`.
 - **PR e merge na `main`:** sem E2E; o código já passou no completo da `homolog`.
 

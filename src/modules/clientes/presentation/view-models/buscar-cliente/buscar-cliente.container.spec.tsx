@@ -32,7 +32,7 @@ function renderComQueryClient(papel = "funcionario", setor = "simples_nacional")
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={client}>
-      <BuscarClienteContainer papel={papel} setor={setor} />
+      <BuscarClienteContainer papel={papel} setor={setor} setorEhRecepcao={false} />
     </QueryClientProvider>,
   );
 }
@@ -80,7 +80,12 @@ describe("BuscarClienteContainer", () => {
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     render(
       <QueryClientProvider client={client}>
-        <BuscarClienteContainer papel="funcionario" setor="simples_nacional" apenasSnMei />
+        <BuscarClienteContainer
+          papel="funcionario"
+          setor="simples_nacional"
+          setorEhRecepcao={false}
+          apenasSnMei
+        />
       </QueryClientProvider>,
     );
 

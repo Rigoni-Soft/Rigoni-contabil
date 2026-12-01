@@ -29,8 +29,12 @@ function posicaoDoPainel(botao: DOMRect): React.CSSProperties {
     : { left, bottom: window.innerHeight - botao.top + DISTANCIA_DO_BOTAO_PX };
 }
 
-export function useMensagensConversa(atendimentoId: string, initialData: ConversaVista) {
-  const { conversa, transferido } = useConversa(atendimentoId, initialData);
+export function useMensagensConversa(
+  atendimentoId: string,
+  initialData: ConversaVista,
+  rotulosDeSetor: Record<string, string>,
+) {
+  const { conversa, transferido } = useConversa(atendimentoId, initialData, rotulosDeSetor);
   const reagir = useReagirAMensagemMutation(atendimentoId);
   const anteriores = useMensagensAnterioresMutation(atendimentoId);
   const pendente = useAnexoPendente(atendimentoId);

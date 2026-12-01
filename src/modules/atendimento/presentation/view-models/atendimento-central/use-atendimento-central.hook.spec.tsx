@@ -49,6 +49,8 @@ function renderizar(supervisiona = false) {
         meusInicial: [],
         podeEscolherSetor: false,
         supervisiona,
+        rotulosDeSetor: {},
+        opcoesDeSetor: [],
       }),
     {
       wrapper: ({ children }) => (

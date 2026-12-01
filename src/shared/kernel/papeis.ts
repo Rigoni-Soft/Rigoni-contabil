@@ -1,9 +1,10 @@
-import { SETOR_RECEPCAO, SETOR_RH, SETOR_SN } from "@/shared/kernel/setores";
+import { SETOR_RH, SETOR_SN } from "@/shared/kernel/setores";
 
 const RESPONSAVEL_OUTRO_SETOR_LABEL = "Responsável de outro setor";
 
 export const PAPEIS = ["admin", "lider_setor", "funcionario"] as const;
 export type Papel = (typeof PAPEIS)[number];
+export const PAPEL_ADMIN: Papel = "admin";
 
 export const PAPEL_LABEL: Record<string, string> = {
   admin: "Admin",
@@ -59,12 +60,8 @@ export function podeEditarCadastroRh(papel: string, setor: string): boolean {
   );
 }
 
-function ehLiderDeSetorComResponsavel(papel: string, setor: string): boolean {
-  return papel === "lider_setor" && setor !== SETOR_RECEPCAO;
-}
-
-export function podeAtribuirResponsavel(papel: string, setor: string): boolean {
-  return ehLiderDeSetorComResponsavel(papel, setor);
+export function podeAtribuirResponsavel(papel: string, setorEhRecepcao: boolean): boolean {
+  return papel === "lider_setor" && !setorEhRecepcao;
 }
 
 export function veCarteiraInteira(papel: string): boolean {

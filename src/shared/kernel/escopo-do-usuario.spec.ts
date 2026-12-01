@@ -1,7 +1,12 @@
 import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 
-import { escopoDoUsuario, LOGO_DO_ESCRITORIO, LOGO_POR_SETOR } from "./escopo-do-usuario";
+import {
+  escopoDoUsuario,
+  LOGO_DO_ESCRITORIO,
+  LOGO_POR_SETOR,
+  logoDoUsuario,
+} from "./escopo-do-usuario";
 
 const PASTA_PUBLICA = join(process.cwd(), "public");
 
@@ -23,14 +28,15 @@ describe("logos", () => {
 
 describe("escopoDoUsuario", () => {
   it("Setor com nome de propriedade de objeto ('constructor') cai na logo do escritório", () => {
-    expect(escopoDoUsuario({ papel: "funcionario", setor: "constructor" }).logo).toBe(
-      LOGO_DO_ESCRITORIO,
-    );
+    expect(
+      escopoDoUsuario({ papel: "funcionario", setor: "constructor", setorRotulo: "constructor" })
+        .logo,
+    ).toBe(LOGO_DO_ESCRITORIO);
   });
 
   it("Admin não tem Setor: vê todos os setores, volta a '/' e usa a logo do escritório, qualquer que seja o Setor da sessão", () => {
     for (const setor of ["administrativo", "rh", "simples_nacional"]) {
-      expect(escopoDoUsuario({ papel: "admin", setor })).toEqual({
+      expect(escopoDoUsuario({ papel: "admin", setor, setorRotulo: setor })).toEqual({
         rotulo: "Todos os setores",
         descricao: "acesso a todos os setores",
         home: "/",
@@ -44,7 +50,7 @@ describe("escopoDoUsuario", () => {
     ["rh", "RH", "/rh"],
   ])("Setor com dashboard (%s): rótulo, home própria", (setor, rotulo, home) => {
     for (const papel of ["lider_setor", "funcionario"]) {
-      expect(escopoDoUsuario({ papel, setor })).toMatchObject({
+      expect(escopoDoUsuario({ papel, setor, setorRotulo: rotulo })).toMatchObject({
         rotulo,
         descricao: `Setor: ${rotulo}`,
         home,
@@ -56,15 +62,15 @@ describe("escopoDoUsuario", () => {
     ["simples_nacional", "/logos/logo-simples-nacional.jpeg"],
     ["contabil", "/logos/logo-contabil.jpeg"],
   ])("Setor com logo (%s): usa a logo própria", (setor, logo) => {
-    expect(escopoDoUsuario({ papel: "funcionario", setor }).logo).toBe(logo);
-    expect(escopoDoUsuario({ papel: "lider_setor", setor }).logo).toBe(logo);
+    expect(logoDoUsuario({ papel: "funcionario", setor })).toBe(logo);
+    expect(logoDoUsuario({ papel: "lider_setor", setor })).toBe(logo);
   });
 
   it.each([
     ["recepcao", "Recepção"],
     ["financeiro", "Financeiro"],
   ])("Setor sem logo (%s): home é '/' e a logo cai na do escritório", (setor, rotulo) => {
-    expect(escopoDoUsuario({ papel: "funcionario", setor })).toEqual({
+    expect(escopoDoUsuario({ papel: "funcionario", setor, setorRotulo: rotulo })).toEqual({
       rotulo,
       descricao: `Setor: ${rotulo}`,
       home: "/",
@@ -72,8 +78,17 @@ describe("escopoDoUsuario", () => {
     });
   });
 
+  it("Setor com nome de propriedade de objeto ('constructor') volta a '/' em vez de uma função", () => {
+    expect(
+      escopoDoUsuario({ papel: "funcionario", setor: "constructor", setorRotulo: "constructor" })
+        .home,
+    ).toBe("/");
+  });
+
   it("slug desconhecido aparece cru, sem quebrar", () => {
-    expect(escopoDoUsuario({ papel: "funcionario", setor: "novo" })).toMatchObject({
+    expect(
+      escopoDoUsuario({ papel: "funcionario", setor: "novo", setorRotulo: "novo" }),
+    ).toMatchObject({
       rotulo: "novo",
       home: "/",
     });

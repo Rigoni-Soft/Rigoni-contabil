@@ -24,7 +24,7 @@ describe("UsuarioBuilder", () => {
       .comNome("")
       .comEmail("x@x.com")
       .comPapel("gerente")
-      .comSetor("patriki")
+      .comSetor("Setor Inválido")
       .build();
 
     expect(resultado.ok).toBe(false);
@@ -52,7 +52,7 @@ describe("UsuarioBuilder", () => {
       .comNome("Jéssica Souza")
       .comEmail("jessica@rigonicontabil.local")
       .comPapel("gerente")
-      .comSetor("patriki")
+      .comSetor("Setor Inválido")
       .build();
 
     expect(resultado.ok).toBe(false);

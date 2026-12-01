@@ -13,11 +13,13 @@ import { useConversa } from "@/modules/atendimento/presentation/view-models/conv
 export function useAcoesConversa(
   atendimentoId: string,
   initialData: ConversaVista,
+  rotulosDeSetor: Record<string, string>,
   aoSair?: () => void,
 ) {
   const { conversa, transferidoPara, transferido, erroDeLeitura } = useConversa(
     atendimentoId,
     initialData,
+    rotulosDeSetor,
   );
   const router = useRouter();
   const envio = useEnviarDocumentoMutation(atendimentoId);

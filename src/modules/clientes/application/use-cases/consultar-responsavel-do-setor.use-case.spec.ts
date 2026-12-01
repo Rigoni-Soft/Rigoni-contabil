@@ -13,7 +13,7 @@ const query = {
   },
 } as unknown as ClienteQueryPort;
 const comoAtor = (papel: string, setor: string): SessaoPort => ({
-  usuarioAtual: async () => ({ id: "u1", papel, setor }),
+  usuarioAtual: async () => ({ id: "u1", papel, setor, setorEhRecepcao: setor === "recepcao" }),
 });
 
 describe("ConsultarResponsavelDoSetor", () => {
@@ -32,6 +32,41 @@ describe("ConsultarResponsavelDoSetor", () => {
     ["admin", "administrativo"],
   ])("recusa %s do setor %s", async (papel, setor) => {
     const r = await new ConsultarResponsavelDoSetor(comoAtor(papel, setor), query).execute("c1");
+
+    expect(!r.ok && r.error.code).toBe("FORBIDDEN");
+  });
+
+  it("a recepção é o Setor designado, não o slug 'recepcao': recusa o Líder da designada e aceita o do antigo", async () => {
+    const designada: SessaoPort = {
+      usuarioAtual: async () => ({
+        id: "u1",
+        papel: "lider_setor",
+        setor: "portaria",
+        setorEhRecepcao: true,
+      }),
+    };
+    const antiga: SessaoPort = {
+      usuarioAtual: async () => ({
+        id: "u1",
+        papel: "lider_setor",
+        setor: "recepcao",
+        setorEhRecepcao: false,
+      }),
+    };
+
+    const daDesignada = await new ConsultarResponsavelDoSetor(designada, query).execute("c1");
+    const daAntiga = await new ConsultarResponsavelDoSetor(antiga, query).execute("c1");
+
+    expect(!daDesignada.ok && daDesignada.error.code).toBe("FORBIDDEN");
+    expect(daAntiga.ok).toBe(true);
+  });
+
+  it("sem a marca da recepção na sessão, recusa por segurança", async () => {
+    const semMarca: SessaoPort = {
+      usuarioAtual: async () => ({ id: "u1", papel: "lider_setor", setor: "contabil" }),
+    };
+
+    const r = await new ConsultarResponsavelDoSetor(semMarca, query).execute("c1");
 
     expect(!r.ok && r.error.code).toBe("FORBIDDEN");
   });

@@ -2,6 +2,9 @@
 name: esteira-refinar
 description: Estação 1 da esteira de desenvolvimento — refina uma ideia crua até a spec e o PRODUCT.md (wayfinder, grilling, improve-codebase-architecture, to-spec, impeccable init). Uso — /esteira-refinar <descrição da feature ou sistema>.
 argument-hint: <descrição>
+# Estação de maior alavancagem (mapa, grilling, arquitetura, spec): um erro aqui se propaga a todos os tickets.
+# Fable 5.2 em esforço médio; subir para high só se a spec vier rasa.
+
 disable-model-invocation: true
 ---
 

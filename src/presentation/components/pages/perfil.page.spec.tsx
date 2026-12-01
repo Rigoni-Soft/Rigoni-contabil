@@ -12,6 +12,7 @@ describe("PerfilPage", () => {
         email="jessica@rigonicontabil.local"
         papel="lider_setor"
         setor="simples_nacional"
+        setorRotulo="Simples Nacional"
         formulario={<form aria-label="Trocar senha" />}
       />,
     );
@@ -33,6 +34,7 @@ describe("PerfilPage", () => {
         email="jessica@rigonicontabil.local"
         papel="funcionario"
         setor="contabil"
+        setorRotulo="contabil"
         avatar={<section aria-label="Foto" />}
         formulario={<form aria-label="Trocar senha" />}
       />,
@@ -50,6 +52,7 @@ describe("PerfilPage", () => {
         email="admin@rigonicontabil.local"
         papel="admin"
         setor="administrativo"
+        setorRotulo="administrativo"
         formulario={<form aria-label="Trocar senha" />}
       />,
     );
@@ -67,6 +70,7 @@ describe("PerfilPage", () => {
         email="admin@rigonicontabil.local"
         papel="admin"
         setor="administrativo"
+        setorRotulo="administrativo"
         formulario={<form aria-label="Trocar senha" />}
       />,
     );

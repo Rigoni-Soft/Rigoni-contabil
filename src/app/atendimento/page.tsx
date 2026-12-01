@@ -2,6 +2,8 @@ import { redirect } from "next/navigation";
 
 import { AtendimentoTemplate } from "@/presentation/components/templates/atendimento-template.component";
 import {
+  carregarRotulosDeSetor,
+  carregarSetoresAtivos,
   carregarSetoresDaNavegacao,
   exigirSessao,
 } from "@/presentation/view-models/shell/shell.server";
@@ -13,14 +15,15 @@ import { carregarFila } from "@/modules/atendimento/presentation/view-models/fil
 import { carregarMeusAtendimentos } from "@/modules/atendimento/presentation/view-models/meus-atendimentos/meus-atendimentos.server";
 import { CabecalhoDoShellContainer } from "@/modules/clientes/presentation/view-models/avisos-cadastro/cabecalho-do-shell.container";
 import { ROTA_ATENDIMENTO } from "@/shared/kernel/rotas";
-import { ehSetor, SETORES } from "@/shared/kernel/setores";
+import { ehSetor } from "@/shared/kernel/setores";
 
 export default async function Page() {
   const sessao = await exigirSessao();
 
   const ehAdmin = sessao.papel === "admin";
-  const setor = ehAdmin ? SETORES[0] : sessao.setor;
-  if (!ehSetor(setor)) redirect("/");
+  const [ativos, rotulos] = await Promise.all([carregarSetoresAtivos(), carregarRotulosDeSetor()]);
+  const setor = ehAdmin ? ativos[0]?.slug : sessao.setor;
+  if (!setor || !ehSetor(setor)) redirect("/");
 
   const [setores, fila, meus] = await Promise.all([
     carregarSetoresDaNavegacao(),
@@ -40,10 +43,12 @@ export default async function Page() {
           meusInicial={meus.ok ? meus.value : []}
           podeEscolherSetor={ehAdmin}
           supervisiona={ehAdmin || sessao.papel === "lider_setor"}
+          rotulosDeSetor={rotulos}
+          opcoesDeSetor={ativos.map(({ slug, nome }) => ({ valor: slug, rotulo: nome }))}
         />
       }
-      chat={<ChatCentralContainer />}
-      acoes={<AcoesCentralContainer />}
+      chat={<ChatCentralContainer rotulosDeSetor={rotulos} />}
+      acoes={<AcoesCentralContainer rotulosDeSetor={rotulos} />}
     />
   );
 }

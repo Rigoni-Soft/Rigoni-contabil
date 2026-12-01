@@ -42,7 +42,7 @@ const CONVERSA: ConversaVista = {
 
 function renderizar(conversa: ConversaVista = CONVERSA) {
   const cliente = new QueryClient();
-  return renderHook(() => useMensagensConversa("at-1", conversa), {
+  return renderHook(() => useMensagensConversa("at-1", conversa, {}), {
     wrapper: ({ children }) => (
       <QueryClientProvider client={cliente}>{children}</QueryClientProvider>
     ),
@@ -104,7 +104,7 @@ describe("useMensagensConversa — reação (#84)", () => {
 
   it("durante o envio de um anexo não aceita soltar outro arquivo", async () => {
     const cliente = new QueryClient();
-    const { result } = renderHook(() => useMensagensConversa("at-1", CONVERSA), {
+    const { result } = renderHook(() => useMensagensConversa("at-1", CONVERSA, {}), {
       wrapper: ({ children }) => (
         <QueryClientProvider client={cliente}>{children}</QueryClientProvider>
       ),

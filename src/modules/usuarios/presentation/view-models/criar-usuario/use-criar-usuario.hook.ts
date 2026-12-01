@@ -12,7 +12,7 @@ type ContaCriada = { nome: string; email: string; senhaProvisoria: string };
 
 export type CriarUsuarioContainerProps = {
   papeisDisponiveis: PapelCadastravel[];
-  setoresDisponiveis: string[];
+  setoresDisponiveis: { slug: string; nome: string }[];
 };
 
 export function useCriarUsuario({
@@ -34,7 +34,7 @@ export function useCriarUsuario({
     nome: "",
     email: "",
     papel: (opcaoUnica(papeisDisponiveis) ?? "") as CriarUsuarioFormValues["papel"],
-    setor: (opcaoUnica(setoresDisponiveis) ?? "") as CriarUsuarioFormValues["setor"],
+    setor: (opcaoUnica(setoresDisponiveis)?.slug ?? "") as CriarUsuarioFormValues["setor"],
   };
 
   const aoCadastrarNovo = () => {

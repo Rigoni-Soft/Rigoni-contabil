@@ -2,7 +2,7 @@ import { expect, test } from "./fixtures";
 import { login } from "./support/criar-cliente";
 
 test.describe("Avatar leva ao início", () => {
-  test("o Admin entra em /rh pela aba, clica no avatar e chega a / com a busca de clientes à vista @smoke", async ({
+  test("o Admin entra em /rh pela aba, clica no avatar e chega a / com a busca de clientes à vista", async ({
     page,
   }) => {
     await login(page, "admin@rigonicontabil.local", "admin123");
@@ -16,7 +16,7 @@ test.describe("Avatar leva ao início", () => {
     await expect(page.getByLabel(/empresa ou cnpj/i)).toBeVisible();
   });
 
-  test("o Funcionário do Simples Nacional abre /perfil, clica no avatar e chega a /simples-nacional @smoke", async ({
+  test("o Funcionário do Simples Nacional abre /perfil, clica no avatar e chega a /simples-nacional", async ({
     page,
   }) => {
     await login(page, "funcionario.sn@rigonicontabil.local", "func123");

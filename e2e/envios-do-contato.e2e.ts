@@ -45,7 +45,7 @@ async function abrirCadastro(page: import("@playwright/test").Page, clienteId: s
 }
 
 test.describe("O que cada contato recebe do Setor", () => {
-  test("SN edita os envios do contato de outro Setor e cadastra um contato com os envios @smoke", async ({
+  test("SN edita os envios do contato de outro Setor e cadastra um contato com os envios", async ({
     page,
   }) => {
     const clienteId = await criarCliente(empresaUnica("Envios SN E2E"), "simples_nacional");

@@ -7,6 +7,7 @@ import { LEITURA_PDF_MODO } from "@/env";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { auditoriaBestEffort } from "@/main/auditoria.factory";
+import { makeListarSetoresCom, makeSetorEhRecepcao } from "@/main/setores.factory";
 import { createSupabaseAdmin } from "@/main/supabase-admin.factory";
 import { createSupabaseServer } from "@/main/supabase-server.factory";
 import type { AnexarAlteracaoContratualPort } from "@/modules/clientes/application/ports/in/anexar-alteracao-contratual.provider";
@@ -94,10 +95,17 @@ function sessaoViaUsuarios(supabase: SupabaseClient): SessaoPort {
     new SupabaseUsuarioRepository(supabase),
     errosUsuarios,
   );
+  const setorEhRecepcao = makeSetorEhRecepcao(makeListarSetoresCom(supabase));
   return {
     usuarioAtual: async (): Promise<AtorSessaoDto | null> => {
       const usuario = await obterSessao.execute();
-      return usuario ? { id: usuario.id, papel: usuario.papel, setor: usuario.setor } : null;
+      if (!usuario) return null;
+      return {
+        id: usuario.id,
+        papel: usuario.papel,
+        setor: usuario.setor,
+        setorEhRecepcao: await setorEhRecepcao.execute(usuario.setor),
+      };
     },
   };
 }

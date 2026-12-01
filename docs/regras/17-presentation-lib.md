@@ -107,8 +107,8 @@ Esquema fechado: o modelo de linguagem não cria regra fora dele; o que não cou
 Onde vive: src/shared/kernel/regras-da-convencao.ts
 
 ## Setores
-Organograma real, exceto Patriki e Expedição; Zeladoria é subtime de Financeiro; Contábil Externo = Contábil; T.I. cai em Administrativo (CONTEXT.md, Setor). O enum `setor_slug` do Postgres acompanha a lista (migration 20260924190000_usuarios_e_auditoria.sql). Mapas indexados por `string` de propósito: o slug chega cru de DTO/sessão e a exaustividade já vem de SETORES.
-Onde vive: src/shared/kernel/setores.ts
+Organograma real, exceto Patriki e Expedição; Zeladoria é subtime de Financeiro; Contábil Externo = Contábil; T.I. cai em Administrativo (CONTEXT.md, Setor). A lista vive na tabela `setores` (migration 20261201090000_setor_vira_tabela.sql, ADR 0014) e chega à UI por props. Mapas indexados por `string` de propósito: o slug chega cru de DTO/sessão.
+Onde vive: tabela `setores` e src/modules/setores; formato do slug e constantes em src/shared/kernel/setores.ts
 
 ## Telefone do Contato
 Só dígitos, sem DDI 55, DDD + número (10 ou 11); mesma regra do banco (`chave_telefone`, `contato_validar`). O DDD só é cobrado do número novo ou trocado, para o contato de outro Setor não travar o Salvar. Mesma chave = mesmo número.

@@ -7,6 +7,7 @@ import type { AtendimentoRepositoryPort } from "@/modules/atendimento/applicatio
 import type { AuditoriaPort } from "@/modules/atendimento/application/ports/out/auditoria.provider";
 import type { ContatoUraPort } from "@/modules/atendimento/application/ports/out/contato-ura.provider";
 import type { SessaoPort } from "@/modules/atendimento/application/ports/out/sessao.provider";
+import type { SetoresProvider } from "@/modules/atendimento/application/ports/out/setores.provider";
 import { podeCadastrarContatoUra } from "@/modules/atendimento/domain/services/contato-ura.service";
 import type { AppError } from "@/shared/errors/app.error";
 import { ForbiddenError } from "@/shared/errors/forbidden.error";
@@ -21,6 +22,7 @@ export class BuscarClienteParaContatoUra implements BuscarClienteParaContatoUraP
     private readonly repositorio: AtendimentoRepositoryPort,
     private readonly contatos: ContatoUraPort,
     private readonly auditoria: AuditoriaPort,
+    private readonly setores: SetoresProvider,
   ) {}
 
   async execute({
@@ -33,7 +35,9 @@ export class BuscarClienteParaContatoUra implements BuscarClienteParaContatoUraP
     const encontrado = await this.repositorio.buscarEmAndamento(atendimentoId);
     if (!encontrado.ok) return encontrado;
     if (!encontrado.value) return err(new NotFoundError("Atendimento não encontrado."));
-    if (!podeCadastrarContatoUra(ator, encontrado.value)) {
+    const listados = await this.setores.listar();
+    if (!listados.ok) return listados;
+    if (!podeCadastrarContatoUra(ator, encontrado.value, listados.value.recepcao)) {
       return err(new ForbiddenError("Só o dono do Atendimento da Recepção busca o Cliente."));
     }
 

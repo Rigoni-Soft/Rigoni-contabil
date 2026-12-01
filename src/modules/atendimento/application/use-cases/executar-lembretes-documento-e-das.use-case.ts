@@ -28,11 +28,12 @@ import {
   type DestinosDeEnvioPort,
 } from "@/modules/atendimento/application/ports/out/destinos-de-envio.provider";
 import type { RelogioPort } from "@/modules/atendimento/application/ports/out/relogio.provider";
+import type { SetoresProvider } from "@/modules/atendimento/application/ports/out/setores.provider";
 import type { AppError } from "@/shared/errors/app.error";
 import { ServicoExternoError } from "@/shared/errors/servico-externo.error";
 import { diaDoMes, hojeIso, mesAtual } from "@/shared/kernel/mes-atual";
 import { err, ok, type Result } from "@/shared/kernel/result";
-import { SETOR_SN } from "@/shared/kernel/setores";
+import { rotuloDoSetor, SETOR_SN } from "@/shared/kernel/setores";
 import type { TipoDeEnvio } from "@/shared/kernel/tipo-de-envio";
 
 const DIAS_DO_JOB = [1, 5, 10, 15];
@@ -45,6 +46,7 @@ export class ExecutarLembretesDocumentoEDas implements ExecutarLembretesDocument
     private readonly entrega: EntregarComunicacaoPorCanaisPort,
     private readonly alertas: AlertaSetorPort,
     private readonly relogio: RelogioPort,
+    private readonly setores: SetoresProvider,
   ) {}
 
   async execute(): Promise<Result<LembretesExecutados, AppError>> {
@@ -61,8 +63,11 @@ export class ExecutarLembretesDocumentoEDas implements ExecutarLembretesDocument
     const clientes = await this.clientes.listar();
     if (!clientes.ok) return clientes;
 
+    const listados = await this.setores.listar();
+    const nomeSn = rotuloDoSetor(listados.ok ? listados.value.rotulos : {}, SETOR_SN);
+
     const rodada = await executarRodada(this.alertas, agora, clientes.value, (cliente) =>
-      this.processar(cliente, agora),
+      this.processar(cliente, agora, nomeSn),
     );
     return ok({
       ...resumo,
@@ -73,14 +78,18 @@ export class ExecutarLembretesDocumentoEDas implements ExecutarLembretesDocument
     });
   }
 
-  private async processar(cliente: ClienteParaLembrete, agora: Date): Promise<Andamento[]> {
+  private async processar(
+    cliente: ClienteParaLembrete,
+    agora: Date,
+    nomeSn: string,
+  ): Promise<Andamento[]> {
     const lembrete =
       cliente.documentoObrigatorio === "negativo"
-        ? await this.lembrar(cliente, agora)
+        ? await this.lembrar(cliente, agora, nomeSn)
         : SEM_ANDAMENTO;
     const das =
       cliente.dasStatus === "pronto"
-        ? await this.enviarDas(cliente, agora)
+        ? await this.enviarDas(cliente, agora, nomeSn)
         : { enviado: false, ocorrencias: this.dasPendente(cliente) };
     return [lembrete, das];
   }
@@ -98,26 +107,29 @@ export class ExecutarLembretesDocumentoEDas implements ExecutarLembretesDocument
   private async comDestinos(
     cliente: ClienteParaLembrete,
     tipo: TipoDeEnvio,
+    nomeSn: string,
     seguir: (destinos: DestinoDeEnvio[]) => Promise<Andamento>,
   ): Promise<Andamento> {
     const resolvidos = await this.destinos.resolver(cliente.clienteId, SETOR_SN, tipo);
     if (!resolvidos.ok) return falha(`${cliente.empresa}: ${resolvidos.error.message}`);
-    if (!haDestinoValido(resolvidos.value)) return semDestinatario(cliente.empresa, SETOR_SN, tipo);
+    if (!haDestinoValido(resolvidos.value)) {
+      return semDestinatario(cliente.empresa, SETOR_SN, tipo, nomeSn);
+    }
     return seguir(resolvidos.value);
   }
 
-  private lembrar(cliente: ClienteParaLembrete, agora: Date): Promise<Andamento> {
+  private lembrar(cliente: ClienteParaLembrete, agora: Date, nomeSn: string): Promise<Andamento> {
     const comunicacao: ComunicacaoSemContato = {
       tipo: "lembrete_documento_obrigatorio",
       empresa: cliente.empresa,
     };
-    return this.comDestinos(cliente, "lembrete_documento", (destinos) =>
+    return this.comDestinos(cliente, "lembrete_documento", nomeSn, (destinos) =>
       this.entregar(cliente, destinos, comunicacao, agora),
     );
   }
 
-  private enviarDas(cliente: ClienteParaLembrete, agora: Date): Promise<Andamento> {
-    return this.comDestinos(cliente, "das", (destinos) =>
+  private enviarDas(cliente: ClienteParaLembrete, agora: Date, nomeSn: string): Promise<Andamento> {
+    return this.comDestinos(cliente, "das", nomeSn, (destinos) =>
       this.reservarEEntregarDas(cliente, destinos, agora),
     );
   }

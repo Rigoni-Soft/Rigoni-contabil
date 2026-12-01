@@ -9,6 +9,7 @@ import { ServicoExternoError } from "@/shared/errors/servico-externo.error";
 import type { RegimeValor } from "@/shared/kernel/regimes";
 import { err, ok } from "@/shared/kernel/result";
 
+import { setoresDeTeste } from "../../../../../test-support/setores-de-teste";
 import { ObterConversa } from "./obter-conversa.use-case";
 
 const CONTATO = { contatoNome: "Maria", empresa: "Padaria Ltda", cnpj: "11444777000161" };
@@ -138,7 +139,13 @@ function montar(
     pedidos,
     chamadasAnteriores,
     pedidosPorId,
-    caso: new ObterConversa({ usuarioAtual: async () => ator }, repo, documentos, anexos),
+    caso: new ObterConversa(
+      { usuarioAtual: async () => ator },
+      repo,
+      documentos,
+      anexos,
+      setoresDeTeste(),
+    ),
   };
 }
 
@@ -153,7 +160,13 @@ function montarComFalhaDeLinks() {
   const documentos = fake<DocumentosContratuaisPort>({ listar: async () => ok([]) });
   return {
     anexos,
-    caso: new ObterConversa({ usuarioAtual: async () => FUNCIONARIO }, repo, documentos, anexos),
+    caso: new ObterConversa(
+      { usuarioAtual: async () => FUNCIONARIO },
+      repo,
+      documentos,
+      anexos,
+      setoresDeTeste(),
+    ),
   };
 }
 

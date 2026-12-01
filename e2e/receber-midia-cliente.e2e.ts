@@ -95,7 +95,7 @@ test.describe("Mídia recebida do cliente (#81)", () => {
     expect(resposta.status()).toBe(200);
   }
 
-  test("PDF e imagem do cliente podem ser visualizados e baixados @smoke", async ({
+  test("PDF e imagem do cliente podem ser visualizados e baixados", async ({
     page,
     request,
     context,
@@ -143,10 +143,7 @@ test.describe("Mídia recebida do cliente (#81)", () => {
     expect(downloadImagem.suggestedFilename()).toBe("imagem.png");
   });
 
-  test("Word e Excel do cliente abrem no painel e também baixam @smoke", async ({
-    page,
-    request,
-  }) => {
+  test("Word e Excel do cliente abrem no painel e também baixam", async ({ page, request }) => {
     await receber(request, {
       id: "wamid.E2E-MIDIA-4",
       type: "document",
@@ -192,7 +189,7 @@ test.describe("Mídia recebida do cliente (#81)", () => {
     }
   });
 
-  test("o áudio que o cliente envia aparece na conversa com player e o balão do cliente @smoke", async ({
+  test("o áudio que o cliente envia aparece na conversa com player e o balão do cliente", async ({
     page,
     request,
   }) => {

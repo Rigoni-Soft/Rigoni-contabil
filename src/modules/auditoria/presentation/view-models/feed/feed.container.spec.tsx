@@ -30,14 +30,14 @@ jest.mock("@/modules/auditoria/presentation/view-models/feed/use-feed.hook", () 
 
 describe("FeedContainer", () => {
   it("passa os registros do hook pra View", () => {
-    render(<FeedContainer initialData={[]} />);
+    render(<FeedContainer initialData={[]} setores={[]} />);
 
     expect(screen.getByText("funcionario@rigonicontabil.local")).toBeInTheDocument();
   });
 
   it("clicar em Limpar chama a função do hook", async () => {
     const usuario = userEvent.setup();
-    render(<FeedContainer initialData={[]} />);
+    render(<FeedContainer initialData={[]} setores={[]} />);
 
     await usuario.click(screen.getByRole("button", { name: "Limpar" }));
 

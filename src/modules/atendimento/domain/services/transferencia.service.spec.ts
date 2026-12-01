@@ -1,6 +1,7 @@
 import type { Papel } from "@/shared/kernel/papeis";
 import type { SetorSlug } from "@/shared/kernel/setores";
 
+import { SETORES_DE_TESTE } from "../../../../../test-support/setores-de-teste";
 import {
   atendidoPeloSimplesNacional,
   podeAtender,
@@ -66,21 +67,30 @@ describe("atendidoPeloSimplesNacional", () => {
 });
 
 describe("setoresDeDestino", () => {
+  const destinosDe = (origem: string, regime: string | null) =>
+    setoresDeDestino(origem, SETORES_DE_TESTE, regime).map((s) => s.slug);
+
   it("lista todos os Setores menos o de origem", () => {
-    const destinos = setoresDeDestino("contabil", "lucro_presumido");
+    const destinos = destinosDe("contabil", "lucro_presumido");
     expect(destinos).not.toContain("contabil");
     expect(destinos).toContain("recepcao");
     expect(destinos).toHaveLength(7);
   });
 
   it("Simples Nacional só é destino para Cliente do Simples Nacional ou MEI", () => {
-    expect(setoresDeDestino("contabil", "simples_nacional")).toContain("simples_nacional");
-    expect(setoresDeDestino("contabil", "mei")).toContain("simples_nacional");
-    expect(setoresDeDestino("contabil", "lucro_real")).not.toContain("simples_nacional");
-    expect(setoresDeDestino("contabil", null)).not.toContain("simples_nacional");
+    expect(destinosDe("contabil", "simples_nacional")).toContain("simples_nacional");
+    expect(destinosDe("contabil", "mei")).toContain("simples_nacional");
+    expect(destinosDe("contabil", "lucro_real")).not.toContain("simples_nacional");
+    expect(destinosDe("contabil", null)).not.toContain("simples_nacional");
   });
 
   it("a origem sai mesmo sendo o Simples Nacional", () => {
-    expect(setoresDeDestino("simples_nacional", "mei")).not.toContain("simples_nacional");
+    expect(destinosDe("simples_nacional", "mei")).not.toContain("simples_nacional");
+  });
+
+  it("oferece um Setor criado depois, sem mudar código", () => {
+    const comNovo = [...SETORES_DE_TESTE, { slug: "juridico", nome: "Jurídico", recepcao: false }];
+
+    expect(setoresDeDestino("rh", comNovo, null).map((s) => s.slug)).toContain("juridico");
   });
 });

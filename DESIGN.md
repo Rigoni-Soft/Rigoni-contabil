@@ -236,8 +236,9 @@ sem precisar de classe.
   de ações. No menu cada item mostra o rótulo e ocupa a largura toda (Perfil, tema, Sair e, no Admin
   e no Líder, os cadastros); o rótulo "Tema escuro/claro" só aparece ali. Na `ShellNav` do Admin
   (9 Setores) os chips viram, abaixo de `sm`, um `Select` "Ir para o Setor" ao lado do link
-  Atendimento (sempre à vista, com o contador); os Setores sem tela aparecem desabilitados com "— em
-  breve", e Funcionário e Líder mantêm os chips (são 1 ou 2).** Os
+  Atendimento (sempre à vista, com o contador); o Setor sem tela fica fora do `Select` e dos
+  chips, e Funcionário e Líder mantêm os chips (são 1 ou 2). O ramo do `Select` só aparece com mais
+  de 2 Setores com tela, o que volta a valer quando houver a 3ª rota de Setor.** Os
   links de ação do `ShellHeader` (hoje "Cadastrar Líder"/"Cadastrar
   Funcionário", "Usuários" e "Meu perfil") escondem o texto do rótulo em telas
   estreitas (`Texto variante="soDesktop"`, `hidden lg:inline`) mantendo só o ícone —
@@ -872,7 +873,7 @@ falhar, a mensagem diz que os dados foram salvos
 reenviar repete só a atribuição.
 
 **Rótulos de Setor/Regime:** slugs do banco nunca aparecem como texto de UI;
-usar `SETOR_LABEL` (`shared/kernel/setores.ts`) e `REGIME_LABEL`.
+o rótulo do Setor vem por props (`rotulosDeSetor`, lido do módulo `setores`; `rotuloDoSetor` em `shared/kernel/setores.ts`) e o do Regime de `REGIME_LABEL`.
 `ThemeToggle` mostra o ícone do tema de destino (sol no dark, lua no light).
 
 ### Aba RH e cadastro do Cliente no RH (#213)
@@ -1341,7 +1342,20 @@ o alerta com "Tentar de novo" e mantém a lista que já estava na tela.
   remove o giro sem perder informação. O cadastro de Líder/Funcionário e a
   troca de senha (#31) seguem o mesmo padrão ("Cadastrando…" /
   "Trocando…").
+- Movimento reduzido (`prefers-reduced-motion: reduce`, `globals.css`): a animação de entrada da
+  lista (`animate-arraste-entrada`) some e toda transição cai para `0.01ms`, então hover e
+  `aria-expanded` mudam na hora, sem perder o estado. O giro do spinner fica: é o único sinal de que
+  algo está carregando. `animate-carregando` não entra: é o atraso anti-flash do carregamento (`step-end`,
+  250 ms), não movimento, e zerá-lo traria o flash de volta.
 - Erro de servidor: bloco com borda/ícone `destructive`, `role="alert"`.
+- Pular para o conteúdo (`LinkParaOConteudo`, átomo): primeiro link da tela de trabalho e da tela
+  Atendimento, invisível (`sr-only`) até receber foco do teclado; com foco, aparece fixo no canto
+  superior esquerdo (`bg-primary`, contorno de foco) e leva ao `<main id={ID_DO_CONTEUDO}>`. Use
+  nos templates de página com navegação antes do conteúdo; não use em telas sem menu (login). O
+  `<main>` leva `tabIndex={-1}` e `outline-none`: só recebe foco por código, ao ativar o link, e não
+  é controle interativo.
+- Atendimento: `<h1>` somente para leitor de tela (`Texto variante="somenteLeitor"`), porque o título
+  visível é a fila e a tela não tem outro heading de nível 1.
 - Sucesso de salvar no cadastro operacional: `role="status"` (anunciado por
   leitor de tela, ao contrário de um `<p>` mudo).
 - Alvos de toque: **todo controle** (`Input`, `Select`, `FileInput`, `Button` em todos os tamanhos)

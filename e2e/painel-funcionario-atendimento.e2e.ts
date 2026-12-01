@@ -60,7 +60,7 @@ test.describe("Conversa na tela Atendimento (#49)", () => {
     await admin.from("clientes").delete().eq("id", CLIENTE);
   });
 
-  test("o Atendimento fica visível ao trocar de tela e a conversa mostra quem escreveu cada balão @smoke", async ({
+  test("o Atendimento fica visível ao trocar de tela e a conversa mostra quem escreveu cada balão", async ({
     page,
   }) => {
     await login(page, "funcionario2.financeiro@rigonicontabil.local", "func123");
@@ -89,7 +89,7 @@ test.describe("Conversa na tela Atendimento (#49)", () => {
     await expect(page.getByRole("heading", { name: "Serviços do cliente" })).toBeVisible();
   });
 
-  test("o Funcionário responde ao cliente pelo campo da conversa e a resposta vira balão @smoke", async ({
+  test("o Funcionário responde ao cliente pelo campo da conversa e a resposta vira balão", async ({
     page,
   }) => {
     await login(page, "funcionario2.financeiro@rigonicontabil.local", "func123");
@@ -107,7 +107,7 @@ test.describe("Conversa na tela Atendimento (#49)", () => {
     await expect(campo).toHaveValue("");
   });
 
-  test("o Funcionário insere um emoji pelo seletor e a mensagem com emoji vira balão @smoke", async ({
+  test("o Funcionário insere um emoji pelo seletor e a mensagem com emoji vira balão", async ({
     page,
   }) => {
     await login(page, "funcionario2.financeiro@rigonicontabil.local", "func123");
@@ -125,7 +125,7 @@ test.describe("Conversa na tela Atendimento (#49)", () => {
     await expect(campo).toHaveValue("");
   });
 
-  test("o Funcionário envia uma imagem e um PDF ao cliente pelo clipe e os anexos viram balão @smoke", async ({
+  test("o Funcionário envia uma imagem e um PDF ao cliente pelo clipe e os anexos viram balão", async ({
     page,
   }) => {
     await login(page, "funcionario2.financeiro@rigonicontabil.local", "func123");
@@ -217,7 +217,7 @@ test.describe("Conversa na tela Atendimento (#49)", () => {
       );
   });
 
-  test("o Funcionário grava um áudio, vê o cronômetro e cancelar descarta sem enviar nada @smoke", async ({
+  test("o Funcionário grava um áudio, vê o cronômetro e cancelar descarta sem enviar nada", async ({
     page,
   }) => {
     await login(page, "funcionario2.financeiro@rigonicontabil.local", "func123");
@@ -234,7 +234,7 @@ test.describe("Conversa na tela Atendimento (#49)", () => {
     await expect(page.getByLabel("Mensagem ao cliente")).toBeVisible();
   });
 
-  test("o Funcionário grava e envia um áudio ao cliente e ele vira balão com player @smoke", async ({
+  test("o Funcionário grava e envia um áudio ao cliente e ele vira balão com player", async ({
     page,
   }) => {
     await login(page, "funcionario2.financeiro@rigonicontabil.local", "func123");
@@ -267,7 +267,7 @@ test.describe("Conversa na tela Atendimento (#49)", () => {
       );
   });
 
-  test("o Funcionário reage com emoji à mensagem do cliente e a reação aparece no balão @smoke", async ({
+  test("o Funcionário reage com emoji à mensagem do cliente e a reação aparece no balão", async ({
     page,
   }) => {
     await login(page, "funcionario2.financeiro@rigonicontabil.local", "func123");
@@ -316,7 +316,7 @@ test.describe("Conversa na tela Atendimento (#49)", () => {
     });
   });
 
-  test("o Funcionário transfere o Atendimento a outro Setor, que não oferece o Setor atual nem o Simples Nacional @smoke", async ({
+  test("o Funcionário transfere o Atendimento a outro Setor, que não oferece o Setor atual nem o Simples Nacional", async ({
     page,
   }) => {
     await login(page, "funcionario2.financeiro@rigonicontabil.local", "func123");
