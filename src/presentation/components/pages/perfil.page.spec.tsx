@@ -12,6 +12,7 @@ describe("PerfilPage", () => {
         email="jessica@rigonicontabil.local"
         papel="lider_setor"
         setor="simples_nacional"
+        setorRotulo="Simples Nacional"
         formulario={<form aria-label="Trocar senha" />}
       />,
     );

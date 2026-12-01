@@ -21,10 +21,10 @@ Cada ticket é uma fatia vertical; o rótulo `frente:` diz o que ele toca. Se um
 
 ### Terça-feira, 01/12 (7 PRs, 14 tickets)
 
-- [ ] **PR 1: Setor vira tabela e módulo setores** (spec #329; sem dependência)
+- [ ] **PR 1: Setor vira tabela e módulo setores** (spec #329; sem dependência) juntar todas em uma unica
   - [ ] #386 (backend): Setor vira tabela: migration do enum setor_slug para a tabela setores (sem bloqueio)
   - [ ] #387 (backend): Módulo setores: leitura única, rótulos e recepção como atributo (bloqueado por #386)
-  - [ ] #388 (frontend): Rótulos de Setor por props e navegação sem chip para Setor sem rota (bloqueado por #387)
+ falta - [ ] #388 (frontend): Rótulos de Setor por props e navegação sem chip para Setor sem rota (bloqueado por #387)
 
 - [ ] **PR 2: Nome do ator na auditoria** (spec #342; sem dependência)
   - [ ] #415 (backend): Resolver o nome do ator (id para nome de identificação) (sem bloqueio)

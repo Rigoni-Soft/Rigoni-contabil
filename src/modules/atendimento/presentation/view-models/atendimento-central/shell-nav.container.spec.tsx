@@ -1,6 +1,8 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
+import { ROTA_POR_SETOR } from "@/shared/kernel/setores";
+
 import { ShellNavContainer } from "./shell-nav.container";
 
 const push = jest.fn();
@@ -19,9 +21,15 @@ describe("ShellNavContainer", () => {
   });
 
   it("escolher um Setor com tela navega pelo router", async () => {
+    // O seletor só existe com mais de dois Setores com tela; hoje só SN e RH têm rota.
+    ROTA_POR_SETOR.contabil = "/contabil";
     render(
       <ShellNavContainer
-        setores={[{ slug: "simples_nacional" }, { slug: "contabil" }, { slug: "rh" }]}
+        setores={[
+          { slug: "simples_nacional", nome: "Simples Nacional" },
+          { slug: "contabil", nome: "Contábil" },
+          { slug: "rh", nome: "RH" },
+        ]}
         rotaAtual="/inicio"
       />,
     );
@@ -29,5 +37,6 @@ describe("ShellNavContainer", () => {
     await userEvent.selectOptions(screen.getByLabelText("Ir para o Setor"), "simples_nacional");
 
     expect(push).toHaveBeenCalledWith("/simples-nacional");
+    delete ROTA_POR_SETOR.contabil;
   });
 });

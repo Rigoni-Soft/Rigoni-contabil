@@ -31,7 +31,7 @@ function monta(abertoId: string | null, data?: { encerrado: boolean }) {
 describe("AcoesCentralContainer", () => {
   it("entrega a conversa aberta às ações e sair chama o store", async () => {
     monta("at-1", { encerrado: false });
-    render(<AcoesCentralContainer />);
+    render(<AcoesCentralContainer rotulosDeSetor={{}} />);
 
     await userEvent.click(screen.getByRole("button", { name: "acoes at-1" }));
 
@@ -40,11 +40,11 @@ describe("AcoesCentralContainer", () => {
 
   it("não renderiza sem conversa aberta nem com a conversa encerrada", () => {
     monta(null);
-    const { container, rerender } = render(<AcoesCentralContainer />);
+    const { container, rerender } = render(<AcoesCentralContainer rotulosDeSetor={{}} />);
     expect(container).toBeEmptyDOMElement();
 
     monta("at-1", { encerrado: true });
-    rerender(<AcoesCentralContainer />);
+    rerender(<AcoesCentralContainer rotulosDeSetor={{}} />);
     expect(container).toBeEmptyDOMElement();
   });
 });

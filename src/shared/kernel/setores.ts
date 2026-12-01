@@ -1,14 +1,3 @@
-export const SETORES = [
-  "rh",
-  "tributario",
-  "simples_nacional",
-  "contabil",
-  "societario",
-  "condominios",
-  "financeiro",
-  "administrativo",
-  "recepcao",
-] as const;
 export type SetorSlug = string;
 export const SLUG_DE_SETOR = /^[a-z][a-z0-9_]*$/;
 
@@ -27,14 +16,6 @@ export const ROTA_POR_SETOR: Record<string, string> = {
 
 export const ehSetor = (valor: string): valor is SetorSlug => SLUG_DE_SETOR.test(valor);
 
-export const SETOR_LABEL: Record<string, string> = {
-  rh: "RH",
-  tributario: "Tributário",
-  simples_nacional: "Simples Nacional",
-  contabil: "Contábil",
-  societario: "Societário",
-  condominios: "Condomínios",
-  financeiro: "Financeiro",
-  administrativo: "Administrativo",
-  recepcao: "Recepção",
-};
+/** Nome do Setor na lista de rótulos do servidor; sem entrada, o próprio slug. */
+export const rotuloDoSetor = (rotulos: Record<string, string>, slug: string): string =>
+  Object.hasOwn(rotulos, slug) ? rotulos[slug] : slug;

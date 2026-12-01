@@ -44,7 +44,7 @@ describe("escopoDoUsuario", () => {
     ["rh", "RH", "/rh"],
   ])("Setor com dashboard (%s): rótulo, home própria", (setor, rotulo, home) => {
     for (const papel of ["lider_setor", "funcionario"]) {
-      expect(escopoDoUsuario({ papel, setor })).toMatchObject({
+      expect(escopoDoUsuario({ papel, setor, setorRotulo: rotulo })).toMatchObject({
         rotulo,
         descricao: `Setor: ${rotulo}`,
         home,
@@ -64,7 +64,7 @@ describe("escopoDoUsuario", () => {
     ["recepcao", "Recepção"],
     ["financeiro", "Financeiro"],
   ])("Setor sem logo (%s): home é '/' e a logo cai na do escritório", (setor, rotulo) => {
-    expect(escopoDoUsuario({ papel: "funcionario", setor })).toEqual({
+    expect(escopoDoUsuario({ papel: "funcionario", setor, setorRotulo: rotulo })).toEqual({
       rotulo,
       descricao: `Setor: ${rotulo}`,
       home: "/",

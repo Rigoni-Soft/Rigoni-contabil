@@ -7,13 +7,20 @@ import { AuditoriaFeed } from "@/presentation/components/organisms/auditoria-fee
 import type { RegistroAcaoDto } from "@/modules/auditoria/application/dtos/registro-acao.dto";
 import { useFeed } from "@/modules/auditoria/presentation/view-models/feed/use-feed.hook";
 
-export function FeedContainer({ initialData }: { initialData: RegistroAcaoDto[] }) {
+export function FeedContainer({
+  initialData,
+  setores,
+}: {
+  initialData: RegistroAcaoDto[];
+  setores: { slug: string; nome: string }[];
+}) {
   const { register, errors, aoSubmeter, aoLimpar, registros, carregando, erro } =
     useFeed(initialData);
 
   return (
     <>
       <AuditoriaFeedFiltro
+        setores={setores}
         register={register}
         errors={errors}
         onSubmit={aoSubmeter}

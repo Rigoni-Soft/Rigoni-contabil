@@ -25,7 +25,7 @@ const props = { atendimentoId: "at-1", initialData: {} as ConversaVista };
 describe("AcoesConversaContainer", () => {
   it("clicar no serviço chama a função do hook com ele", async () => {
     jest.mocked(useAcoesConversa).mockReturnValue(acoes(true));
-    render(<AcoesConversaContainer {...props} />);
+    render(<AcoesConversaContainer rotulosDeSetor={{}} {...props} />);
 
     await userEvent.click(screen.getByRole("button", { name: "Contrato social" }));
 
@@ -37,25 +37,25 @@ describe("AcoesConversaContainer", () => {
       ({ ...(acoes(true) as object), somenteLeitura: false, ...extra }) as never;
 
     jest.mocked(useAcoesConversa).mockReturnValue(comContato({ podeCadastrarContato: true }));
-    const { unmount } = render(<AcoesConversaContainer {...props} />);
+    const { unmount } = render(<AcoesConversaContainer rotulosDeSetor={{}} {...props} />);
     expect(screen.getByText("cadastro de contato")).toBeInTheDocument();
     unmount();
 
     jest.mocked(useAcoesConversa).mockReturnValue(comContato({ podeCadastrarContato: false }));
-    const semPermissao = render(<AcoesConversaContainer {...props} />);
+    const semPermissao = render(<AcoesConversaContainer rotulosDeSetor={{}} {...props} />);
     expect(screen.queryByText("cadastro de contato")).not.toBeInTheDocument();
     semPermissao.unmount();
 
     jest
       .mocked(useAcoesConversa)
       .mockReturnValue(comContato({ podeCadastrarContato: true, somenteLeitura: true }));
-    render(<AcoesConversaContainer {...props} />);
+    render(<AcoesConversaContainer rotulosDeSetor={{}} {...props} />);
     expect(screen.queryByText("cadastro de contato")).not.toBeInTheDocument();
   });
 
   it("não aparece quando o hook diz que não está visível", () => {
     jest.mocked(useAcoesConversa).mockReturnValue(acoes(false));
-    const { container } = render(<AcoesConversaContainer {...props} />);
+    const { container } = render(<AcoesConversaContainer rotulosDeSetor={{}} {...props} />);
 
     expect(container).toBeEmptyDOMElement();
   });

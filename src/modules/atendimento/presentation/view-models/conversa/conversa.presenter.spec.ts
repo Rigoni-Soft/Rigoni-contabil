@@ -16,6 +16,12 @@ import {
   reaproveitarLinks,
 } from "./conversa.presenter";
 
+const ROTULOS = {
+  simples_nacional: "Simples Nacional",
+  recepcao: "Recepção",
+  tributario: "Tributário",
+};
+
 const CONVERSA: ConversaVista = {
   atendimentoId: "at-1",
   encerrado: false,
@@ -83,7 +89,7 @@ describe("conversaParaView", () => {
   });
 
   it("balão do cliente mostra o nome do Contato e o do atendente mostra nome e Setor", () => {
-    const view = conversaParaView(CONVERSA);
+    const view = conversaParaView(CONVERSA, ROTULOS);
     expect(view.titulo).toBe("Maria");
     expect(view.subtitulo).toBe("Padaria Ltda · 11.444.777/0001-61 · (61) 98888-7777");
     expect(view.mensagens).toEqual([
@@ -140,10 +146,13 @@ describe("conversaParaView", () => {
 
   it("mostra a origem e o resumo da última Transferência; da Fila não tem nome de quem transferiu", () => {
     const transferida = (origemNome: string | null) =>
-      conversaParaView({
-        ...CONVERSA,
-        ultimaTransferencia: { setorOrigem: "recepcao", origemNome, resumo: "Dúvida no DAS" },
-      }).contexto;
+      conversaParaView(
+        {
+          ...CONVERSA,
+          ultimaTransferencia: { setorOrigem: "recepcao", origemNome, resumo: "Dúvida no DAS" },
+        },
+        ROTULOS,
+      ).contexto;
     expect(conversaParaView(CONVERSA).contexto).toBeNull();
     expect(transferida("Ana")).toEqual({
       origem: "Transferido por Ana · Recepção",
@@ -199,9 +208,16 @@ describe("conversaParaView", () => {
   });
 
   it("destinos de transferência viram opções com o nome do Setor", () => {
-    expect(conversaParaView(CONVERSA).setoresDestino).toEqual([
+    expect(conversaParaView(CONVERSA, ROTULOS).setoresDestino).toEqual([
       { valor: "recepcao", rotulo: "Recepção" },
       { valor: "tributario", rotulo: "Tributário" },
+    ]);
+  });
+
+  it("Setor sem nome na lista do servidor aparece pelo slug, sem quebrar", () => {
+    expect(conversaParaView(CONVERSA, {}).setoresDestino).toEqual([
+      { valor: "recepcao", rotulo: "recepcao" },
+      { valor: "tributario", rotulo: "tributario" },
     ]);
   });
 

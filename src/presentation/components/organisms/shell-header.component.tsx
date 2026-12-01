@@ -16,6 +16,7 @@ type ShellHeaderProps = {
   nome: string;
   papel: string;
   setor: string;
+  setorRotulo?: string;
   comAvatar?: boolean;
   avatarAtualizadoEm?: string | null;
   avisos: React.ReactNode;
@@ -39,12 +40,13 @@ export function ShellHeader({
   nome,
   papel,
   setor,
+  setorRotulo,
   comAvatar = true,
   avatarAtualizadoEm = null,
   avisos,
   sair,
 }: ShellHeaderProps) {
-  const { descricao: escopo, logo } = escopoDoUsuario({ papel, setor });
+  const { descricao: escopo, logo } = escopoDoUsuario({ papel, setor, setorRotulo });
   const rotuloCadastrar = CADASTRAR_LABEL[papel];
   const item = cn(buttonVariants({ variant: "ghost" }), ITEM);
 

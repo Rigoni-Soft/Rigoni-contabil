@@ -10,6 +10,7 @@ export function useFila(
   inicial: ItemDaFilaVisto[],
   podeEscolherSetor: boolean,
   usuarioId?: string,
+  rotulosDeSetor: Record<string, string> = {},
 ) {
   const [setor, setSetor] = useState<SetorSlug>(setorInicial);
   const [agora, setAgora] = useState(() => Date.now());
@@ -29,7 +30,7 @@ export function useFila(
       if (ehSetor(valor)) setSetor(valor);
     },
     itens: (query.data ?? []).map((item) =>
-      itemDaFilaParaView(item, agora, usuarioId, !podeEscolherSetor),
+      itemDaFilaParaView(item, agora, usuarioId, !podeEscolherSetor, rotulosDeSetor),
     ),
     carregando: query.isPending,
     indisponivel: query.isError,

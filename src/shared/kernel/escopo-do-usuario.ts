@@ -1,4 +1,4 @@
-import { ROTA_POR_SETOR, SETOR_LABEL } from "./setores";
+import { ROTA_POR_SETOR } from "./setores";
 
 export const LOGO_DO_ESCRITORIO = "/logos/logo-rigoni.jpeg";
 
@@ -17,9 +17,12 @@ export type EscopoDoUsuario = {
 export function escopoDoUsuario({
   papel,
   setor,
+  setorRotulo,
 }: {
   papel: string;
   setor: string;
+  /** Nome do Setor lido do servidor; sem ele, o rótulo cai no slug. */
+  setorRotulo?: string;
 }): EscopoDoUsuario {
   if (papel === "admin") {
     return {
@@ -29,7 +32,7 @@ export function escopoDoUsuario({
       logo: LOGO_DO_ESCRITORIO,
     };
   }
-  const rotulo = SETOR_LABEL[setor] ?? setor;
+  const rotulo = setorRotulo ?? setor;
   return {
     rotulo,
     descricao: `Setor: ${rotulo}`,

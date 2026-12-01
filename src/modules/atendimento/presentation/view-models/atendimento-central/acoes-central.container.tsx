@@ -4,7 +4,11 @@ import { useAtendimentoCentralStore } from "@/modules/atendimento/presentation/v
 import { useConversaAberta } from "@/modules/atendimento/presentation/view-models/atendimento-central/use-conversa-aberta.hook";
 import { AcoesConversaContainer } from "@/modules/atendimento/presentation/view-models/conversa/acoes-conversa.container";
 
-export function AcoesCentralContainer() {
+export function AcoesCentralContainer({
+  rotulosDeSetor,
+}: {
+  rotulosDeSetor: Record<string, string>;
+}) {
   const { abertoId, fecharConversa } = useAtendimentoCentralStore();
   const aberta = useConversaAberta(abertoId);
 
@@ -14,6 +18,7 @@ export function AcoesCentralContainer() {
       key={abertoId}
       atendimentoId={abertoId}
       initialData={aberta.data}
+      rotulosDeSetor={rotulosDeSetor}
       aoSair={fecharConversa}
     />
   );

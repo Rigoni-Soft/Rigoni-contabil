@@ -35,7 +35,7 @@ function monta(abertoId: string | null, aberta: Partial<Aberta>) {
 describe("ChatCentralContainer", () => {
   it("monta as regiões da conversa aberta e Voltar chama o store", async () => {
     monta("at-1", { data: { encerrado: false } as Aberta["data"] });
-    render(<ChatCentralContainer />);
+    render(<ChatCentralContainer rotulosDeSetor={{}} />);
 
     expect(screen.getByText("cabecalho at-1")).toBeInTheDocument();
     expect(screen.getByText("mensagens")).toBeInTheDocument();
@@ -46,22 +46,22 @@ describe("ChatCentralContainer", () => {
 
   it("sem conversa aberta não monta as regiões", () => {
     monta(null, {});
-    render(<ChatCentralContainer />);
+    render(<ChatCentralContainer rotulosDeSetor={{}} />);
 
     expect(screen.queryByText("mensagens")).not.toBeInTheDocument();
   });
 
   it("mostra o convite sem conversa, o carregando e o erro da primeira leitura", () => {
     monta(null, {});
-    const { rerender } = render(<ChatCentralContainer />);
+    const { rerender } = render(<ChatCentralContainer rotulosDeSetor={{}} />);
     expect(screen.getByText("Escolha um atendimento para conversar.")).toBeInTheDocument();
 
     monta("at-1", {});
-    rerender(<ChatCentralContainer />);
+    rerender(<ChatCentralContainer rotulosDeSetor={{}} />);
     expect(screen.getByRole("status")).toHaveTextContent("Abrindo a conversa…");
 
     monta("at-1", { isError: true });
-    rerender(<ChatCentralContainer />);
+    rerender(<ChatCentralContainer rotulosDeSetor={{}} />);
     expect(screen.getByRole("alert")).toHaveTextContent("Não foi possível abrir a conversa.");
   });
 });

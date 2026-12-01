@@ -5,8 +5,12 @@ import { useConversa } from "@/modules/atendimento/presentation/view-models/conv
 
 const RESUMO_LONGO = 160;
 
-export function useCabecalhoConversa(atendimentoId: string, initialData: ConversaVista) {
-  const { conversa } = useConversa(atendimentoId, initialData);
+export function useCabecalhoConversa(
+  atendimentoId: string,
+  initialData: ConversaVista,
+  rotulosDeSetor: Record<string, string>,
+) {
+  const { conversa } = useConversa(atendimentoId, initialData, rotulosDeSetor);
   const [abertoPara, setAbertoPara] = useState<string | null>(null);
   const resumo = conversa.contexto?.resumo ?? null;
 

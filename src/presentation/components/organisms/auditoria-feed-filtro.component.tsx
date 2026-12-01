@@ -7,7 +7,6 @@ import { Button } from "@/presentation/components/ui/button";
 import { Input } from "@/presentation/components/ui/input";
 import { Label } from "@/presentation/components/ui/label";
 import { Select } from "@/presentation/components/ui/select";
-import { SETOR_LABEL, SETORES } from "@/shared/kernel/setores";
 
 export type FiltroValues = {
   dataInicio?: string;
@@ -20,6 +19,8 @@ export type FiltroValues = {
 };
 
 type AuditoriaFeedFiltroProps = {
+  /** Todos os Setores, inclusive inativos: o histórico guarda ações de Setor já desativado. */
+  setores: { slug: string; nome: string }[];
   register: UseFormRegister<FiltroValues>;
   errors: FieldErrors<FiltroValues>;
   onSubmit: React.FormEventHandler<HTMLFormElement>;
@@ -27,6 +28,7 @@ type AuditoriaFeedFiltroProps = {
 };
 
 export function AuditoriaFeedFiltro({
+  setores,
   register,
   errors,
   onSubmit,
@@ -66,9 +68,9 @@ export function AuditoriaFeedFiltro({
           <Label htmlFor="setor">Setor</Label>
           <Select id="setor" {...register("setor")}>
             <Opcao value="">Todos</Opcao>
-            {SETORES.map((setor) => (
-              <Opcao key={setor} value={setor}>
-                {SETOR_LABEL[setor]}
+            {setores.map(({ slug, nome }) => (
+              <Opcao key={slug} value={slug}>
+                {nome}
               </Opcao>
             ))}
           </Select>

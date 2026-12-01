@@ -13,6 +13,7 @@ function Wrapper() {
   const { register, errors, aoSubmeter, aoLimpar } = useFeed([]);
   return (
     <AuditoriaFeedFiltro
+      setores={[]}
       register={register}
       errors={errors}
       onSubmit={aoSubmeter}

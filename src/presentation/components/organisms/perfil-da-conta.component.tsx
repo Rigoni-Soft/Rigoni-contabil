@@ -10,6 +10,7 @@ type PerfilDaContaProps = {
   email: string;
   papel: string;
   setor: string;
+  setorRotulo?: string;
   avatar?: React.ReactNode;
   formulario: React.ReactNode;
 };
@@ -19,6 +20,7 @@ export function PerfilDaConta({
   email,
   papel,
   setor,
+  setorRotulo,
   avatar,
   formulario,
 }: PerfilDaContaProps) {
@@ -26,7 +28,7 @@ export function PerfilDaConta({
     { rotulo: "Nome", valor: nome },
     { rotulo: "E-mail", valor: email },
     { rotulo: "Papel", valor: PAPEL_LABEL[papel] ?? papel },
-    { rotulo: "Setor", valor: escopoDoUsuario({ papel, setor }).rotulo },
+    { rotulo: "Setor", valor: escopoDoUsuario({ papel, setor, setorRotulo }).rotulo },
   ];
 
   return (

@@ -36,6 +36,7 @@ describe("ShellHeader", () => {
         nome="Jéssica"
         papel="funcionario"
         setor="simples_nacional"
+        setorRotulo="Simples Nacional"
         avisos={<button>Avisos</button>}
         sair={<button>Sair</button>}
       />,
@@ -108,6 +109,7 @@ describe("ShellHeader", () => {
         nome="Jéssica"
         papel="funcionario"
         setor="simples_nacional"
+        setorRotulo="Simples Nacional"
         avisos={<button>Avisos</button>}
         sair={<button>Sair</button>}
       />,
@@ -188,6 +190,7 @@ describe("ShellHeader", () => {
         nome="Jéssica"
         papel="funcionario"
         setor="simples_nacional"
+        setorRotulo="Simples Nacional"
         avisos={<button>Avisos</button>}
         sair={<button>Sair</button>}
       />,

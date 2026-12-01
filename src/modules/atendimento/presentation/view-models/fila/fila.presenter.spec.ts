@@ -44,7 +44,13 @@ describe("itemDaFilaParaView", () => {
 
   it("diz de onde veio o Atendimento transferido, com e sem o Funcionário de origem", () => {
     const origem = (nome: string | null) =>
-      itemDaFilaParaView({ ...ITEM, origem: { setor: "financeiro", nome } }).origem;
+      itemDaFilaParaView(
+        { ...ITEM, origem: { setor: "financeiro", nome } },
+        undefined,
+        undefined,
+        true,
+        { financeiro: "Financeiro" },
+      ).origem;
 
     expect(origem("Ana")).toBe("Transferido de Financeiro por Ana");
     expect(origem(null)).toBe("Transferido de Financeiro");

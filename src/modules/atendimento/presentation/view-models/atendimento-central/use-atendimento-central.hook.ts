@@ -21,6 +21,10 @@ export type EntradaDaLista = {
   meusInicial: AtendimentoVisto[];
   podeEscolherSetor: boolean;
   supervisiona: boolean;
+  /** Slug → nome de todos os Setores (inclusive inativos), lido uma vez no servidor. */
+  rotulosDeSetor: Record<string, string>;
+  /** Setores ativos para o Admin escolher qual fila ver. */
+  opcoesDeSetor: { valor: string; rotulo: string }[];
 };
 
 export function useAtendimentoCentral({
@@ -30,8 +34,9 @@ export function useAtendimentoCentral({
   meusInicial,
   podeEscolherSetor,
   supervisiona,
+  rotulosDeSetor,
 }: EntradaDaLista) {
-  const fila = useFila(setorInicial, filaInicial, podeEscolherSetor, usuarioId);
+  const fila = useFila(setorInicial, filaInicial, podeEscolherSetor, usuarioId, rotulosDeSetor);
   const meus = useMeusAtendimentosQuery(true, meusInicial);
   const assumir = useAssumirAtendimentoMutation();
   const { aba, abertoId, escolherAba, abrir, aoAssumir } = useAtendimentoCentralStore();

@@ -14,6 +14,7 @@ export default async function Page() {
       email={sessao.email}
       papel={sessao.papel}
       setor={sessao.setor}
+      setorRotulo={sessao.setorRotulo}
       header={<CabecalhoDoShellContainer sessao={sessao} />}
       voltar={<VoltarAoHistoricoContainer />}
       avatar={

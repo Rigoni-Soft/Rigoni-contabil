@@ -29,7 +29,6 @@ import {
   podeVerAcompanhamentoRh,
   usaCadastroDoRh,
 } from "@/shared/kernel/papeis";
-import { ehSetor, SETOR_LABEL } from "@/shared/kernel/setores";
 
 type Props = {
   params: Promise<{ id: string }>;
@@ -145,10 +144,10 @@ export default async function Page({ params, searchParams }: Props) {
   const observacoesRhDoAdmin = await cadastroRhDoAdmin;
 
   const campoResponsavel =
-    atribuiNoSetor && ehSetor(sessao.setor) && responsavelDoSetor?.ok ? (
+    atribuiNoSetor && responsavelDoSetor?.ok ? (
       <ResponsavelDoSetorContainer
         clienteId={id}
-        setorRotulo={SETOR_LABEL[sessao.setor]}
+        setorRotulo={sessao.setorRotulo}
         atual={responsavelDoSetor.value}
         embutido={cadastroDoRh}
       />
