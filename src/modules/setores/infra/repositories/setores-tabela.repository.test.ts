@@ -108,50 +108,58 @@ describe("Setor como tabela", () => {
 
   it("recusa escrita pela Data API na view setores_de_contato", async () => {
     const anonimo = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const admin = await como("admin@rigonicontabil.local", "admin123");
 
-    const { error } = await anonimo
-      .from("setores_de_contato")
-      .insert({ slug: "intruso", rotulo: "Intruso" });
+    for (const cliente of [anonimo, admin]) {
+      const { error } = await cliente
+        .from("setores_de_contato")
+        .insert({ slug: "intruso", rotulo: "Intruso" });
 
-    expect(error).not.toBeNull();
+      expect(error).not.toBeNull();
+    }
+
+    const [privilegios] = await consultar<{ escrita: boolean }>(
+      `select bool_or(has_table_privilege(papel, 'public.setores_de_contato', priv)) as escrita
+         from unnest(array['anon', 'authenticated']) papel,
+              unnest(array['INSERT', 'UPDATE', 'DELETE']) priv`,
+    );
+    expect(privilegios.escrita).toBe(false);
   });
 
   it("liga Contato à URA e a Setor existente, e recusa Setor que não existe", async () => {
     const clienteId = await criarClienteDeTeste(CNPJ_DE_TESTE, "simples_nacional");
-    {
-      const { data: contato, error: erroContato } = await servico
-        .from("cliente_contatos")
-        .insert({
-          id: crypto.randomUUID(),
-          cliente_id: clienteId,
-          nome: "Contato de Teste",
-          telefone: "11999990000",
-          dono_setor: "simples_nacional",
-        })
-        .select("id")
-        .single();
-      expect(erroContato).toBeNull();
+    const { data: contato, error: erroContato } = await servico
+      .from("cliente_contatos")
+      .insert({
+        id: crypto.randomUUID(),
+        cliente_id: clienteId,
+        nome: "Contato de Teste",
+        telefone: "11999990000",
+        dono_setor: "simples_nacional",
+      })
+      .select("id")
+      .single();
+    expect(erroContato).toBeNull();
 
-      const { data: ligados } = await servico
-        .from("cliente_contato_setores")
-        .select("setor")
-        .eq("contato_id", contato!.id);
-      expect((ligados ?? []).map((l) => l.setor)).toContain("ura");
+    const { data: ligados } = await servico
+      .from("cliente_contato_setores")
+      .select("setor")
+      .eq("contato_id", contato!.id);
+    expect((ligados ?? []).map((l) => l.setor)).toContain("ura");
 
-      const { data: daView } = await servico.from("setores_de_contato").select("slug");
-      const slugsDaView = (daView ?? []).map((s) => s.slug);
-      for (const ligado of ligados ?? []) expect(slugsDaView).toContain(ligado.setor);
+    const { data: daView } = await servico.from("setores_de_contato").select("slug");
+    const slugsDaView = (daView ?? []).map((s) => s.slug);
+    for (const ligado of ligados ?? []) expect(slugsDaView).toContain(ligado.setor);
 
-      const { error: inexistente } = await servico
-        .from("cliente_contato_setores")
-        .insert({ contato_id: contato!.id, setor: "nao_existe" });
-      expect(inexistente?.code).toBe("23503");
+    const { error: inexistente } = await servico
+      .from("cliente_contato_setores")
+      .insert({ contato_id: contato!.id, setor: "nao_existe" });
+    expect(inexistente?.code).toBe("23503");
 
-      const { error: valido } = await servico
-        .from("cliente_contato_setores")
-        .insert({ contato_id: contato!.id, setor: "financeiro" });
-      expect(valido).toBeNull();
-    }
+    const { error: valido } = await servico
+      .from("cliente_contato_setores")
+      .insert({ contato_id: contato!.id, setor: "financeiro" });
+    expect(valido).toBeNull();
   });
 
   it("recusa uma segunda recepção ativa", async () => {
