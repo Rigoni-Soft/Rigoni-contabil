@@ -4,6 +4,7 @@ const RESPONSAVEL_OUTRO_SETOR_LABEL = "Responsável de outro setor";
 
 export const PAPEIS = ["admin", "lider_setor", "funcionario"] as const;
 export type Papel = (typeof PAPEIS)[number];
+export const PAPEL_ADMIN: Papel = "admin";
 
 export const PAPEL_LABEL: Record<string, string> = {
   admin: "Admin",

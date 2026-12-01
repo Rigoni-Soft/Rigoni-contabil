@@ -11,7 +11,7 @@ import {
 import { makeObterSessao } from "@/main/usuarios.factory";
 import { rotuloDoSetor } from "@/shared/kernel/setores";
 
-const carregarSetores = cache(async () => (await makeListarSetores()).execute());
+const carregarSetores = () => makeListarSetores().execute();
 
 export async function carregarRotulosDeSetor(): Promise<Record<string, string>> {
   const listados = await carregarSetores();
@@ -35,14 +35,12 @@ export function validarSessao<T extends { precisaTrocarSenha: boolean }>(
 
 export async function exigirSessao() {
   const sessao = validarSessao(await carregarSessao());
-  const setorEhRecepcao = makeSetorEhRecepcao({ execute: carregarSetores });
+  const setorEhRecepcao = makeSetorEhRecepcao(makeListarSetores());
   return { ...sessao, setorEhRecepcao: await setorEhRecepcao.execute(sessao.setor) };
 }
 
 export async function carregarSetoresDaNavegacao() {
-  const sessao = await carregarSessao();
-  if (!sessao) return [];
-  return makeListarSetoresDaNavegacao({ execute: carregarSetores }).execute(sessao);
+  return makeListarSetoresDaNavegacao().execute();
 }
 
 export async function carregarSetoresDoFiltro() {
