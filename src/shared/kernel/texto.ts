@@ -6,7 +6,7 @@ export const TAMANHO_MINIMO_DO_TERMO_DE_BUSCA = 3;
 
 const MARCAS_DE_ACENTO = /\p{M}/gu;
 
-export function normalizarParaBusca(texto: string): string {
+function normalizarParaBusca(texto: string): string {
   return texto
     .normalize("NFD")
     .replace(MARCAS_DE_ACENTO, "")

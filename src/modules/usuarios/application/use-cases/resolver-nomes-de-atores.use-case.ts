@@ -6,8 +6,8 @@ import { ok, type Result } from "@/shared/kernel/result";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-export const ROTULO_ATOR_DE_SISTEMA = "Sistema";
-export const ROTULO_ATOR_REMOVIDO = "Usuário removido";
+const ROTULO_ATOR_DE_SISTEMA = "Sistema";
+const ROTULO_ATOR_REMOVIDO = "Usuário removido";
 
 export class ResolverNomesDeAtores implements ResolverNomesDeAtoresPort {
   constructor(private readonly usuarios: NomesDeAtoresRepository) {}

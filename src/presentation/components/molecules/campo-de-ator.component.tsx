@@ -1,4 +1,5 @@
 import { Caixa, Linha, Pilha } from "@/presentation/components/atoms/caixa.component";
+import { FieldError } from "@/presentation/components/atoms/field-error.component";
 import { Texto } from "@/presentation/components/atoms/texto.component";
 import { Button } from "@/presentation/components/ui/button";
 import { Input } from "@/presentation/components/ui/input";
@@ -6,8 +7,9 @@ import { Label } from "@/presentation/components/ui/label";
 import { cn } from "@/presentation/lib/utils";
 
 const ID_DO_CAMPO = "ator-busca";
+const ID_DO_ERRO = "ator-erro";
 
-export type OpcaoDeAtor = { id: string; nome: string; detalhe: string };
+type OpcaoDeAtor = { id: string; nome: string; detalhe: string };
 
 export type CampoDeAtorProps = {
   termo: string;
@@ -24,6 +26,7 @@ export type CampoDeAtorProps = {
   onRemover: () => void;
   idLista: string;
   idOpcao: (indice: number) => string;
+  erro?: string;
 };
 
 function anuncio(buscando: boolean, quantidade: number, orientacao: string) {
@@ -47,6 +50,7 @@ export function CampoDeAtor({
   onRemover,
   idLista,
   idOpcao,
+  erro,
 }: CampoDeAtorProps) {
   const listaAberta = !escolhido && opcoes.length > 0;
 
@@ -66,6 +70,8 @@ export function CampoDeAtor({
           value={escolhido ? escolhido.nome : termo}
           readOnly={!!escolhido}
           visualizacao={!!escolhido}
+          aria-invalid={!!erro}
+          aria-describedby={erro ? ID_DO_ERRO : undefined}
           onChange={(evento) => onTermoChange(evento.target.value)}
           onKeyDown={onKeyDown}
           role={escolhido ? undefined : "combobox"}
@@ -91,13 +97,15 @@ export function CampoDeAtor({
       )}
       {!escolhido && buscando && <Texto variante="apoio">Buscando…</Texto>}
 
+      {erro && <FieldError id={ID_DO_ERRO}>{erro}</FieldError>}
+
       {listaAberta && (
         <Caixa
           como="ul"
           id={idLista}
           role="listbox"
           aria-label="Usuários encontrados"
-          className="absolute top-full right-0 left-0 z-10 mt-1 max-h-64 divide-y divide-border overflow-auto rounded-md border border-border bg-popover text-popover-foreground shadow-md"
+          className="absolute top-full right-0 left-0 z-10 mt-1 max-h-64 divide-y divide-border overflow-auto rounded-md border border-input bg-popover text-popover-foreground shadow-md"
         >
           {opcoes.map((opcao, indice) => (
             <Caixa
@@ -111,7 +119,7 @@ export function CampoDeAtor({
               onClick={() => onEscolher(opcao.id)}
               className={cn(
                 "flex cursor-pointer flex-col items-start gap-0.5 px-3 py-2 text-left",
-                indice === indiceAtivo && "bg-accent",
+                indice === indiceAtivo && "bg-accent ring-2 ring-ring ring-inset",
               )}
             >
               <Texto como="span" variante="destaque">

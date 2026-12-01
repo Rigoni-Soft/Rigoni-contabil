@@ -723,7 +723,10 @@ lista é um `<ul role="listbox">` sobreposto (`absolute`, `bg-popover`) para nã
 empurrar a grade do filtro. Escolher grava o **id** num campo oculto do
 formulário (o filtro segue por id no banco) e o campo passa a mostrar o nome só
 para leitura (`visualizacao`) com o botão "Remover ator"; ao remover, o foco
-volta ao campo. A `<li>` ignora o `mousedown` para o foco não cair no `<body>`.
+volta ao campo. A `<li>` ignora o `mousedown` para o foco não cair no `<body>`. O item ativo
+leva `bg-accent` mais `ring-2 ring-inset ring-ring` (o fundo sozinho não chega a
+3:1), a borda da lista é `border-input` e a mensagem de erro vive dentro da
+molécula, ligada ao campo por `aria-invalid` e `aria-describedby`.
 
 ### Resumo do setor (anéis de status, #36)
 

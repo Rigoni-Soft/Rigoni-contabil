@@ -56,6 +56,14 @@ describe("CampoDeAtor", () => {
     expect(screen.getAllByText("Digite ao menos 3 letras.").length).toBeGreaterThan(0);
   });
 
+  it("o erro fica ligado ao campo: aria-invalid e aria-describedby apontam para a mensagem", () => {
+    montar({ erro: "Identificador de ator inválido." });
+
+    const campo = screen.getByLabelText("Ator");
+    expect(campo).toHaveAttribute("aria-invalid", "true");
+    expect(campo).toHaveAccessibleDescription("Identificador de ator inválido.");
+  });
+
   it("escolhido: mostra o nome sem lista e remove devolvendo o foco ao campo", async () => {
     const props = montar({ escolhido: { id: "a1", nome: "Ana Souza" } });
     const campo = screen.getByLabelText("Ator");
