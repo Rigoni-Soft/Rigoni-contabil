@@ -1,6 +1,10 @@
-import { Check, LoaderCircle, Pencil, Trash2, X } from "lucide-react";
-
 import { AvisoDeStatus } from "@/presentation/components/atoms/aviso-de-status.component";
+import {
+  BotaoCancelar,
+  BotaoEditar,
+  BotaoExcluir,
+  BotaoSalvar,
+} from "@/presentation/components/atoms/botoes-de-acao.component";
 import { Linha, Pilha } from "@/presentation/components/atoms/caixa.component";
 import { FieldError } from "@/presentation/components/atoms/field-error.component";
 import { CampoDeTexto } from "@/presentation/components/molecules/campo-de-texto.component";
@@ -15,7 +19,6 @@ import {
 } from "@/presentation/components/molecules/escolha-de-contato.component";
 import { Button } from "@/presentation/components/ui/button";
 import { Label } from "@/presentation/components/ui/label";
-import { BOTAO_OCUPADO } from "@/presentation/lib/botao-ocupado";
 
 export type NumeroRepetidoDaLinha = { texto: string; onUsar?: () => void };
 export type ConfirmacaoDeRemocao = {
@@ -63,9 +66,6 @@ function AcoesDaLinha({ children }: { children: React.ReactNode }) {
   );
 }
 
-const BOTAO_ICONE_PEQUENO = "size-8 pointer-coarse:size-11";
-const CAMPO_TRAVADO = "[&_input:read-only]:bg-muted [&_input:read-only]:cursor-default";
-
 export function LinhaDeContato({
   indice,
   numero: numeroDaTela,
@@ -94,8 +94,10 @@ export function LinhaDeContato({
   const numero = numeroDaTela ?? indice + 1;
   const comAcoes = !somenteLeitura;
   const camposSomenteLeitura = !editando || camposTravados;
-  const travado = camposSomenteLeitura ? { readOnly: true } : {};
-  const classeDoCampo = `min-w-[10rem] flex-1 gap-1 ${CAMPO_TRAVADO}`;
+  const travado = camposSomenteLeitura
+    ? { readOnly: true, visualizacao: !editando && !camposTravados }
+    : {};
+  const classeDoCampo = "min-w-[10rem] flex-1 gap-1";
   const haContatosDeOutrosSetoresParaEscolher =
     existentes && existentes.opcoes.length > 0 && !existentes.modoNovo;
   const podeEscolherContatoExistente = editando && comAcoes && !camposTravados;
@@ -161,63 +163,35 @@ export function LinhaDeContato({
         )}
         {comAcoes && editando && onSalvar && onCancelar && (
           <AcoesDaLinha>
-            <Button
-              type="button"
-              size="icon"
-              className={`${BOTAO_ICONE_PEQUENO} ${BOTAO_OCUPADO}`}
-              onClick={() => !salvando && onSalvar()}
-              aria-disabled={salvando || undefined}
-              aria-busy={salvando}
-              aria-label={rotuloSalvar}
-              title={rotuloSalvar}
-            >
-              {salvando ? (
-                <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />
-              ) : (
-                <Check className="size-4" aria-hidden="true" />
-              )}
-            </Button>
-            <Button
-              type="button"
-              variant="destructive"
-              size="icon"
-              className={`${BOTAO_ICONE_PEQUENO} ${BOTAO_OCUPADO}`}
-              onClick={() => !salvando && onCancelar()}
-              aria-disabled={salvando || undefined}
-              aria-label={rotuloCancelar}
-              title={rotuloCancelar}
-            >
-              <X className="size-4" aria-hidden="true" />
-            </Button>
+            <BotaoSalvar
+              modo="icone"
+              rotulo={rotuloSalvar}
+              ocupado={Boolean(salvando)}
+              onClick={onSalvar}
+            />
+            <BotaoCancelar
+              modo="icone"
+              rotulo={rotuloCancelar}
+              ocupado={Boolean(salvando)}
+              onClick={onCancelar}
+            />
           </AcoesDaLinha>
         )}
         {comAcoes && !editando && onEditar && (
           <AcoesDaLinha>
-            <Button
+            <BotaoEditar
               id={`contatos.${indice}.editar`}
-              type="button"
-              variant="outline"
-              size="icon"
-              className={BOTAO_ICONE_PEQUENO}
+              modo="icone"
+              rotulo={rotuloEditar}
               onClick={onEditar}
-              aria-label={rotuloEditar}
-              title={rotuloEditar}
-            >
-              <Pencil className="size-4" aria-hidden="true" />
-            </Button>
+            />
             {salvo && onRemover && (
-              <Button
+              <BotaoExcluir
                 id={`contatos.${indice}.remover`}
-                type="button"
-                variant="destructive"
-                size="icon"
-                className={BOTAO_ICONE_PEQUENO}
+                modo="icone"
+                rotulo={rotuloRemover}
                 onClick={onRemover}
-                aria-label={rotuloRemover}
-                title={rotuloRemover}
-              >
-                <Trash2 className="size-4" aria-hidden="true" />
-              </Button>
+              />
             )}
           </AcoesDaLinha>
         )}
@@ -249,13 +223,7 @@ export function LinhaDeContato({
               texto={numeroRepetido.texto}
             />
             {numeroRepetido.onUsar && (
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                className="pointer-coarse:h-11"
-                onClick={numeroRepetido.onUsar}
-              >
+              <Button type="button" variant="outline" size="sm" onClick={numeroRepetido.onUsar}>
                 Usar este contato
               </Button>
             )}

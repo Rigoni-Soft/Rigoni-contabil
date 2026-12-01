@@ -4,7 +4,7 @@ import type { RegistroAcaoDto } from "@/modules/auditoria/application/dtos/regis
 import { listarRegistrosAction } from "@/modules/auditoria/presentation/view-models/feed/feed.actions";
 import type { FiltroFeedValues } from "@/modules/auditoria/presentation/view-models/feed/feed.schema";
 
-export const feedAuditoriaKeys = {
+const feedAuditoriaKeys = {
   lista: (filtro: FiltroFeedValues) => ["auditoria", "feed", filtro] as const,
 };
 

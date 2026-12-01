@@ -52,3 +52,9 @@ estável entre Contato e destino.
   organizacional (próximo deploy).
 - Alternativa descartada: Contato por Setor (um registro por Setor). Duplicaria pessoas e dados e
   impediria um Setor de aproveitar o Contato que outro já cadastrou.
+
+## Atualização (2026-11-26, ADR 0014)
+
+A lista de Setores deixa de ter uma tabela própria para Contatos: `setores_de_contato` vira uma view
+da tabela `setores` (os Setores ativos mais `ura`), e `cliente_contatos.dono_setor` e os Destinos de envio
+passam a referenciar `setores(slug)`. Os Contatos e Destinos existentes não mudam. O resto desta ADR vale.

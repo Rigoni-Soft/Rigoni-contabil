@@ -8,12 +8,12 @@ const FORMATOS_ACEITOS_PELO_WHATSAPP = [
   "audio/mp4",
 ];
 
-export const GRAVACAO_SEM_HTTPS = "A gravação de áudio exige uma conexão segura (HTTPS).";
-export const GRAVACAO_SEM_SUPORTE = "Este navegador não permite gravar áudio.";
+const GRAVACAO_SEM_HTTPS = "A gravação de áudio exige uma conexão segura (HTTPS).";
+const GRAVACAO_SEM_SUPORTE = "Este navegador não permite gravar áudio.";
 export const GRAVACAO_PERMISSAO_NEGADA =
   "Libere o microfone nas configurações do navegador para gravar.";
 export const GRAVACAO_SEM_MICROFONE = "Nenhum microfone encontrado neste equipamento.";
-export const GRAVACAO_FALHOU = "Não foi possível acessar o microfone.";
+const GRAVACAO_FALHOU = "Não foi possível acessar o microfone.";
 
 const FORMATO_PADRAO_DO_NAVEGADOR = "audio/webm";
 const ENTREGA_DE_PARTES_MS = 1000;

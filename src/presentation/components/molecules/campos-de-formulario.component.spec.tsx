@@ -1,8 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
-import { BotaoDeEnvio } from "@/presentation/components/atoms/botao-de-envio.component";
-
 import { AcoesDoFormulario } from "./acoes-do-formulario.component";
 import { CampoDeOpcoes } from "./campo-de-opcoes.component";
 import { CampoDeTexto } from "./campo-de-texto.component";
@@ -97,7 +95,7 @@ describe("CampoDeOpcoes", () => {
   });
 });
 
-describe("ConfirmacaoDeCadastro e BotaoDeEnvio", () => {
+describe("ConfirmacaoDeCadastro", () => {
   it("'Cadastrar outro' chama o callback e 'Finalizar' leva para a home", async () => {
     const aoNovo = jest.fn();
     render(
@@ -112,12 +110,6 @@ describe("ConfirmacaoDeCadastro e BotaoDeEnvio", () => {
 
     expect(aoNovo).toHaveBeenCalled();
     expect(screen.getByRole("link", { name: "Finalizar" })).toHaveAttribute("href", "/");
-  });
-
-  it("o botão de envio trava com o rótulo de pendente", () => {
-    render(<BotaoDeEnvio pendente rotulo="Cadastrar" rotuloPendente="Cadastrando…" />);
-
-    expect(screen.getByRole("button", { name: "Cadastrando…" })).toBeDisabled();
   });
 });
 

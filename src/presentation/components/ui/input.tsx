@@ -1,6 +1,11 @@
 import { cn } from "@/presentation/lib/utils";
 
-export function Input({ className, ...props }: React.InputHTMLAttributes<HTMLInputElement>) {
+type InputProps = React.InputHTMLAttributes<HTMLInputElement> & {
+  /** Valor só exibido (linha fora da edição): `readOnly` legível, sem o esmaecido de campo travado. */
+  visualizacao?: boolean;
+};
+
+export function Input({ className, visualizacao, ...props }: InputProps) {
   return (
     <input
       className={cn(
@@ -8,7 +13,8 @@ export function Input({ className, ...props }: React.InputHTMLAttributes<HTMLInp
         "placeholder:text-muted-foreground",
         "transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
         "aria-invalid:border-destructive aria-invalid:focus-visible:ring-destructive",
-        "disabled:cursor-not-allowed disabled:opacity-50",
+        "read-only:cursor-not-allowed read-only:opacity-50 disabled:cursor-not-allowed disabled:opacity-50",
+        visualizacao && "read-only:enabled:cursor-default read-only:enabled:opacity-100",
         className,
       )}
       {...props}

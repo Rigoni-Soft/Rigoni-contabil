@@ -198,7 +198,7 @@ brigando com o verde-cheque do resto do produto. Primeiro uso real em
 sem precisar de classe.
 
 - `button.tsx` — variantes `default`/`destructive`/`outline`/`ghost`,
-  tamanhos `default` (36px), `sm` (32px), `icon` (36px); em aparelho de toque
+  tamanhos `default` (36px), `sm` (32px), `icon` (36px), `icon-sm` (32px); em aparelho de toque
   (`pointer-coarse:`) todos sobem para 44px, o alvo de toque. Exporta
   `buttonVariants` (a função `cva` por trás do componente) para qualquer
   elemento que precise da mesma aparência sem ser um `<button>` de verdade —
@@ -206,6 +206,23 @@ sem precisar de classe.
   (`buttonVariants({ variant: "ghost", size: "sm" })` num `<Link>`), evitando
   reimplementar as classes do ghost/sm à mão. Qualquer link estilizado como
   botão reusa `buttonVariants` em vez de duplicar classes.
+
+  **Tamanho `icon-sm` (32px; 44px em toque)** é o botão só-ícone das linhas de
+  tabela e de formulário. **Botão ocupado** (`aria-disabled`) já nasce esmaecido
+  e sem ponteiro no próprio `Button`: nenhuma tela repete `aria-disabled:opacity-50`
+  nem `pointer-coarse:h-11` (o `sm` e o `default` já sobem a 44px em toque).
+
+  **Botões de ação (`BotoesDeAcao`, `atoms/botoes-de-acao.component.tsx`).** Salvar, Cancelar,
+  Remover (lixeira) e Editar são átomos, não `Button` montado à mão: a cor e o
+  ícone são da ação, nunca de quem a usa. `BotaoSalvar` é verde (`primary`,
+  `Check`), `BotaoCancelar` é vermelho (`destructive`, `X`), `BotaoExcluir` é
+  vermelho (`destructive`, `Trash2`) e `BotaoEditar` é neutro (`outline`,
+  `Pencil`). Cada um tem `modo="texto"` (rótulo visível; `tamanho` `default` ou
+  `sm`) e `modo="icone"` (só ícone em `icon-sm`, com o rótulo em `aria-label` e
+  `title`). `ocupado` deixa o botão focável em `aria-disabled`, ignora o clique e,
+  no Salvar em ícone, troca o `Check` pelo giro de carregamento. Tela nova usa
+  estes átomos; o `Button` cru fica para ações que não são dessas quatro.
+
 
   **Rótulo de ação oculto abaixo de `lg` (#32; subiu de `sm` para `lg` em
   13/10/2026, quando a sonda de reflow mostrou rolagem horizontal do Admin a 320 e 768 px;
@@ -327,21 +344,7 @@ sem precisar de classe.
   RBAC, às vezes reduzidas a 1) segue o mesmo padrão em vez de forçar uma
   seleção sem escolha real.
 
-  **Sem opacidade de desabilitado, só para confirmação de escolha (revisão impeccable, 28/09/2026;
-  escopo restrito em 21/10/2026):** o
-  `disabled:opacity-50` padrão de `select.tsx` existe pra sinalizar "campo
-  indisponível" — o oposto do que esse padrão precisa comunicar ("aqui está
-  o que vai ser cadastrado", uma confirmação, não uma ausência). Por isso
-  esses dois `<select>` passam `className="disabled:opacity-100"` pra
-  sobrescrever a opacidade herdada e manter o texto na cor plena — o cursor
-  `not-allowed` (herdado, mantido) já basta pra sinalizar "sem interação
-  aqui". Qualquer campo futuro que reuse o padrão de campo travado acima
-  reusa também esse override. **Escopo (21/10/2026):** isto vale só para o campo que *confirma a
-  única escolha possível* (Papel/Setor do #32). O campo que *o usuário não pode alterar* (Empresa,
-  CNPJ, Regime, Responsável sem permissão, DAS já enviado, Data de envio, qualquer campo da
-  visualização somente leitura) **mantém o `disabled:opacity-50` e o cursor `not-allowed`
-  padrão**: o esmaecimento é o sinal de "não editável". A decisão de 28/09 de manter a cor plena
-  também nesses campos foi revertida a pedido do usuário.
+  **Campo travado, um padrão só (30/11/2026).** Todo campo que a pessoa não pode alterar (Empresa, CNPJ, Regime, Responsável sem permissão, DAS já enviado, Data de envio, Papel/Setor de valor único, contato de outro Setor, qualquer visualização somente leitura) tem a aparência de `disabled readOnly` do cabeçalho do cadastro: `opacity-50` e cursor `not-allowed`. Está em `input.tsx`, `select.tsx` e `textarea.tsx` (`disabled:` e `read-only:`); nenhuma tela passa classe para clarear ou escurecer campo travado. `readOnly` sozinho (o valor volta no Salvar) fica igual a `disabled`. **Exceção única, a visualização:** valor só exibido numa linha que ainda não entrou em edição (linha de contato e horários do cartão de ponto) usa `Input visualizacao`: `readOnly` legível, em cor plena e cursor comum. Campo travado por regra (contato de outro Setor, dia abonado) segue esmaecido. Isto revoga o `disabled:opacity-100` de Papel/Setor (28/09 e 21/10) e o fundo `bg-muted` do contato de outro Setor (o contato em visualização segue legível, pela exceção acima).
 - `label.tsx`, `atoms/field-error.component.tsx` — erro de campo sempre ícone (`AlertCircle`)
   + texto + cor, nunca só cor (contrato "Talão de Cheque": estado por
   padrão/ícone além de cor).
@@ -479,7 +482,7 @@ contato N cancelada." ou "Contato N descartado."; a falha do servidor aparece so
 `role="alert"`). Linha em edição com algo digitado segura o Salvar do cadastro: "Salve ou cancele a edição do
 contato N para salvar o cadastro."
 
-**Contato de outro Setor:** a linha fica só de leitura (`readOnly`, não `disabled`: o valor volta intacto no Salvar do cadastro) com fundo neutro (`bg-muted`) e cursor comum, aplicados só dentro da linha de contato (o `Input` do sistema não muda: Empresa, CNPJ e os demais campos travados da tela seguem com a opacidade de desabilitado e o cursor `not-allowed`), sem asterisco e sem nota. A lixeira dele é "Deixar de usar o contato N" (abaixo). Só o Setor dono e o Admin editam. Ele só aparece na lista do Setor que o cadastrou ou escolheu; os dos outros Setores ficam fora da lista e entram pelo select "Contato já cadastrado" da linha nova. Os checkboxes de envio da linha seguem editáveis: marcar é do Setor de quem abre o cadastro.
+**Contato de outro Setor:** a linha fica só de leitura (`readOnly`, não `disabled`: o valor volta intacto no Salvar do cadastro) com a aparência padrão de campo travado, sem asterisco e sem nota. A lixeira dele é "Deixar de usar o contato N" (abaixo). Só o Setor dono e o Admin editam. Ele só aparece na lista do Setor que o cadastrou ou escolheu; os dos outros Setores ficam fora da lista e entram pelo select "Contato já cadastrado" da linha nova. Os checkboxes de envio da linha seguem editáveis: marcar é do Setor de quem abre o cadastro.
 
 **Contato já cadastrado (`EscolhaDeContato`, molécula da linha nova):** na linha nova do Setor, quando outros Setores já cadastraram contatos neste Cliente, Nome, WhatsApp e E-mail são três seleções (`CampoDeOpcoes`, placeholder "Escolher contato"): cada uma lista o que esse campo tem nos contatos existentes e termina com "+ Cadastrar novo". Escolher um contato traz a linha dele para a lista, em edição, com os campos travados e os checkboxes para marcar; "Salvar" exige ao menos um envio (sem ele o contato não entra na lista do Setor) e "Cancelar" o devolve aos disponíveis. "+ Cadastrar novo" em qualquer um dos três troca os três por campos de texto, e o contato é cadastrado. Sem contatos de outros Setores, a linha nova já tem campos de texto.
 

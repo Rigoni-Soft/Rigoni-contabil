@@ -285,7 +285,7 @@ export function QuadroDeFuncionarios({
                   >
                     {emEdicao.ativo ? "Desligar da empresa" : "Readmitir empregado"}
                   </Button>
-                  <LinkDeAcao href={novoHref} variant="outline">
+                  <LinkDeAcao href={novoHref} variant="destructive">
                     Cancelar
                   </LinkDeAcao>
                 </Linha>

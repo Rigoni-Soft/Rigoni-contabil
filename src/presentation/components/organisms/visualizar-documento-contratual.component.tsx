@@ -6,7 +6,6 @@ import { Linha, Pilha } from "@/presentation/components/atoms/caixa.component";
 import { LinkDeAcao } from "@/presentation/components/atoms/link-de-acao.component";
 import { Texto } from "@/presentation/components/atoms/texto.component";
 import { Button } from "@/presentation/components/ui/button";
-import { BOTAO_OCUPADO } from "@/presentation/lib/botao-ocupado";
 import { cn } from "@/presentation/lib/utils";
 
 const ID_DESCRICAO_DO_AVISO = "descricao-alteracao-do-aviso";
@@ -53,7 +52,6 @@ export function VisualizarDocumentoContratual({
             ref={botaoAbrirRef}
             aria-describedby={destacar ? ID_DESCRICAO_DO_AVISO : undefined}
             className={cn(
-              BOTAO_OCUPADO,
               destacar &&
                 "focus:ring-4 focus:ring-ring focus:ring-offset-2 focus:ring-offset-background focus-visible:ring-4",
             )}

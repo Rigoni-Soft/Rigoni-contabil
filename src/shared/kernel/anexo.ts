@@ -7,7 +7,7 @@ export const ANEXO_TIPO_RECUSADO =
   "Tipo de arquivo não aceito. Envie imagem (JPEG, PNG, WebP), PDF, Office, TXT, CSV ou ZIP.";
 
 export const ANEXO_MINIATURA_LADO = 320;
-export const ANEXO_MINIATURA_TAMANHO_MAXIMO = 256 * 1024;
+const ANEXO_MINIATURA_TAMANHO_MAXIMO = 256 * 1024;
 export const ANEXO_MINIATURA_NOME = "miniatura.webp";
 export const ANEXO_MINIATURA_QUALIDADE = 0.8;
 

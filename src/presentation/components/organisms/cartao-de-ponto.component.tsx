@@ -191,7 +191,6 @@ export function CartaoDePonto({
               disabled={pendente}
               aria-disabled={semLinhaAberta}
               onClick={semLinhaAberta ? undefined : onSalvarTabela}
-              className="aria-disabled:cursor-not-allowed aria-disabled:opacity-50 aria-disabled:hover:bg-primary"
             >
               Salvar
             </Button>
@@ -201,7 +200,6 @@ export function CartaoDePonto({
               disabled={pendente}
               aria-disabled={semLinhaAberta}
               onClick={semLinhaAberta ? undefined : onLimparTabela}
-              className="aria-disabled:cursor-not-allowed aria-disabled:opacity-50 aria-disabled:hover:bg-warning"
             >
               Limpar
             </Button>
@@ -237,7 +235,6 @@ export function CartaoDePonto({
               aria-disabled={baixandoPdf || undefined}
               aria-describedby="apoio-do-pdf"
               onClick={baixandoPdf ? undefined : onBaixarPdf}
-              className="aria-disabled:cursor-not-allowed aria-disabled:opacity-50 aria-disabled:hover:bg-transparent pointer-coarse:min-h-11"
             >
               {baixandoPdf ? "Gerando PDF…" : "Baixar PDF"}
             </Button>

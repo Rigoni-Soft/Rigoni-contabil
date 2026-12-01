@@ -22,7 +22,7 @@ import {
 import { err, ok, type Result } from "@/shared/kernel/result";
 import { contarCaracteres } from "@/shared/kernel/texto";
 
-export function recusa(campo: "arquivo" | "legenda", mensagem: string) {
+function recusa(campo: "arquivo" | "legenda", mensagem: string) {
   return err(new ValidationError(mensagem, { [campo]: [mensagem] }));
 }
 

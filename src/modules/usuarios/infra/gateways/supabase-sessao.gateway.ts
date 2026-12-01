@@ -16,7 +16,7 @@ const CODIGOS_CREDENCIAL_INVALIDA = new Set(["invalid_credentials"]);
 
 const CODIGO_SENHA_JA_DEFINIDA = "same_password";
 
-export class SenhaJaDefinidaError extends AppError {
+class SenhaJaDefinidaError extends AppError {
   readonly code = "SENHA_JA_DEFINIDA";
 }
 

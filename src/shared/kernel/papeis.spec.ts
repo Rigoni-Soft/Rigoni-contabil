@@ -4,7 +4,6 @@ import {
   podeGerirConvencaoRh,
   podeGerirParcelamento,
   podeOperarParcelamento,
-  podeVerComparativoDoSetor,
   podeVerDashboardDoSetor,
   usaCadastroDoRh,
   veCarteiraInteira,
@@ -66,17 +65,6 @@ describe("podeEditarCadastroRh", () => {
     ["lider_setor", "financeiro", false],
   ])("%s do setor %s edita o cadastro do RH: %s", (papel, setor, esperado) => {
     expect(podeEditarCadastroRh(papel, setor)).toBe(esperado);
-  });
-});
-
-describe("podeVerComparativoDoSetor", () => {
-  it.each([
-    ["lider_setor", "rh", true],
-    ["lider_setor", "recepcao", false],
-    ["funcionario", "rh", false],
-    ["admin", "administrativo", false],
-  ])("%s do setor %s vê o comparativo: %s", (papel, setor, esperado) => {
-    expect(podeVerComparativoDoSetor(papel, setor)).toBe(esperado);
   });
 });
 

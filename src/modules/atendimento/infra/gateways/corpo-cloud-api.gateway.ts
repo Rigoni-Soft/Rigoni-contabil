@@ -4,7 +4,7 @@ import type {
   TemplateEnviado,
 } from "@/modules/atendimento/application/ports/out/envio-mensagem.provider";
 
-export type TemplateComponents = (
+type TemplateComponents = (
   | {
       type: "header";
       parameters: { type: "document"; document: { link: string; filename: string } }[];

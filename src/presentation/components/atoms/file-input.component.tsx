@@ -94,7 +94,7 @@ export function FileInput({
           type="button"
           variant="ghost"
           size="sm"
-          className="self-start pointer-coarse:min-h-11"
+          className="self-start"
           aria-label={`Remover arquivo ${file.name}`}
           onClick={() => {
             onChange(undefined);

@@ -4,7 +4,7 @@ import type { Result } from "@/shared/kernel/result";
 
 export type GuiaPgfnConfirmada = { competencia: string; caminho: string };
 
-export type GuiaPgfnEntregue = { competencia: string; caminho: string | null };
+type GuiaPgfnEntregue = { competencia: string; caminho: string | null };
 
 export type ParcelamentoPgfn = ParcelamentoDoCliente & {
   guias: GuiaPgfnConfirmada[];

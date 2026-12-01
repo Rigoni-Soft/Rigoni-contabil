@@ -1,7 +1,7 @@
 import { ValidationError } from "@/shared/errors/validation.error";
 import { err, ok, type Result } from "@/shared/kernel/result";
 
-export const ORIGENS_DO_PARCELAMENTO = ["receita_federal", "pgfn"] as const;
+const ORIGENS_DO_PARCELAMENTO = ["receita_federal", "pgfn"] as const;
 export type OrigemDoParcelamento = (typeof ORIGENS_DO_PARCELAMENTO)[number];
 
 export type DadosDoAcordo = {
@@ -27,7 +27,7 @@ function ehDataIsoExistente(data: string): boolean {
   );
 }
 
-export function normalizarAcordo(bruto: AcordoBruto): DadosDoAcordo {
+function normalizarAcordo(bruto: AcordoBruto): DadosDoAcordo {
   const data = typeof bruto.dataDeAdesao === "string" ? bruto.dataDeAdesao : "";
   return {
     origem: ORIGENS_DO_PARCELAMENTO.find((o) => o === bruto.origem) ?? null,

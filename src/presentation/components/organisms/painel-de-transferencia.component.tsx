@@ -47,7 +47,7 @@ export function PainelDeTransferencia({
             </Opcao>
           ))}
         </CampoSelect>
-        <Button type="submit" size="sm" className="pointer-coarse:h-11" disabled={transferindo}>
+        <Button type="submit" size="sm" disabled={transferindo}>
           {transferindo ? "Transferindo…" : "Transferir"}
         </Button>
       </Linha>

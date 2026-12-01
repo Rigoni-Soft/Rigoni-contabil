@@ -5,7 +5,7 @@ import {
   type CardDeEsperaProps,
 } from "@/presentation/components/molecules/card-de-espera.component";
 
-export type EsperaView = Omit<CardDeEsperaProps, "assumindo" | "onAssumir"> & { id: string };
+type EsperaView = Omit<CardDeEsperaProps, "assumindo" | "onAssumir"> & { id: string };
 
 type PainelDeEsperaProps = {
   itens: EsperaView[];

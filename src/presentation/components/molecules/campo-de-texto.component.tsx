@@ -7,6 +7,7 @@ import { Label } from "@/presentation/components/ui/label";
 import { descricaoDoCampo } from "@/presentation/lib/descricao-do-campo";
 
 type CampoDeTextoProps = React.ComponentProps<"input"> & {
+  visualizacao?: boolean;
   id: string;
   rotulo: string;
   obrigatorio?: boolean;

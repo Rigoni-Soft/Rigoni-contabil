@@ -68,13 +68,7 @@ export function ContatosDoCadastro({
       <Linha alinhar="centro" justificar="entre" espaco={4}>
         <Label className="block">Contatos</Label>
         {!readOnly && (
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            className="pointer-coarse:h-11"
-            onClick={onAdicionar}
-          >
+          <Button type="button" variant="ghost" size="sm" onClick={onAdicionar}>
             <Plus className="size-4" aria-hidden="true" />
             Adicionar contato
           </Button>

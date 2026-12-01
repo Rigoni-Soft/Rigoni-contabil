@@ -1,0 +1,30 @@
+# ADR 0026 — Política de acesso: uma função e uma matriz no `shared/kernel`
+
+**Status:** aceita (2026-11-27) — mapa #360, revisão de arquitetura da região da Ficha (candidato 1). Detalha o ADR 0016 (política única de acesso ao Cliente), que ainda não foi construída.
+
+## Contexto
+
+`src/shared/kernel/papeis.ts` tem 15 predicados soltos, cinco deles com o mesmo padrão `papel === "admin" || (… setor === X)`, usados por 58 arquivos. O banco repete a regra (`pode_ver_cliente`, políticas de `clientes`) e as telas ramificam de novo; nenhum teste liga o TS ao SQL. Os predicados misturam ações sobre um Cliente com acesso a telas de Setor, e o Setor é uma constante (`SETOR_SN`, `SETOR_RH`) que o ADR 0014 torna dado. A Ficha (ADR 0020) e a atividade lida pelo SN e pelo Tributário (ADR 0025) acrescentam ações e Setores.
+
+## Decisão
+
+- **Escopo:** a política cobre só ações sobre um **Cliente** ou uma **Ficha** (ver, editar os dados da ficha, editar cadastro operacional do SN, editar cadastro do RH, atribuir Responsável, gerir Parcelamento, anexar alteração contratual, ver documentos contratuais, ver atividade e enquadramento, criar Cliente, trocar Regime; da Ficha: preencher, completar, confirmar, delegar, concluir, ver providências, cancelar). Os predicados de acesso a **telas de Setor** (dashboard, comparativo, acompanhamento do RH) ficam em `papeis.ts`.
+- **Interface:** uma função, `pode(ator, ação, recurso)`. A `ação` é uma lista fechada de nomes; a regra de cada uma é **dado** (uma matriz de ação por papel e Setor), não um `if` por função. As telas pedem tudo de uma vez (`acessosDoCliente(ator, cliente)`), derivado da mesma função. O delegado da confirmação da Ficha é dado do recurso, passado no contexto.
+- **Setor na matriz** por identificador estável, em constantes nomeadas: quando o Setor virar dado (spec #329), só a origem das constantes muda.
+- **Lugar:** o `shared/kernel`, o único comum que a regra `modulos-isolados` permite a todos os módulos, inclusive o futuro `fichas`.
+- **Paridade com o banco:** a matriz é escrita **uma vez, em TS**; o SQL (`pode_ver_cliente`, RLS de `clientes`, storage) continua à mão. Um teste de integração percorre cada caso e confere que o SQL concorda, para as ações que o banco impõe (ver, criar, editar, anexar, documentos); ação só de tela fica só no TS.
+- **Ordem da mudança, em duas etapas:** (1) refatoração **sem mudar comportamento**, com testes de caracterização da matriz atual; (2) só depois a mudança de regra (ADM lê e edita todos, Societário cria Cliente e troca Regime, SN e Tributário leem atividade).
+
+## Alternativa descartada
+
+Gerar o SQL a partir da matriz, ou guardar a matriz no banco para o TS ler: é mais peso do que o problema pede, e o teste de paridade já dá a garantia.
+
+## Consequências
+
+- Acrescentar um Setor, um papel ou uma ação passa a ser uma linha da matriz e da tabela de testes.
+- Os 58 usos de `papeis.ts` migram aos poucos; os predicados de tela de Setor ficam onde estão.
+- A política de criação de Cliente (hoje `meu_papel()='admin'` em duas camadas) muda de Admin para Societário numa só tabela, nas duas pontas, na etapa 2.
+
+## Emenda (spec do sócio PJ, tarefa 7 da frente da Ficha)
+
+O Societário não tem Responsável por Cliente, então a regra "Funcionário só enxerga os Clientes de que é Responsável" não se aplica a ele: o Líder e o Funcionário do Societário **leem todos os Clientes**, como a Recepção. A matriz ganha a linha "ver Cliente" para o Societário, com o caso de teste correspondente, e o `pode_ver_cliente` do banco a espelha na etapa 2. A leitura continua limitada aos campos que o Societário já vê (os valores seguem só do Admin e do ADM).
