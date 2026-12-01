@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 
-import type { CampoDeAtorProps } from "@/presentation/components/molecules/campo-de-ator.component";
 import { useBuscarAtores } from "@/modules/auditoria/presentation/view-models/feed/feed.queries";
 import { PAPEL_LABEL } from "@/shared/kernel/papeis";
 import { rotuloDoSetor } from "@/shared/kernel/setores";
@@ -82,7 +81,7 @@ export function useCampoDeAtor(
     setIndiceAtivo(null);
   };
 
-  const campo: CampoDeAtorProps = {
+  const campo = {
     termo,
     onTermoChange: setTermo,
     onKeyDown: aoTeclar,
