@@ -9,7 +9,9 @@ import { rotuloDoSetor } from "@/shared/kernel/setores";
 
 const carregarSetores = cache(async () => {
   const listarSetores = await makeListarSetores();
-  return listarSetores.execute();
+  const listados = await listarSetores.execute();
+  if (!listados.ok) console.error("Falha ao ler os Setores.", listados.error);
+  return listados;
 });
 
 export async function carregarRotulosDeSetor(): Promise<Record<string, string>> {
@@ -38,7 +40,7 @@ export async function exigirSessao() {
   const setores = await carregarSetores();
   return {
     ...sessao,
-    setorEhRecepcao: setores.ok && setores.value.recepcao === sessao.setor,
+    setorEhRecepcao: !setores.ok || setores.value.recepcao === sessao.setor,
   };
 }
 

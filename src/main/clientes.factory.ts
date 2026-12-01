@@ -101,11 +101,12 @@ function sessaoViaUsuarios(supabase: SupabaseClient): SessaoPort {
       const usuario = await obterSessao.execute();
       if (!usuario) return null;
       const setores = await new ListarSetores(new SupabaseSetorRepository(supabase)).execute();
+      if (!setores.ok) errosClientes.registrar("Falha ao ler os Setores.", setores.error);
       return {
         id: usuario.id,
         papel: usuario.papel,
         setor: usuario.setor,
-        setorEhRecepcao: setores.ok && setores.value.recepcao === usuario.setor,
+        setorEhRecepcao: !setores.ok || setores.value.recepcao === usuario.setor,
       };
     },
   };
