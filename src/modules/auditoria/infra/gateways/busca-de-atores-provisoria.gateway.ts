@@ -9,11 +9,7 @@ import { casaComTodasAsPalavras } from "@/shared/kernel/texto";
 
 const LIMITE_DA_LISTA = 20;
 
-/**
- * PROVISÓRIO: faz o papel da fonte de pessoas do módulo `busca` (ADR 0017) enquanto ele não existe.
- * Lê `perfis` com a sessão do usuário (RLS) e casa em memória; sai quando o módulo `busca` entrar,
- * trocando só este adaptador no `main`.
- */
+// TODO(#404): trocar pela fonte de pessoas do módulo busca (ADR 0017) quando ele existir
 export class BuscaDeAtoresProvisoriaGateway implements BuscaDeAtoresPort {
   constructor(private readonly supabase: SupabaseClient) {}
 

@@ -16,7 +16,6 @@ export type CampoDeAtorProps = {
   onTermoChange: (termo: string) => void;
   onKeyDown: React.KeyboardEventHandler<HTMLInputElement>;
   buscando: boolean;
-  /** Mensagem de apoio quando não há lista: "digite mais" ou "nada encontrado". */
   orientacao: string;
   opcoes: OpcaoDeAtor[];
   indiceAtivo: number | null;

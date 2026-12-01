@@ -6,7 +6,6 @@ type ResolverNomes = {
   execute(ids: readonly string[]): Promise<Result<Record<string, string>, AppError>>;
 };
 
-/** Implementa a porta chamando a porta IN do módulo usuarios, que o `main` entrega (arquitetura §3.11). */
 export class NomesDeAtoresViaUsuariosGateway implements NomesDeAtoresPort {
   constructor(private readonly usuarios: ResolverNomes) {}
 

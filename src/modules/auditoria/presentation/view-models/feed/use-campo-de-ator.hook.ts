@@ -18,7 +18,6 @@ function orientacaoDoTermo(termo: string, buscou: boolean, achou: boolean): stri
   return buscou && !achou ? "Nenhum usuário encontrado." : "";
 }
 
-/** `definirAtor` grava o id escolhido (ou vazio) no campo `ator` do formulário do filtro. */
 export function useCampoDeAtor(
   definirAtor: (id: string) => void,
   rotulosDeSetor: Record<string, string>,
