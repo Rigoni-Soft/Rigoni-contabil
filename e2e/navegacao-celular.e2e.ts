@@ -8,7 +8,7 @@ const ADMIN = ["admin@rigonicontabil.local", "admin123"] as const;
 test.describe("Navegação no celular", () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
 
-  test("o Funcionário abre o menu com Perfil, tema e Sair; Esc fecha e o foco volta ao botão @smoke", async ({
+  test("o Funcionário abre o menu com Perfil, tema e Sair; Esc fecha e o foco volta ao botão", async ({
     page,
   }) => {
     await login(page, ...FUNCIONARIO);

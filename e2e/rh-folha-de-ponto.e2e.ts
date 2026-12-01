@@ -113,7 +113,7 @@ test.describe("Folha de ponto do RH", () => {
     await expect(page.getByRole("button", { name: /^Abonar / }).first()).toBeVisible();
   });
 
-  test("Funcionário sobe a foto do cartão e o empregado nasce no quadro com o cartão lido @smoke", async ({
+  test("Funcionário sobe a foto do cartão e o empregado nasce no quadro com o cartão lido", async ({
     page,
   }) => {
     const { mes } = primeiraSegunda();
@@ -158,7 +158,7 @@ test.describe("Folha de ponto do RH", () => {
     await expect(page.getByRole("button", { name: `Salvar ${rotulo}` })).toHaveCount(0);
   });
 
-  test("Funcionário baixa o PDF do cartão e o download fica auditado @smoke", async ({ page }) => {
+  test("Funcionário baixa o PDF do cartão e o download fica auditado", async ({ page }) => {
     const { mes } = primeiraSegunda();
     const empregado = await admin
       .from("rh_empregados")
@@ -268,7 +268,7 @@ test.describe("Folha de ponto do RH", () => {
     }
   });
 
-  test("Funcionário lê a declaração e o dia com batida fica abonado @smoke", async ({ page }) => {
+  test("Funcionário lê a declaração e o dia com batida fica abonado", async ({ page }) => {
     const empregado = await admin
       .from("rh_empregados")
       .insert({

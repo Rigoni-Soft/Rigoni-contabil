@@ -7,7 +7,7 @@ const PNG_1X1 = Buffer.from(
 );
 
 test.describe("Foto do avatar em Meu perfil", () => {
-  test("o Funcionário envia a foto, o cabeçalho passa a usá-la e ao remover volta à logo @smoke", async ({
+  test("o Funcionário envia a foto, o cabeçalho passa a usá-la e ao remover volta à logo", async ({
     page,
   }) => {
     await login(page, "funcionario.sn@rigonicontabil.local", "func123");

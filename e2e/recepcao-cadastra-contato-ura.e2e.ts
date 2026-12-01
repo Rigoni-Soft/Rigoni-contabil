@@ -73,7 +73,7 @@ test.describe("Recepção cadastra contato URA", () => {
 
   test.afterAll(limpar);
 
-  test("confirma o Cliente sugerido pela URA e cadastra o contato com setor URA e a Recepção dona @smoke", async ({
+  test("confirma o Cliente sugerido pela URA e cadastra o contato com setor URA e a Recepção dona", async ({
     page,
   }) => {
     await login(page, "funcionario.recepcao@rigonicontabil.local", "func123");

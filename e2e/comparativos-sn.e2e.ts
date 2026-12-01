@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 import { criarClienteComoAdmin } from "./support/criar-cliente";
 
 test.describe("Comparativos do dashboard (#37)", () => {
-  test("o dashboard do SN mostra os 3 gráficos comparativos @smoke", async ({ page }) => {
+  test("o dashboard do SN mostra os 3 gráficos comparativos", async ({ page }) => {
     await criarClienteComoAdmin(page, "Comparativos E2E Ltda");
 
     await page.goto("/");

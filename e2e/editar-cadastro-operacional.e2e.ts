@@ -94,7 +94,7 @@ test.describe("Editar cadastro operacional do Cliente (#34)", () => {
     await expect(page.getByLabel("Observações gerais")).toHaveValue("Observação de teste E2E.");
   });
 
-  test("contato por linha: Salvar mantém o id, Limpar zera a linha nova e o contato em uso por outro Setor passa à URA @smoke", async ({
+  test("contato por linha: Salvar mantém o id, Limpar zera a linha nova e o contato em uso por outro Setor passa à URA", async ({
     page,
   }) => {
     const cnpjDigits = await criarClienteComoAdmin(page, "Contato Por Linha E2E Ltda");

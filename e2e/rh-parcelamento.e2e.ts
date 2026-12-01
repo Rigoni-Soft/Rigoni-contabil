@@ -22,7 +22,7 @@ test.describe("Parcelamento na aba do RH", () => {
     await admin.from("clientes").delete().eq("id", clienteId);
   });
 
-  test("Líder do RH cadastra um Parcelamento do RH com PDF e ele entra no card do dashboard @smoke", async ({
+  test("Líder do RH cadastra um Parcelamento do RH com PDF e ele entra no card do dashboard", async ({
     page,
   }) => {
     await login(page, "lider.rh@rigonicontabil.local", "lider123");

@@ -5,14 +5,12 @@ const EMAIL = "admin@rigonicontabil.local";
 const SENHA = "admin123";
 
 test.describe("Login e shell autenticado", () => {
-  test("visitante sem sessão é redirecionado para /login @smoke", async ({ page }) => {
+  test("visitante sem sessão é redirecionado para /login", async ({ page }) => {
     await page.goto("/");
     await expect(page).toHaveURL(/\/login$/);
   });
 
-  test("credenciais inválidas mostram erro e mantêm o visitante em /login @smoke", async ({
-    page,
-  }) => {
+  test("credenciais inválidas mostram erro e mantêm o visitante em /login", async ({ page }) => {
     await login(page, EMAIL, "senha-errada");
 
     await expect(page.getByRole("alert")).toBeVisible();
