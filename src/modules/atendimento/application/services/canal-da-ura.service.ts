@@ -9,6 +9,7 @@ import type {
 import type { ContatoIdentificado } from "@/modules/atendimento/application/ports/out/identificacao-contato.provider";
 import type { SessaoAtendimentoPort } from "@/modules/atendimento/application/ports/out/sessao-atendimento.provider";
 import type { SetoresProvider } from "@/modules/atendimento/application/ports/out/setores.provider";
+import { recepcaoDesignada } from "@/modules/atendimento/application/services/recepcao-designada.service";
 import { AVISO_AGUARDE } from "@/modules/atendimento/domain/services/aviso-fila.service";
 import type { AppError } from "@/shared/errors/app.error";
 import { PersistenciaError } from "@/shared/errors/persistencia.error";
@@ -62,10 +63,11 @@ export class CanalDaUra {
   }
 
   private async recepcao(): Promise<Result<SetorSlug, AppError>> {
-    const ativos = await this.setores.ativos();
-    if (!ativos.ok) return ativos;
-    const recepcao = ativos.value.find((setor) => setor.recepcao);
-    return recepcao ? ok(recepcao.slug) : err(new PersistenciaError("Não há recepção designada."));
+    const recepcao = await recepcaoDesignada(this.setores);
+    if (!recepcao.ok) return recepcao;
+    return recepcao.value
+      ? ok(recepcao.value)
+      : err(new PersistenciaError("Não há recepção designada."));
   }
 
   async encaminhar(
