@@ -1342,11 +1342,18 @@ o alerta com "Tentar de novo" e mantém a lista que já estava na tela.
   remove o giro sem perder informação. O cadastro de Líder/Funcionário e a
   troca de senha (#31) seguem o mesmo padrão ("Cadastrando…" /
   "Trocando…").
+- Movimento reduzido (`prefers-reduced-motion: reduce`, `globals.css`): a animação de entrada da
+  lista (`animate-arraste-entrada`) some e toda transição cai para `0.01ms`, então hover e
+  `aria-expanded` mudam na hora, sem perder o estado. O giro do spinner fica: é o único sinal de que
+  algo está carregando. `animate-carregando` não entra: é o atraso anti-flash do carregamento (`step-end`,
+  250 ms), não movimento, e zerá-lo traria o flash de volta.
 - Erro de servidor: bloco com borda/ícone `destructive`, `role="alert"`.
 - Pular para o conteúdo (`LinkParaOConteudo`, átomo): primeiro link da tela de trabalho e da tela
   Atendimento, invisível (`sr-only`) até receber foco do teclado; com foco, aparece fixo no canto
   superior esquerdo (`bg-primary`, contorno de foco) e leva ao `<main id={ID_DO_CONTEUDO}>`. Use
-  nos templates de página com navegação antes do conteúdo; não use em telas sem menu (login).
+  nos templates de página com navegação antes do conteúdo; não use em telas sem menu (login). O
+  `<main>` leva `tabIndex={-1}` e `outline-none`: só recebe foco por código, ao ativar o link, e não
+  é controle interativo.
 - Sucesso de salvar no cadastro operacional: `role="status"` (anunciado por
   leitor de tela, ao contrário de um `<p>` mudo).
 - Alvos de toque: **todo controle** (`Input`, `Select`, `FileInput`, `Button` em todos os tamanhos)
