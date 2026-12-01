@@ -48,9 +48,12 @@ export function AuditoriaFeedFiltro({
             id="dataInicio"
             type="date"
             aria-invalid={!!errors.dataInicio}
+            aria-describedby={errors.dataInicio ? "dataInicio-erro" : undefined}
             {...register("dataInicio")}
           />
-          {errors.dataInicio && <FieldError>{errors.dataInicio.message}</FieldError>}
+          {errors.dataInicio && (
+            <FieldError id="dataInicio-erro">{errors.dataInicio.message}</FieldError>
+          )}
         </Pilha>
 
         <Pilha espaco="campo">
@@ -59,9 +62,10 @@ export function AuditoriaFeedFiltro({
             id="dataFim"
             type="date"
             aria-invalid={!!errors.dataFim}
+            aria-describedby={errors.dataFim ? "dataFim-erro" : undefined}
             {...register("dataFim")}
           />
-          {errors.dataFim && <FieldError>{errors.dataFim.message}</FieldError>}
+          {errors.dataFim && <FieldError id="dataFim-erro">{errors.dataFim.message}</FieldError>}
         </Pilha>
 
         <Pilha espaco="campo">
@@ -92,9 +96,10 @@ export function AuditoriaFeedFiltro({
             id="ator"
             placeholder="id do usuário"
             aria-invalid={!!errors.ator}
+            aria-describedby={errors.ator ? "ator-erro" : undefined}
             {...register("ator")}
           />
-          {errors.ator && <FieldError>{errors.ator.message}</FieldError>}
+          {errors.ator && <FieldError id="ator-erro">{errors.ator.message}</FieldError>}
         </Pilha>
 
         <Pilha espaco="campo">
