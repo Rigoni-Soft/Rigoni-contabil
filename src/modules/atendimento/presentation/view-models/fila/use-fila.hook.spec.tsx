@@ -23,7 +23,7 @@ const ITEM = {
 
 function renderizar(setorInicial: SetorSlug = "financeiro") {
   const cliente = new QueryClient();
-  return renderHook(() => useFila(setorInicial, [ITEM], true), {
+  return renderHook(() => useFila(setorInicial, [ITEM], { podeEscolherSetor: true }), {
     wrapper: ({ children }) => (
       <QueryClientProvider client={cliente}>{children}</QueryClientProvider>
     ),

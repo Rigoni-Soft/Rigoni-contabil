@@ -8,9 +8,15 @@ import { ehSetor, type SetorSlug } from "@/shared/kernel/setores";
 export function useFila(
   setorInicial: SetorSlug,
   inicial: ItemDaFilaVisto[],
-  podeEscolherSetor: boolean,
-  usuarioId?: string,
-  rotulosDeSetor: Record<string, string> = {},
+  {
+    podeEscolherSetor,
+    usuarioId,
+    rotulosDeSetor = {},
+  }: {
+    podeEscolherSetor: boolean;
+    usuarioId?: string;
+    rotulosDeSetor?: Record<string, string>;
+  },
 ) {
   const [setor, setSetor] = useState<SetorSlug>(setorInicial);
   const [agora, setAgora] = useState(() => Date.now());

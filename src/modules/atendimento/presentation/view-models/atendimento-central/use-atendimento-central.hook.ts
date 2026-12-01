@@ -34,7 +34,11 @@ export function useAtendimentoCentral({
   supervisiona,
   rotulosDeSetor,
 }: EntradaDaLista) {
-  const fila = useFila(setorInicial, filaInicial, podeEscolherSetor, usuarioId, rotulosDeSetor);
+  const fila = useFila(setorInicial, filaInicial, {
+    podeEscolherSetor,
+    usuarioId,
+    rotulosDeSetor,
+  });
   const meus = useMeusAtendimentosQuery(true, meusInicial);
   const assumir = useAssumirAtendimentoMutation();
   const { aba, abertoId, escolherAba, abrir, aoAssumir } = useAtendimentoCentralStore();
