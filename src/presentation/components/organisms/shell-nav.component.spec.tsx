@@ -48,6 +48,12 @@ describe("ShellNav", () => {
     expect(screen.getByRole("link", { name: "Atendimento" })).toBeInTheDocument();
   });
 
+  it("Setor com slug de propriedade de objeto ('constructor') não vira chip", () => {
+    render(<ShellNav setores={[{ slug: "constructor", nome: "Construtor" }]} />);
+
+    expect(screen.queryByText("Construtor")).not.toBeInTheDocument();
+  });
+
   it("mostra o nome vindo do servidor, não um rótulo fixo no código", () => {
     render(<ShellNav setores={[{ slug: "rh", nome: "Recursos Humanos" }]} />);
 

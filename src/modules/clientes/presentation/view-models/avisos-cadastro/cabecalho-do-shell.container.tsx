@@ -10,7 +10,7 @@ export function CabecalhoDoShellContainer({
     nome: string;
     papel: string;
     setor: string;
-    setorRotulo?: string;
+    setorRotulo: string;
     precisaTrocarSenha: boolean;
     avatarAtualizadoEm?: string | null;
   };

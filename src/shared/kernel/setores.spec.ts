@@ -1,4 +1,4 @@
-import { ehSetor, rotuloDoSetor } from "./setores";
+import { ehSetor, rotaDoSetor, rotuloDoSetor } from "./setores";
 
 describe("ehSetor", () => {
   it("aceita slug de formato válido (qualquer Setor, inclusive criado depois) e recusa o resto", () => {
@@ -16,5 +16,13 @@ describe("rotuloDoSetor", () => {
     expect(rotuloDoSetor({ juridico: "Jurídico" }, "juridico")).toBe("Jurídico");
     expect(rotuloDoSetor({}, "juridico")).toBe("juridico");
     expect(rotuloDoSetor({}, "constructor")).toBe("constructor");
+  });
+});
+
+describe("rotaDoSetor", () => {
+  it("devolve a rota do Setor com dashboard e undefined sem ela, inclusive para nome de propriedade de objeto", () => {
+    expect(rotaDoSetor("rh")).toBe("/rh");
+    expect(rotaDoSetor("juridico")).toBeUndefined();
+    expect(rotaDoSetor("constructor")).toBeUndefined();
   });
 });

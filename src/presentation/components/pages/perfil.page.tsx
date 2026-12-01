@@ -11,7 +11,7 @@ type PerfilPageProps = {
   email: string;
   papel: string;
   setor: string;
-  setorRotulo?: string;
+  setorRotulo: string;
 };
 
 export function PerfilPage({

@@ -13,6 +13,9 @@ export const ROTA_POR_SETOR: Record<string, string> = {
   [SETOR_RH]: ROTA_RH,
 };
 
+export const rotaDoSetor = (slug: string): string | undefined =>
+  Object.hasOwn(ROTA_POR_SETOR, slug) ? ROTA_POR_SETOR[slug] : undefined;
+
 export const ehSetor = (valor: string): boolean => SLUG_DE_SETOR.test(valor);
 
 export const rotuloDoSetor = (rotulos: Record<string, string>, slug: string): string =>

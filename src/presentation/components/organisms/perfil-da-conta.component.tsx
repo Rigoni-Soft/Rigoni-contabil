@@ -10,7 +10,7 @@ type PerfilDaContaProps = {
   email: string;
   papel: string;
   setor: string;
-  setorRotulo?: string;
+  setorRotulo: string;
   avatar?: React.ReactNode;
   formulario: React.ReactNode;
 };

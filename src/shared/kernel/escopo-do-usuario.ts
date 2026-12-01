@@ -1,4 +1,4 @@
-import { ROTA_POR_SETOR } from "./setores";
+import { rotaDoSetor } from "./setores";
 
 export const LOGO_DO_ESCRITORIO = "/logos/logo-rigoni.jpeg";
 
@@ -14,6 +14,11 @@ export type EscopoDoUsuario = {
   logo: string;
 };
 
+export function logoDoUsuario({ papel, setor }: { papel: string; setor: string }): string {
+  if (papel === "admin") return LOGO_DO_ESCRITORIO;
+  return Object.hasOwn(LOGO_POR_SETOR, setor) ? LOGO_POR_SETOR[setor] : LOGO_DO_ESCRITORIO;
+}
+
 export function escopoDoUsuario({
   papel,
   setor,
@@ -21,7 +26,7 @@ export function escopoDoUsuario({
 }: {
   papel: string;
   setor: string;
-  setorRotulo?: string;
+  setorRotulo: string;
 }): EscopoDoUsuario {
   if (papel === "admin") {
     return {
@@ -31,11 +36,10 @@ export function escopoDoUsuario({
       logo: LOGO_DO_ESCRITORIO,
     };
   }
-  const rotulo = setorRotulo ?? setor;
   return {
-    rotulo,
-    descricao: `Setor: ${rotulo}`,
-    home: ROTA_POR_SETOR[setor] ?? "/",
-    logo: Object.hasOwn(LOGO_POR_SETOR, setor) ? LOGO_POR_SETOR[setor] : LOGO_DO_ESCRITORIO,
+    rotulo: setorRotulo,
+    descricao: `Setor: ${setorRotulo}`,
+    home: rotaDoSetor(setor) ?? "/",
+    logo: logoDoUsuario({ papel, setor }),
   };
 }

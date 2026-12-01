@@ -8,7 +8,7 @@ import { MenuSuspenso } from "@/presentation/components/ui/menu-suspenso";
 import { Select } from "@/presentation/components/ui/select";
 import { cn } from "@/presentation/lib/utils";
 import { ROTA_ATENDIMENTO } from "@/shared/kernel/rotas";
-import { ROTA_POR_SETOR } from "@/shared/kernel/setores";
+import { rotaDoSetor } from "@/shared/kernel/setores";
 
 const MAXIMO_DE_SETORES_COMO_CHIPS = 2;
 
@@ -35,11 +35,11 @@ export function ShellNav({
   onIrParaSetor,
   configuracoes,
 }: ShellNavProps) {
-  const setores = todosOsSetores.filter(({ slug }) => ROTA_POR_SETOR[slug]);
+  const setores = todosOsSetores.filter(({ slug }) => rotaDoSetor(slug));
   const ativa = rotaAtual === ROTA_ATENDIMENTO;
   const comSeletor = onIrParaSetor !== undefined && setores.length > MAXIMO_DE_SETORES_COMO_CHIPS;
   const setorAtual =
-    (rotaAtual && setores.find((s) => ROTA_POR_SETOR[s.slug] === rotaAtual)?.slug) || "";
+    (rotaAtual && setores.find((s) => rotaDoSetor(s.slug) === rotaAtual)?.slug) || "";
   return (
     <Linha
       espaco={2}
@@ -53,7 +53,7 @@ export function ShellNav({
           aria-label="Ir para o Setor"
           value={setorAtual}
           onChange={(e) => {
-            const rota = ROTA_POR_SETOR[e.target.value];
+            const rota = rotaDoSetor(e.target.value);
             if (rota) onIrParaSetor(rota);
           }}
           className="min-w-0 flex-1 sm:hidden"
@@ -67,7 +67,7 @@ export function ShellNav({
         </Select>
       )}
       {setores.map(({ slug, nome }) => {
-        const rota = ROTA_POR_SETOR[slug];
+        const rota = rotaDoSetor(slug) ?? "/";
         return (
           <Link
             key={slug}

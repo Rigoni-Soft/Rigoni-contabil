@@ -16,7 +16,7 @@ type ShellHeaderProps = {
   nome: string;
   papel: string;
   setor: string;
-  setorRotulo?: string;
+  setorRotulo: string;
   comAvatar?: boolean;
   avatarAtualizadoEm?: string | null;
   avisos: React.ReactNode;
