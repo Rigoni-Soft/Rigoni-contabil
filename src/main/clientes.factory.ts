@@ -7,6 +7,7 @@ import { LEITURA_PDF_MODO } from "@/env";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { auditoriaBestEffort } from "@/main/auditoria.factory";
+import { makeListarSetoresCom, makeSetorEhRecepcao } from "@/main/setores.factory";
 import { createSupabaseAdmin } from "@/main/supabase-admin.factory";
 import { createSupabaseServer } from "@/main/supabase-server.factory";
 import type { AnexarAlteracaoContratualPort } from "@/modules/clientes/application/ports/in/anexar-alteracao-contratual.provider";
@@ -81,9 +82,6 @@ import { SupabaseContatoDoClienteRepository } from "@/modules/clientes/infra/rep
 import { SupabaseGuiaParcelaPgfnRepository } from "@/modules/clientes/infra/repositories/guia-parcela-pgfn.repository";
 import { SupabaseResponsavelClienteRepository } from "@/modules/clientes/infra/repositories/responsavel-cliente.repository";
 import { SupabaseTiposDeEnvioDoContatoRepository } from "@/modules/clientes/infra/repositories/tipos-de-envio-do-contato.repository";
-import { ListarSetores } from "@/modules/setores/application/use-cases/listar-setores.use-case";
-import { SetorEhRecepcao } from "@/modules/setores/application/use-cases/setor-eh-recepcao.use-case";
-import { SupabaseSetorRepository } from "@/modules/setores/infra/repositories/setor.repository";
 import { ObterSessao } from "@/modules/usuarios/application/use-cases/obter-sessao.use-case";
 import { SupabaseSessaoGateway } from "@/modules/usuarios/infra/gateways/supabase-sessao.gateway";
 import { SupabaseUsuarioRepository } from "@/modules/usuarios/infra/repositories/usuario.repository";
@@ -97,14 +95,7 @@ function sessaoViaUsuarios(supabase: SupabaseClient): SessaoPort {
     new SupabaseUsuarioRepository(supabase),
     errosUsuarios,
   );
-  const listarSetores = new ListarSetores(new SupabaseSetorRepository(supabase));
-  const setorEhRecepcao = new SetorEhRecepcao({
-    execute: async () => {
-      const setores = await listarSetores.execute();
-      if (!setores.ok) errosClientes.registrar("Falha ao ler os Setores.", setores.error);
-      return setores;
-    },
-  });
+  const setorEhRecepcao = makeSetorEhRecepcao(makeListarSetoresCom(supabase));
   return {
     usuarioAtual: async (): Promise<AtorSessaoDto | null> => {
       const usuario = await obterSessao.execute();

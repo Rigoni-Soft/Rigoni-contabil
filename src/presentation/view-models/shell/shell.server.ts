@@ -3,28 +3,27 @@ import "server-only";
 import { cache } from "react";
 import { redirect } from "next/navigation";
 
-import { makeListarSetores, makeSetorEhRecepcao } from "@/main/setores.factory";
+import {
+  makeListarSetores,
+  makeListarSetoresDaNavegacao,
+  makeSetorEhRecepcao,
+} from "@/main/setores.factory";
 import { makeObterSessao } from "@/main/usuarios.factory";
 import { rotuloDoSetor } from "@/shared/kernel/setores";
 
-const carregarSetores = cache(async () => {
-  const listarSetores = await makeListarSetores();
-  const listados = await listarSetores.execute();
-  if (!listados.ok) console.error("Falha ao ler os Setores.", listados.error);
-  return listados;
-});
+const carregarSetores = cache(async () => (await makeListarSetores()).execute());
 
 export async function carregarRotulosDeSetor(): Promise<Record<string, string>> {
   const listados = await carregarSetores();
   return listados.ok ? listados.value.rotulos : {};
 }
 
-export async function carregarSessao() {
+export const carregarSessao = cache(async () => {
   const sessao = await makeObterSessao().then((obterSessao) => obterSessao.execute());
   if (!sessao) return null;
   const rotulos = await carregarRotulosDeSetor();
   return { ...sessao, setorRotulo: rotuloDoSetor(rotulos, sessao.setor) };
-}
+});
 
 export function validarSessao<T extends { precisaTrocarSenha: boolean }>(
   sessao: T | null | undefined,
@@ -41,11 +40,9 @@ export async function exigirSessao() {
 }
 
 export async function carregarSetoresDaNavegacao() {
-  const [sessao, listados] = await Promise.all([carregarSessao(), carregarSetores()]);
-  if (!sessao || !listados.ok) return [];
-  return listados.value.ativos
-    .filter((setor) => sessao.papel === "admin" || setor.slug === sessao.setor)
-    .map(({ slug, nome }) => ({ slug, nome }));
+  const sessao = await carregarSessao();
+  if (!sessao) return [];
+  return makeListarSetoresDaNavegacao({ execute: carregarSetores }).execute(sessao);
 }
 
 export async function carregarSetoresDoFiltro() {

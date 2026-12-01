@@ -16,8 +16,9 @@ export const SETORES_DE_TESTE: SetorOferecido[] = [
 ];
 
 export function setoresDeTeste(ativos: SetorOferecido[] = SETORES_DE_TESTE): SetoresProvider {
-  const listarSetores = new ListarSetores({
-    listarTodos: async () => ok(ativos.map((setor) => ({ ...setor, ativo: true }))),
-  });
+  const listarSetores = new ListarSetores(
+    { listarTodos: async () => ok(ativos.map((setor) => ({ ...setor, ativo: true }))) },
+    { registrar: () => undefined },
+  );
   return { listar: () => listarSetores.execute() };
 }

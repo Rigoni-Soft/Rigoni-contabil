@@ -37,6 +37,7 @@ import {
   exigirSegredosReais,
   pedeAdapterFalsoDoE2E,
 } from "@/main/segredos-mensageria.factory";
+import { makeListarSetoresCom } from "@/main/setores.factory";
 import { createSupabaseAdmin } from "@/main/supabase-admin.factory";
 import { createSupabaseServer } from "@/main/supabase-server.factory";
 import type { AssumirAtendimentoPort } from "@/modules/atendimento/application/ports/in/assumir-atendimento.provider";
@@ -138,8 +139,6 @@ import { SupabaseParcelamentosDoClienteGateway } from "@/modules/atendimento/inf
 import { SupabaseSessaoAtendimentoGateway } from "@/modules/atendimento/infra/gateways/supabase-sessao-atendimento.gateway";
 import { SupabaseAtendimentoRepository } from "@/modules/atendimento/infra/repositories/atendimento.repository";
 import { SupabaseFeriadoRepository } from "@/modules/atendimento/infra/repositories/feriado.repository";
-import { ListarSetores } from "@/modules/setores/application/use-cases/listar-setores.use-case";
-import { SupabaseSetorRepository } from "@/modules/setores/infra/repositories/setor.repository";
 import { ObterSessao } from "@/modules/usuarios/application/use-cases/obter-sessao.use-case";
 import { SupabaseSessaoGateway } from "@/modules/usuarios/infra/gateways/supabase-sessao.gateway";
 import { SupabaseUsuarioRepository } from "@/modules/usuarios/infra/repositories/usuario.repository";
@@ -150,7 +149,7 @@ import type { SetorSlug } from "@/shared/kernel/setores";
 const errosAtendimento = new ConsoleAtendimento();
 
 function setoresDoAtendimento(supabase: SupabaseClient): SetoresProvider {
-  const listar = new ListarSetores(new SupabaseSetorRepository(supabase));
+  const listar = makeListarSetoresCom(supabase);
   return { listar: () => listar.execute() };
 }
 const errosUsuarios = new ConsoleUsuarios();

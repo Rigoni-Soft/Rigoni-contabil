@@ -13,6 +13,8 @@ class SetorRepositoryEmMemoria implements SetorRepository {
   }
 }
 
+const erros = { registrar: () => undefined };
+
 const setor = (slug: string, nome: string, extras: Partial<Setor> = {}): Setor => ({
   slug,
   nome,
@@ -32,6 +34,7 @@ describe("ListarSetores", () => {
         setor("condominios", "Condomínios"),
         setor("arquivo", "ÁRVORE"),
       ]),
+      erros,
     );
 
     const resultado = await listar.execute();
@@ -52,6 +55,7 @@ describe("ListarSetores", () => {
         setor("rh", "RH"),
         setor("extinto", "Extinto", { ativo: false }),
       ]),
+      erros,
     );
 
     const resultado = await listar.execute();
@@ -68,6 +72,7 @@ describe("ListarSetores", () => {
         setor("rh", "RH"),
         setor("recepcao", "Recepção", { recepcao: true }),
       ]),
+      erros,
     );
 
     const resultado = await listar.execute();
@@ -80,20 +85,21 @@ describe("ListarSetores", () => {
   });
 
   it("devolve recepção nula quando nenhum Setor ativo é a recepção", async () => {
-    const listar = new ListarSetores(new SetorRepositoryEmMemoria([setor("rh", "RH")]));
+    const listar = new ListarSetores(new SetorRepositoryEmMemoria([setor("rh", "RH")]), erros);
 
     const resultado = await listar.execute();
 
     expect(resultado.ok && resultado.value.recepcao).toBeNull();
   });
 
-  it("repassa a falha de leitura do repositório", async () => {
-    const listar = new ListarSetores({
-      listarTodos: async () => err(new PersistenciaError("banco fora")),
-    });
+  it("repassa a falha de leitura do repositório e a registra", async () => {
+    const falha = new PersistenciaError("banco fora");
+    const registrar = jest.fn();
+    const listar = new ListarSetores({ listarTodos: async () => err(falha) }, { registrar });
 
     const resultado = await listar.execute();
 
     expect(resultado.ok).toBe(false);
+    expect(registrar).toHaveBeenCalledWith("Falha ao ler os Setores.", falha);
   });
 });
