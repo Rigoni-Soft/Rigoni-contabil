@@ -162,10 +162,12 @@ begin
       ('pode_ver_cliente', E'public.meu_setor() is distinct from ''recepcao''', 'not public.setor_e_recepcao(public.meu_setor())'),
       ('assumir_atendimento', E'v_setor <> ''recepcao''', 'not public.setor_e_recepcao(v_setor)'),
       ('cadastrar_contato_ura', E'public.meu_setor() is distinct from ''recepcao''', 'not public.setor_e_recepcao(public.meu_setor())'),
-      ('cadastrar_contato_ura', E'v_atendimento.setor <> ''recepcao''', 'not public.setor_e_recepcao(v_atendimento.setor)')
+      ('cadastrar_contato_ura', E'v_atendimento.setor <> ''recepcao''', 'not public.setor_e_recepcao(v_atendimento.setor)'),
+      ('cadastrar_contato_ura', E'v_email, ''recepcao'')', 'v_email, (select slug from public.setores where recepcao and ativo))'),
+      ('cadastrar_contato_ura', E'auth.uid(), ''recepcao'', ''contato.cadastrar-ura''', 'auth.uid(), (select slug from public.setores where recepcao and ativo), ''contato.cadastrar-ura''')
     ) as x(nome, de, para)
   loop
-    select p.oid into v_oid
+    select p.oid into strict v_oid
       from pg_proc p join pg_namespace n on n.oid = p.pronamespace
      where n.nspname = 'public' and p.proname = t.nome;
     v_def := pg_get_functiondef(v_oid);
