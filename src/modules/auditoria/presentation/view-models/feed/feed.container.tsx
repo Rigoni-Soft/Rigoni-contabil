@@ -14,15 +14,14 @@ export function FeedContainer({
   initialData: RegistroDoFeedDto[];
   setores: { slug: string; nome: string }[];
 }) {
-  const { register, errors, aoSubmeter, aoLimpar, registros, carregando, erro } = useFeed(
-    initialData,
-    setores,
-  );
+  const { register, campoDeAtor, errors, aoSubmeter, aoLimpar, registros, carregando, erro } =
+    useFeed(initialData, setores);
 
   return (
     <>
       <AuditoriaFeedFiltro
         setores={setores}
+        campoDeAtor={campoDeAtor}
         register={register}
         errors={errors}
         onSubmit={aoSubmeter}

@@ -9,6 +9,7 @@ import {
   filtroFeedSchema,
   type FiltroFeedValues,
 } from "@/modules/auditoria/presentation/view-models/feed/feed.schema";
+import { useCampoDeAtor } from "@/modules/auditoria/presentation/view-models/feed/use-campo-de-ator.hook";
 
 const FILTRO_VAZIO: FiltroFeedValues = {
   setor: "",
@@ -37,8 +38,14 @@ export function useFeed(
     register,
     handleSubmit,
     reset,
+    setValue,
     formState: { errors },
   } = useForm<FiltroFeedValues>({ resolver: zodResolver(filtroFeedSchema) });
+
+  const { campo: campoDeAtor, limpar: limparAtor } = useCampoDeAtor(
+    (id) => setValue("ator", id),
+    rotulosDeSetor,
+  );
 
   const query = useFeedAuditoria(filtroAplicado, initialData);
 
@@ -48,11 +55,13 @@ export function useFeed(
 
   const aoLimpar = () => {
     reset(FILTRO_VAZIO);
+    limparAtor();
     setFiltroAplicado({});
   };
 
   return {
     register,
+    campoDeAtor,
     errors,
     aoSubmeter,
     aoLimpar,

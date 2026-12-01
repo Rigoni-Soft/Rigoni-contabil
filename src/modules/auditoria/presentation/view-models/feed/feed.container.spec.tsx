@@ -9,6 +9,21 @@ const aoLimpar = jest.fn();
 jest.mock("@/modules/auditoria/presentation/view-models/feed/use-feed.hook", () => ({
   useFeed: () => ({
     register: () => ({}),
+    campoDeAtor: {
+      termo: "",
+      onTermoChange: () => {},
+      onKeyDown: () => {},
+      buscando: false,
+      orientacao: "",
+      opcoes: [],
+      indiceAtivo: null,
+      onDestacar: () => {},
+      onEscolher: () => {},
+      escolhido: null,
+      onRemover: () => {},
+      idLista: "lista",
+      idOpcao: (i: number) => `opcao-${i}`,
+    },
     errors: {},
     aoSubmeter,
     aoLimpar,

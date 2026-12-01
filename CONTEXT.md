@@ -279,7 +279,7 @@ O resultado legal das horas de um empregado no período (normais, extras por fai
 ### Auditoria
 
 **Registro de auditoria**:
-Evento imutável gravado quando uma ação muda estado no sistema — grava Ator, Setor, ação, alvo e resultado. Nunca registra leituras.
+Evento imutável gravado quando uma ação muda estado no sistema — grava Ator, Setor, ação, alvo e resultado. Nunca registra leituras. O Ator é gravado como id; toda tela que o mostra exibe o **nome de identificação** (o do perfil, ativo ou desativado), "Sistema" para o ator de sistema e "Usuário removido" quando o perfil não existe, nunca o id. O filtro por Ator é uma lista com busca por nome (mínimo 3 caracteres, sem acento nem caixa, em qualquer ordem), que filtra por id.
 _Avoid_: Log de auditoria, histórico.
 
 **Período**:

@@ -714,6 +714,17 @@ pro título do painel que abre (`ref` + `tabIndex={-1}` + `.focus()`
 num `useEffect`) — sem isso, navegação por teclado/leitor de tela perde o
 contexto da troca de tela.
 
+**`CampoDeAtor` (filtro "Ator" do feed de auditoria):** molécula que reaproveita
+o padrão acima num campo de formulário. Digita-se o nome (mínimo 3 caracteres;
+abaixo disso o campo não consulta e diz "Digite ao menos 3 letras."), a lista
+mostra cada usuário com **Setor · Papel** (nomes parecidos se distinguem sem
+e-mail; inclui desativados) e sem resultado diz "Nenhum usuário encontrado.". A
+lista é um `<ul role="listbox">` sobreposto (`absolute`, `bg-popover`) para não
+empurrar a grade do filtro. Escolher grava o **id** num campo oculto do
+formulário (o filtro segue por id no banco) e o campo passa a mostrar o nome só
+para leitura (`visualizacao`) com o botão "Remover ator"; ao remover, o foco
+volta ao campo. A `<li>` ignora o `mousedown` para o foco não cair no `<body>`.
+
 ### Resumo do setor (anéis de status, #36)
 
 **`ResumoSetorSn` / `ResumoSetorLista` (/simples-nacional):**

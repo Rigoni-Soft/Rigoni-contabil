@@ -3,6 +3,10 @@ import type { FieldErrors, UseFormRegister } from "react-hook-form";
 import { Caixa, Grade, Linha, Pilha } from "@/presentation/components/atoms/caixa.component";
 import { FieldError } from "@/presentation/components/atoms/field-error.component";
 import { Opcao } from "@/presentation/components/atoms/opcao.component";
+import {
+  CampoDeAtor,
+  type CampoDeAtorProps,
+} from "@/presentation/components/molecules/campo-de-ator.component";
 import { Button } from "@/presentation/components/ui/button";
 import { Input } from "@/presentation/components/ui/input";
 import { Label } from "@/presentation/components/ui/label";
@@ -20,6 +24,7 @@ export type FiltroValues = {
 
 type AuditoriaFeedFiltroProps = {
   setores: { slug: string; nome: string }[];
+  campoDeAtor: CampoDeAtorProps;
   register: UseFormRegister<FiltroValues>;
   errors: FieldErrors<FiltroValues>;
   onSubmit: React.FormEventHandler<HTMLFormElement>;
@@ -28,6 +33,7 @@ type AuditoriaFeedFiltroProps = {
 
 export function AuditoriaFeedFiltro({
   setores,
+  campoDeAtor,
   register,
   errors,
   onSubmit,
@@ -90,14 +96,8 @@ export function AuditoriaFeedFiltro({
         </Pilha>
 
         <Pilha espaco="campo">
-          <Label htmlFor="ator">Ator</Label>
-          <Input
-            id="ator"
-            placeholder="id do usuário"
-            aria-invalid={!!errors.ator}
-            aria-describedby={errors.ator ? "ator-erro" : undefined}
-            {...register("ator")}
-          />
+          <CampoDeAtor {...campoDeAtor} />
+          <Input type="hidden" {...register("ator")} />
           {errors.ator && <FieldError id="ator-erro">{errors.ator.message}</FieldError>}
         </Pilha>
 

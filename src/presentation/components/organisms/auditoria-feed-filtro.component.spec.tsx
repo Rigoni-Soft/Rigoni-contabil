@@ -2,7 +2,29 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useForm } from "react-hook-form";
 
+import type { CampoDeAtorProps } from "@/presentation/components/molecules/campo-de-ator.component";
+
 import { AuditoriaFeedFiltro, type FiltroValues } from "./auditoria-feed-filtro.component";
+
+const CAMPO_DE_ATOR: CampoDeAtorProps = {
+  termo: "",
+  onTermoChange: () => {},
+  onKeyDown: () => {},
+  buscando: false,
+  orientacao: "",
+  opcoes: [],
+  indiceAtivo: null,
+  onDestacar: () => {},
+  onEscolher: () => {},
+  escolhido: null,
+  onRemover: () => {},
+  idLista: "lista",
+  idOpcao: (indice) => `opcao-${indice}`,
+};
+
+const REGISTER_VAZIO = (() => ({})) as unknown as ReturnType<
+  typeof useForm<FiltroValues>
+>["register"];
 
 function Wrapper({ onSubmit }: { onSubmit: (v: FiltroValues) => void }) {
   const {
@@ -14,6 +36,7 @@ function Wrapper({ onSubmit }: { onSubmit: (v: FiltroValues) => void }) {
   return (
     <AuditoriaFeedFiltro
       setores={[]}
+      campoDeAtor={CAMPO_DE_ATOR}
       register={register}
       errors={errors}
       onSubmit={handleSubmit(onSubmit)}
@@ -41,7 +64,8 @@ describe("AuditoriaFeedFiltro", () => {
     render(
       <AuditoriaFeedFiltro
         setores={[]}
-        register={(() => ({})) as unknown as ReturnType<typeof useForm<FiltroValues>>["register"]}
+        campoDeAtor={CAMPO_DE_ATOR}
+        register={REGISTER_VAZIO}
         errors={{
           dataFim: { type: "custom", message: "Informe as duas datas do período (De e Até)." },
         }}
@@ -57,7 +81,8 @@ describe("AuditoriaFeedFiltro", () => {
     render(
       <AuditoriaFeedFiltro
         setores={[]}
-        register={(() => ({})) as unknown as ReturnType<typeof useForm<FiltroValues>>["register"]}
+        campoDeAtor={CAMPO_DE_ATOR}
+        register={REGISTER_VAZIO}
         errors={{
           ator: { type: "custom", message: "Identificador de ator inválido." },
         }}
@@ -76,7 +101,8 @@ describe("AuditoriaFeedFiltro", () => {
           { slug: "contabil", nome: "Contábil" },
           { slug: "juridico_antigo", nome: "Jurídico (inativo)" },
         ]}
-        register={(() => ({})) as unknown as ReturnType<typeof useForm<FiltroValues>>["register"]}
+        campoDeAtor={CAMPO_DE_ATOR}
+        register={REGISTER_VAZIO}
         errors={{}}
         onSubmit={() => {}}
         onLimpar={() => {}}
@@ -99,5 +125,14 @@ describe("AuditoriaFeedFiltro", () => {
     expect(screen.getByLabelText("Ação")).toBeInTheDocument();
     expect(screen.getByLabelText("Alvo")).toBeInTheDocument();
     expect(screen.getByLabelText("Resultado")).toBeInTheDocument();
+  });
+
+  it("o campo Ator pede o nome, não o id do usuário", () => {
+    render(<Wrapper onSubmit={jest.fn()} />);
+
+    expect(screen.getByLabelText("Ator")).toHaveAttribute(
+      "placeholder",
+      "Digite ao menos 3 letras do nome",
+    );
   });
 });

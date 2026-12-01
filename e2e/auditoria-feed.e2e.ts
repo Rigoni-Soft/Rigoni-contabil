@@ -58,6 +58,38 @@ test.describe("Feed de auditoria (Admin only)", () => {
     await expect(linhaSucessoSeed(page)).toBeVisible();
   });
 
+  test("a coluna Ator mostra o nome do usuário, nunca o id", async ({ page }) => {
+    await login(page, "admin@rigonicontabil.local", "admin123");
+    await expect(page).toHaveURL("/");
+
+    await page.goto("/admin/auditoria");
+
+    await expect(linhaSucessoSeed(page)).toContainText("Admin de Teste");
+    await expect(linhaSucessoSeed(page)).not.toContainText("11111111-1111-1111-1111-111111111111");
+  });
+
+  test("Admin filtra por ator escolhendo o nome na lista (sem acento, qualquer ordem)", async ({
+    page,
+  }) => {
+    await login(page, "admin@rigonicontabil.local", "admin123");
+    await expect(page).toHaveURL("/");
+    await page.goto("/admin/auditoria");
+    const campo = page.getByLabel("Ator");
+
+    await campo.fill("si");
+    await expect(page.getByText("Digite ao menos 3 letras.").first()).toBeVisible();
+
+    await campo.fill("simples FUNCIONARIO");
+    await page.getByRole("option", { name: /Funcionário Simples Nacional/ }).click();
+    await expect(page.getByRole("button", { name: "Remover ator" })).toBeVisible();
+    await page.getByRole("button", { name: "Filtrar" }).click();
+
+    await expect(linhaSucessoSeed(page)).not.toBeVisible();
+
+    await page.getByRole("button", { name: "Limpar" }).click();
+    await expect(linhaSucessoSeed(page)).toBeVisible();
+  });
+
   test("preencher só uma ponta do período mostra aviso e não filtra", async ({ page }) => {
     await login(page, "admin@rigonicontabil.local", "admin123");
     await expect(page).toHaveURL("/");

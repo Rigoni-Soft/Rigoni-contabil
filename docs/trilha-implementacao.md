@@ -26,9 +26,9 @@ Cada ticket é uma fatia vertical; o rótulo `frente:` diz o que ele toca. Se um
   - [x] #387 (backend): Módulo setores: leitura única, rótulos e recepção como atributo (bloqueado por #386)
   - [x] #388 (frontend): Rótulos de Setor por props e navegação sem chip para Setor sem rota (bloqueado por #387)
 
-- [ ] **PR 2: Nome do ator na auditoria** (spec #342; sem dependência)
-  - [ ] #415 (backend): Resolver o nome do ator (id para nome de identificação) (sem bloqueio)
-  - [ ] #341 (ambas): Feed de auditoria mostra e filtra o ator pelo id em vez do nome (bloqueado por #415)
+- [x] **PR 2: Nome do ator na auditoria** (spec #342; sem dependência)
+  - [x] #415 (backend): Resolver o nome do ator (id para nome de identificação) (sem bloqueio)
+  - [x] #341 (ambas): Feed de auditoria mostra e filtra o ator pelo id em vez do nome (bloqueado por #415)
 
 - [ ] **PR 3: Política de acesso ao Cliente, etapa 1** (spec #352; sem dependência)
   - [ ] #426 (backend): Política de acesso ao Cliente, etapa 1: uma função e uma matriz, sem mudar comportamento (sem bloqueio)

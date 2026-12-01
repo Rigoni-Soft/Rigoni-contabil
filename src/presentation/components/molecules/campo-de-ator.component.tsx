@@ -1,0 +1,129 @@
+import { Caixa, Linha, Pilha } from "@/presentation/components/atoms/caixa.component";
+import { Texto } from "@/presentation/components/atoms/texto.component";
+import { Button } from "@/presentation/components/ui/button";
+import { Input } from "@/presentation/components/ui/input";
+import { Label } from "@/presentation/components/ui/label";
+import { cn } from "@/presentation/lib/utils";
+
+const ID_DO_CAMPO = "ator-busca";
+
+export type OpcaoDeAtor = { id: string; nome: string; detalhe: string };
+
+export type CampoDeAtorProps = {
+  termo: string;
+  onTermoChange: (termo: string) => void;
+  onKeyDown: React.KeyboardEventHandler<HTMLInputElement>;
+  buscando: boolean;
+  /** Mensagem de apoio quando não há lista: "digite mais" ou "nada encontrado". */
+  orientacao: string;
+  opcoes: OpcaoDeAtor[];
+  indiceAtivo: number | null;
+  onDestacar: (indice: number) => void;
+  onEscolher: (id: string) => void;
+  escolhido: { id: string; nome: string } | null;
+  onRemover: () => void;
+  idLista: string;
+  idOpcao: (indice: number) => string;
+};
+
+function anuncio(buscando: boolean, quantidade: number, orientacao: string) {
+  if (buscando) return "Buscando…";
+  if (quantidade > 0)
+    return `${quantidade} usuário${quantidade > 1 ? "s" : ""} encontrado${quantidade > 1 ? "s" : ""}.`;
+  return orientacao;
+}
+
+export function CampoDeAtor({
+  termo,
+  onTermoChange,
+  onKeyDown,
+  buscando,
+  orientacao,
+  opcoes,
+  indiceAtivo,
+  onDestacar,
+  onEscolher,
+  escolhido,
+  onRemover,
+  idLista,
+  idOpcao,
+}: CampoDeAtorProps) {
+  const listaAberta = !escolhido && opcoes.length > 0;
+
+  const remover = () => {
+    document.getElementById(ID_DO_CAMPO)?.focus();
+    onRemover();
+  };
+
+  return (
+    <Pilha espaco="campo" className="relative">
+      <Label htmlFor={ID_DO_CAMPO}>Ator</Label>
+      <Linha espaco={2} alinhar="centro">
+        <Input
+          id={ID_DO_CAMPO}
+          placeholder="Digite ao menos 3 letras do nome"
+          autoComplete="off"
+          value={escolhido ? escolhido.nome : termo}
+          readOnly={!!escolhido}
+          visualizacao={!!escolhido}
+          onChange={(evento) => onTermoChange(evento.target.value)}
+          onKeyDown={onKeyDown}
+          role={escolhido ? undefined : "combobox"}
+          aria-expanded={escolhido ? undefined : listaAberta}
+          aria-controls={escolhido ? undefined : idLista}
+          aria-autocomplete={escolhido ? undefined : "list"}
+          aria-activedescendant={
+            listaAberta && indiceAtivo !== null ? idOpcao(indiceAtivo) : undefined
+          }
+        />
+        {escolhido && (
+          <Button type="button" variant="ghost" size="sm" onClick={remover}>
+            Remover ator
+          </Button>
+        )}
+      </Linha>
+
+      <Texto variante="somenteLeitor" role="status" aria-live="polite">
+        {escolhido ? "" : anuncio(buscando, opcoes.length, orientacao)}
+      </Texto>
+      {!escolhido && !buscando && opcoes.length === 0 && orientacao && (
+        <Texto variante="apoio">{orientacao}</Texto>
+      )}
+      {!escolhido && buscando && <Texto variante="apoio">Buscando…</Texto>}
+
+      {listaAberta && (
+        <Caixa
+          como="ul"
+          id={idLista}
+          role="listbox"
+          aria-label="Usuários encontrados"
+          className="absolute top-full right-0 left-0 z-10 mt-1 max-h-64 divide-y divide-border overflow-auto rounded-md border border-border bg-popover text-popover-foreground shadow-md"
+        >
+          {opcoes.map((opcao, indice) => (
+            <Caixa
+              como="li"
+              key={opcao.id}
+              id={idOpcao(indice)}
+              role="option"
+              aria-selected={indice === indiceAtivo}
+              onMouseDown={(evento: React.MouseEvent) => evento.preventDefault()}
+              onMouseEnter={() => onDestacar(indice)}
+              onClick={() => onEscolher(opcao.id)}
+              className={cn(
+                "flex cursor-pointer flex-col items-start gap-0.5 px-3 py-2 text-left",
+                indice === indiceAtivo && "bg-accent",
+              )}
+            >
+              <Texto como="span" variante="destaque">
+                {opcao.nome}
+              </Texto>
+              <Texto como="span" variante="apoio">
+                {opcao.detalhe}
+              </Texto>
+            </Caixa>
+          ))}
+        </Caixa>
+      )}
+    </Pilha>
+  );
+}
