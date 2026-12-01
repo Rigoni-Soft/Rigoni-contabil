@@ -19,7 +19,6 @@ export type FiltroValues = {
 };
 
 type AuditoriaFeedFiltroProps = {
-  /** Todos os Setores, inclusive inativos: o histórico guarda ações de Setor já desativado. */
   setores: { slug: string; nome: string }[];
   register: UseFormRegister<FiltroValues>;
   errors: FieldErrors<FiltroValues>;

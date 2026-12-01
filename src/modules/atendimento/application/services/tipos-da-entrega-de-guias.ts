@@ -23,7 +23,6 @@ export type DestinosDoCliente = (setor: SetorSlug) => Promise<Result<DestinoDeEn
 export type Triagem = {
   entregaveis: Set<string>;
   falhas: Map<SetorSlug, AppError>;
-  /** Slug → nome dos Setores, para a mensagem das ocorrências. */
   rotulos: Record<string, string>;
 };
 

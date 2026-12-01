@@ -4,7 +4,6 @@ import { ehSetor, type SetorSlug } from "@/shared/kernel/setores";
 
 export type { SetorSlug };
 
-/** Slug de Setor: o formato é validado aqui; existência e estado ativo são do caso de uso e da chave estrangeira. */
 export class Setor {
   private constructor(private readonly props: { slug: SetorSlug }) {}
 

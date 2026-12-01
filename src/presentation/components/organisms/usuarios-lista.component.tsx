@@ -14,7 +14,6 @@ type UsuarioListado = {
 
 type UsuariosListaProps = {
   usuarios: UsuarioListado[];
-  /** Slug → nome de todos os Setores, inclusive inativos. */
   rotulosDeSetor: Record<string, string>;
   acoes: (usuario: UsuarioListado) => React.ReactNode;
 };

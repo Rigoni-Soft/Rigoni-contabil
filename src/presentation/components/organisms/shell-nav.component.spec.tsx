@@ -128,7 +128,6 @@ describe("ShellNav — pendentes de Atendimento (#163)", () => {
   describe("seletor de Setor no celular", () => {
     const admin = [SN, RH, FINANCEIRO];
 
-    // Só SN e RH têm rota hoje; o seletor aparece com mais de dois Setores com tela.
     beforeEach(() => {
       ROTA_POR_SETOR.financeiro = "/financeiro";
     });

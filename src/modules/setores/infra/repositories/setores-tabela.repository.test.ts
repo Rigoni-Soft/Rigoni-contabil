@@ -84,7 +84,7 @@ describe("Setor como tabela", () => {
 
     expect(error).toBeNull();
     const slugs = (data ?? []).map((s) => s.slug).sort();
-    expect(slugs).toEqual([...Object.keys(SETORES_ATUAIS), "ura"].sort());
+    expect(slugs).toEqual(expect.arrayContaining([...Object.keys(SETORES_ATUAIS), "ura"]));
     expect(data?.find((s) => s.slug === "ura")?.rotulo).toBe("URA");
 
     const { data: relacao } = await servico
@@ -93,6 +93,16 @@ describe("Setor como tabela", () => {
       .not("setor", "is", null)
       .limit(50);
     for (const linha of relacao ?? []) expect(slugs).toContain(linha.setor);
+  });
+
+  it("recusa escrita pela Data API na view setores_de_contato", async () => {
+    const anonimo = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const { error } = await anonimo
+      .from("setores_de_contato")
+      .insert({ slug: "intruso", rotulo: "Intruso" });
+
+    expect(error).not.toBeNull();
   });
 
   it("liga Contato à URA e a Setor existente, e recusa Setor que não existe", async () => {

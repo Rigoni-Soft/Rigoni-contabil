@@ -21,7 +21,6 @@ export function escopoDoUsuario({
 }: {
   papel: string;
   setor: string;
-  /** Nome do Setor lido do servidor; sem ele, o rótulo cai no slug. */
   setorRotulo?: string;
 }): EscopoDoUsuario {
   if (papel === "admin") {
