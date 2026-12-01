@@ -2,6 +2,26 @@ export const TEXTO_CURTO_MAXIMO = 120;
 
 export const NOME_DO_ARQUIVO_MAXIMO = 255;
 
+export const TAMANHO_MINIMO_DO_TERMO_DE_BUSCA = 3;
+
+const MARCAS_DE_ACENTO = /\p{M}/gu;
+
+export function normalizarParaBusca(texto: string): string {
+  return texto
+    .normalize("NFD")
+    .replace(MARCAS_DE_ACENTO, "")
+    .toLowerCase()
+    .trim()
+    .replace(/\s+/g, " ");
+}
+
+export function casaComTodasAsPalavras(texto: string, termo: string): boolean {
+  const palavras = normalizarParaBusca(termo).split(" ").filter(Boolean);
+  if (palavras.length === 0) return false;
+  const alvo = normalizarParaBusca(texto);
+  return palavras.every((palavra) => alvo.includes(palavra));
+}
+
 export function contarCaracteres(texto: string): number {
   return [...texto].length;
 }

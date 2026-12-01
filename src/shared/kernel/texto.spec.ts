@@ -1,4 +1,9 @@
-import { contarCaracteres, emojiValido } from "./texto";
+import {
+  casaComTodasAsPalavras,
+  contarCaracteres,
+  emojiValido,
+  normalizarParaBusca,
+} from "./texto";
 
 describe("contarCaracteres", () => {
   it("conta emoji como 1 caractere, não como 2 unidades UTF-16", () => {
@@ -16,5 +21,23 @@ describe("emojiValido", () => {
 
   it("recusa vazio, texto comum, número solto e acima do limite", () => {
     for (const e of ["", "oi", "123", "a👍", "👍".repeat(9)]) expect(emojiValido(e)).toBe(false);
+  });
+});
+
+describe("normalizarParaBusca", () => {
+  it("tira acento e caixa, apara e junta espaços repetidos", () => {
+    expect(normalizarParaBusca("  JOÃO   da  Conceição ")).toBe("joao da conceicao");
+  });
+});
+
+describe("casaComTodasAsPalavras", () => {
+  it("cada palavra do termo precisa estar no texto, em qualquer ordem, sem acento nem caixa", () => {
+    expect(casaComTodasAsPalavras("Maria Conceição Silva", "silva MARIA")).toBe(true);
+    expect(casaComTodasAsPalavras("Maria Conceição Silva", "conceicao")).toBe(true);
+    expect(casaComTodasAsPalavras("Maria Conceição Silva", "maria souza")).toBe(false);
+  });
+
+  it("termo vazio não casa com nada", () => {
+    expect(casaComTodasAsPalavras("Maria", "   ")).toBe(false);
   });
 });

@@ -38,4 +38,8 @@ export const filtroFeedSchema = z
     }
   });
 
+export const buscarAtoresSchema = z.object({
+  termo: z.string().max(80, "Termo longo demais."),
+});
+
 export type FiltroFeedValues = z.infer<typeof filtroFeedSchema>;

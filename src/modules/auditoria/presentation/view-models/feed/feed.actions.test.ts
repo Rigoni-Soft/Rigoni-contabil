@@ -1,12 +1,14 @@
 import { ForbiddenError } from "@/shared/errors/forbidden.error";
 import { err, ok } from "@/shared/kernel/result";
 
-import { listarRegistrosAction } from "./feed.actions";
+import { buscarAtoresAction, listarRegistrosAction } from "./feed.actions";
 
 const executeMock = jest.fn();
+const buscarMock = jest.fn();
 
 jest.mock("@/main/auditoria.factory", () => ({
   makeListarRegistros: () => ({ execute: executeMock }),
+  makeBuscarAtores: () => ({ execute: buscarMock }),
 }));
 
 describe("listarRegistrosAction (integração)", () => {
@@ -55,6 +57,37 @@ describe("listarRegistrosAction (integração)", () => {
     executeMock.mockResolvedValue(err(new ForbiddenError("Só Admin acessa o feed de auditoria.")));
 
     const resultado = await listarRegistrosAction({});
+
+    expect(resultado.ok).toBe(false);
+    if (!resultado.ok) expect(resultado.error.code).toBe("FORBIDDEN");
+  });
+});
+
+describe("buscarAtoresAction (integração)", () => {
+  beforeEach(() => buscarMock.mockReset());
+
+  it("devolve VALIDATION_ERROR sem chamar o caso de uso quando o termo não é texto", async () => {
+    const resultado = await buscarAtoresAction({ termo: 42 });
+
+    expect(resultado.ok).toBe(false);
+    if (!resultado.ok) expect(resultado.error.code).toBe("VALIDATION_ERROR");
+    expect(buscarMock).not.toHaveBeenCalled();
+  });
+
+  it("repassa o termo ao caso de uso e devolve os atores", async () => {
+    const ator = { id: "1", nome: "Ana", setor: "contabil", papel: "funcionario" };
+    buscarMock.mockResolvedValue(ok([ator]));
+
+    const resultado = await buscarAtoresAction({ termo: "ana" });
+
+    expect(resultado).toEqual({ ok: true, data: [ator] });
+    expect(buscarMock).toHaveBeenCalledWith("ana");
+  });
+
+  it("devolve o erro do caso de uso (ex.: quem não é Admin)", async () => {
+    buscarMock.mockResolvedValue(err(new ForbiddenError("Só Admin busca atores.")));
+
+    const resultado = await buscarAtoresAction({ termo: "ana" });
 
     expect(resultado.ok).toBe(false);
     if (!resultado.ok) expect(resultado.error.code).toBe("FORBIDDEN");
