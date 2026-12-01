@@ -8,7 +8,7 @@ import { makeObterSessao } from "@/main/usuarios.factory";
 import { rotuloDoSetor } from "@/shared/kernel/setores";
 
 /** A lista de Setores é lida uma vez por requisição e repassada às telas por props. */
-export const carregarSetores = cache(async () => {
+const carregarSetores = cache(async () => {
   const listarSetores = await makeListarSetores();
   return listarSetores.execute();
 });

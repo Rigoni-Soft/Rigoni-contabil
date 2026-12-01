@@ -1,7 +1,7 @@
 import type { AppError } from "@/shared/errors/app.error";
 import type { Result } from "@/shared/kernel/result";
 
-export type SetorAtivoDto = { slug: string; nome: string; recepcao: boolean };
+type SetorAtivoDto = { slug: string; nome: string; recepcao: boolean };
 
 export type SetoresListadosDto = {
   /** Slug → nome de todos os Setores, inclusive inativos (histórico, auditoria). */
