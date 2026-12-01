@@ -2,7 +2,6 @@ import type { SetoresProvider } from "../src/modules/atendimento/application/por
 import type { SetorOferecido } from "../src/modules/atendimento/domain/value-objects/setor-oferecido.vo";
 import { ok } from "../src/shared/kernel/result";
 
-/** Os 9 Setores semeados, em ordem alfabética pt-BR, com a recepção marcada. */
 export const SETORES_DE_TESTE: SetorOferecido[] = [
   { slug: "administrativo", nome: "Administrativo", recepcao: false },
   { slug: "condominios", nome: "Condomínios", recepcao: false },
