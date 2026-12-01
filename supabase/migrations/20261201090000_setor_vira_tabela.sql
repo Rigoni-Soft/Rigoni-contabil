@@ -1,10 +1,5 @@
 BEGIN;
 
--- ADR 0014: o Setor deixa de ser o enum setor_slug e vira linha da tabela setores.
--- Migration isolada: não muda comportamento. Os 9 Setores e seus slugs são os mesmos.
-
--- 1. Tabela setores (fonte única da lista) --------------------------------------------------------
-
 CREATE FUNCTION public.nome_de_setor_normalizado(p_nome text) RETURNS text
     LANGUAGE sql IMMUTABLE
     SET search_path TO 'public'
@@ -50,12 +45,8 @@ $$;
 REVOKE ALL ON FUNCTION public.setor_e_recepcao(text) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.setor_e_recepcao(text) TO authenticated, service_role;
 
--- 2. setores_de_contato deixa de ser tabela (vira view no fim) --------------------------------------
-
 ALTER TABLE public.cliente_contato_setores DROP CONSTRAINT cliente_contato_setores_setor_fkey;
 DROP TABLE public.setores_de_contato;
-
--- 3. Guarda o que o DROP/ALTER vai levar junto: policies e permissões das funções -------------------
 
 CREATE TEMP TABLE _policies_setor AS
 SELECT schemaname, tablename, policyname, permissive, roles, cmd, qual, with_check
@@ -83,9 +74,6 @@ SELECT p.oid AS oid_antigo, p.proname,
         OR pg_get_function_result(p.oid) ~ 'setor_slug'
         OR p.prosrc ~ 'setor_slug');
 
--- 4. Colunas viram text com chave estrangeira para setores(slug) -------------------------------------
-
--- O gatilho que observa perfis.setor impede trocar o tipo da coluna: sai e volta.
 CREATE TEMP TABLE _gatilho_perfis AS
 SELECT pg_get_triggerdef(oid) AS def FROM pg_trigger WHERE tgname = 'perfis_lider_reconciliar_esperas' AND NOT tgisinternal;
 DROP TRIGGER perfis_lider_reconciliar_esperas ON public.perfis;
@@ -129,8 +117,6 @@ begin
 end $$;
 DROP TABLE _gatilho_perfis;
 
--- 5. Retipa as funções: parâmetros e retorno viram text ---------------------------------------------
-
 DO $$
 declare
   f record;
@@ -141,7 +127,6 @@ declare
 begin
   for f in select * from _funcoes_setor loop
     v_def := regexp_replace(pg_get_functiondef(f.oid_antigo), '\m(public\.)?setor_slug\M', 'text', 'g');
-    -- Só o corpo cita o enum (assinatura igual): CREATE OR REPLACE mantém gatilhos e permissões.
     if pg_get_function_arguments(f.oid_antigo) !~ 'setor_slug'
        and pg_get_function_result(f.oid_antigo) !~ 'setor_slug' then
       execute v_def;
@@ -149,7 +134,7 @@ begin
     end if;
     execute format('DROP FUNCTION %s', f.oid_antigo::regprocedure);
     execute v_def;
-    select p.oid into v_novo
+    select p.oid into strict v_novo
       from pg_proc p join pg_namespace n on n.oid = p.pronamespace
      where n.nspname = 'public' and p.proname = f.proname;
     execute format('REVOKE ALL ON FUNCTION %s FROM PUBLIC, anon, authenticated, service_role', v_novo::regprocedure);
@@ -162,11 +147,7 @@ begin
   end loop;
 end $$;
 
--- 6. O enum some ---------------------------------------------------------------------------------------
-
 DROP TYPE public.setor_slug;
-
--- 7. A recepção é atributo: a função substitui o literal nas funções que o usavam ----------------------
 
 DO $$
 declare
@@ -195,8 +176,6 @@ begin
   end loop;
 end $$;
 
--- 8. Policies voltam (com o cast do enum trocado por text) ----------------------------------------------
-
 DO $$
 declare
   r record;
@@ -215,8 +194,6 @@ end $$;
 DROP TABLE _policies_setor;
 DROP TABLE _funcoes_setor;
 
--- 9. setores_de_contato vira view: Setores ativos mais a URA ----------------------------------------------
-
 CREATE VIEW public.setores_de_contato WITH (security_invoker = true) AS
     SELECT slug, nome AS rotulo FROM public.setores WHERE ativo
     UNION ALL
@@ -225,7 +202,6 @@ REVOKE ALL ON TABLE public.setores_de_contato FROM PUBLIC, anon, authenticated;
 GRANT SELECT ON TABLE public.setores_de_contato TO authenticated;
 GRANT ALL ON TABLE public.setores_de_contato TO service_role;
 
--- A chave estrangeira não aponta para view: um gatilho confere que o Setor do Contato existe.
 CREATE FUNCTION public.cliente_contato_setores_validar() RETURNS trigger
     LANGUAGE plpgsql
     SET search_path TO 'public'
