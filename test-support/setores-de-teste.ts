@@ -1,5 +1,6 @@
 import type { SetoresProvider } from "../src/modules/atendimento/application/ports/out/setores.provider";
 import type { SetorOferecido } from "../src/modules/atendimento/domain/value-objects/setor-oferecido.vo";
+import { ListarSetores } from "../src/modules/setores/application/use-cases/listar-setores.use-case";
 import { ok } from "../src/shared/kernel/result";
 
 export const SETORES_DE_TESTE: SetorOferecido[] = [
@@ -15,12 +16,8 @@ export const SETORES_DE_TESTE: SetorOferecido[] = [
 ];
 
 export function setoresDeTeste(ativos: SetorOferecido[] = SETORES_DE_TESTE): SetoresProvider {
-  return {
-    listar: async () =>
-      ok({
-        ativos,
-        rotulos: Object.fromEntries(ativos.map((s) => [s.slug, s.nome])),
-        recepcao: ativos.find((s) => s.recepcao)?.slug ?? null,
-      }),
-  };
+  const listarSetores = new ListarSetores({
+    listarTodos: async () => ok(ativos.map((setor) => ({ ...setor, ativo: true }))),
+  });
+  return { listar: () => listarSetores.execute() };
 }
