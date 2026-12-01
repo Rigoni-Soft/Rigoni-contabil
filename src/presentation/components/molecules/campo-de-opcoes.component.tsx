@@ -18,7 +18,6 @@ type CampoDeOpcoesProps = React.ComponentProps<"select"> & {
   aviso?: string;
   ajuda?: string;
   className?: string;
-  classeDoSelect?: string;
 };
 
 export function CampoDeOpcoes({
@@ -32,7 +31,6 @@ export function CampoDeOpcoes({
   aviso,
   ajuda,
   className,
-  classeDoSelect,
   ...props
 }: CampoDeOpcoesProps) {
   return (
@@ -45,7 +43,6 @@ export function CampoDeOpcoes({
         id={id}
         aria-required={obrigatorio ? "true" : undefined}
         aria-invalid={!!erro}
-        className={classeDoSelect}
         {...props}
         aria-describedby={descricaoDoCampo(
           props["aria-describedby"],

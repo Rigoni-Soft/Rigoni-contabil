@@ -1,6 +1,6 @@
 import type { FieldErrors, UseFormRegister } from "react-hook-form";
 
-import { BotaoDeEnvio } from "@/presentation/components/atoms/botao-de-envio.component";
+import { BotaoSalvar } from "@/presentation/components/atoms/botoes-de-acao.component";
 import { Grade, Pilha } from "@/presentation/components/atoms/caixa.component";
 import { FieldError } from "@/presentation/components/atoms/field-error.component";
 import { Texto } from "@/presentation/components/atoms/texto.component";
@@ -90,7 +90,6 @@ export function CriarUsuarioForm({
           placeholderDesabilitado
           defaultValue={papelUnico ?? ""}
           disabled={!!papelUnico}
-          classeDoSelect={papelUnico ? "disabled:opacity-100" : undefined}
           erro={errors.papel?.message}
           {...register("papel")}
         />
@@ -105,7 +104,6 @@ export function CriarUsuarioForm({
           placeholderDesabilitado
           defaultValue={setorUnico ?? ""}
           disabled={!!setorUnico}
-          classeDoSelect={setorUnico ? "disabled:opacity-100" : undefined}
           erro={errors.setor?.message}
           {...register("setor")}
         />
@@ -113,7 +111,12 @@ export function CriarUsuarioForm({
 
       {erroServidor && <FieldError>{erroServidor}</FieldError>}
 
-      <BotaoDeEnvio pendente={pendente} rotulo="Cadastrar" rotuloPendente="Cadastrando…" />
+      <BotaoSalvar
+        type="submit"
+        rotulo="Cadastrar"
+        rotuloOcupado="Cadastrando…"
+        ocupado={pendente}
+      />
     </Pilha>
   );
 }

@@ -1,4 +1,8 @@
 import { AvisoDeStatus } from "@/presentation/components/atoms/aviso-de-status.component";
+import {
+  BotaoCancelar,
+  BotaoSalvar,
+} from "@/presentation/components/atoms/botoes-de-acao.component";
 import { Linha, Pilha } from "@/presentation/components/atoms/caixa.component";
 import { ListaComDivisores } from "@/presentation/components/atoms/lista-com-divisores.component";
 import { Texto } from "@/presentation/components/atoms/texto.component";
@@ -81,12 +85,14 @@ export function ServicosDoAcompanhamento({
                   autoFocus
                   onChange={(e) => onNomeEdicao(e.target.value)}
                 />
-                <Button type="submit" size="sm" disabled={pendente || edicao.nome.trim() === ""}>
-                  {pendente ? "Salvando…" : "Salvar"}
-                </Button>
-                <Button type="button" variant="ghost" size="sm" onClick={onCancelarEdicao}>
-                  Cancelar
-                </Button>
+                <BotaoSalvar
+                  type="submit"
+                  tamanho="sm"
+                  rotuloOcupado="Salvando…"
+                  ocupado={pendente}
+                  disabled={edicao.nome.trim() === ""}
+                />
+                <BotaoCancelar tamanho="sm" onClick={onCancelarEdicao} />
               </Linha>
             ) : (
               <Texto variante="corpo" como="span">

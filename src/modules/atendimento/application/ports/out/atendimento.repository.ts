@@ -88,7 +88,7 @@ export type AnexoDaMensagem = {
   miniaturaCaminho: string | null;
 };
 
-export type EntregaDaMensagem = "pendente" | "entregue" | "falha";
+type EntregaDaMensagem = "pendente" | "entregue" | "falha";
 
 export type ResultadoRegistroRecebido = "registrada" | "duplicada" | "encerrada";
 

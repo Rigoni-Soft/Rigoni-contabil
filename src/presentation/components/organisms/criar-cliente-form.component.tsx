@@ -1,7 +1,7 @@
 import { Plus } from "lucide-react";
 import { Controller, type Control, type FieldErrors, type UseFormRegister } from "react-hook-form";
 
-import { BotaoDeEnvio } from "@/presentation/components/atoms/botao-de-envio.component";
+import { BotaoSalvar } from "@/presentation/components/atoms/botoes-de-acao.component";
 import { Caixa, Grade, Linha, Pilha } from "@/presentation/components/atoms/caixa.component";
 import { FieldError } from "@/presentation/components/atoms/field-error.component";
 import { FileInput } from "@/presentation/components/atoms/file-input.component";
@@ -26,7 +26,7 @@ const OPCOES_REGIME = REGIMES.map((valor) => ({ valor, rotulo: REGIME_LABEL[valo
 const TAMANHO_DO_CNPJ_MASCARADO = 18;
 const TAMANHO_MAXIMO_DE_EMAIL = 254;
 
-export type CriarClienteFormValues = {
+type CriarClienteFormValues = {
   empresa: string;
   cnpj: string;
   regime: (typeof REGIMES)[number];
@@ -265,7 +265,12 @@ export function CriarClienteForm({
             <Button type="button" variant="destructive" onClick={onPedirLimpar} disabled={pendente}>
               Limpar
             </Button>
-            <BotaoDeEnvio pendente={pendente} rotulo="Cadastrar" rotuloPendente="Cadastrando…" />
+            <BotaoSalvar
+              type="submit"
+              rotulo="Cadastrar"
+              rotuloOcupado="Cadastrando…"
+              ocupado={pendente}
+            />
           </>
         )}
       </Linha>

@@ -1,4 +1,8 @@
 import { AvisoDeStatus } from "@/presentation/components/atoms/aviso-de-status.component";
+import {
+  BotaoCancelar,
+  BotaoSalvar,
+} from "@/presentation/components/atoms/botoes-de-acao.component";
 import { Caixa, Linha, Pilha } from "@/presentation/components/atoms/caixa.component";
 import { Texto } from "@/presentation/components/atoms/texto.component";
 import { CampoDeArquivo } from "@/presentation/components/molecules/campo-de-arquivo.component";
@@ -71,17 +75,10 @@ export function LeituraDeAtestado({
             />
             {erro && !erroNoCampo && <AvisoDeStatus tipo="erro" legivel texto={erro} />}
             <Linha espaco={3} quebra alinhar="centro">
-              <Button type="submit" aria-disabled={pendente}>
+              <BotaoSalvar type="submit" ocupado={pendente}>
                 {pendente ? "Lendo o atestado…" : "Abonar pelo atestado"}
-              </Button>
-              <Button
-                type="button"
-                variant="destructive"
-                aria-disabled={pendente}
-                onClick={aoFechar}
-              >
-                Cancelar
-              </Button>
+              </BotaoSalvar>
+              <BotaoCancelar onClick={aoFechar} />
             </Linha>
           </Pilha>
         </Caixa>

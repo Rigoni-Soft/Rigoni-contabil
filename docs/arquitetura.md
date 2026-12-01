@@ -186,6 +186,8 @@ src/
 │     │  ├─ ports/in/         interfaces dos casos de uso + Input/Output
 │     │  ├─ ports/out/        repositórios, gateways, sessão, relógio
 │     │  ├─ use-cases/        implementam as portas IN
+│     │  ├─ services/         colaboradores de um caso de uso grande (`*.service.ts`): ele os instancia
+│     │  │                    com as mesmas portas OUT e delega uma responsabilidade a cada um
 │     │  ├─ dtos/             Output DTOs compartilhados entre casos de uso
 │     │  └─ mappers/          entidade → Output DTO
 │     ├─ infra/
@@ -517,6 +519,7 @@ src/
 **Container** (`*.container.tsx`)
 - Único arquivo com `'use client'` do módulo.
 - Chama o hook do ViewModel e passa o resultado à View. Aceita `children` e slots vindos do servidor.
+- Não guarda estado, ação nem orquestração: `useState`, `useTransition`, `useForm` e as chamadas a Server Action ficam no hook (`use-<tela>.hook.ts`). O hook não importa View; o tipo de View que ele precisa sai pelo presenter (`export type { X } from` a View).
 - Só ele e o presenter importam Views. **[lint]**
 
 **Loader** (`*.server.ts`)

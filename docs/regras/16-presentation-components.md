@@ -8,7 +8,7 @@ Onde vive: organisms/editar-cadastro-operacional-form.component.tsx:EditarCadast
 
 ## Foco do teclado depois da ação (DESIGN.md)
 Botão ocupado usa `aria-disabled` (não `disabled`) para o navegador não soltar o foco; a classe apaga e desliga o clique. Ao cancelar/concluir, o foco vai ao botão que volta ou ao aviso. Cada diálogo/painel tem destino de foco explícito (título do painel do cliente, lista ao fechar conversa, botão Remover ao cancelar confirmação).
-Onde vive: lib/botao-ocupado.ts; organisms/painel-de-encerramento, visualizar-documento-contratual, painel-de-contato-ura, guias-da-parcela-pgfn.
+Onde vive: ui/button.tsx (aria-disabled) e atoms/botoes-de-acao (ocupado e bloqueado); organisms/painel-de-encerramento, visualizar-documento-contratual, painel-de-contato-ura, guias-da-parcela-pgfn.
 
 ## Hidratação do formulário de cadastro
 Os campos não controlados não têm valor até hidratar; o HTML do servidor mostraria placeholders. O formulário fica `oculto` (sem sair do layout) e é revelado após 3 s se a hidratação falhar.
