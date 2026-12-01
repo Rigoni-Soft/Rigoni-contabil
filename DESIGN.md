@@ -1354,6 +1354,8 @@ o alerta com "Tentar de novo" e mantém a lista que já estava na tela.
   nos templates de página com navegação antes do conteúdo; não use em telas sem menu (login). O
   `<main>` leva `tabIndex={-1}` e `outline-none`: só recebe foco por código, ao ativar o link, e não
   é controle interativo.
+- Atendimento: `<h1>` somente para leitor de tela (`Texto variante="somenteLeitor"`), porque o título
+  visível é a fila e a tela não tem outro heading de nível 1.
 - Sucesso de salvar no cadastro operacional: `role="status"` (anunciado por
   leitor de tela, ao contrário de um `<p>` mudo).
 - Alvos de toque: **todo controle** (`Input`, `Select`, `FileInput`, `Button` em todos os tamanhos)
