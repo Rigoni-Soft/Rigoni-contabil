@@ -73,15 +73,19 @@ export function ShellNav({
             key={slug}
             href={rota}
             aria-current={rota === rotaAtual ? "page" : undefined}
+            title={nome}
             className={cn(
               CHIP,
+              "max-w-[16rem]",
               comSeletor && "max-sm:hidden",
               rota === rotaAtual
                 ? "border-primary bg-primary font-medium text-primary-foreground"
                 : "text-foreground hover:bg-accent",
             )}
           >
-            {nome}
+            <Texto variante="corpo" como="span" className="truncate text-inherit">
+              {nome}
+            </Texto>
           </Link>
         );
       })}
