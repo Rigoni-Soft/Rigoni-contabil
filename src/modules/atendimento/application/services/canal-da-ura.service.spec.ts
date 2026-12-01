@@ -1,6 +1,7 @@
 import { AVISO_RECEPCAO_SEM_CADASTRO } from "@/modules/atendimento/application/mensagens/textos-da-ura";
 import { CanalDaUra } from "@/modules/atendimento/application/services/canal-da-ura.service";
 import { AVISO_AGUARDE } from "@/modules/atendimento/domain/services/aviso-fila.service";
+import { EstadoInconsistenteError } from "@/shared/errors/estado-inconsistente.error";
 import { ServicoExternoError } from "@/shared/errors/servico-externo.error";
 import { err, ok } from "@/shared/kernel/result";
 
@@ -77,6 +78,22 @@ describe("CanalDaUra", () => {
       chave: origem.chave,
       mensagem: { autor: "ura", texto: AVISO_AGUARDE },
     });
+  });
+
+  it("encaminhar sem Setor de recepção ativo devolve estado inconsistente e não abre atendimento", async () => {
+    const { atendimentos, envio, mensagens, sessoes } = montar();
+    const canal = new CanalDaUra(
+      envio as never,
+      sessoes as never,
+      atendimentos as never,
+      mensagens as never,
+      setoresDeTeste([{ slug: "financeiro", nome: "Financeiro", recepcao: false }]),
+    );
+
+    const resultado = await canal.encaminhar(origem, { resumo: "Pediu atendente" });
+
+    expect(!resultado.ok && resultado.error).toBeInstanceOf(EstadoInconsistenteError);
+    expect(atendimentos.execute).not.toHaveBeenCalled();
   });
 
   it.each([
