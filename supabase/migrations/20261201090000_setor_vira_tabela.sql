@@ -218,9 +218,9 @@ DROP TABLE _funcoes_setor;
 -- 9. setores_de_contato vira view: Setores ativos mais a URA ----------------------------------------------
 
 CREATE VIEW public.setores_de_contato WITH (security_invoker = true) AS
-    SELECT slug, nome AS rotulo, ativo FROM public.setores WHERE ativo
+    SELECT slug, nome AS rotulo FROM public.setores WHERE ativo
     UNION ALL
-    SELECT 'ura'::text, 'URA'::text, true;
+    SELECT 'ura'::text, 'URA'::text;
 REVOKE ALL ON TABLE public.setores_de_contato FROM PUBLIC, anon, authenticated;
 GRANT SELECT ON TABLE public.setores_de_contato TO authenticated;
 GRANT ALL ON TABLE public.setores_de_contato TO service_role;

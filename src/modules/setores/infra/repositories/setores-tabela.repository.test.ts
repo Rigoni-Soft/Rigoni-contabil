@@ -80,7 +80,7 @@ describe("Setor como tabela", () => {
   });
 
   it("responde setores_de_contato como view: Setores ativos mais a URA", async () => {
-    const { data, error } = await servico.from("setores_de_contato").select("slug, rotulo, ativo");
+    const { data, error } = await servico.from("setores_de_contato").select("slug, rotulo");
 
     expect(error).toBeNull();
     const slugs = (data ?? []).map((s) => s.slug).sort();
