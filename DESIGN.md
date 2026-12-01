@@ -873,7 +873,7 @@ falhar, a mensagem diz que os dados foram salvos
 reenviar repete só a atribuição.
 
 **Rótulos de Setor/Regime:** slugs do banco nunca aparecem como texto de UI;
-usar `SETOR_LABEL` (`shared/kernel/setores.ts`) e `REGIME_LABEL`.
+o rótulo do Setor vem por props (`rotulosDeSetor`, lido do módulo `setores`; `rotuloDoSetor` em `shared/kernel/setores.ts`) e o do Regime de `REGIME_LABEL`.
 `ThemeToggle` mostra o ícone do tema de destino (sol no dark, lua no light).
 
 ### Aba RH e cadastro do Cliente no RH (#213)

@@ -169,8 +169,8 @@ src/
 │  └─ api/avatar/route.ts                exceção: GET da foto do próprio usuário, sessão por cookie (seção 3.13, ADR 0012)
 ├─ middleware.ts                 (proxy.ts no Next 16) somente refresh de sessão do Supabase
 ├─ shared/                       TypeScript puro, sem framework e sem biblioteca
-│  ├─ kernel/    result.ts · preconditions.ts · id.types.ts (Brand, Id) · setores.ts (SETORES,
-│  │             fonte única do organograma — domain e Views importam daqui, seção 3.4)
+│  ├─ kernel/    result.ts · preconditions.ts · id.types.ts (Brand, Id) · setores.ts (formato do slug, SETOR_RH/SETOR_SN, rotas, rotuloDoSetor;
+│  │             a lista de Setores é do módulo `setores`, ADR 0014; Views recebem o rótulo por props)
 │  ├─ errors/    app.error.ts · domain.error.ts · validation.error.ts · forbidden.error.ts · not-found.error.ts · estado-inconsistente.error.ts · servico-externo.error.ts · geracao-de-documento.error.ts
 │  └─ dtos/      action-result.dto.ts · error.dto.ts · paginated.dto.ts
 ├─ modules/
