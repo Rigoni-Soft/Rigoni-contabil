@@ -1342,6 +1342,10 @@ o alerta com "Tentar de novo" e mantém a lista que já estava na tela.
   troca de senha (#31) seguem o mesmo padrão ("Cadastrando…" /
   "Trocando…").
 - Erro de servidor: bloco com borda/ícone `destructive`, `role="alert"`.
+- Pular para o conteúdo (`LinkParaOConteudo`, átomo): primeiro link da tela de trabalho e da tela
+  Atendimento, invisível (`sr-only`) até receber foco do teclado; com foco, aparece fixo no canto
+  superior esquerdo (`bg-primary`, contorno de foco) e leva ao `<main id={ID_DO_CONTEUDO}>`. Use
+  nos templates de página com navegação antes do conteúdo; não use em telas sem menu (login).
 - Sucesso de salvar no cadastro operacional: `role="status"` (anunciado por
   leitor de tela, ao contrário de um `<p>` mudo).
 - Alvos de toque: **todo controle** (`Input`, `Select`, `FileInput`, `Button` em todos os tamanhos)
