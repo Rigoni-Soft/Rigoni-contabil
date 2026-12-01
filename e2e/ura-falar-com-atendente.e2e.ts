@@ -98,12 +98,10 @@ test.describe("URA: falar com atendente lista os Setores", () => {
 
     const atendimentos = await atendimentoDoCliente();
     expect(atendimentos).toHaveLength(1);
-    expect(atendimentos[0].setor).toBe("simples_nacional");
+    expect(atendimentos[0].setor).toBe("contabil");
     const textos = atendimentos[0].mensagens;
-    expect(textos).toContainEqual({ autor: "contato", texto: "Simples Nacional" });
-    expect(
-      textos.some((m) => m.autor === "ura" && m.texto.includes("setor Simples Nacional")),
-    ).toBe(true);
+    expect(textos).toContainEqual({ autor: "contato", texto: "Contábil" });
+    expect(textos.some((m) => m.autor === "ura" && m.texto.includes("setor Contábil"))).toBe(true);
   });
 
   test("0 na lista de Setores abre o Atendimento na recepção", async ({ request }) => {

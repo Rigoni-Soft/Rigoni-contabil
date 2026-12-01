@@ -2,7 +2,7 @@
 with usuario (id, email, senha, nome, papel, setor) as (
   values
     ('11111111-1111-1111-1111-111111111111'::uuid, 'admin@rigonicontabil.local', 'admin123',
-     'Admin de Teste', 'admin'::public.papel, 'administrativo'::public.setor_slug),
+     'Admin de Teste', 'admin'::public.papel, 'administrativo'),
     ('22222222-2222-2222-2222-222222222222', 'funcionario.sn@rigonicontabil.local', 'func123',
      'Funcionário Simples Nacional', 'funcionario', 'simples_nacional'),
     ('33333333-3333-3333-3333-333333333333', 'funcionario.financeiro@rigonicontabil.local', 'func123',

@@ -20,7 +20,11 @@ export type FinanceiroDoEscritorio = {
 
 export type DestinosDoCliente = (setor: SetorSlug) => Promise<Result<DestinoDeEnvio[], AppError>>;
 
-export type Triagem = { entregaveis: Set<string>; falhas: Map<SetorSlug, AppError> };
+export type Triagem = {
+  entregaveis: Set<string>;
+  falhas: Map<SetorSlug, AppError>;
+  rotulos: Record<string, string>;
+};
 
 export const TEMPLATE_GUIA_INTERNA = "envio_guia_parcelamento_interno";
 

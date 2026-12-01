@@ -1,4 +1,8 @@
 import { Caixa } from "@/presentation/components/atoms/caixa.component";
+import {
+  ID_DO_CONTEUDO,
+  LinkParaOConteudo,
+} from "@/presentation/components/atoms/link-para-o-conteudo.component";
 import { cn } from "@/presentation/lib/utils";
 
 const LARGURA = {
@@ -26,9 +30,15 @@ export function TelaDeTrabalhoTemplate({
 }: TelaDeTrabalhoTemplateProps) {
   return (
     <Caixa className="min-h-dvh bg-background">
+      <LinkParaOConteudo />
       {header}
       {nav}
-      <Caixa como="main" className={cn("mx-auto px-4 py-8 sm:px-6", LARGURA[largura])}>
+      <Caixa
+        como="main"
+        id={ID_DO_CONTEUDO}
+        tabIndex={-1}
+        className={cn("mx-auto px-4 py-8 outline-none sm:px-6", LARGURA[largura])}
+      >
         {cabecalho}
         {conteudo}
       </Caixa>

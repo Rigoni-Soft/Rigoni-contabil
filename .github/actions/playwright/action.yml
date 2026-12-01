@@ -1,0 +1,20 @@
+name: Playwright
+description: Cache do browser do Playwright e instalação do Chromium com as libs do sistema
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/cache@v4
+      with:
+        path: ~/.cache/ms-playwright
+        key: playwright-${{ runner.os }}-${{ hashFiles('yarn.lock') }}
+
+    # O install já pula o browser que está no cache. As libs do sistema (apt) entram sempre, com
+    # nova tentativa: o espelho do Ubuntu falha de vez em quando e derrubava o job inteiro.
+    - shell: bash
+      run: |
+        for i in 1 2 3; do
+          npx playwright install --with-deps chromium && exit 0
+          sleep 10
+        done
+        exit 1

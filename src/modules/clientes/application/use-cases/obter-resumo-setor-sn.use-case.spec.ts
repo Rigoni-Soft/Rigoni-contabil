@@ -39,7 +39,7 @@ class ClienteQueryPortFalso implements ClienteQueryPort {
 }
 
 const sessaoDe = (papel: string, setor: string): SessaoPort => ({
-  usuarioAtual: async () => ({ id: "u1", papel, setor }),
+  usuarioAtual: async () => ({ id: "u1", papel, setor, setorEhRecepcao: setor === "recepcao" }),
 });
 const relogioEm = (iso: string): RelogioPort => ({ agora: () => new Date(iso) });
 const DIA_28 = relogioEm("2026-10-28T15:00:00Z");

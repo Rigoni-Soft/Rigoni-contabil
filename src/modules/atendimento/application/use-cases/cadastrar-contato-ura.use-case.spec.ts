@@ -8,6 +8,7 @@ import type { AtorSessaoDto } from "@/modules/atendimento/application/ports/out/
 import { ServicoExternoError } from "@/shared/errors/servico-externo.error";
 import { err, ok } from "@/shared/kernel/result";
 
+import { setoresDeTeste } from "../../../../../test-support/setores-de-teste";
 import { CadastrarContatoUra } from "./cadastrar-contato-ura.use-case";
 
 const ATENDIMENTO: AtendimentoEmAndamento = {
@@ -42,7 +43,7 @@ function montar(
   };
   const sessao = { usuarioAtual: async () => ator };
   return {
-    cadastrar: new CadastrarContatoUra(sessao, repositorio, contatos),
+    cadastrar: new CadastrarContatoUra(sessao, repositorio, contatos, setoresDeTeste()),
     cadastros,
   };
 }
@@ -117,6 +118,7 @@ describe("CadastrarContatoUra", () => {
       { usuarioAtual: async () => DONO },
       { buscarEmAndamento: async () => ok(ATENDIMENTO) } as unknown as AtendimentoRepositoryPort,
       { clientePorCnpj: async () => ok(null), cadastrar: async () => err(falha) },
+      setoresDeTeste(),
     );
     expect(await caso.execute(ENTRADA)).toEqual({ ok: false, error: falha });
     expect(cadastrar).toBeDefined();

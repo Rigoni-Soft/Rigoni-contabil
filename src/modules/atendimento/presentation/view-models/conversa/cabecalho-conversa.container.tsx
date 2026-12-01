@@ -7,11 +7,13 @@ import { useCabecalhoConversa } from "@/modules/atendimento/presentation/view-mo
 export function CabecalhoConversaContainer({
   atendimentoId,
   initialData,
+  rotulosDeSetor,
 }: {
   atendimentoId: string;
   initialData: ConversaVista;
+  rotulosDeSetor: Record<string, string>;
 }) {
-  const cabecalho = useCabecalhoConversa(atendimentoId, initialData);
+  const cabecalho = useCabecalhoConversa(atendimentoId, initialData, rotulosDeSetor);
 
   return (
     <CabecalhoDaConversa

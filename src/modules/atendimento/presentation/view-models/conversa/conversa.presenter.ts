@@ -10,8 +10,7 @@ import type {
 } from "@/modules/atendimento/application/ports/in/obter-conversa.provider";
 import { ANEXO_LINK_MARGEM_MS, type TipoAnexoMensagem } from "@/shared/kernel/anexo";
 import { FUSO_DE_NEGOCIO } from "@/shared/kernel/mes-atual";
-import { opcoesDe } from "@/shared/kernel/opcoes";
-import { SETOR_LABEL } from "@/shared/kernel/setores";
+import { rotuloDoSetor } from "@/shared/kernel/setores";
 
 type AnexoView = {
   tipo: TipoAnexoMensagem;
@@ -181,22 +180,31 @@ function formatarHora(iso: string): string {
   return `${p("day")}/${p("month")} ${p("hour")}:${p("minute")}`;
 }
 
-function origemDaTransferencia({ setorOrigem, origemNome }: UltimaTransferencia): string {
-  const setor = SETOR_LABEL[setorOrigem];
+function origemDaTransferencia(
+  { setorOrigem, origemNome }: UltimaTransferencia,
+  rotulosDeSetor: Record<string, string>,
+): string {
+  const setor = rotuloDoSetor(rotulosDeSetor, setorOrigem);
   return origemNome ? `Transferido por ${origemNome} · ${setor}` : `Transferido do setor ${setor}`;
 }
 
-function contextoDaConversa({ ultimaTransferencia, ura }: ConversaVista): ConversaView["contexto"] {
+function contextoDaConversa(
+  { ultimaTransferencia, ura }: ConversaVista,
+  rotulosDeSetor: Record<string, string>,
+): ConversaView["contexto"] {
   if (ultimaTransferencia) {
     return {
-      origem: origemDaTransferencia(ultimaTransferencia),
+      origem: origemDaTransferencia(ultimaTransferencia, rotulosDeSetor),
       resumo: ultimaTransferencia.resumo,
     };
   }
   return ura?.resumo ? { origem: "Aberto pela URA", resumo: ura.resumo } : null;
 }
 
-export function conversaParaView(conversa: ConversaVista): ConversaView {
+export function conversaParaView(
+  conversa: ConversaVista,
+  rotulosDeSetor: Record<string, string> = {},
+): ConversaView {
   const telefone = telefoneParaExibicao(conversa.telefone);
   const { contatoNome, empresa, cnpj } = conversa.contato;
   const nomeDoContato = contatoNome ?? telefone;
@@ -219,7 +227,7 @@ export function conversaParaView(conversa: ConversaVista): ConversaView {
       telefone,
       cnpjSugerido: formatarCnpj(cnpj ?? conversa.ura?.cnpjInformado ?? ""),
     },
-    contexto: contextoDaConversa(conversa),
+    contexto: contextoDaConversa(conversa, rotulosDeSetor),
     temMaisAnteriores: conversa.temMaisAnteriores,
     mensagens: conversa.mensagens.map((m) => ({
       id: m.id,
@@ -230,7 +238,7 @@ export function conversaParaView(conversa: ConversaVista): ConversaView {
           : m.autor === "ura"
             ? "URA"
             : m.atendente
-              ? `${m.atendente.nome} · ${SETOR_LABEL[m.atendente.setor]}`
+              ? `${m.atendente.nome} · ${rotuloDoSetor(rotulosDeSetor, m.atendente.setor)}`
               : "Atendente",
       detalhe: m.autor === "contato" ? cnpjDoContato : null,
       texto: m.texto,
@@ -249,7 +257,10 @@ export function conversaParaView(conversa: ConversaVista): ConversaView {
           }
         : null,
     })),
-    setoresDestino: opcoesDe(conversa.setoresDestino, SETOR_LABEL),
+    setoresDestino: conversa.setoresDestino.map((valor) => ({
+      valor,
+      rotulo: rotuloDoSetor(rotulosDeSetor, valor),
+    })),
     servicos: conversa.documentos.map((doc) => ({
       valor: valorDaOpcao(doc),
       rotulo: doc.descricao,

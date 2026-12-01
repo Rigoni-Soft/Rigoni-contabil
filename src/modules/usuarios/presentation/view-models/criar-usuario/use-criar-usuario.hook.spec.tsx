@@ -12,7 +12,7 @@ jest.mock("./criar-usuario.actions", () => ({
 function Ponte() {
   const hook = useCriarUsuario({
     papeisDisponiveis: ["funcionario"],
-    setoresDisponiveis: ["simples_nacional"],
+    setoresDisponiveis: [{ slug: "simples_nacional", nome: "Simples Nacional" }],
   });
   return (
     <form onSubmit={hook.onSubmit}>

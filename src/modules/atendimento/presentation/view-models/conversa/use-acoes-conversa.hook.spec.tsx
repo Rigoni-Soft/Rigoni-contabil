@@ -56,9 +56,11 @@ const CONVERSA: ConversaVista = {
   ],
 };
 
+const ROTULOS = { recepcao: "Recepção", tributario: "Tributário" };
+
 function renderizar(conversa: ConversaVista = CONVERSA, aoSair?: () => void) {
   const cliente = new QueryClient();
-  return renderHook(() => useAcoesConversa("at-1", conversa, aoSair), {
+  return renderHook(() => useAcoesConversa("at-1", conversa, ROTULOS, aoSair), {
     wrapper: ({ children }) => (
       <QueryClientProvider client={cliente}>{children}</QueryClientProvider>
     ),

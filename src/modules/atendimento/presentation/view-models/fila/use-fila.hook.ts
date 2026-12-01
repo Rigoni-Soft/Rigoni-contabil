@@ -8,8 +8,15 @@ import { ehSetor, type SetorSlug } from "@/shared/kernel/setores";
 export function useFila(
   setorInicial: SetorSlug,
   inicial: ItemDaFilaVisto[],
-  podeEscolherSetor: boolean,
-  usuarioId?: string,
+  {
+    podeEscolherSetor,
+    usuarioId,
+    rotulosDeSetor = {},
+  }: {
+    podeEscolherSetor: boolean;
+    usuarioId?: string;
+    rotulosDeSetor?: Record<string, string>;
+  },
 ) {
   const [setor, setSetor] = useState<SetorSlug>(setorInicial);
   const [agora, setAgora] = useState(() => Date.now());
@@ -29,7 +36,12 @@ export function useFila(
       if (ehSetor(valor)) setSetor(valor);
     },
     itens: (query.data ?? []).map((item) =>
-      itemDaFilaParaView(item, agora, usuarioId, !podeEscolherSetor),
+      itemDaFilaParaView(item, {
+        agora,
+        usuarioId,
+        podeAssumir: !podeEscolherSetor,
+        rotulosDeSetor,
+      }),
     ),
     carregando: query.isPending,
     indisponivel: query.isError,

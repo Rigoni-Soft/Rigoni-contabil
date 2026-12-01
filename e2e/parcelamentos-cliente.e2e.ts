@@ -91,7 +91,7 @@ test.describe("Parcelamentos no Editar cliente (#122)", () => {
     expect(objetos?.map((o) => o.name).join(",")).not.toContain("acordo-200.pdf");
   });
 
-  test("PDF lido vira sugestão: corrige e salva; PDF sem código ganha um interno (#125) @smoke", async ({
+  test("PDF lido vira sugestão: corrige e salva; PDF sem código ganha um interno (#125)", async ({
     page,
   }) => {
     const clienteId = await abrirComoFuncionarioSn(page, "Leitura PDF E2E Ltda");
@@ -210,7 +210,7 @@ test.describe("Parcelamentos no Editar cliente (#122)", () => {
 });
 
 test.describe("Parcelamento da Receita cadastrado segue editável (#184)", () => {
-  test("edita parcelas e código; só o PGFN ficou imutável @smoke", async ({ page }) => {
+  test("edita parcelas e código; só o PGFN ficou imutável", async ({ page }) => {
     const clienteId = await abrirComoFuncionarioSn(page, "Parcelamento Receita E2E Ltda");
     const id = crypto.randomUUID();
     const { error } = await adminLocal()
@@ -245,7 +245,7 @@ test.describe("Parcelamento da Receita cadastrado segue editável (#184)", () =>
 });
 
 test.describe("Guia anexada da parcela PGFN: trocar, visualizar e remover (#184)", () => {
-  test("troca, abre por link temporário, remove e o acordo cadastrado só ganha guias @smoke", async ({
+  test("troca, abre por link temporário, remove e o acordo cadastrado só ganha guias", async ({
     page,
   }) => {
     const clienteId = await abrirComoFuncionarioSn(page, "Guia Parcela E2E Ltda");
@@ -312,7 +312,7 @@ test.describe("Guia anexada da parcela PGFN: trocar, visualizar e remover (#184)
 });
 
 test.describe("Guia mensal da parcela PGFN: anexar, ver a confirmar e confirmar (#190)", () => {
-  test("guia que não confere fica a confirmar, com o motivo, e o Funcionário a confirma @smoke", async ({
+  test("guia que não confere fica a confirmar, com o motivo, e o Funcionário a confirma", async ({
     page,
   }) => {
     const clienteId = await abrirComoFuncionarioSn(page, "Guia Confirmar E2E Ltda");

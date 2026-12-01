@@ -28,7 +28,11 @@ export class AtribuirResponsavelCliente implements AtribuirResponsavelClientePor
 
   async execute(input: AtribuirResponsavelClienteInput): Promise<Result<void, AppError>> {
     const ator = await this.sessao.usuarioAtual();
-    if (!ator || !ehSetor(ator.setor) || !podeAtribuirResponsavel(ator.papel, ator.setor)) {
+    if (
+      !ator ||
+      !ehSetor(ator.setor) ||
+      !podeAtribuirResponsavel(ator.papel, ator.setorEhRecepcao ?? true)
+    ) {
       return err(new ForbiddenError("Só o Líder do Setor atribui o Responsável."));
     }
 

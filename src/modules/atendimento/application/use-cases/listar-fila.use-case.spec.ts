@@ -6,6 +6,7 @@ import type { AtorSessaoDto } from "@/modules/atendimento/application/ports/out/
 import { ServicoExternoError } from "@/shared/errors/servico-externo.error";
 import { err, ok } from "@/shared/kernel/result";
 
+import { setoresDeTeste } from "../../../../../test-support/setores-de-teste";
 import { ListarFila } from "./listar-fila.use-case";
 
 const AGORA = new Date("2026-10-06T15:00:00Z");
@@ -40,7 +41,10 @@ function montar(ator: AtorSessaoDto | null, fila: ItemDaFila[] | "falha" = ITENS
     },
   } as unknown as AtendimentoRepositoryPort;
   const relogio = { agora: () => AGORA };
-  return { consultados, caso: new ListarFila({ usuarioAtual: async () => ator }, repo, relogio) };
+  return {
+    consultados,
+    caso: new ListarFila({ usuarioAtual: async () => ator }, repo, relogio, setoresDeTeste()),
+  };
 }
 
 const FUNCIONARIO = { id: "func-1", papel: "funcionario" as const, setor: "contabil" as const };

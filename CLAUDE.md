@@ -14,6 +14,10 @@ Rótulos padrão do `triage` (`needs-triage`, `needs-info`, `ready-for-agent`, `
 
 Single-context: `CONTEXT.md` na raiz + `docs/adr/`. Ver `docs/agents/domain.md`.
 
+## UI
+
+Ao construir ou alterar UI, use `design-taste-frontend` (direção visual) junto com `impeccable` (contrato e auditoria), shadcn/ui (base) e React Bits (efeitos animados, só quando a direção pedir), sempre dentro do Atomic Design e da arquitetura de frontend. Regras e ordem de decisão em `docs/arquitetura.md`, seção 4.4.1.
+
 ## graphify
 
 This project has a knowledge graph at graphify-out/ with god nodes, community structure, and cross-file relationships.

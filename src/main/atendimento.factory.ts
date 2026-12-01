@@ -37,6 +37,7 @@ import {
   exigirSegredosReais,
   pedeAdapterFalsoDoE2E,
 } from "@/main/segredos-mensageria.factory";
+import { makeListarSetoresCom } from "@/main/setores.factory";
 import { createSupabaseAdmin } from "@/main/supabase-admin.factory";
 import { createSupabaseServer } from "@/main/supabase-server.factory";
 import type { AssumirAtendimentoPort } from "@/modules/atendimento/application/ports/in/assumir-atendimento.provider";
@@ -75,6 +76,7 @@ import type {
   AtorSessaoDto,
   SessaoPort,
 } from "@/modules/atendimento/application/ports/out/sessao.provider";
+import type { SetoresProvider } from "@/modules/atendimento/application/ports/out/setores.provider";
 import { AbrirAtendimento } from "@/modules/atendimento/application/use-cases/abrir-atendimento.use-case";
 import { AnexarMensagemAtendimento } from "@/modules/atendimento/application/use-cases/anexar-mensagem-atendimento.use-case";
 import { AssumirAtendimento } from "@/modules/atendimento/application/use-cases/assumir-atendimento.use-case";
@@ -146,6 +148,11 @@ import type { Papel } from "@/shared/kernel/papeis";
 import type { SetorSlug } from "@/shared/kernel/setores";
 
 const errosAtendimento = new ConsoleAtendimento();
+
+function setoresDoAtendimento(supabase: SupabaseClient): SetoresProvider {
+  const listar = makeListarSetoresCom(supabase);
+  return { listar: () => listar.execute() };
+}
 const errosUsuarios = new ConsoleUsuarios();
 
 const envioFalso = new EnvioMensagemFalsoGateway();
@@ -234,6 +241,7 @@ export async function makeReceberMensagem(): Promise<ReceberMensagemPort> {
     entregarDasNaUra(supabaseAdmin, envio),
     entregarParcelamentoNaUra(supabaseAdmin, envio),
     errosAtendimento,
+    setoresDoAtendimento(supabaseAdmin),
   );
 }
 
@@ -300,6 +308,7 @@ export async function makeTransferirAtendimento(): Promise<TransferirAtendimento
     repositorio,
     auditoriaBestEffort(errosAtendimento),
     makeAvisarCliente(repositorio, await makeEnvioMensagemDaRequisicao()),
+    setoresDoAtendimento(createSupabaseAdmin()),
   );
 }
 
@@ -372,6 +381,7 @@ export function makeExecutarLembretesDocumentoEDas(): ExecutarLembretesDocumento
     new SupabaseAlertaSetorGateway(supabaseAdmin, "lembretes"),
     new RelogioSistemaGateway(),
     new SupabaseRegistroDaRodadaGateway(supabaseAdmin),
+    setoresDoAtendimento(supabaseAdmin),
   );
 }
 
@@ -404,6 +414,7 @@ export function makeExecutarEnvioGuiaParcelamento(): ExecutarEnvioGuiaParcelamen
         telefone: FINANCEIRO_TELEFONE ?? null,
       },
       new SupabaseGuiasPgfnGateway(supabaseAdmin),
+      setoresDoAtendimento(supabaseAdmin),
     ),
     new SupabaseAlertaSetorGateway(supabaseAdmin, "parcelamento"),
     new RelogioSistemaGateway(),
@@ -415,6 +426,7 @@ export async function makeListarFila(): Promise<ListarFilaPort> {
     sessaoViaUsuarios(await createSupabaseServer()),
     new SupabaseAtendimentoRepository(createSupabaseAdmin()),
     new RelogioSistemaGateway(),
+    setoresDoAtendimento(createSupabaseAdmin()),
   );
 }
 
@@ -440,6 +452,7 @@ export async function makeBuscarClienteParaContatoUra(): Promise<BuscarClientePa
     new SupabaseAtendimentoRepository(admin),
     new SupabaseContatoUraGateway(supabase, admin),
     auditoriaBestEffort(errosAtendimento),
+    setoresDoAtendimento(admin),
   );
 }
 
@@ -450,6 +463,7 @@ export async function makeCadastrarContatoUra(): Promise<CadastrarContatoUraPort
     sessaoViaUsuarios(supabase),
     new SupabaseAtendimentoRepository(admin),
     new SupabaseContatoUraGateway(supabase, admin),
+    setoresDoAtendimento(admin),
   );
 }
 
@@ -460,6 +474,7 @@ export async function makeObterConversa(): Promise<ObterConversaPort> {
     new SupabaseAtendimentoRepository(supabaseAdmin),
     new SupabaseDocumentosContratuaisGateway(supabaseAdmin),
     new SupabaseAnexosAtendimentoGateway(supabaseAdmin),
+    setoresDoAtendimento(supabaseAdmin),
   );
 }
 

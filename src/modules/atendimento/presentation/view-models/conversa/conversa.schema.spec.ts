@@ -53,7 +53,7 @@ describe("transferirAtendimentoSchema", () => {
 
   it.each([
     [{ setorDestino: "", resumo: "x" }],
-    [{ setorDestino: "ti", resumo: "x" }],
+    [{ setorDestino: "Setor Inválido", resumo: "x" }],
     [{ setorDestino: "tributario", resumo: "   " }],
     [{ setorDestino: "tributario", resumo: "x".repeat(1001) }],
   ])("recusa %p", (dados) => {

@@ -29,7 +29,7 @@ A imagem chega em FormData (campo foto), já recortada e em WebP 256x256 do nave
 Onde vive: avatar.schema.ts, avatar.presenter.ts, servir-avatar.webhook.ts.
 
 ## Criar usuário
-Setor do schema é enum fechado (antes aceitava qualquer string e falhava no domínio depois da conta criada no Auth). Promise rejeitada na action não pode travar o botão em "Cadastrando…"/"Entrando…" (rede de segurança no container).
+Setor do schema só confere o formato (slug); a existência é garantida pela FK de `perfis.setor`: um slug bem formado e inexistente passa por `criarConta` e falha em `salvar_perfil`, e a compensação apaga a conta do Auth. Promise rejeitada na action não pode travar o botão em "Cadastrando…"/"Entrando…" (rede de segurança no container).
 Onde vive: criar-usuario.schema.ts, criar-usuario.container.tsx, login.container.tsx.
 
 ## Acessibilidade dos átomos e moléculas

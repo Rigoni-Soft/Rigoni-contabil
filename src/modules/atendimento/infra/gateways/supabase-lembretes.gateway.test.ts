@@ -9,6 +9,7 @@ import { ok as sucesso } from "@/shared/kernel/result";
 import { soDigitosNacionais } from "@/shared/kernel/telefone";
 
 import { criarAdminLocal } from "../../../../../test-support/admin-supabase-local";
+import { setoresDeTeste } from "../../../../../test-support/setores-de-teste";
 import { EnvioMensagemFalsoGateway } from "./envio-mensagem-falso.gateway";
 import { SupabaseAlertaSetorGateway } from "./supabase-alerta-setor.gateway";
 import { SupabaseClientesParaLembreteGateway } from "./supabase-clientes-para-lembrete.gateway";
@@ -484,6 +485,7 @@ describe("rodada real com a reserva ocupada", () => {
         alertasNoRelogioDaRodada,
         { agora: () => agora },
         semRegistro,
+        setoresDeTeste(),
       );
     };
     const abertos = async () =>
@@ -650,6 +652,7 @@ describe("DAS pedido pela URA (#124)", () => {
       alertas,
       { agora: () => AGORA },
       semRegistro,
+      setoresDeTeste(),
     ).execute();
 
     expect(rodada.ok && rodada.value.dasEnviados).toBe(0);

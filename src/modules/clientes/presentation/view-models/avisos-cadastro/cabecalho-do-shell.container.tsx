@@ -10,6 +10,7 @@ export function CabecalhoDoShellContainer({
     nome: string;
     papel: string;
     setor: string;
+    setorRotulo: string;
     precisaTrocarSenha: boolean;
     avatarAtualizadoEm?: string | null;
   };
@@ -19,6 +20,7 @@ export function CabecalhoDoShellContainer({
       nome={sessao.nome}
       papel={sessao.papel}
       setor={sessao.setor}
+      setorRotulo={sessao.setorRotulo}
       comAvatar={!sessao.precisaTrocarSenha}
       avatarAtualizadoEm={sessao.avatarAtualizadoEm}
       sair={<LogoutButtonContainer />}

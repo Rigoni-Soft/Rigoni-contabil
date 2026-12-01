@@ -50,7 +50,7 @@ async function pidDe(c: Client): Promise<number> {
 
 const ANEXO_IMAGEM = { tipo: "imagem", nome: "foto.png", tamanho: 10, caminho: "a/foto.png" };
 const TRANSFERIR =
-  "select public.transferir_atendimento($1::uuid, $2::uuid, 'administrativo'::public.setor_slug, null::uuid, 'resumo', $2::uuid, $3::public.setor_slug, $3::public.setor_slug) as r";
+  "select public.transferir_atendimento($1::uuid, $2::uuid, 'administrativo'::text, null::uuid, 'resumo', $2::uuid, $3::text, $3::text) as r";
 
 const JOB = "select public.encerrar_atendimentos_por_silencio($1::timestamptz, $2::uuid) as n";
 

@@ -16,6 +16,11 @@ const ENTRADA: Entrada = {
   meusInicial: [],
   podeEscolherSetor: false,
   supervisiona: false,
+  rotulosDeSetor: {},
+  opcoesDeSetor: [
+    { valor: "contabil", rotulo: "Contábil" },
+    { valor: "tributario", rotulo: "Tributário" },
+  ],
 };
 const ESPERA: Lista["itens"][number] = {
   id: "e-1",

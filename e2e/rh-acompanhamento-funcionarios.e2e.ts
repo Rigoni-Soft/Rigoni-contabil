@@ -29,7 +29,7 @@ test.describe("Acompanhamento dos funcionários do RH", () => {
     await admin.from("clientes").delete().in("id", ids);
   });
 
-  test("Líder abre o card por Responsável, vê cada Funcionário e o detalhe de um @smoke", async ({
+  test("Líder abre o card por Responsável, vê cada Funcionário e o detalhe de um", async ({
     page,
   }) => {
     await login(page, "lider.rh@rigonicontabil.local", "lider123");

@@ -13,6 +13,7 @@ function Wrapper({ onSubmit }: { onSubmit: (v: FiltroValues) => void }) {
 
   return (
     <AuditoriaFeedFiltro
+      setores={[]}
       register={register}
       errors={errors}
       onSubmit={handleSubmit(onSubmit)}
@@ -39,6 +40,7 @@ describe("AuditoriaFeedFiltro", () => {
   it("mostra o aviso de período incompleto no campo correspondente", () => {
     render(
       <AuditoriaFeedFiltro
+        setores={[]}
         register={(() => ({})) as unknown as ReturnType<typeof useForm<FiltroValues>>["register"]}
         errors={{
           dataFim: { type: "custom", message: "Informe as duas datas do período (De e Até)." },
@@ -54,6 +56,7 @@ describe("AuditoriaFeedFiltro", () => {
   it("mostra o aviso de ator inválido no campo correspondente", () => {
     render(
       <AuditoriaFeedFiltro
+        setores={[]}
         register={(() => ({})) as unknown as ReturnType<typeof useForm<FiltroValues>>["register"]}
         errors={{
           ator: { type: "custom", message: "Identificador de ator inválido." },
@@ -64,6 +67,26 @@ describe("AuditoriaFeedFiltro", () => {
     );
 
     expect(screen.getByText("Identificador de ator inválido.")).toBeInTheDocument();
+  });
+
+  it("o filtro de Setor lista os recebidos, inclusive o inativo, sem lista fixa no código", () => {
+    render(
+      <AuditoriaFeedFiltro
+        setores={[
+          { slug: "contabil", nome: "Contábil" },
+          { slug: "juridico_antigo", nome: "Jurídico (inativo)" },
+        ]}
+        register={(() => ({})) as unknown as ReturnType<typeof useForm<FiltroValues>>["register"]}
+        errors={{}}
+        onSubmit={() => {}}
+        onLimpar={() => {}}
+      />,
+    );
+
+    expect(screen.getAllByRole("option").map((opcao) => opcao.textContent)).toEqual(
+      expect.arrayContaining(["Todos", "Contábil", "Jurídico (inativo)"]),
+    );
+    expect(screen.queryByRole("option", { name: "Recepção" })).not.toBeInTheDocument();
   });
 
   it("tem os campos de período, setor, ator, ação, alvo e resultado", () => {

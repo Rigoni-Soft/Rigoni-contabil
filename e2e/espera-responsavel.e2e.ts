@@ -58,7 +58,7 @@ test.describe("Espera dirigida ao Responsável do Cliente em todo Setor (#165)",
     await admin.from("clientes").delete().in("id", clientes);
   });
 
-  test("cada Funcionário só vê o Atendimento do cliente de que é Responsável; outro Setor não vê nenhum @smoke", async ({
+  test("cada Funcionário só vê o Atendimento do cliente de que é Responsável; outro Setor não vê nenhum", async ({
     browser,
   }) => {
     const ana = await (await browser.newContext()).newPage();

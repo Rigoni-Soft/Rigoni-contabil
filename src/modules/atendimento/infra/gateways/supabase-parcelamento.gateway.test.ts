@@ -7,6 +7,7 @@ import { ExecutarEnvioGuiaParcelamento } from "@/modules/atendimento/application
 import { ok as sucesso } from "@/shared/kernel/result";
 
 import { criarAdminLocal } from "../../../../../test-support/admin-supabase-local";
+import { setoresDeTeste } from "../../../../../test-support/setores-de-teste";
 import { EnvioMensagemFalsoGateway } from "./envio-mensagem-falso.gateway";
 import { SupabaseAlertaSetorGateway } from "./supabase-alerta-setor.gateway";
 import { SupabaseClienteCnpjGateway } from "./supabase-cliente-cnpj.gateway";
@@ -716,6 +717,7 @@ describe("rodada real com a reserva ocupada", () => {
           ),
           { envio, cnpjs: new SupabaseClienteCnpjGateway(admin), telefone: null },
           new SupabaseGuiasPgfnGateway(admin),
+          setoresDeTeste(),
           0,
         ),
         alertasNoRelogioDaRodada,

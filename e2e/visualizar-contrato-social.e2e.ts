@@ -25,7 +25,7 @@ async function abrirCliente(page: Page, empresa: string) {
 }
 
 test.describe("Visualizar contrato social e alterações (#140)", () => {
-  test("sem alteração o destaque é o contrato social e o Responsável abre o documento no primeiro clique @smoke", async ({
+  test("sem alteração o destaque é o contrato social e o Responsável abre o documento no primeiro clique", async ({
     page,
   }) => {
     const empresa = empresaUnica("Visualizar Contrato E2E Ltda");

@@ -2,8 +2,7 @@ import { formatarCnpj } from "@/presentation/lib/cnpj-mask";
 import { telefoneParaExibicao } from "@/presentation/lib/telefone-mask";
 import type { ItemDaFilaVisto } from "@/modules/atendimento/application/ports/in/listar-fila.provider";
 import { formatarEspera } from "@/shared/kernel/espera";
-import { opcoesDe } from "@/shared/kernel/opcoes";
-import { SETOR_LABEL, SETORES } from "@/shared/kernel/setores";
+import { rotuloDoSetor } from "@/shared/kernel/setores";
 
 export type ItemDaFilaView = {
   id: string;
@@ -18,11 +17,16 @@ export type ItemDaFilaView = {
   assumivel: boolean;
 };
 
+type OpcoesDoItemDaFila = {
+  agora?: number;
+  usuarioId?: string;
+  podeAssumir?: boolean;
+  rotulosDeSetor?: Record<string, string>;
+};
+
 export function itemDaFilaParaView(
   item: ItemDaFilaVisto,
-  agora?: number,
-  usuarioId?: string,
-  podeAssumir = true,
+  { agora, usuarioId, podeAssumir = true, rotulosDeSetor = {} }: OpcoesDoItemDaFila = {},
 ): ItemDaFilaView {
   const filaDesdeMs = new Date(item.filaDesde).getTime();
   const dirigidoAUmUsuario = item.filaDoFuncionarioId !== null;
@@ -36,15 +40,16 @@ export function itemDaFilaParaView(
     cnpj: item.contato.cnpj ? formatarCnpj(item.contato.cnpj) : null,
     telefone: telefoneParaExibicao(item.telefone),
     resumo: item.resumo,
-    origem: item.origem && textoDaOrigem(item.origem),
+    origem: item.origem && textoDaOrigem(item.origem, rotulosDeSetor),
     dirigido: dirigidoAUmUsuario,
     espera: agora === undefined ? item.espera : formatarEspera(agora - filaDesdeMs),
     assumivel: podeAssumir && usuarioPodeAssumirEste,
   };
 }
 
-function textoDaOrigem({ setor, nome }: NonNullable<ItemDaFilaVisto["origem"]>): string {
-  return `Transferido de ${SETOR_LABEL[setor]}${nome ? ` por ${nome}` : ""}`;
+function textoDaOrigem(
+  { setor, nome }: NonNullable<ItemDaFilaVisto["origem"]>,
+  rotulosDeSetor: Record<string, string>,
+): string {
+  return `Transferido de ${rotuloDoSetor(rotulosDeSetor, setor)}${nome ? ` por ${nome}` : ""}`;
 }
-
-export const OPCOES_DE_SETOR = opcoesDe(SETORES, SETOR_LABEL);

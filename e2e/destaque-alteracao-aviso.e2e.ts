@@ -57,7 +57,7 @@ test.describe("Destaque do botão Visualizar alteração ao chegar por aviso (#1
     await anexar(admin, 3, "2026-04-01");
   });
 
-  test("S1a: Admin anexa nº 2 e nº 3; Líder e Responsável veem o selo e o Admin não; abrir não marca; o clique marca, navega e destaca a alteração do aviso @smoke", async ({
+  test("S1a: Admin anexa nº 2 e nº 3; Líder e Responsável veem o selo e o Admin não; abrir não marca; o clique marca, navega e destaca a alteração do aviso", async ({
     page,
     browser,
   }) => {

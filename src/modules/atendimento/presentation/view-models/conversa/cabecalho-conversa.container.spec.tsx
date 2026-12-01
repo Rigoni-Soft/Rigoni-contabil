@@ -10,7 +10,13 @@ jest.mock("./use-cabecalho-conversa.hook", () => ({
 
 describe("CabecalhoConversaContainer", () => {
   it("passa o cabeçalho do hook pra View", () => {
-    render(<CabecalhoConversaContainer atendimentoId="at-1" initialData={{} as ConversaVista} />);
+    render(
+      <CabecalhoConversaContainer
+        rotulosDeSetor={{}}
+        atendimentoId="at-1"
+        initialData={{} as ConversaVista}
+      />,
+    );
 
     expect(screen.getByRole("heading", { name: "Maria" })).toBeInTheDocument();
   });

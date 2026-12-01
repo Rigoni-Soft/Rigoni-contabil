@@ -8,7 +8,6 @@ import {
   type EntradaDaLista,
 } from "@/modules/atendimento/presentation/view-models/atendimento-central/use-atendimento-central.hook";
 import { useFocoNaLista } from "@/modules/atendimento/presentation/view-models/atendimento-central/use-foco-da-tela.hook";
-import { OPCOES_DE_SETOR } from "@/modules/atendimento/presentation/view-models/fila/fila.presenter";
 
 export function ListaAtendimentoContainer(entrada: EntradaDaLista) {
   const lista = useAtendimentoCentral(entrada);
@@ -29,7 +28,7 @@ export function ListaAtendimentoContainer(entrada: EntradaDaLista) {
       ref={foco}
       escolhaDeSetor={
         entrada.podeEscolherSetor
-          ? { setor: lista.setor, opcoes: OPCOES_DE_SETOR, onChange: lista.escolherSetor }
+          ? { setor: lista.setor, opcoes: entrada.opcoesDeSetor, onChange: lista.escolherSetor }
           : undefined
       }
     >

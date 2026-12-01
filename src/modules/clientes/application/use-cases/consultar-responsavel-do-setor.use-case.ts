@@ -17,7 +17,11 @@ export class ConsultarResponsavelDoSetor {
 
   async execute(clienteId: string): Promise<Result<ResponsavelOpcaoDto | null, AppError>> {
     const ator = await this.sessao.usuarioAtual();
-    if (!ator || !ehSetor(ator.setor) || !podeAtribuirResponsavel(ator.papel, ator.setor)) {
+    if (
+      !ator ||
+      !ehSetor(ator.setor) ||
+      !podeAtribuirResponsavel(ator.papel, ator.setorEhRecepcao ?? true)
+    ) {
       return err(new ForbiddenError("Só o Líder do Setor vê o Responsável do Setor."));
     }
     return this.query.buscarResponsavelDoSetor(clienteId, ator.setor);

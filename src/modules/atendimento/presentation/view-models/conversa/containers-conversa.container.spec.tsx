@@ -75,7 +75,7 @@ beforeEach(() => {
 
 describe("CabecalhoConversaContainer", () => {
   it("passa o cabeçalho do hook pra View", () => {
-    render(<CabecalhoConversaContainer {...PROPS} />);
+    render(<CabecalhoConversaContainer rotulosDeSetor={{}} {...PROPS} />);
 
     expect(screen.getByRole("heading", { name: "Maria" })).toBeInTheDocument();
   });
@@ -83,7 +83,7 @@ describe("CabecalhoConversaContainer", () => {
 
 describe("MensagensConversaContainer", () => {
   it("passa as mensagens do hook pra View", () => {
-    render(<MensagensConversaContainer {...PROPS} />);
+    render(<MensagensConversaContainer rotulosDeSetor={{}} {...PROPS} />);
 
     expect(screen.getByText("oi")).toBeInTheDocument();
   });
@@ -189,7 +189,7 @@ describe("CompositorConversaContainer", () => {
 describe("AcoesConversaContainer", () => {
   it("clicar no serviço chama a função do hook com ele", async () => {
     const usuario = userEvent.setup();
-    render(<AcoesConversaContainer {...PROPS} />);
+    render(<AcoesConversaContainer rotulosDeSetor={{}} {...PROPS} />);
 
     await usuario.click(screen.getByRole("button", { name: "Contrato social" }));
 
@@ -198,7 +198,7 @@ describe("AcoesConversaContainer", () => {
 
   it("enviar o formulário de transferência chama a função do hook com Setor e resumo", async () => {
     const usuario = userEvent.setup();
-    render(<AcoesConversaContainer {...PROPS} />);
+    render(<AcoesConversaContainer rotulosDeSetor={{}} {...PROPS} />);
 
     await usuario.selectOptions(screen.getByLabelText("Setor de destino"), "tributario");
     await usuario.type(screen.getByLabelText("Resumo do assunto"), "DAS em atraso");
@@ -209,7 +209,7 @@ describe("AcoesConversaContainer", () => {
 
   it("não aparece quando o hook diz que não está visível", () => {
     acoesVisiveis = false;
-    const { container } = render(<AcoesConversaContainer {...PROPS} />);
+    const { container } = render(<AcoesConversaContainer rotulosDeSetor={{}} {...PROPS} />);
 
     expect(container).toBeEmptyDOMElement();
   });

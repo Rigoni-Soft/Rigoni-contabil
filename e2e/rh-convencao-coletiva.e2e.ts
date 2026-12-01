@@ -74,7 +74,7 @@ test.describe("Convenção coletiva do RH", () => {
     }
   });
 
-  test("Líder sobe a convenção e vê as Regras aplicadas, com o que ficou não aplicada @smoke", async ({
+  test("Líder sobe a convenção e vê as Regras aplicadas, com o que ficou não aplicada", async ({
     page,
   }) => {
     await login(page, "lider.rh@rigonicontabil.local", "lider123");

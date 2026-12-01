@@ -36,7 +36,7 @@ export class ObterResumoSetorSn {
       totalClientes: linhas.value.length,
       cards: classificarResumoSetorSn(linhas.value, agora),
       grupos: gruposDoResumoSn(),
-      comparativos: podeAtribuirResponsavel(ator.papel, ator.setor)
+      comparativos: podeAtribuirResponsavel(ator.papel, ator.setorEhRecepcao ?? true)
         ? { ...comparativos, responsaveis }
         : comparativos,
     });

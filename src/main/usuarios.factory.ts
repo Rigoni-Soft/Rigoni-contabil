@@ -9,7 +9,6 @@ import type { AlterarPapelUsuarioPort } from "@/modules/usuarios/application/por
 import type { CriarUsuarioPort } from "@/modules/usuarios/application/ports/in/criar-usuario.provider";
 import type { DesativarUsuarioPort } from "@/modules/usuarios/application/ports/in/desativar-usuario.provider";
 import type { EnviarAvatarPort } from "@/modules/usuarios/application/ports/in/enviar-avatar.provider";
-import type { ListarSetoresPort } from "@/modules/usuarios/application/ports/in/listar-setores.provider";
 import type { ListarUsuariosPort } from "@/modules/usuarios/application/ports/in/listar-usuarios.provider";
 import type { LoginPort } from "@/modules/usuarios/application/ports/in/login.provider";
 import type { LogoutPort } from "@/modules/usuarios/application/ports/in/logout.provider";
@@ -22,7 +21,6 @@ import { AlterarPapelUsuario } from "@/modules/usuarios/application/use-cases/al
 import { CriarUsuario } from "@/modules/usuarios/application/use-cases/criar-usuario.use-case";
 import { DesativarUsuario } from "@/modules/usuarios/application/use-cases/desativar-usuario.use-case";
 import { EnviarAvatar } from "@/modules/usuarios/application/use-cases/enviar-avatar.use-case";
-import { ListarSetores } from "@/modules/usuarios/application/use-cases/listar-setores.use-case";
 import { ListarUsuarios } from "@/modules/usuarios/application/use-cases/listar-usuarios.use-case";
 import { Login } from "@/modules/usuarios/application/use-cases/login.use-case";
 import { Logout } from "@/modules/usuarios/application/use-cases/logout.use-case";
@@ -70,15 +68,6 @@ export async function makeLogout(): Promise<LogoutPort> {
 export async function makeObterSessao(): Promise<ObterSessaoPort> {
   const supabase = await createSupabaseServer();
   return new ObterSessao(
-    new SupabaseSessaoGateway(supabase),
-    new SupabaseUsuarioRepository(supabase),
-    errosUsuarios,
-  );
-}
-
-export async function makeListarSetores(): Promise<ListarSetoresPort> {
-  const supabase = await createSupabaseServer();
-  return new ListarSetores(
     new SupabaseSessaoGateway(supabase),
     new SupabaseUsuarioRepository(supabase),
     errosUsuarios,

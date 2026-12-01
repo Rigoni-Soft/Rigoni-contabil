@@ -78,7 +78,7 @@ describe("regiões da conversa que leem a mesma consulta", () => {
   });
 
   it("o cabeçalho parte da conversa carregada no servidor", () => {
-    const { result } = renderHook(() => useCabecalhoConversa("at-1", CONVERSA), {
+    const { result } = renderHook(() => useCabecalhoConversa("at-1", CONVERSA, {}), {
       wrapper: criarWrapper(),
     });
 
@@ -102,7 +102,7 @@ describe("regiões da conversa que leem a mesma consulta", () => {
         resumo: "x".repeat(161),
       },
     };
-    const { result } = renderHook(() => useCabecalhoConversa("at-1", longa), {
+    const { result } = renderHook(() => useCabecalhoConversa("at-1", longa, {}), {
       wrapper: criarWrapper(),
     });
     expect(result.current.resumoLongo).toBe(true);
@@ -123,9 +123,12 @@ describe("regiões da conversa que leem a mesma consulta", () => {
     const wrapper = ({ children }: { children: React.ReactNode }) => (
       <QueryClientProvider client={cliente}>{children}</QueryClientProvider>
     );
-    const { result } = renderHook(() => useCabecalhoConversa("at-1", resumoDe("x".repeat(200))), {
-      wrapper,
-    });
+    const { result } = renderHook(
+      () => useCabecalhoConversa("at-1", resumoDe("x".repeat(200)), {}),
+      {
+        wrapper,
+      },
+    );
     act(() => result.current.alternarResumo());
     expect(result.current.resumoAberto).toBe(true);
 
@@ -137,7 +140,7 @@ describe("regiões da conversa que leem a mesma consulta", () => {
   });
 
   it("as mensagens chegam prontas para a View", () => {
-    const { result } = renderHook(() => useMensagensConversa("at-1", CONVERSA), {
+    const { result } = renderHook(() => useMensagensConversa("at-1", CONVERSA, {}), {
       wrapper: criarWrapper(),
     });
 
@@ -152,7 +155,7 @@ describe("regiões da conversa que leem a mesma consulta", () => {
     const { result } = renderHook(
       () => ({
         transferencia: useTransferirAtendimentoMutation("at-1"),
-        mensagens: useMensagensConversa("at-1", CONVERSA),
+        mensagens: useMensagensConversa("at-1", CONVERSA, {}),
       }),
       { wrapper },
     );

@@ -427,7 +427,12 @@ describe("aviso do sino: Cliente sem meio de envio", () => {
         const vazio = !r.ok || r.value.length === 0;
         return [
           vazio
-            ? semDestinatario("Cliente de Teste Ltda", "simples_nacional", "das")
+            ? semDestinatario(
+                "Cliente de Teste Ltda",
+                "simples_nacional",
+                "das",
+                "Simples Nacional",
+              )
             : SEM_ANDAMENTO,
         ];
       });

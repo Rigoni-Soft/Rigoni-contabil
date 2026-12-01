@@ -26,7 +26,8 @@ function removerCamposVazios(valores: FiltroFeedValues): FiltroFeedValues {
   ) as FiltroFeedValues;
 }
 
-export function useFeed(initialData: RegistroAcaoDto[]) {
+export function useFeed(initialData: RegistroAcaoDto[], setores: { slug: string; nome: string }[]) {
+  const rotulosDeSetor = Object.fromEntries(setores.map(({ slug, nome }) => [slug, nome]));
   const [filtroAplicado, setFiltroAplicado] = useState<FiltroFeedValues>({});
 
   const {
@@ -52,7 +53,7 @@ export function useFeed(initialData: RegistroAcaoDto[]) {
     errors,
     aoSubmeter,
     aoLimpar,
-    registros: (query.data ?? []).map(registroAcaoParaView),
+    registros: (query.data ?? []).map((registro) => registroAcaoParaView(registro, rotulosDeSetor)),
     carregando: query.isFetching,
     erro: query.isError ? (query.error as Error).message : undefined,
   };

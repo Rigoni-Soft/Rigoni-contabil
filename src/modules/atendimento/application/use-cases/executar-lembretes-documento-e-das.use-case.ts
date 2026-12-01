@@ -32,11 +32,12 @@ import type {
   TarefaDaRodada,
 } from "@/modules/atendimento/application/ports/out/registro-da-rodada.provider";
 import type { RelogioPort } from "@/modules/atendimento/application/ports/out/relogio.provider";
+import type { SetoresProvider } from "@/modules/atendimento/application/ports/out/setores.provider";
 import type { AppError } from "@/shared/errors/app.error";
 import { ServicoExternoError } from "@/shared/errors/servico-externo.error";
 import { diaDoMes, hojeIso, mesAtual } from "@/shared/kernel/mes-atual";
 import { err, ok, type Result } from "@/shared/kernel/result";
-import { SETOR_SN } from "@/shared/kernel/setores";
+import { rotuloDoSetor, SETOR_SN } from "@/shared/kernel/setores";
 import type { TipoDeEnvio } from "@/shared/kernel/tipo-de-envio";
 
 const DIAS_DO_JOB = [1, 5, 10, 15, 18];
@@ -57,6 +58,7 @@ export class ExecutarLembretesDocumentoEDas implements ExecutarLembretesDocument
     private readonly alertas: AlertaSetorPort,
     private readonly relogio: RelogioPort,
     private readonly registro: RegistroDaRodadaPort,
+    private readonly setores: SetoresProvider,
   ) {}
 
   async execute(): Promise<Result<LembretesExecutados, AppError>> {
@@ -72,6 +74,9 @@ export class ExecutarLembretesDocumentoEDas implements ExecutarLembretesDocument
 
     const clientes = await this.clientes.listar();
     if (!clientes.ok) return clientes;
+
+    const listados = await this.setores.listar();
+    const nomeSn = rotuloDoSetor(listados.ok ? listados.value.rotulos : {}, SETOR_SN);
 
     const dia = hojeIso(agora);
     const avaliados = await this.registro.atendidos(dia, "rodada");
@@ -111,7 +116,7 @@ export class ExecutarLembretesDocumentoEDas implements ExecutarLembretesDocument
       this.alertas,
       agora,
       pendentes,
-      (cliente) => this.processar(cliente, agora, reivindicadas.get(cliente.clienteId)!),
+      (cliente) => this.processar(cliente, agora, nomeSn, reivindicadas.get(cliente.clienteId)!),
       vezDe,
     );
     return ok({
@@ -126,10 +131,11 @@ export class ExecutarLembretesDocumentoEDas implements ExecutarLembretesDocument
   private async processar(
     cliente: ClienteParaLembrete,
     agora: Date,
+    nomeSn: string,
     minhas: Reivindicadas,
   ): Promise<Andamento[]> {
     const das = minhas.das
-      ? await this.enviarDas(cliente, agora)
+      ? await this.enviarDas(cliente, agora, nomeSn)
       : { enviado: false, ocorrencias: minhas.rodada ? this.dasPendente(cliente) : [] };
     // Atendimento pela metade não encerra os alertas que a outra metade abriu.
     const completo = minhas.rodada && (minhas.das || cliente.dasStatus !== "pronto");
@@ -149,16 +155,19 @@ export class ExecutarLembretesDocumentoEDas implements ExecutarLembretesDocument
   private async comDestinos(
     cliente: ClienteParaLembrete,
     tipo: TipoDeEnvio,
+    nomeSn: string,
     seguir: (destinos: DestinoDeEnvio[]) => Promise<Andamento>,
   ): Promise<Andamento> {
     const resolvidos = await this.destinos.resolver(cliente.clienteId, SETOR_SN, tipo);
     if (!resolvidos.ok) return falha(`${cliente.empresa}: ${resolvidos.error.message}`);
-    if (!haDestinoValido(resolvidos.value)) return semDestinatario(cliente.empresa, SETOR_SN, tipo);
+    if (!haDestinoValido(resolvidos.value)) {
+      return semDestinatario(cliente.empresa, SETOR_SN, tipo, nomeSn);
+    }
     return seguir(resolvidos.value);
   }
 
-  private enviarDas(cliente: ClienteParaLembrete, agora: Date): Promise<Andamento> {
-    return this.comDestinos(cliente, "das", (destinos) =>
+  private enviarDas(cliente: ClienteParaLembrete, agora: Date, nomeSn: string): Promise<Andamento> {
+    return this.comDestinos(cliente, "das", nomeSn, (destinos) =>
       this.reservarEEntregarDas(cliente, destinos, agora),
     );
   }

@@ -11,6 +11,7 @@ import type { AtorSessaoDto } from "@/modules/atendimento/application/ports/out/
 import { ServicoExternoError } from "@/shared/errors/servico-externo.error";
 import { err, ok } from "@/shared/kernel/result";
 
+import { setoresDeTeste } from "../../../../../test-support/setores-de-teste";
 import { TransferirAtendimento } from "./transferir-atendimento.use-case";
 
 const ATENDIMENTO: AtendimentoEmAndamento = {
@@ -80,6 +81,7 @@ function montar(
         return ok(undefined);
       },
     },
+    setoresDeTeste(),
   );
   return { caso, transferencias, anexadas, enviadas, auditadas };
 }

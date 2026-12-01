@@ -5,14 +5,12 @@ const EMAIL = "admin@rigonicontabil.local";
 const SENHA = "admin123";
 
 test.describe("Login e shell autenticado", () => {
-  test("visitante sem sessão é redirecionado para /login @smoke", async ({ page }) => {
+  test("visitante sem sessão é redirecionado para /login", async ({ page }) => {
     await page.goto("/");
     await expect(page).toHaveURL(/\/login$/);
   });
 
-  test("credenciais inválidas mostram erro e mantêm o visitante em /login @smoke", async ({
-    page,
-  }) => {
+  test("credenciais inválidas mostram erro e mantêm o visitante em /login", async ({ page }) => {
     await login(page, EMAIL, "senha-errada");
 
     await expect(page.getByRole("alert")).toBeVisible();
@@ -39,10 +37,9 @@ test.describe("Login e shell autenticado", () => {
 
     const nav = page.getByRole("navigation", { name: "Setores" });
     await expect(nav.getByText("Simples Nacional").filter({ visible: true })).toBeVisible();
-    await expect(nav.getByText("Financeiro").filter({ visible: true })).toBeVisible();
-    await expect(
-      nav.getByText("Contábil", { exact: true }).filter({ visible: true }),
-    ).toBeVisible();
+    await expect(nav.getByText("RH", { exact: true }).filter({ visible: true })).toBeVisible();
+    await expect(nav.getByText("Financeiro")).not.toBeVisible();
+    await expect(nav.getByText("Contábil", { exact: true })).not.toBeVisible();
 
     await page.getByRole("button", { name: "Sair" }).click();
     await expect(page).toHaveURL(/\/login$/);
@@ -62,7 +59,7 @@ test.describe("Login e shell autenticado", () => {
     await expect(nav.getByText("Contábil")).not.toBeVisible();
   });
 
-  test("Líder de setor: shell mostra o próprio setor, nav mostra só o próprio setor", async ({
+  test("Líder de Setor sem tela: shell mostra o próprio setor e a nav não o lista", async ({
     page,
   }) => {
     await login(page, "lider.contabil@rigonicontabil.local", "lider123");
@@ -71,7 +68,8 @@ test.describe("Login e shell autenticado", () => {
     await expect(page.getByText(/Setor: Contábil/)).toBeVisible();
 
     const nav = page.getByRole("navigation", { name: "Setores" });
-    await expect(nav.getByText("Contábil")).toBeVisible();
+    await expect(nav.getByRole("link", { name: "Atendimento", exact: true })).toBeVisible();
+    await expect(nav.getByText("Contábil")).not.toBeVisible();
     await expect(nav.getByText("Simples Nacional")).not.toBeVisible();
     await expect(nav.getByText("Financeiro")).not.toBeVisible();
   });

@@ -7,7 +7,6 @@ import { Button } from "@/presentation/components/ui/button";
 import { Input } from "@/presentation/components/ui/input";
 import { Label } from "@/presentation/components/ui/label";
 import { Select } from "@/presentation/components/ui/select";
-import { SETOR_LABEL, SETORES } from "@/shared/kernel/setores";
 
 export type FiltroValues = {
   dataInicio?: string;
@@ -20,6 +19,7 @@ export type FiltroValues = {
 };
 
 type AuditoriaFeedFiltroProps = {
+  setores: { slug: string; nome: string }[];
   register: UseFormRegister<FiltroValues>;
   errors: FieldErrors<FiltroValues>;
   onSubmit: React.FormEventHandler<HTMLFormElement>;
@@ -27,6 +27,7 @@ type AuditoriaFeedFiltroProps = {
 };
 
 export function AuditoriaFeedFiltro({
+  setores,
   register,
   errors,
   onSubmit,
@@ -46,9 +47,12 @@ export function AuditoriaFeedFiltro({
             id="dataInicio"
             type="date"
             aria-invalid={!!errors.dataInicio}
+            aria-describedby={errors.dataInicio ? "dataInicio-erro" : undefined}
             {...register("dataInicio")}
           />
-          {errors.dataInicio && <FieldError>{errors.dataInicio.message}</FieldError>}
+          {errors.dataInicio && (
+            <FieldError id="dataInicio-erro">{errors.dataInicio.message}</FieldError>
+          )}
         </Pilha>
 
         <Pilha espaco="campo">
@@ -57,18 +61,19 @@ export function AuditoriaFeedFiltro({
             id="dataFim"
             type="date"
             aria-invalid={!!errors.dataFim}
+            aria-describedby={errors.dataFim ? "dataFim-erro" : undefined}
             {...register("dataFim")}
           />
-          {errors.dataFim && <FieldError>{errors.dataFim.message}</FieldError>}
+          {errors.dataFim && <FieldError id="dataFim-erro">{errors.dataFim.message}</FieldError>}
         </Pilha>
 
         <Pilha espaco="campo">
           <Label htmlFor="setor">Setor</Label>
           <Select id="setor" {...register("setor")}>
             <Opcao value="">Todos</Opcao>
-            {SETORES.map((setor) => (
-              <Opcao key={setor} value={setor}>
-                {SETOR_LABEL[setor]}
+            {setores.map(({ slug, nome }) => (
+              <Opcao key={slug} value={slug}>
+                {nome}
               </Opcao>
             ))}
           </Select>
@@ -90,9 +95,10 @@ export function AuditoriaFeedFiltro({
             id="ator"
             placeholder="id do usuário"
             aria-invalid={!!errors.ator}
+            aria-describedby={errors.ator ? "ator-erro" : undefined}
             {...register("ator")}
           />
-          {errors.ator && <FieldError>{errors.ator.message}</FieldError>}
+          {errors.ator && <FieldError id="ator-erro">{errors.ator.message}</FieldError>}
         </Pilha>
 
         <Pilha espaco="campo">

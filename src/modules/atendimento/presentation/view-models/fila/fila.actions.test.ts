@@ -25,8 +25,8 @@ describe("listarFilaAction (integração)", () => {
     expect(executeMock).toHaveBeenCalledWith({ setor: "financeiro" });
   });
 
-  it("rejeita Setor desconhecido sem chamar o caso de uso", async () => {
-    const r = await listarFilaAction("ninguem");
+  it("rejeita slug de formato inválido sem chamar o caso de uso", async () => {
+    const r = await listarFilaAction("Setor Inválido");
 
     expect(!r.ok && r.error.code).toBe("VALIDATION_ERROR");
     expect(executeMock).not.toHaveBeenCalled();

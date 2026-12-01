@@ -10,6 +10,7 @@ import { ForbiddenError } from "@/shared/errors/forbidden.error";
 import { ServicoExternoError } from "@/shared/errors/servico-externo.error";
 import { err, ok, type Result } from "@/shared/kernel/result";
 
+import { setoresDeTeste } from "../../../../../test-support/setores-de-teste";
 import { EntregarComunicacaoPorCanais } from "./entregar-comunicacao-por-canais.use-case";
 import { EnviarComunicacaoProativa } from "./enviar-comunicacao-proativa.use-case";
 import { EnviarGuiasParcelamento } from "./enviar-guias-parcelamento.use-case";
@@ -125,6 +126,7 @@ function montar(
         reservar: async () => ok("tok"),
         liberar: async () => ok(undefined),
       },
+      setoresDeTeste(),
       0,
     ),
     {

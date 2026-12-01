@@ -8,11 +8,11 @@ import { MenuSuspenso } from "@/presentation/components/ui/menu-suspenso";
 import { Select } from "@/presentation/components/ui/select";
 import { cn } from "@/presentation/lib/utils";
 import { ROTA_ATENDIMENTO } from "@/shared/kernel/rotas";
-import { ROTA_POR_SETOR, SETOR_LABEL } from "@/shared/kernel/setores";
+import { rotaDoSetor } from "@/shared/kernel/setores";
 
 const MAXIMO_DE_SETORES_COMO_CHIPS = 2;
 
-type SetorNav = { slug: string };
+type SetorNav = { slug: string; nome: string };
 type ItemDeConfiguracao = { rotulo: string; href: string };
 
 export type ShellNavProps = {
@@ -28,17 +28,18 @@ const CHIP =
   "inline-flex items-center rounded-md border border-border px-3 py-1.5 text-sm pointer-coarse:min-h-11";
 
 export function ShellNav({
-  setores,
+  setores: todosOsSetores,
   rotaAtual,
   pendentesDeAtendimento = 0,
   anuncio = "",
   onIrParaSetor,
   configuracoes,
 }: ShellNavProps) {
+  const setores = todosOsSetores.filter(({ slug }) => rotaDoSetor(slug));
   const ativa = rotaAtual === ROTA_ATENDIMENTO;
   const comSeletor = onIrParaSetor !== undefined && setores.length > MAXIMO_DE_SETORES_COMO_CHIPS;
   const setorAtual =
-    (rotaAtual && setores.find((s) => ROTA_POR_SETOR[s.slug] === rotaAtual)?.slug) || "";
+    (rotaAtual && setores.find((s) => rotaDoSetor(s.slug) === rotaAtual)?.slug) || "";
   return (
     <Linha
       espaco={2}
@@ -52,52 +53,40 @@ export function ShellNav({
           aria-label="Ir para o Setor"
           value={setorAtual}
           onChange={(e) => {
-            const rota = ROTA_POR_SETOR[e.target.value];
+            const rota = rotaDoSetor(e.target.value);
             if (rota) onIrParaSetor(rota);
           }}
           className="min-w-0 flex-1 sm:hidden"
         >
           <Opcao value="">Setor</Opcao>
-          {setores.map(({ slug }) => (
-            <Opcao key={slug} value={slug} disabled={!ROTA_POR_SETOR[slug]}>
-              {SETOR_LABEL[slug] ?? slug}
-              {ROTA_POR_SETOR[slug] ? "" : " — em breve"}
+          {setores.map(({ slug, nome }) => (
+            <Opcao key={slug} value={slug}>
+              {nome}
             </Opcao>
           ))}
         </Select>
       )}
-      {setores.map((setor) => {
-        const rota = ROTA_POR_SETOR[setor.slug];
-        const label = SETOR_LABEL[setor.slug] ?? setor.slug;
-        return rota ? (
+      {setores.map(({ slug, nome }) => {
+        const rota = rotaDoSetor(slug) ?? "/";
+        return (
           <Link
-            key={setor.slug}
+            key={slug}
             href={rota}
             aria-current={rota === rotaAtual ? "page" : undefined}
+            title={nome}
             className={cn(
               CHIP,
+              "max-w-[16rem]",
               comSeletor && "max-sm:hidden",
               rota === rotaAtual
                 ? "border-primary bg-primary font-medium text-primary-foreground"
                 : "text-foreground hover:bg-accent",
             )}
           >
-            {label}
+            <Texto variante="corpo" como="span" className="truncate text-inherit">
+              {nome}
+            </Texto>
           </Link>
-        ) : (
-          <Caixa
-            como="span"
-            key={setor.slug}
-            aria-disabled="true"
-            title="Tela ainda não construída"
-            className={cn(
-              CHIP,
-              comSeletor && "max-sm:hidden",
-              "cursor-not-allowed text-muted-foreground pointer-coarse:min-h-0",
-            )}
-          >
-            {label}
-          </Caixa>
         );
       })}
       <Link

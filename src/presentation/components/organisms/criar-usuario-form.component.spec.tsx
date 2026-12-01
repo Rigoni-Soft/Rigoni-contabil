@@ -2,8 +2,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useForm } from "react-hook-form";
 
-import { SETORES } from "@/shared/kernel/setores";
-
+import { SETORES_DE_TESTE } from "../../../../test-support/setores-de-teste";
 import { CriarUsuarioForm, type CriarUsuarioFormValues } from "./criar-usuario-form.component";
 
 function Wrapper({
@@ -11,13 +10,13 @@ function Wrapper({
   criado,
   onCadastrarNovo = jest.fn(),
   papeisDisponiveis = ["lider_setor", "funcionario"],
-  setoresDisponiveis = SETORES,
+  setoresDisponiveis = SETORES_DE_TESTE,
 }: {
   onSubmit: (v: CriarUsuarioFormValues) => void;
   criado?: { nome: string; email: string; senhaProvisoria: string };
   onCadastrarNovo?: () => void;
   papeisDisponiveis?: Array<"lider_setor" | "funcionario">;
-  setoresDisponiveis?: readonly string[];
+  setoresDisponiveis?: readonly { slug: string; nome: string }[];
 }) {
   const {
     register,
@@ -68,7 +67,7 @@ describe("CriarUsuarioForm", () => {
       <Wrapper
         onSubmit={onSubmit}
         papeisDisponiveis={["funcionario"]}
-        setoresDisponiveis={["contabil"]}
+        setoresDisponiveis={[{ slug: "contabil", nome: "Contábil" }]}
       />,
     );
 

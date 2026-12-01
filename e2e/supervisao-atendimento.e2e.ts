@@ -69,7 +69,7 @@ test.describe("Supervisão de Líder/Admin e espera dirigida (#165)", () => {
     await admin.from("clientes").delete().in("id", clientes);
   });
 
-  test("o Líder lê o Atendimento do dono e a espera dirigida, sem responder nem transferir; só o destinatário assume @smoke", async ({
+  test("o Líder lê o Atendimento do dono e a espera dirigida, sem responder nem transferir; só o destinatário assume", async ({
     browser,
   }) => {
     const lider = await (await browser.newContext()).newPage();

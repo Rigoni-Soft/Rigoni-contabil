@@ -11,6 +11,7 @@ type PerfilPageProps = {
   email: string;
   papel: string;
   setor: string;
+  setorRotulo: string;
 };
 
 export function PerfilPage({
@@ -22,6 +23,7 @@ export function PerfilPage({
   email,
   papel,
   setor,
+  setorRotulo,
 }: PerfilPageProps) {
   return (
     <TelaDeTrabalhoTemplate
@@ -34,6 +36,7 @@ export function PerfilPage({
           email={email}
           papel={papel}
           setor={setor}
+          setorRotulo={setorRotulo}
           avatar={avatar}
           formulario={formulario}
         />

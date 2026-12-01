@@ -39,7 +39,7 @@ test.describe("Aba RH: busca ampla e Responsável do RH (#213)", () => {
     await admin.from("clientes").delete().eq("id", clienteId);
   });
 
-  test("Líder do RH atribui o Responsável e o Funcionário o vê no resumo e na busca @smoke", async ({
+  test("Líder do RH atribui o Responsável e o Funcionário o vê no resumo e na busca", async ({
     page,
   }) => {
     await login(page, "lider.rh@rigonicontabil.local", "lider123");

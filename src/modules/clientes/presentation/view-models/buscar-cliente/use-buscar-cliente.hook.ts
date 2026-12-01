@@ -7,7 +7,19 @@ import { podeAtribuirResponsavel, podeEditarCadastroOperacional } from "@/shared
 
 const DEBOUNCE_MS = 300;
 
-export function useBuscarCliente(papel: string, setor: string, apenasSnMei: boolean) {
+export type EntradaDaBusca = {
+  papel: string;
+  setor: string;
+  setorEhRecepcao: boolean;
+  apenasSnMei?: boolean;
+};
+
+export function useBuscarCliente({
+  papel,
+  setor,
+  setorEhRecepcao,
+  apenasSnMei = false,
+}: EntradaDaBusca) {
   const [termo, setTermo] = useState("");
   const [termoDebounced, setTermoDebounced] = useState("");
   const [clienteSelecionado, setClienteSelecionado] =
@@ -38,6 +50,6 @@ export function useBuscarCliente(papel: string, setor: string, apenasSnMei: bool
     selecionarCliente,
     fecharPainel,
     readOnly: !podeEditarCadastroOperacional(papel, setor),
-    podeAtribuirResponsavel: podeAtribuirResponsavel(papel, setor),
+    podeAtribuirResponsavel: podeAtribuirResponsavel(papel, setorEhRecepcao),
   };
 }

@@ -21,10 +21,7 @@ export default async function Page() {
     <CriarUsuarioPage
       header={<CabecalhoDoShellContainer sessao={sessao} />}
       formulario={
-        <CriarUsuarioContainer
-          papeisDisponiveis={papeisDisponiveis}
-          setoresDisponiveis={setores.map((setor) => setor.slug)}
-        />
+        <CriarUsuarioContainer papeisDisponiveis={papeisDisponiveis} setoresDisponiveis={setores} />
       }
     />
   );

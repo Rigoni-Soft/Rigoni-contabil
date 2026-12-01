@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { SETORES } from "@/shared/kernel/setores";
+import { SLUG_DE_SETOR } from "@/shared/kernel/setores";
 import { contarCaracteres, emojiValido } from "@/shared/kernel/texto";
 
 export const atendimentoIdSchema = z.guid("Atendimento inválido.");
@@ -32,7 +32,9 @@ const CAMINHO_DE_ANEXO_ENVIADO = /^[0-9a-f-]{36}\/[0-9a-f-]{36}\/[\w.-]{1,120}$/
 
 export const transferirAtendimentoSchema = z.object({
   atendimentoId: atendimentoIdSchema,
-  setorDestino: z.enum(SETORES, "Escolha o Setor de destino."),
+  setorDestino: z
+    .string("Escolha o Setor de destino.")
+    .pipe(z.string().regex(SLUG_DE_SETOR, "Setor inválido")),
   resumo: z
     .string()
     .trim()

@@ -7,9 +7,15 @@ describe("Setor", () => {
     expect(resultado.ok).toBe(true);
   });
 
-  it("rejeita um setor desconhecido (ex.: patriki, expedicao)", () => {
-    expect(Setor.criar("patriki").ok).toBe(false);
-    expect(Setor.criar("expedicao").ok).toBe(false);
+  it("rejeita slug de formato inválido (maiúscula, espaço, acento, número na frente)", () => {
+    expect(Setor.criar("Patriki").ok).toBe(false);
+    expect(Setor.criar("setor novo").ok).toBe(false);
+    expect(Setor.criar("1setor").ok).toBe(false);
+    expect(Setor.criar("").ok).toBe(false);
+  });
+
+  it("aceita o slug de um Setor criado depois, sem lista fixa no código", () => {
+    expect(Setor.criar("expedicao").ok).toBe(true);
   });
 
   it("dois setores com o mesmo slug são iguais por valor", () => {

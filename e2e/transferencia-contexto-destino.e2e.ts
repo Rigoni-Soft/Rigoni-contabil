@@ -42,7 +42,7 @@ test.describe("Contexto da Transferência (#74)", () => {
     await admin.from("clientes").delete().eq("id", CLIENTE);
   });
 
-  test("o destino lê o contato, a empresa, o CNPJ, quem transferiu e o resumo @smoke", async ({
+  test("o destino lê o contato, a empresa, o CNPJ, quem transferiu e o resumo", async ({
     page,
   }) => {
     await login(page, "funcionario2.financeiro@rigonicontabil.local", "func123");
@@ -77,7 +77,7 @@ test.describe("Contexto da Transferência (#74)", () => {
     await expect(contexto.getByText(RESUMO)).toBeVisible();
   });
 
-  test("o Atendimento aberto pela URA mostra o resumo e, sem Cliente, o CNPJ informado @smoke", async ({
+  test("o Atendimento aberto pela URA mostra o resumo e, sem Cliente, o CNPJ informado", async ({
     page,
   }) => {
     const telefone = "61955574002";

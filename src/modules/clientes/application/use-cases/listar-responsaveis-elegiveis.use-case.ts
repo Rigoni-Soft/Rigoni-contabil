@@ -18,7 +18,10 @@ export class ListarResponsaveisElegiveis {
   async execute(): Promise<Result<ResponsavelOpcaoDto[], AppError>> {
     const ator = await this.sessao.usuarioAtual();
     if (!ator) return err(new ForbiddenError("Sessão inválida. Entre novamente."));
-    if (!ehSetor(ator.setor) || !podeAtribuirResponsavel(ator.papel, ator.setor)) {
+    if (
+      !ehSetor(ator.setor) ||
+      !podeAtribuirResponsavel(ator.papel, ator.setorEhRecepcao ?? true)
+    ) {
       return err(new ForbiddenError("Só o Líder do Setor escolhe o Responsável."));
     }
     return this.query.listarResponsaveisElegiveis(ator.setor);

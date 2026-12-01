@@ -21,7 +21,13 @@ export default async function Home() {
     <HomePage
       header={<CabecalhoDoShellContainer sessao={sessao} />}
       nav={<ShellNavContainer setores={setores} />}
-      busca={<BuscarClienteContainer papel={sessao.papel} setor={sessao.setor} />}
+      busca={
+        <BuscarClienteContainer
+          papel={sessao.papel}
+          setor={sessao.setor}
+          setorEhRecepcao={sessao.setorEhRecepcao}
+        />
+      }
     />
   );
 }

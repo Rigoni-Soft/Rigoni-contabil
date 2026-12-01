@@ -38,6 +38,7 @@ import { ServicoExternoError } from "@/shared/errors/servico-externo.error";
 import { normalizarCnpj } from "@/shared/kernel/cnpj";
 import { err, ok, type Result } from "@/shared/kernel/result";
 
+import { setoresDeTeste } from "../../../../../test-support/setores-de-teste";
 import { ReceberMensagem } from "./receber-mensagem.use-case";
 
 const erros: RegistroDeErrosPort = { registrar: jest.fn() };
@@ -217,6 +218,7 @@ function montar(
       das,
       parcelamento,
       erros,
+      setoresDeTeste(),
     ),
     sessoes,
     gravadas,
@@ -407,6 +409,7 @@ describe("ReceberMensagem", () => {
       { execute: async () => ok(undefined) },
       { execute: async () => ok(undefined) },
       erros,
+      setoresDeTeste(),
     );
     const r = await caso.execute({ telefone: "11912345678", texto: "oi" });
     expect(r.ok).toBe(false);
@@ -1094,7 +1097,7 @@ describe("ReceberMensagem — opção falar com atendente: lista de setores", ()
     expect(sessoes.get(CHAVE)).toEqual({ etapa: "setor", pagina: 1, invalidos: 0 });
     expect(enviadas).toHaveLength(1);
     expect(enviadas[0].texto).toContain("Com qual setor você quer falar? (página 1 de 2)");
-    expect(enviadas[0].texto).toContain("1 - RH\n2 - Tributário\n3 - Simples Nacional");
+    expect(enviadas[0].texto).toContain("1 - Administrativo\n2 - Condomínios\n3 - Contábil");
     expect(enviadas[0].texto).toContain("Digite *mais*");
     expect(enviadas[0].texto).toContain("Digite *0* se não souber o setor");
   });
@@ -1160,7 +1163,7 @@ describe("ReceberMensagem — opção falar com atendente: lista de setores", ()
     await dizerAna(caso, "mais");
 
     expect(sessoes.get(CHAVE)).toEqual({ etapa: "setor", pagina: 2, invalidos: 0 });
-    expect(enviadas[1].texto).toContain("(página 2 de 2)\n1 - Condomínios\n2 - Financeiro");
+    expect(enviadas[1].texto).toContain("(página 2 de 2)\n1 - Simples Nacional\n2 - Societário");
     expect(enviadas[1].texto).not.toContain("*mais*");
   });
 
@@ -1175,8 +1178,8 @@ describe("ReceberMensagem — opção falar com atendente: lista de setores", ()
       telefone: TEL,
       chave: CHAVE,
       clienteId: "cliente-1",
-      setor: "tributario",
-      resumo: "Cliente pediu o setor Tributário pelo menu da URA.",
+      setor: "condominios",
+      resumo: "Cliente pediu o setor Condomínios pelo menu da URA.",
     });
     expect(abertos[0].mensagens.map((m) => m.autor)).toEqual(["contato", "ura"]);
   });
@@ -1186,7 +1189,7 @@ describe("ReceberMensagem — opção falar com atendente: lista de setores", ()
     await pedir(caso);
     await dizerAna(caso, "2");
 
-    expect(abertos[0].mensagens[0]).toEqual({ autor: "contato", texto: "Tributário" });
+    expect(abertos[0].mensagens[0]).toEqual({ autor: "contato", texto: "Condomínios" });
   });
 
   it("avisa o setor e manda o aviso de aguardar; a sessão é limpa", async () => {
@@ -1195,7 +1198,7 @@ describe("ReceberMensagem — opção falar com atendente: lista de setores", ()
     await dizerAna(caso, "2");
 
     expect(enviadas.slice(1).map((e) => e.texto)).toEqual([
-      "Certo! Vamos te encaminhar para o setor Tributário, que já vai te atender. Aguarde um instante, por favor.",
+      "Certo! Vamos te encaminhar para o setor Condomínios, que já vai te atender. Aguarde um instante, por favor.",
       "Aguarde, já vamos atendê-lo.",
     ]);
     expect(sessoes.size).toBe(0);
@@ -1208,14 +1211,15 @@ describe("ReceberMensagem — opção falar com atendente: lista de setores", ()
 
     await dizerAna(caso, "1");
 
-    expect(abertos[0].setor).toBe("condominios");
+    expect(abertos[0].setor).toBe("simples_nacional");
   });
 
   it("o Simples Nacional é oferecido ao Cliente MEI", async () => {
     const { caso, abertos } = montar({ regime: "mei" });
     await pedir(caso);
 
-    await dizerAna(caso, "3");
+    await dizerAna(caso, "mais");
+    await dizerAna(caso, "1");
 
     expect(abertos[0].setor).toBe("simples_nacional");
   });
@@ -1360,7 +1364,7 @@ describe("ReceberMensagem — resumo e CNPJ do Atendimento aberto pela URA (#46)
     const { caso, abertos } = montar();
     await caso.execute({ telefone: "5511912345678", texto: "4" });
     await caso.execute({ telefone: "5511912345678", texto: "2" });
-    expect(abertos[0].resumo).toBe("Cliente pediu o setor Tributário pelo menu da URA.");
+    expect(abertos[0].resumo).toBe("Cliente pediu o setor Condomínios pelo menu da URA.");
     expect(abertos[0].cnpjInformado).toBeUndefined();
   });
 

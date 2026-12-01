@@ -9,7 +9,6 @@ import { CampoDeTexto } from "@/presentation/components/molecules/campo-de-texto
 import { ConfirmacaoDeCadastro } from "@/presentation/components/molecules/confirmacao-de-cadastro.component";
 import { opcaoUnica } from "@/shared/kernel/opcoes";
 import { PAPEL_LABEL, type PapelCadastravel } from "@/shared/kernel/papeis";
-import { SETOR_LABEL } from "@/shared/kernel/setores";
 
 export type CriarUsuarioFormValues = {
   nome: string;
@@ -29,7 +28,7 @@ type CriarUsuarioFormProps = {
   criado?: ContaCriada;
   onCadastrarNovo: () => void;
   papeisDisponiveis: PapelCadastravel[];
-  setoresDisponiveis: readonly string[];
+  setoresDisponiveis: readonly { slug: string; nome: string }[];
 };
 
 export function CriarUsuarioForm({
@@ -44,7 +43,7 @@ export function CriarUsuarioForm({
   setoresDisponiveis,
 }: CriarUsuarioFormProps) {
   const papelUnico = opcaoUnica(papeisDisponiveis);
-  const setorUnico = opcaoUnica(setoresDisponiveis);
+  const setorUnico = opcaoUnica(setoresDisponiveis)?.slug;
 
   if (criado) {
     return (
@@ -96,10 +95,7 @@ export function CriarUsuarioForm({
         <CampoDeOpcoes
           id="setor"
           rotulo="Setor"
-          opcoes={setoresDisponiveis.map((valor) => ({
-            valor,
-            rotulo: SETOR_LABEL[valor] ?? valor,
-          }))}
+          opcoes={setoresDisponiveis.map(({ slug, nome }) => ({ valor: slug, rotulo: nome }))}
           placeholder={setorUnico ? undefined : "Selecione"}
           placeholderDesabilitado
           defaultValue={setorUnico ?? ""}

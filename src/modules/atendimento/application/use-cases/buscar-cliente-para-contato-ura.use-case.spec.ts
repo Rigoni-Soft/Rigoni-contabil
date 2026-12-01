@@ -10,6 +10,7 @@ import type { ContatoUraPort } from "@/modules/atendimento/application/ports/out
 import type { AtorSessaoDto } from "@/modules/atendimento/application/ports/out/sessao.provider";
 import { ok } from "@/shared/kernel/result";
 
+import { setoresDeTeste } from "../../../../../test-support/setores-de-teste";
 import { BuscarClienteParaContatoUra } from "./buscar-cliente-para-contato-ura.use-case";
 
 const CNPJ = "11444777000161";
@@ -50,7 +51,13 @@ function montar(
   } as unknown as ContatoUraPort;
   const sessao = { usuarioAtual: async () => ator };
   return {
-    buscar: new BuscarClienteParaContatoUra(sessao, repositorio, contatos, auditoria),
+    buscar: new BuscarClienteParaContatoUra(
+      sessao,
+      repositorio,
+      contatos,
+      auditoria,
+      setoresDeTeste(),
+    ),
     buscas,
     auditadas,
   };

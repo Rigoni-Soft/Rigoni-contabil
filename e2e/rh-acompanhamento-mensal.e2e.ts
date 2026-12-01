@@ -29,7 +29,7 @@ test.describe("Acompanhamento mensal do RH", () => {
     await admin.from("registros_auditoria").delete().like("alvo", `${cnpj} %`);
   });
 
-  test("Funcionário marca FGTS e a marcação fica auditada @smoke", async ({ page }) => {
+  test("Funcionário marca FGTS e a marcação fica auditada", async ({ page }) => {
     await login(page, "funcionario.rh@rigonicontabil.local", "func123");
     await expect(page).toHaveURL("/rh");
     await page.goto(`/clientes/${clienteId}`);
@@ -49,9 +49,7 @@ test.describe("Acompanhamento mensal do RH", () => {
     expect(data).toHaveLength(1);
   });
 
-  test("Holerite se conclui sozinho com o cartão salvo e reabre ao faltar um @smoke", async ({
-    page,
-  }) => {
+  test("Holerite se conclui sozinho com o cartão salvo e reabre ao faltar um", async ({ page }) => {
     await login(page, "funcionario.rh@rigonicontabil.local", "func123");
     await expect(page).toHaveURL("/rh");
     const holerite = page.getByLabel("Holerite", { exact: true });

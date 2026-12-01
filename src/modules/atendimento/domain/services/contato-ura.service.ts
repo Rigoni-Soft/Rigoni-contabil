@@ -12,10 +12,15 @@ export function normalizarEmailDoContato(entrada: string | null): string | null 
   return EMAIL_VALIDO.test(email) ? email : undefined;
 }
 
-export function podeCadastrarContatoUra(ator: Ator, atendimento: AtendimentoDoSetor): boolean {
+export function podeCadastrarContatoUra(
+  ator: Ator,
+  atendimento: AtendimentoDoSetor,
+  recepcao: SetorSlug | null,
+): boolean {
   return (
-    ator.setor === "recepcao" &&
-    atendimento.setor === "recepcao" &&
+    recepcao !== null &&
+    ator.setor === recepcao &&
+    atendimento.setor === recepcao &&
     ator.id === atendimento.funcionarioId
   );
 }

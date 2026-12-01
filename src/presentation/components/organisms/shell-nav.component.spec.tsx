@@ -1,30 +1,32 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
+import { ROTA_POR_SETOR } from "@/shared/kernel/setores";
+
 import { ShellNav } from "./shell-nav.component";
+
+const SN = { slug: "simples_nacional", nome: "Simples Nacional" };
+const RH = { slug: "rh", nome: "RH" };
+const FINANCEIRO = { slug: "financeiro", nome: "Financeiro" };
+const SEM_ROTA = { slug: "juridico", nome: "Jurídico" };
 
 describe("ShellNav", () => {
   it("Admin vê todos os setores recebidos", () => {
-    render(
-      <ShellNav
-        setores={[{ slug: "simples_nacional" }, { slug: "financeiro" }, { slug: "administrativo" }]}
-      />,
-    );
+    render(<ShellNav setores={[SN, RH]} />);
 
     expect(screen.getByText("Simples Nacional")).toBeInTheDocument();
-    expect(screen.getByText("Financeiro")).toBeInTheDocument();
-    expect(screen.getByText("Administrativo")).toBeInTheDocument();
+    expect(screen.getByText("RH")).toBeInTheDocument();
   });
 
   it("Funcionário/Líder vê só o próprio setor (a lista já vem filtrada do caso de uso)", () => {
-    render(<ShellNav setores={[{ slug: "simples_nacional" }]} />);
+    render(<ShellNav setores={[SN]} />);
 
     expect(screen.getByText("Simples Nacional")).toBeInTheDocument();
-    expect(screen.queryByText("Financeiro")).not.toBeInTheDocument();
+    expect(screen.queryByText("RH")).not.toBeInTheDocument();
   });
 
   it("Simples Nacional é um link de verdade pro dashboard exclusivo (#36)", () => {
-    render(<ShellNav setores={[{ slug: "simples_nacional" }]} />);
+    render(<ShellNav setores={[SN]} />);
 
     expect(screen.getByRole("link", { name: "Simples Nacional" })).toHaveAttribute(
       "href",
@@ -33,25 +35,38 @@ describe("ShellNav", () => {
   });
 
   it("RH é um link de verdade pro dashboard do setor", () => {
-    render(<ShellNav setores={[{ slug: "rh" }]} />);
+    render(<ShellNav setores={[RH]} />);
 
     expect(screen.getByRole("link", { name: "RH" })).toHaveAttribute("href", "/rh");
   });
 
-  it("marca os demais setores como indisponíveis (nenhuma tela existe ainda)", () => {
-    render(<ShellNav setores={[{ slug: "financeiro" }]} />);
+  it("Setor sem rota não aparece: nem link nem chip desabilitado", () => {
+    render(<ShellNav setores={[SEM_ROTA]} />);
 
-    const item = screen.getByText("Financeiro");
-    expect(item).toHaveAttribute("aria-disabled", "true");
+    expect(screen.queryByText("Jurídico")).not.toBeInTheDocument();
+    expect(screen.queryByTitle("Tela ainda não construída")).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Atendimento" })).toBeInTheDocument();
+  });
+
+  it("Setor com slug de propriedade de objeto ('constructor') não vira chip", () => {
+    render(<ShellNav setores={[{ slug: "constructor", nome: "Construtor" }]} />);
+
+    expect(screen.queryByText("Construtor")).not.toBeInTheDocument();
+  });
+
+  it("mostra o nome vindo do servidor, não um rótulo fixo no código", () => {
+    render(<ShellNav setores={[{ slug: "rh", nome: "Recursos Humanos" }]} />);
+
+    expect(screen.getByRole("link", { name: "Recursos Humanos" })).toHaveAttribute("href", "/rh");
   });
 
   it("só a aba da tela aberta fica selecionada; em '/' nenhuma", () => {
-    const { rerender } = render(<ShellNav setores={[{ slug: "simples_nacional" }]} />);
+    const { rerender } = render(<ShellNav setores={[SN]} />);
     expect(screen.getByRole("link", { name: "Simples Nacional" })).not.toHaveAttribute(
       "aria-current",
     );
 
-    rerender(<ShellNav setores={[{ slug: "simples_nacional" }]} rotaAtual="/simples-nacional" />);
+    rerender(<ShellNav setores={[SN]} rotaAtual="/simples-nacional" />);
     expect(screen.getByRole("link", { name: "Simples Nacional" })).toHaveAttribute(
       "aria-current",
       "page",
@@ -59,7 +74,7 @@ describe("ShellNav", () => {
   });
 
   it("tem a aba 'Atendimento' para a tela de Atendimento, ao lado das de Setor", () => {
-    render(<ShellNav setores={[{ slug: "financeiro" }]} />);
+    render(<ShellNav setores={[SEM_ROTA]} />);
 
     expect(screen.getByRole("link", { name: "Atendimento" })).toHaveAttribute(
       "href",
@@ -68,7 +83,7 @@ describe("ShellNav", () => {
   });
 
   it("marca a aba 'Atendimento' como a página atual quando é a tela aberta", () => {
-    render(<ShellNav setores={[{ slug: "financeiro" }]} rotaAtual="/atendimento" />);
+    render(<ShellNav setores={[SEM_ROTA]} rotaAtual="/atendimento" />);
 
     expect(screen.getByRole("link", { name: "Atendimento" })).toHaveAttribute(
       "aria-current",
@@ -117,27 +132,31 @@ describe("ShellNav — pendentes de Atendimento (#163)", () => {
   });
 
   describe("seletor de Setor no celular", () => {
-    const admin = [
-      { slug: "simples_nacional" },
-      { slug: "financeiro" },
-      { slug: "administrativo" },
-    ];
+    const admin = [SN, RH, FINANCEIRO];
+
+    beforeEach(() => {
+      ROTA_POR_SETOR.financeiro = "/financeiro";
+    });
+    afterEach(() => {
+      delete ROTA_POR_SETOR.financeiro;
+    });
 
     it("sem o destino de navegação (ou com poucos Setores) não há seletor", () => {
       const { rerender } = render(<ShellNav setores={admin} />);
       expect(screen.queryByRole("combobox", { name: "Ir para o Setor" })).not.toBeInTheDocument();
 
-      rerender(<ShellNav setores={[{ slug: "simples_nacional" }]} onIrParaSetor={jest.fn()} />);
+      rerender(<ShellNav setores={[SN]} onIrParaSetor={jest.fn()} />);
       expect(screen.queryByRole("combobox", { name: "Ir para o Setor" })).not.toBeInTheDocument();
     });
 
-    it("lista os Setores; só os que têm tela são escolhíveis, os outros dizem que vêm em breve", () => {
+    it("lista só os Setores com tela, todos escolhíveis", () => {
       render(<ShellNav setores={admin} onIrParaSetor={jest.fn()} />);
 
       const seletor = screen.getByRole("combobox", { name: "Ir para o Setor" });
       expect(seletor).toHaveValue("");
       expect(screen.getByRole("option", { name: "Simples Nacional" })).toBeEnabled();
-      expect(screen.getByRole("option", { name: "Financeiro — em breve" })).toBeDisabled();
+      expect(screen.getByRole("option", { name: "Financeiro" })).toBeEnabled();
+      expect(screen.queryByRole("option", { name: /em breve/ })).not.toBeInTheDocument();
     });
 
     it("escolher um Setor com tela navega até ela; o Setor da tela aberta vem selecionado", async () => {
@@ -162,7 +181,7 @@ describe("ShellNav — pendentes de Atendimento (#163)", () => {
   it("mostra a engrenagem no extremo direito com os itens de configuração do Setor", () => {
     render(
       <ShellNav
-        setores={[{ slug: "rh" }]}
+        setores={[RH]}
         configuracoes={[{ rotulo: "Serviços do acompanhamento", href: "/rh/servicos" }]}
       />,
     );
@@ -175,7 +194,7 @@ describe("ShellNav — pendentes de Atendimento (#163)", () => {
   });
 
   it("sem itens de configuração não há engrenagem", () => {
-    render(<ShellNav setores={[{ slug: "rh" }]} />);
+    render(<ShellNav setores={[RH]} />);
 
     expect(screen.queryByLabelText("Configurações do Setor")).not.toBeInTheDocument();
   });

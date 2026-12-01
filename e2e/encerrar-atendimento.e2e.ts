@@ -51,7 +51,7 @@ test.describe("Encerrar Atendimento", () => {
     await admin.from("atendimentos").delete().in("chave_telefone", [EM_ANDAMENTO, NA_FILA]);
   });
 
-  test("encerra pelo painel, volta ao início e não atribui o próximo da espera @smoke", async ({
+  test("encerra pelo painel, volta ao início e não atribui o próximo da espera", async ({
     page,
   }) => {
     await login(page, "funcionario2.financeiro@rigonicontabil.local", "func123");

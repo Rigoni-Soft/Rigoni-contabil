@@ -10,7 +10,11 @@ import { CabecalhoConversaContainer } from "@/modules/atendimento/presentation/v
 import { CompositorConversaContainer } from "@/modules/atendimento/presentation/view-models/conversa/compositor-conversa.container";
 import { MensagensConversaContainer } from "@/modules/atendimento/presentation/view-models/conversa/mensagens-conversa.container";
 
-export function ChatCentralContainer() {
+export function ChatCentralContainer({
+  rotulosDeSetor,
+}: {
+  rotulosDeSetor: Record<string, string>;
+}) {
   const { abertoId, fecharConversa } = useAtendimentoCentralStore();
   const aberta = useConversaAberta(abertoId);
   const foco = useFocoNoChat(abertoId, aberta.data !== undefined);
@@ -26,8 +30,16 @@ export function ChatCentralContainer() {
     >
       {abertoId !== null && aberta.data && (
         <Fragment key={abertoId}>
-          <CabecalhoConversaContainer atendimentoId={abertoId} initialData={aberta.data} />
-          <MensagensConversaContainer atendimentoId={abertoId} initialData={aberta.data} />
+          <CabecalhoConversaContainer
+            atendimentoId={abertoId}
+            initialData={aberta.data}
+            rotulosDeSetor={rotulosDeSetor}
+          />
+          <MensagensConversaContainer
+            atendimentoId={abertoId}
+            initialData={aberta.data}
+            rotulosDeSetor={rotulosDeSetor}
+          />
           <CompositorConversaContainer atendimentoId={abertoId} initialData={aberta.data} />
         </Fragment>
       )}

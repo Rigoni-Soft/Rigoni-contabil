@@ -63,7 +63,13 @@ export default async function Page() {
             grupos={resumo.value.grupos}
             hrefBase={`${ROTA_RH}/resumo`}
             totalClientes={resumo.value.totalClientes}
-            busca={<BuscarClienteContainer papel={sessao.papel} setor={sessao.setor} />}
+            busca={
+              <BuscarClienteContainer
+                papel={sessao.papel}
+                setor={sessao.setor}
+                setorEhRecepcao={sessao.setorEhRecepcao}
+              />
+            }
           />
         )
       }

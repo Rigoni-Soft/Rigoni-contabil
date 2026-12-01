@@ -8,13 +8,16 @@ import { useMensagensConversa } from "@/modules/atendimento/presentation/view-mo
 export function MensagensConversaContainer({
   atendimentoId,
   initialData,
+  rotulosDeSetor,
 }: {
   atendimentoId: string;
   initialData: ConversaVista;
+  rotulosDeSetor: Record<string, string>;
 }) {
   const { mensagens, anteriores, reacao, arraste } = useMensagensConversa(
     atendimentoId,
     initialData,
+    rotulosDeSetor,
   );
 
   return (

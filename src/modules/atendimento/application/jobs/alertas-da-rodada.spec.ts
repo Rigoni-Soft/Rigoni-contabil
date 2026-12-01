@@ -57,15 +57,23 @@ describe("executarRodada: alertas por Setor", () => {
 
 describe("semDestinatario", () => {
   it.each([
-    ["lembrete_documento", "simples_nacional", "o lembrete de documento (Simples Nacional)"],
-    ["das", "simples_nacional", "o DAS (Simples Nacional)"],
-    ["guia_parcelamento", "rh", "a guia de parcelamento (RH)"],
-  ] as const)("%s: contato_ausente do Setor %s com o rótulo do envio", (tipo, setor, rotulo) => {
-    const andamento = semDestinatario("3A", setor, tipo);
+    [
+      "lembrete_documento",
+      "simples_nacional",
+      "o lembrete de documento (Simples Nacional)",
+      "Simples Nacional",
+    ],
+    ["das", "simples_nacional", "o DAS (Simples Nacional)", "Simples Nacional"],
+    ["guia_parcelamento", "rh", "a guia de parcelamento (RH)", "RH"],
+  ] as const)(
+    "%s: contato_ausente do Setor %s com o rótulo do envio",
+    (tipo, setor, rotulo, nome) => {
+      const andamento = semDestinatario("3A", setor, tipo, nome);
 
-    expect(andamento.enviado).toBe(false);
-    expect(andamento.ocorrencias).toEqual([
-      { tipo: "contato_ausente", setor, mensagem: `3A: sem meio de envio para ${rotulo}` },
-    ]);
-  });
+      expect(andamento.enviado).toBe(false);
+      expect(andamento.ocorrencias).toEqual([
+        { tipo: "contato_ausente", setor, mensagem: `3A: sem meio de envio para ${rotulo}` },
+      ]);
+    },
+  );
 });

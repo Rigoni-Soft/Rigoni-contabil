@@ -1,5 +1,6 @@
+import type { SetorOferecido } from "@/modules/atendimento/domain/value-objects/setor-oferecido.vo";
 import type { Papel } from "@/shared/kernel/papeis";
-import { SETOR_SN, SETORES, type SetorSlug } from "@/shared/kernel/setores";
+import { SETOR_SN, type SetorSlug } from "@/shared/kernel/setores";
 
 type Ator = { id: string; papel: Papel; setor: SetorSlug };
 type AtendimentoDoSetor = { setor: SetorSlug; funcionarioId: string | null };
@@ -20,12 +21,19 @@ export function atendidoPeloSimplesNacional(regime: string): boolean {
   return regime === "simples_nacional" || regime === "mei";
 }
 
-export function setoresDoCliente(regimeDoCliente: string | null): SetorSlug[] {
+export function setoresDoCliente(
+  ativos: readonly SetorOferecido[],
+  regimeDoCliente: string | null,
+): SetorOferecido[] {
   const simplesNacionalPermitido =
     regimeDoCliente !== null && atendidoPeloSimplesNacional(regimeDoCliente);
-  return SETORES.filter((setor) => setor !== SETOR_SN || simplesNacionalPermitido);
+  return ativos.filter((setor) => setor.slug !== SETOR_SN || simplesNacionalPermitido);
 }
 
-export function setoresDeDestino(origem: SetorSlug, regimeDoCliente: string | null): SetorSlug[] {
-  return setoresDoCliente(regimeDoCliente).filter((setor) => setor !== origem);
+export function setoresDeDestino(
+  origem: SetorSlug,
+  ativos: readonly SetorOferecido[],
+  regimeDoCliente: string | null,
+): SetorOferecido[] {
+  return setoresDoCliente(ativos, regimeDoCliente).filter((setor) => setor.slug !== origem);
 }

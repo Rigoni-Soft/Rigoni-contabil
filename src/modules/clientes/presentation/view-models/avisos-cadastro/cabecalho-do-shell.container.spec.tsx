@@ -9,7 +9,13 @@ jest.mock("./sino-avisos.container", () => ({
   SinoAvisosContainer: () => <button>Avisos</button>,
 }));
 
-const sessao = { id: "u1", nome: "Jéssica", papel: "funcionario", setor: "simples_nacional" };
+const sessao = {
+  id: "u1",
+  nome: "Jéssica",
+  papel: "funcionario",
+  setor: "simples_nacional",
+  setorRotulo: "Simples Nacional",
+};
 
 describe("CabecalhoDoShellContainer", () => {
   it("mostra o avatar-link para o início", () => {
