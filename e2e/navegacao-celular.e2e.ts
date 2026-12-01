@@ -38,7 +38,7 @@ test.describe("Navegação no celular", () => {
     expect(altura).toBeLessThan(80);
   });
 
-  test("o Admin tem todas as ações no menu e troca os chips por um seletor de Setor @smoke", async ({
+  test("o Admin tem todas as ações no menu e navega pelos chips dos Setores com tela @smoke", async ({
     page,
   }) => {
     await login(page, ...ADMIN);
@@ -56,18 +56,12 @@ test.describe("Navegação no celular", () => {
     }
     await page.keyboard.press("Escape");
 
-    const seletor = page.getByRole("combobox", { name: "Ir para o Setor" });
-    await expect(seletor).toBeVisible();
-    await expect(seletor).toHaveValue("");
-    await expect(seletor.locator("option:checked")).toHaveText("Setor");
-    await expect(page.getByRole("link", { name: "Simples Nacional", exact: true })).toBeHidden();
+    await expect(page.getByRole("combobox", { name: "Ir para o Setor" })).toBeHidden();
+    await expect(page.getByRole("link", { name: "RH", exact: true })).toBeVisible();
     await expect(page.getByRole("link", { name: "Atendimento", exact: true })).toBeVisible();
 
-    await seletor.selectOption("simples_nacional");
+    await page.getByRole("link", { name: "Simples Nacional", exact: true }).click();
     await expect(page).toHaveURL("/simples-nacional");
-    await expect(page.getByRole("combobox", { name: "Ir para o Setor" })).toHaveValue(
-      "simples_nacional",
-    );
   });
 
   test("a 320 px não há rolagem horizontal, com o menu aberto, em nenhum Papel", async ({
