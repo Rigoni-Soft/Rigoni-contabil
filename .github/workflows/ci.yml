@@ -31,11 +31,15 @@ jobs:
       - run: yarn lint
       - run: yarn check:naming
       - run: yarn check:refs
-      - run: yarn check:comentarios ${{ github.base_ref }}
+      - run: yarn check:comentarios "$BASE_REF"
         if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
       - run: yarn check:specs
-      - run: yarn check:design-doc ${{ github.base_ref }}
+      - run: yarn check:design-doc "$BASE_REF"
         if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
       - run: yarn check:deps
       - run: yarn check:guard-senha
       - run: yarn check:rotas
@@ -177,25 +181,7 @@ jobs:
           echo "NEXT_PUBLIC_SUPABASE_ANON_KEY=$(supabase status -o json | jq -r '.ANON_KEY')" >> "$GITHUB_ENV"
           echo "SUPABASE_SERVICE_ROLE_KEY=$(supabase status -o json | jq -r '.SERVICE_ROLE_KEY')" >> "$GITHUB_ENV"
 
-      - name: Cache dos browsers do Playwright
-        id: cache-playwright
-        uses: actions/cache@v4
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ hashFiles('yarn.lock') }}
-
-      # Browser em cache: baixa só no cache frio. As libs do sistema (apt) entram sempre, mas com nova
-      # tentativa: o espelho do Ubuntu falha de vez em quando e derrubava o job inteiro.
-      - name: Instala os browsers do Playwright
-        run: |
-          if [ "${{ steps.cache-playwright.outputs.cache-hit }}" != "true" ]; then
-            npx playwright install chromium
-          fi
-          for i in 1 2 3; do
-            npx playwright install-deps chromium && exit 0
-            sleep 10
-          done
-          exit 1
+      - uses: ./.github/actions/playwright
 
       - name: E2E completo (este shard)
         if: needs.plano-e2e.outputs.modo == 'completo'
@@ -222,7 +208,9 @@ jobs:
 
       - name: E2E rápido, arquivos e2e do diff
         if: needs.plano-e2e.outputs.modo == 'rapido'
-        run: yarn test:e2e --only-changed=origin/${{ github.base_ref }} --grep-invert @smoke --pass-with-no-tests
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: yarn test:e2e --only-changed="origin/$BASE_REF" --grep-invert @smoke --pass-with-no-tests
 
       - name: Guarda trace e capturas das falhas do E2E
         if: failure()
