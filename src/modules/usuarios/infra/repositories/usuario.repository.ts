@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
+import type { NomesDeAtoresRepository } from "@/modules/usuarios/application/ports/out/nomes-de-atores.repository";
 import type { RegistroDeErrosPort } from "@/modules/usuarios/application/ports/out/registro-de-erros.provider";
 import type { UsuarioRepository } from "@/modules/usuarios/application/ports/out/usuario.repository";
 import type { Usuario, UsuarioId } from "@/modules/usuarios/domain/entities/usuario.entity";
@@ -13,7 +14,7 @@ import { err, ok, type Result } from "@/shared/kernel/result";
 
 const FILTRO_DESATIVADO_COM_PENDENCIA = "banido_em.is.null,avatar_atualizado_em.not.is.null";
 
-export class SupabaseUsuarioRepository implements UsuarioRepository {
+export class SupabaseUsuarioRepository implements UsuarioRepository, NomesDeAtoresRepository {
   constructor(
     private readonly supabase: SupabaseClient,
     private readonly erros: RegistroDeErrosPort = new ConsoleRegistroDeErrosGateway(),
@@ -62,6 +63,19 @@ export class SupabaseUsuarioRepository implements UsuarioRepository {
       return err(new PersistenciaError("Falha ao listar usuários."));
     }
     return this.paraUsuarios(data);
+  }
+
+  async listarNomesPorIds(ids: readonly string[]): Promise<Result<Map<string, string>, AppError>> {
+    if (ids.length === 0) return ok(new Map());
+    const { data, error } = await this.supabase
+      .from("perfis")
+      .select("id, nome")
+      .in("id", [...ids]);
+    if (error) {
+      this.erros.registrar(`Falha ao ler nomes de perfis: ${error.message}`);
+      return err(new PersistenciaError("Falha ao ler o nome dos usuários."));
+    }
+    return ok(new Map(data.map((row) => [String(row.id), String(row.nome)])));
   }
 
   private paraUsuarios(rows: unknown[]): Result<Usuario[], AppError> {

@@ -266,6 +266,45 @@ describe("SupabaseUsuarioRepository (integração)", () => {
     });
   });
 
+  it("listarNomesPorIds lê ativo e desativado numa consulta, só id e nome, e deixa de fora o id sem perfil", async () => {
+    const conta = await criarContaAuthDeTeste();
+    const servico = createClient(SUPABASE_URL, SERVICE_ROLE_KEY, {
+      auth: { autoRefreshToken: false, persistSession: false },
+    });
+    const nomeDoDesativado = `Desativado ${conta.id.slice(0, 8)}`;
+    const { error } = await servico.from("perfis").insert({
+      id: conta.id,
+      nome: nomeDoDesativado,
+      email: conta.email,
+      papel: "funcionario",
+      setor: "simples_nacional",
+      desativado_em: new Date().toISOString(),
+    });
+    if (error) throw new Error(`Falha ao salvar perfil de teste: ${error.message}`);
+    const { data: admin } = await servico.from("perfis").select("nome").eq("id", ADMIN_ID).single();
+    const repositorio = new SupabaseUsuarioRepository(await comoAdmin());
+
+    const resultado = await repositorio.listarNomesPorIds([
+      ADMIN_ID,
+      conta.id,
+      crypto.randomUUID(),
+    ]);
+
+    expect(resultado.ok).toBe(true);
+    if (resultado.ok) {
+      expect(Object.fromEntries(resultado.value)).toEqual({
+        [ADMIN_ID]: admin?.nome,
+        [conta.id]: nomeDoDesativado,
+      });
+    }
+  });
+
+  it("listarNomesPorIds com conjunto vazio devolve vazio", async () => {
+    const repositorio = new SupabaseUsuarioRepository(await comoAdmin());
+
+    expect(await repositorio.listarNomesPorIds([])).toEqual({ ok: true, value: new Map() });
+  });
+
   it("buscarLiderAtivoDoSetor devolve o Líder do Setor (seed: contabil) e null onde não há", async () => {
     const repositorio = new SupabaseUsuarioRepository(await comoAdmin());
     const contabil = Setor.criar("contabil");

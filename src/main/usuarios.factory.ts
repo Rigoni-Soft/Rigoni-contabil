@@ -15,6 +15,7 @@ import type { LogoutPort } from "@/modules/usuarios/application/ports/in/logout.
 import type { ObterAvatarPort } from "@/modules/usuarios/application/ports/in/obter-avatar.provider";
 import type { ObterSessaoPort } from "@/modules/usuarios/application/ports/in/obter-sessao.provider";
 import type { RemoverAvatarPort } from "@/modules/usuarios/application/ports/in/remover-avatar.provider";
+import type { ResolverNomesDeAtoresPort } from "@/modules/usuarios/application/ports/in/resolver-nomes-de-atores.provider";
 import type { TrocarSenhaPort } from "@/modules/usuarios/application/ports/in/trocar-senha.provider";
 import type { AuditoriaPort } from "@/modules/usuarios/application/ports/out/auditoria.provider";
 import { AlterarPapelUsuario } from "@/modules/usuarios/application/use-cases/alterar-papel-usuario.use-case";
@@ -27,6 +28,7 @@ import { Logout } from "@/modules/usuarios/application/use-cases/logout.use-case
 import { ObterAvatar } from "@/modules/usuarios/application/use-cases/obter-avatar.use-case";
 import { ObterSessao } from "@/modules/usuarios/application/use-cases/obter-sessao.use-case";
 import { RemoverAvatar } from "@/modules/usuarios/application/use-cases/remover-avatar.use-case";
+import { ResolverNomesDeAtores } from "@/modules/usuarios/application/use-cases/resolver-nomes-de-atores.use-case";
 import { TrocarSenha } from "@/modules/usuarios/application/use-cases/trocar-senha.use-case";
 import { SupabaseAlteracaoPapelGateway } from "@/modules/usuarios/infra/gateways/supabase-alteracao-papel.gateway";
 import { SupabaseAuthAdminGateway } from "@/modules/usuarios/infra/gateways/supabase-auth-admin.gateway";
@@ -102,6 +104,11 @@ export async function makeListarUsuarios(): Promise<ListarUsuariosPort> {
     new SupabaseSessaoGateway(supabase),
     new SupabaseUsuarioRepository(supabase),
   );
+}
+
+export async function makeResolverNomesDeAtores(): Promise<ResolverNomesDeAtoresPort> {
+  const supabase = await createSupabaseServer();
+  return new ResolverNomesDeAtores(new SupabaseUsuarioRepository(supabase));
 }
 
 export async function makeDesativarUsuario(): Promise<DesativarUsuarioPort> {
