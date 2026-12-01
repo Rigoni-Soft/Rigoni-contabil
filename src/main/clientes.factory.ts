@@ -82,6 +82,7 @@ import { SupabaseGuiaParcelaPgfnRepository } from "@/modules/clientes/infra/repo
 import { SupabaseResponsavelClienteRepository } from "@/modules/clientes/infra/repositories/responsavel-cliente.repository";
 import { SupabaseTiposDeEnvioDoContatoRepository } from "@/modules/clientes/infra/repositories/tipos-de-envio-do-contato.repository";
 import { ListarSetores } from "@/modules/setores/application/use-cases/listar-setores.use-case";
+import { SetorEhRecepcao } from "@/modules/setores/application/use-cases/setor-eh-recepcao.use-case";
 import { SupabaseSetorRepository } from "@/modules/setores/infra/repositories/setor.repository";
 import { ObterSessao } from "@/modules/usuarios/application/use-cases/obter-sessao.use-case";
 import { SupabaseSessaoGateway } from "@/modules/usuarios/infra/gateways/supabase-sessao.gateway";
@@ -96,17 +97,23 @@ function sessaoViaUsuarios(supabase: SupabaseClient): SessaoPort {
     new SupabaseUsuarioRepository(supabase),
     errosUsuarios,
   );
+  const listarSetores = new ListarSetores(new SupabaseSetorRepository(supabase));
+  const setorEhRecepcao = new SetorEhRecepcao({
+    execute: async () => {
+      const setores = await listarSetores.execute();
+      if (!setores.ok) errosClientes.registrar("Falha ao ler os Setores.", setores.error);
+      return setores;
+    },
+  });
   return {
     usuarioAtual: async (): Promise<AtorSessaoDto | null> => {
       const usuario = await obterSessao.execute();
       if (!usuario) return null;
-      const setores = await new ListarSetores(new SupabaseSetorRepository(supabase)).execute();
-      if (!setores.ok) errosClientes.registrar("Falha ao ler os Setores.", setores.error);
       return {
         id: usuario.id,
         papel: usuario.papel,
         setor: usuario.setor,
-        setorEhRecepcao: !setores.ok || setores.value.recepcao === usuario.setor,
+        setorEhRecepcao: await setorEhRecepcao.execute(usuario.setor),
       };
     },
   };

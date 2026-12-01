@@ -3,7 +3,7 @@ import "server-only";
 import { cache } from "react";
 import { redirect } from "next/navigation";
 
-import { makeListarSetores } from "@/main/setores.factory";
+import { makeListarSetores, makeSetorEhRecepcao } from "@/main/setores.factory";
 import { makeObterSessao } from "@/main/usuarios.factory";
 import { rotuloDoSetor } from "@/shared/kernel/setores";
 
@@ -20,11 +20,10 @@ export async function carregarRotulosDeSetor(): Promise<Record<string, string>> 
 }
 
 export async function carregarSessao() {
-  const [sessao, rotulos] = await Promise.all([
-    makeObterSessao().then((obterSessao) => obterSessao.execute()),
-    carregarRotulosDeSetor(),
-  ]);
-  return sessao && { ...sessao, setorRotulo: rotuloDoSetor(rotulos, sessao.setor) };
+  const sessao = await makeObterSessao().then((obterSessao) => obterSessao.execute());
+  if (!sessao) return null;
+  const rotulos = await carregarRotulosDeSetor();
+  return { ...sessao, setorRotulo: rotuloDoSetor(rotulos, sessao.setor) };
 }
 
 export function validarSessao<T extends { precisaTrocarSenha: boolean }>(
@@ -37,11 +36,8 @@ export function validarSessao<T extends { precisaTrocarSenha: boolean }>(
 
 export async function exigirSessao() {
   const sessao = validarSessao(await carregarSessao());
-  const setores = await carregarSetores();
-  return {
-    ...sessao,
-    setorEhRecepcao: !setores.ok || setores.value.recepcao === sessao.setor,
-  };
+  const setorEhRecepcao = makeSetorEhRecepcao({ execute: carregarSetores });
+  return { ...sessao, setorEhRecepcao: await setorEhRecepcao.execute(sessao.setor) };
 }
 
 export async function carregarSetoresDaNavegacao() {
