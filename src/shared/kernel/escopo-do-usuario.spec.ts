@@ -28,9 +28,10 @@ describe("logos", () => {
 
 describe("escopoDoUsuario", () => {
   it("Setor com nome de propriedade de objeto ('constructor') cai na logo do escritório", () => {
-    expect(escopoDoUsuario({ papel: "funcionario", setor: "constructor", setorRotulo: "constructor" }).logo).toBe(
-      LOGO_DO_ESCRITORIO,
-    );
+    expect(
+      escopoDoUsuario({ papel: "funcionario", setor: "constructor", setorRotulo: "constructor" })
+        .logo,
+    ).toBe(LOGO_DO_ESCRITORIO);
   });
 
   it("Admin não tem Setor: vê todos os setores, volta a '/' e usa a logo do escritório, qualquer que seja o Setor da sessão", () => {
@@ -85,7 +86,9 @@ describe("escopoDoUsuario", () => {
   });
 
   it("slug desconhecido aparece cru, sem quebrar", () => {
-    expect(escopoDoUsuario({ papel: "funcionario", setor: "novo", setorRotulo: "novo" })).toMatchObject({
+    expect(
+      escopoDoUsuario({ papel: "funcionario", setor: "novo", setorRotulo: "novo" }),
+    ).toMatchObject({
       rotulo: "novo",
       home: "/",
     });
