@@ -15,7 +15,6 @@ import type {
   SessaoPort,
 } from "@/modules/atendimento/application/ports/out/sessao.provider";
 import type { SetoresProvider } from "@/modules/atendimento/application/ports/out/setores.provider";
-import { recepcaoDesignada } from "@/modules/atendimento/application/services/recepcao-designada.service";
 import { AVISO_AGUARDE } from "@/modules/atendimento/domain/services/aviso-fila.service";
 import {
   atendidoPeloSimplesNacional,
@@ -128,9 +127,9 @@ export class TransferirAtendimento implements TransferirAtendimentoPort {
     atendimento: AtendimentoEmAndamento,
     setorDestino: SetorSlug,
   ): Promise<Result<string | null, AppError>> {
-    const recepcao = await recepcaoDesignada(this.setores);
-    if (!recepcao.ok) return recepcao;
-    if (setorDestino === recepcao.value) return ok(null);
+    const listados = await this.setores.listar();
+    if (!listados.ok) return listados;
+    if (setorDestino === listados.value.recepcao) return ok(null);
     const roteamento = atendimento.clienteId
       ? await this.repositorio.roteamentoDoCliente(atendimento.clienteId, setorDestino)
       : ok(null);

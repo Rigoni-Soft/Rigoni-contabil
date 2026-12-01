@@ -6,7 +6,6 @@ import type { AtendimentoRepositoryPort } from "@/modules/atendimento/applicatio
 import type { RelogioPort } from "@/modules/atendimento/application/ports/out/relogio.provider";
 import type { SessaoPort } from "@/modules/atendimento/application/ports/out/sessao.provider";
 import type { SetoresProvider } from "@/modules/atendimento/application/ports/out/setores.provider";
-import { recepcaoDesignada } from "@/modules/atendimento/application/services/recepcao-designada.service";
 import type { AppError } from "@/shared/errors/app.error";
 import { ForbiddenError } from "@/shared/errors/forbidden.error";
 import { formatarEspera } from "@/shared/kernel/espera";
@@ -36,9 +35,9 @@ export class ListarFila implements ListarFilaPort {
     if (!fila.ok) return fila;
     const agora = this.relogio.agora().getTime();
     const supervisiona = ator.papel === "admin" || ator.papel === "lider_setor";
-    const recepcao = await recepcaoDesignada(this.setores);
-    if (!recepcao.ok) return recepcao;
-    const esperaComum = setor === recepcao.value;
+    const listados = await this.setores.listar();
+    if (!listados.ok) return listados;
+    const esperaComum = setor === listados.value.recepcao;
     const visiveis = fila.value.filter((item) =>
       item.filaFuncionarioId === null
         ? supervisiona || esperaComum

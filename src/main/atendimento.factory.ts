@@ -145,23 +145,13 @@ import { SupabaseSessaoGateway } from "@/modules/usuarios/infra/gateways/supabas
 import { SupabaseUsuarioRepository } from "@/modules/usuarios/infra/repositories/usuario.repository";
 import { ESPERA_MS, TENTATIVAS } from "@/shared/kernel/com-tentativas";
 import type { Papel } from "@/shared/kernel/papeis";
-import { ok } from "@/shared/kernel/result";
 import type { SetorSlug } from "@/shared/kernel/setores";
 
 const errosAtendimento = new ConsoleAtendimento();
 
 function setoresDoAtendimento(supabase: SupabaseClient): SetoresProvider {
   const listar = new ListarSetores(new SupabaseSetorRepository(supabase));
-  return {
-    ativos: async () => {
-      const setores = await listar.execute();
-      return setores.ok ? ok(setores.value.ativos) : setores;
-    },
-    rotulos: async () => {
-      const setores = await listar.execute();
-      return setores.ok ? ok(setores.value.rotulos) : setores;
-    },
-  };
+  return { listar: () => listar.execute() };
 }
 const errosUsuarios = new ConsoleUsuarios();
 

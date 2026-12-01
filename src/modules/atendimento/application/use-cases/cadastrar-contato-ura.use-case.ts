@@ -7,7 +7,6 @@ import type { AtendimentoRepositoryPort } from "@/modules/atendimento/applicatio
 import type { ContatoUraPort } from "@/modules/atendimento/application/ports/out/contato-ura.provider";
 import type { SessaoPort } from "@/modules/atendimento/application/ports/out/sessao.provider";
 import type { SetoresProvider } from "@/modules/atendimento/application/ports/out/setores.provider";
-import { recepcaoDesignada } from "@/modules/atendimento/application/services/recepcao-designada.service";
 import {
   normalizarEmailDoContato,
   podeCadastrarContatoUra,
@@ -35,9 +34,9 @@ export class CadastrarContatoUra implements CadastrarContatoUraPort {
     const encontrado = await this.repositorio.buscarEmAndamento(input.atendimentoId);
     if (!encontrado.ok) return encontrado;
     if (!encontrado.value) return err(new NotFoundError("Atendimento não encontrado."));
-    const recepcao = await recepcaoDesignada(this.setores);
-    if (!recepcao.ok) return recepcao;
-    if (!podeCadastrarContatoUra(ator, encontrado.value, recepcao.value)) {
+    const listados = await this.setores.listar();
+    if (!listados.ok) return listados;
+    if (!podeCadastrarContatoUra(ator, encontrado.value, listados.value.recepcao)) {
       return err(new ForbiddenError("Só o dono do Atendimento da Recepção cadastra contato."));
     }
 

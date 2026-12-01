@@ -18,7 +18,7 @@ import {
 } from "@/modules/atendimento/application/services/tipos-da-entrega-de-guias";
 import type { AppError } from "@/shared/errors/app.error";
 import { ok, type Result } from "@/shared/kernel/result";
-import type { SetorSlug } from "@/shared/kernel/setores";
+import { rotuloDoSetor, type SetorSlug } from "@/shared/kernel/setores";
 
 export class TriagemDeDestinosDeGuias {
   constructor(
@@ -41,11 +41,11 @@ export class TriagemDeDestinosDeGuias {
     destinos: DestinosDoCliente,
     parcelamentos: ParcelamentoDoCliente[],
   ): Promise<Triagem> {
-    const rotulos = await this.setores.rotulos();
+    const listados = await this.setores.listar();
     const triagem: Triagem = {
       entregaveis: new Set(),
       falhas: new Map(),
-      rotulos: rotulos.ok ? rotulos.value : {},
+      rotulos: listados.ok ? listados.value.rotulos : {},
     };
     for (const parcelamento of parcelamentos) {
       registrar(triagem, parcelamento, await this.temParaQuemEnviar(destinos, parcelamento));
@@ -69,7 +69,7 @@ export class TriagemDeDestinosDeGuias {
     semDestino: ParcelamentoDoCliente[],
   ): OcorrenciaDeEntrega[] {
     return [...Map.groupBy(semDestino, (p) => p.setor)].flatMap(([setor, doSetor]) =>
-      this.ocorrenciasDoSetor(cliente, setor, doSetor, rotulos[setor] ?? setor),
+      this.ocorrenciasDoSetor(cliente, setor, doSetor, rotuloDoSetor(rotulos, setor)),
     );
   }
 

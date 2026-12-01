@@ -16,7 +16,11 @@ export const SETORES_DE_TESTE: SetorOferecido[] = [
 
 export function setoresDeTeste(ativos: SetorOferecido[] = SETORES_DE_TESTE): SetoresProvider {
   return {
-    ativos: async () => ok(ativos),
-    rotulos: async () => ok(Object.fromEntries(ativos.map((s) => [s.slug, s.nome]))),
+    listar: async () =>
+      ok({
+        ativos,
+        rotulos: Object.fromEntries(ativos.map((s) => [s.slug, s.nome])),
+        recepcao: ativos.find((s) => s.recepcao)?.slug ?? null,
+      }),
   };
 }

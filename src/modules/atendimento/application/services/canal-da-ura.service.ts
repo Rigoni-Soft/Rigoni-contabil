@@ -9,7 +9,6 @@ import type {
 import type { ContatoIdentificado } from "@/modules/atendimento/application/ports/out/identificacao-contato.provider";
 import type { SessaoAtendimentoPort } from "@/modules/atendimento/application/ports/out/sessao-atendimento.provider";
 import type { SetoresProvider } from "@/modules/atendimento/application/ports/out/setores.provider";
-import { recepcaoDesignada } from "@/modules/atendimento/application/services/recepcao-designada.service";
 import { AVISO_AGUARDE } from "@/modules/atendimento/domain/services/aviso-fila.service";
 import type { AppError } from "@/shared/errors/app.error";
 import { EstadoInconsistenteError } from "@/shared/errors/estado-inconsistente.error";
@@ -63,10 +62,10 @@ export class CanalDaUra {
   }
 
   private async recepcao(): Promise<Result<SetorSlug, AppError>> {
-    const recepcao = await recepcaoDesignada(this.setores);
-    if (!recepcao.ok) return recepcao;
-    return recepcao.value
-      ? ok(recepcao.value)
+    const listados = await this.setores.listar();
+    if (!listados.ok) return listados;
+    return listados.value.recepcao
+      ? ok(listados.value.recepcao)
       : err(new EstadoInconsistenteError("Não há recepção designada.", "setores"));
   }
 

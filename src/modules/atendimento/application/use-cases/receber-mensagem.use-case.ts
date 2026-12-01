@@ -196,8 +196,8 @@ export class ReceberMensagem implements ReceberMensagemPort {
   ): Promise<Result<SetorOferecido[], AppError>> {
     const regime = await this.contatos.regimeDoCliente(contato.clienteId);
     if (!regime.ok) return regime;
-    const ativos = await this.setores.ativos();
-    return ativos.ok ? ok(setoresDaUra(ativos.value, regime.value)) : ativos;
+    const listados = await this.setores.listar();
+    return listados.ok ? ok(setoresDaUra(listados.value.ativos, regime.value)) : listados;
   }
 
   private async mostrarSetores(

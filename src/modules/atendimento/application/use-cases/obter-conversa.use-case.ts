@@ -16,7 +16,6 @@ import type {
 import type { DocumentosContratuaisPort } from "@/modules/atendimento/application/ports/out/documentos-contratuais.provider";
 import type { SessaoPort } from "@/modules/atendimento/application/ports/out/sessao.provider";
 import type { SetoresProvider } from "@/modules/atendimento/application/ports/out/setores.provider";
-import { recepcaoDesignada } from "@/modules/atendimento/application/services/recepcao-designada.service";
 import { podeCadastrarContatoUra } from "@/modules/atendimento/domain/services/contato-ura.service";
 import { descreverDocumento } from "@/modules/atendimento/domain/services/documento-contratual.service";
 import {
@@ -60,8 +59,8 @@ export class ObterConversa implements ObterConversaPort {
       return err(new ForbiddenError("Você não pode ver este Atendimento."));
     }
 
-    const recepcao = await recepcaoDesignada(this.setores);
-    if (!recepcao.ok) return recepcao;
+    const listados = await this.setores.listar();
+    if (!listados.ok) return listados;
     const encerrado = conversa.status === "encerrado";
     const podeAgir = !encerrado && podeAtender(ator, conversa);
     const destinos = !podeAgir ? ok([]) : await this.destinos(conversa.setor, conversa.clienteId);
@@ -75,7 +74,7 @@ export class ObterConversa implements ObterConversaPort {
       podeAtender: podeAgir,
       podeCadastrarContato:
         podeAgir &&
-        podeCadastrarContatoUra(ator, conversa, recepcao.value) &&
+        podeCadastrarContatoUra(ator, conversa, listados.value.recepcao) &&
         conversa.contato.contatoNome === null,
       telefone: conversa.telefone,
       contato: conversa.contato,
@@ -167,10 +166,12 @@ export class ObterConversa implements ObterConversaPort {
   ): Promise<Result<SetorSlug[], AppError>> {
     const roteamento = clienteId ? await this.repositorio.roteamentoDoCliente(clienteId) : ok(null);
     if (!roteamento.ok) return roteamento;
-    const ativos = await this.setores.ativos();
-    if (!ativos.ok) return ativos;
+    const listados = await this.setores.listar();
+    if (!listados.ok) return listados;
     return ok(
-      setoresDeDestino(setor, ativos.value, roteamento.value?.regime ?? null).map((s) => s.slug),
+      setoresDeDestino(setor, listados.value.ativos, roteamento.value?.regime ?? null).map(
+        (s) => s.slug,
+      ),
     );
   }
 

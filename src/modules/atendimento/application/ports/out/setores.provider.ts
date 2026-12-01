@@ -2,7 +2,12 @@ import type { SetorOferecido } from "@/modules/atendimento/domain/value-objects/
 import type { AppError } from "@/shared/errors/app.error";
 import type { Result } from "@/shared/kernel/result";
 
+export type SetoresListados = {
+  ativos: SetorOferecido[];
+  rotulos: Record<string, string>;
+  recepcao: string | null;
+};
+
 export interface SetoresProvider {
-  ativos(): Promise<Result<SetorOferecido[], AppError>>;
-  rotulos(): Promise<Result<Record<string, string>, AppError>>;
+  listar(): Promise<Result<SetoresListados, AppError>>;
 }

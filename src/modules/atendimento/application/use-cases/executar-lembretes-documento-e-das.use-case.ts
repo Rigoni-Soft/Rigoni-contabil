@@ -33,7 +33,7 @@ import type { AppError } from "@/shared/errors/app.error";
 import { ServicoExternoError } from "@/shared/errors/servico-externo.error";
 import { diaDoMes, hojeIso, mesAtual } from "@/shared/kernel/mes-atual";
 import { err, ok, type Result } from "@/shared/kernel/result";
-import { SETOR_SN } from "@/shared/kernel/setores";
+import { rotuloDoSetor, SETOR_SN } from "@/shared/kernel/setores";
 import type { TipoDeEnvio } from "@/shared/kernel/tipo-de-envio";
 
 const DIAS_DO_JOB = [1, 5, 10, 15];
@@ -105,8 +105,8 @@ export class ExecutarLembretesDocumentoEDas implements ExecutarLembretesDocument
     const resolvidos = await this.destinos.resolver(cliente.clienteId, SETOR_SN, tipo);
     if (!resolvidos.ok) return falha(`${cliente.empresa}: ${resolvidos.error.message}`);
     if (!haDestinoValido(resolvidos.value)) {
-      const rotulos = await this.setores.rotulos();
-      const nome = (rotulos.ok && rotulos.value[SETOR_SN]) || SETOR_SN;
+      const listados = await this.setores.listar();
+      const nome = rotuloDoSetor(listados.ok ? listados.value.rotulos : {}, SETOR_SN);
       return semDestinatario(cliente.empresa, SETOR_SN, tipo, nome);
     }
     return seguir(resolvidos.value);
