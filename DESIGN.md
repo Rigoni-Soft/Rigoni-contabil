@@ -718,12 +718,20 @@ contexto da troca de tela.
 o padrão acima num campo de formulário. Digita-se o nome (mínimo 3 caracteres;
 abaixo disso o campo não consulta e diz "Digite ao menos 3 letras."), a lista
 mostra cada usuário com **Setor · Papel** (nomes parecidos se distinguem sem
-e-mail; inclui desativados) e sem resultado diz "Nenhum usuário encontrado.". A
-lista é um `<ul role="listbox">` sobreposto (`absolute`, `bg-popover`) para não
-empurrar a grade do filtro. Escolher grava o **id** num campo oculto do
-formulário (o filtro segue por id no banco) e o campo passa a mostrar o nome só
-para leitura (`visualizacao`) com o botão "Remover ator"; ao remover, o foco
-volta ao campo. A `<li>` ignora o `mousedown` para o foco não cair no `<body>`. O item ativo
+e-mail; inclui desativados) e sem resultado diz "Nenhum usuário encontrado.".
+Termo que casa com "Sistema" oferece o ator de sistema, com o detalhe "Ações
+automáticas". Enquanto o termo digitado não foi buscado o campo diz "Buscando…"
+e não mostra a lista do termo anterior; falha na busca diz "Não foi possível
+buscar usuários. Tente de novo.". Filtrar (ou Enter) com termo digitado e sem
+escolha não filtra e avisa "Escolha um usuário da lista.". A lista é um
+`<ul role="listbox">` sobreposto (`absolute`, `bg-popover`) para não empurrar a
+grade do filtro; ela fecha quando o foco sai do campo e reabre ao focar, digitar
+ou usar as setas, e `aria-controls` só existe com ela aberta. Escolher grava o
+**id** num campo oculto do formulário (o filtro segue por id no banco) e o campo
+passa a mostrar o nome só para leitura (`visualizacao`) com o botão de ícone `X`
+"Remover ator" (`ghost`, `icon`, para o nome não ser espremido em 320 px); ao
+remover, o foco volta ao campo. A lista ignora o `mousedown` para o foco não sair
+do campo. O item ativo
 leva `bg-accent` mais `ring-2 ring-inset ring-ring` (o fundo sozinho não chega a
 3:1), a borda da lista é `border-input` e a mensagem de erro vive dentro da
 molécula, ligada ao campo por `aria-invalid` e `aria-describedby`. Não

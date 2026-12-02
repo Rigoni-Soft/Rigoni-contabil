@@ -2,25 +2,10 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useForm } from "react-hook-form";
 
-import type { CampoDeAtorProps } from "@/presentation/components/molecules/campo-de-ator.component";
-
+import { campoDeAtorDeTeste } from "../../../../test-support/campo-de-ator-de-teste";
 import { AuditoriaFeedFiltro, type FiltroValues } from "./auditoria-feed-filtro.component";
 
-const CAMPO_DE_ATOR: CampoDeAtorProps = {
-  termo: "",
-  onTermoChange: () => {},
-  onKeyDown: () => {},
-  buscando: false,
-  orientacao: "",
-  opcoes: [],
-  indiceAtivo: null,
-  onDestacar: () => {},
-  onEscolher: () => {},
-  escolhido: null,
-  onRemover: () => {},
-  idLista: "lista",
-  idOpcao: (indice) => `opcao-${indice}`,
-};
+const CAMPO_DE_ATOR = campoDeAtorDeTeste();
 
 const REGISTER_VAZIO = (() => ({})) as unknown as ReturnType<
   typeof useForm<FiltroValues>

@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
+import { campoDeAtorDeTeste } from "../../../../test-support/campo-de-ator-de-teste";
 import { CampoDeAtor, type CampoDeAtorProps } from "./campo-de-ator.component";
 
 const OPCOES = [
@@ -9,22 +10,18 @@ const OPCOES = [
 ];
 
 function montar(sobrescritas: Partial<CampoDeAtorProps> = {}) {
-  const props: CampoDeAtorProps = {
+  const props = campoDeAtorDeTeste({
     termo: "ana",
     onTermoChange: jest.fn(),
     onKeyDown: jest.fn(),
-    buscando: false,
-    orientacao: "",
+    onAbrir: jest.fn(),
+    onFechar: jest.fn(),
     opcoes: OPCOES,
-    indiceAtivo: null,
     onDestacar: jest.fn(),
     onEscolher: jest.fn(),
-    escolhido: null,
     onRemover: jest.fn(),
-    idLista: "lista",
-    idOpcao: (i) => `opcao-${i}`,
     ...sobrescritas,
-  };
+  });
   render(<CampoDeAtor {...props} />);
   return props;
 }

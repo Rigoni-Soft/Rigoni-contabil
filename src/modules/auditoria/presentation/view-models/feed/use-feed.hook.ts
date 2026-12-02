@@ -11,6 +11,8 @@ import {
 } from "@/modules/auditoria/presentation/view-models/feed/feed.schema";
 import { useCampoDeAtor } from "@/modules/auditoria/presentation/view-models/feed/use-campo-de-ator.hook";
 
+const AVISO_ATOR_PENDENTE = "Escolha um usuário da lista.";
+
 const FILTRO_VAZIO: FiltroFeedValues = {
   setor: "",
   ator: "",
@@ -39,17 +41,25 @@ export function useFeed(
     handleSubmit,
     reset,
     setValue,
+    setError,
+    clearErrors,
     formState: { errors },
   } = useForm<FiltroFeedValues>({ resolver: zodResolver(filtroFeedSchema) });
 
-  const { campo: campoDeAtor, limpar: limparAtor } = useCampoDeAtor(
-    (id) => setValue("ator", id),
+  const {
+    campo: campoDeAtor,
+    limpar: limparAtor,
+    pendente: atorPendente,
+  } = useCampoDeAtor({
+    definirAtor: (id) => setValue("ator", id),
+    limparAviso: () => clearErrors("ator"),
     rotulosDeSetor,
-  );
+  });
 
   const query = useFeedAuditoria(filtroAplicado, initialData);
 
   const aoSubmeter = handleSubmit((valores) => {
+    if (atorPendente) return setError("ator", { message: AVISO_ATOR_PENDENTE });
     setFiltroAplicado(removerCamposVazios(valores));
   });
 

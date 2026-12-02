@@ -1,3 +1,5 @@
+import { X } from "lucide-react";
+
 import { Caixa, Linha, Pilha } from "@/presentation/components/atoms/caixa.component";
 import { FieldError } from "@/presentation/components/atoms/field-error.component";
 import { Texto } from "@/presentation/components/atoms/texto.component";
@@ -15,6 +17,9 @@ export type CampoDeAtorProps = {
   termo: string;
   onTermoChange: (termo: string) => void;
   onKeyDown: React.KeyboardEventHandler<HTMLInputElement>;
+  onAbrir: () => void;
+  onFechar: () => void;
+  aberta: boolean;
   buscando: boolean;
   orientacao: string;
   opcoes: OpcaoDeAtor[];
@@ -26,6 +31,7 @@ export type CampoDeAtorProps = {
   idLista: string;
   idOpcao: (indice: number) => string;
   erro?: string;
+  erroDeBusca?: string;
 };
 
 function anuncio(buscando: boolean, quantidade: number, orientacao: string) {
@@ -39,6 +45,9 @@ export function CampoDeAtor({
   termo,
   onTermoChange,
   onKeyDown,
+  onAbrir,
+  onFechar,
+  aberta,
   buscando,
   orientacao,
   opcoes,
@@ -50,8 +59,9 @@ export function CampoDeAtor({
   idLista,
   idOpcao,
   erro,
+  erroDeBusca,
 }: CampoDeAtorProps) {
-  const listaAberta = !escolhido && opcoes.length > 0;
+  const listaAberta = !escolhido && aberta && opcoes.length > 0;
 
   const remover = () => {
     document.getElementById(ID_DO_CAMPO)?.focus();
@@ -73,17 +83,27 @@ export function CampoDeAtor({
           aria-describedby={erro ? ID_DO_ERRO : undefined}
           onChange={(evento) => onTermoChange(evento.target.value)}
           onKeyDown={onKeyDown}
+          onFocus={onAbrir}
+          onBlur={onFechar}
           role={escolhido ? undefined : "combobox"}
           aria-expanded={escolhido ? undefined : listaAberta}
-          aria-controls={escolhido ? undefined : idLista}
+          aria-controls={listaAberta ? idLista : undefined}
           aria-autocomplete={escolhido ? undefined : "list"}
           aria-activedescendant={
             listaAberta && indiceAtivo !== null ? idOpcao(indiceAtivo) : undefined
           }
         />
         {escolhido && (
-          <Button type="button" variant="ghost" size="sm" onClick={remover}>
-            Remover ator
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className="shrink-0"
+            aria-label="Remover ator"
+            title="Remover ator"
+            onClick={remover}
+          >
+            <X aria-hidden="true" />
           </Button>
         )}
       </Linha>
@@ -95,6 +115,7 @@ export function CampoDeAtor({
         <Texto variante="apoio">{orientacao}</Texto>
       )}
       {!escolhido && buscando && <Texto variante="apoio">Buscando…</Texto>}
+      {!escolhido && !buscando && erroDeBusca && <FieldError>{erroDeBusca}</FieldError>}
 
       {erro && <FieldError id={ID_DO_ERRO}>{erro}</FieldError>}
 
@@ -104,6 +125,7 @@ export function CampoDeAtor({
           id={idLista}
           role="listbox"
           aria-label="Usuários encontrados"
+          onMouseDown={(evento: React.MouseEvent) => evento.preventDefault()}
           className="absolute top-full right-0 left-0 z-10 mt-1 max-h-64 divide-y divide-border overflow-auto rounded-md border border-input bg-popover text-popover-foreground shadow-md"
         >
           {opcoes.map((opcao, indice) => (
@@ -113,7 +135,6 @@ export function CampoDeAtor({
               id={idOpcao(indice)}
               role="option"
               aria-selected={indice === indiceAtivo}
-              onMouseDown={(evento: React.MouseEvent) => evento.preventDefault()}
               onMouseEnter={() => onDestacar(indice)}
               onClick={() => onEscolher(opcao.id)}
               className={cn(

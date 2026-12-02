@@ -11,11 +11,12 @@ import { contarCaracteres, TAMANHO_MINIMO_DO_TERMO_DE_BUSCA } from "@/shared/ker
 
 const feedAuditoriaKeys = {
   lista: (filtro: FiltroFeedValues) => ["auditoria", "feed", filtro] as const,
+  atores: (termo: string) => ["auditoria", "atores", termo] as const,
 };
 
 export function useBuscarAtores(termo: string) {
   return useQuery<AtorEncontradoDto[]>({
-    queryKey: ["auditoria", "atores", termo],
+    queryKey: feedAuditoriaKeys.atores(termo),
     queryFn: async () => {
       const resultado = await buscarAtoresAction({ termo });
       if (!resultado.ok) throw new Error(resultado.error.message);

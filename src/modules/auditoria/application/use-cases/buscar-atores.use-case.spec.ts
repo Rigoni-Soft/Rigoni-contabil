@@ -2,6 +2,7 @@ import type { AtorEncontradoDto } from "@/modules/auditoria/application/dtos/ato
 import type { BuscaDeAtoresPort } from "@/modules/auditoria/application/ports/out/busca-de-atores.provider";
 import type { SessaoPort } from "@/modules/auditoria/application/ports/out/sessao.provider";
 import { PersistenciaError } from "@/shared/errors/persistencia.error";
+import { ATOR_DE_SISTEMA_ID } from "@/shared/kernel/ator-de-sistema";
 import { err, ok } from "@/shared/kernel/result";
 
 import { BuscarAtores } from "./buscar-atores.use-case";
@@ -56,6 +57,15 @@ describe("BuscarAtores", () => {
 
       expect(resultado.ok).toBe(false);
       expect(termos).toEqual([]);
+    },
+  );
+
+  it.each(["sis", "SISTEMA"])(
+    "oferece o ator de sistema quando o termo (%s) casa com 'Sistema'",
+    async (termo) => {
+      const resultado = await montar().caso.execute(termo);
+
+      expect(resultado).toEqual(ok([{ id: ATOR_DE_SISTEMA_ID, nome: "Sistema" }, ANA]));
     },
   );
 

@@ -1,4 +1,8 @@
-import { registroAcaoParaView } from "@/modules/auditoria/presentation/view-models/feed/feed.presenter";
+import {
+  atorParaOpcao,
+  orientacaoDoTermo,
+  registroAcaoParaView,
+} from "@/modules/auditoria/presentation/view-models/feed/feed.presenter";
 
 const BASE = {
   id: "1",
@@ -42,5 +46,33 @@ describe("registroAcaoParaView", () => {
     const view = registroAcaoParaView({ ...BASE, id: "2", dataHora: "2026-09-30T02:30:00.000Z" });
 
     expect(view.dataHora).toBe("29/09/2026, 23:30:00");
+  });
+});
+
+describe("atorParaOpcao", () => {
+  const ATOR = { id: "a1", nome: "Ana", setor: "contabil", papel: "funcionario" };
+
+  it("monta o detalhe com o nome do Setor e o Papel", () => {
+    expect(atorParaOpcao(ATOR, { contabil: "Fiscal" })).toEqual({
+      id: "a1",
+      nome: "Ana",
+      detalhe: "Fiscal · Funcionário",
+    });
+  });
+
+  it("o ator de sistema, sem Setor nem Papel, diz que são ações automáticas", () => {
+    expect(atorParaOpcao({ id: "0", nome: "Sistema" }, {}).detalhe).toBe("Ações automáticas");
+  });
+});
+
+describe("orientacaoDoTermo", () => {
+  it.each([
+    ["", false, false, ""],
+    ["an", false, false, "Digite ao menos 3 letras."],
+    ["ana", false, false, ""],
+    ["ana", true, true, ""],
+    ["ana", true, false, "Nenhum usuário encontrado."],
+  ])("termo %j (buscou %s, achou %s) orienta com %j", (termo, buscou, achou, texto) => {
+    expect(orientacaoDoTermo(termo, buscou, achou)).toBe(texto);
   });
 });

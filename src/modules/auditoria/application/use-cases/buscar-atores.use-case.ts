@@ -4,8 +4,13 @@ import type { BuscaDeAtoresPort } from "@/modules/auditoria/application/ports/ou
 import type { SessaoPort } from "@/modules/auditoria/application/ports/out/sessao.provider";
 import type { AppError } from "@/shared/errors/app.error";
 import { ForbiddenError } from "@/shared/errors/forbidden.error";
+import { ATOR_DE_SISTEMA_ID, NOME_DO_ATOR_DE_SISTEMA } from "@/shared/kernel/ator-de-sistema";
 import { err, ok, type Result } from "@/shared/kernel/result";
-import { contarCaracteres, TAMANHO_MINIMO_DO_TERMO_DE_BUSCA } from "@/shared/kernel/texto";
+import {
+  casaComTodasAsPalavras,
+  contarCaracteres,
+  TAMANHO_MINIMO_DO_TERMO_DE_BUSCA,
+} from "@/shared/kernel/texto";
 
 export class BuscarAtores implements BuscarAtoresPort {
   constructor(
@@ -22,6 +27,10 @@ export class BuscarAtores implements BuscarAtoresPort {
     const aparado = termo.trim();
     if (contarCaracteres(aparado) < TAMANHO_MINIMO_DO_TERMO_DE_BUSCA) return ok([]);
 
-    return this.busca.buscar(aparado);
+    const encontrados = await this.busca.buscar(aparado);
+    if (!encontrados.ok || !casaComTodasAsPalavras(NOME_DO_ATOR_DE_SISTEMA, aparado)) {
+      return encontrados;
+    }
+    return ok([{ id: ATOR_DE_SISTEMA_ID, nome: NOME_DO_ATOR_DE_SISTEMA }, ...encontrados.value]);
   }
 }

@@ -1,11 +1,10 @@
 import type { ResolverNomesDeAtoresPort } from "@/modules/usuarios/application/ports/in/resolver-nomes-de-atores.provider";
 import type { NomesDeAtoresRepository } from "@/modules/usuarios/application/ports/out/nomes-de-atores.repository";
 import type { AppError } from "@/shared/errors/app.error";
-import { ATOR_DE_SISTEMA_ID } from "@/shared/kernel/ator-de-sistema";
+import { ATOR_DE_SISTEMA_ID, NOME_DO_ATOR_DE_SISTEMA } from "@/shared/kernel/ator-de-sistema";
 import { ok, type Result } from "@/shared/kernel/result";
 import { UUID_REGEX } from "@/shared/kernel/uuid";
 
-const ROTULO_ATOR_DE_SISTEMA = "Sistema";
 const ROTULO_ATOR_REMOVIDO = "Usuário removido";
 
 export class ResolverNomesDeAtores implements ResolverNomesDeAtoresPort {
@@ -24,7 +23,7 @@ export class ResolverNomesDeAtores implements ResolverNomesDeAtoresPort {
         unicos.map((id) => [
           id,
           id === ATOR_DE_SISTEMA_ID
-            ? ROTULO_ATOR_DE_SISTEMA
+            ? NOME_DO_ATOR_DE_SISTEMA
             : (nomes.get(id) ?? ROTULO_ATOR_REMOVIDO),
         ]),
       ),

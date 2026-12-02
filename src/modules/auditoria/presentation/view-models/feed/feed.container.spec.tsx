@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
+import type * as FabricaDoCampo from "../../../../../../test-support/campo-de-ator-de-teste";
 import { FeedContainer } from "./feed.container";
 
 const aoSubmeter = jest.fn((e?: React.BaseSyntheticEvent) => e?.preventDefault());
@@ -9,21 +10,9 @@ const aoLimpar = jest.fn();
 jest.mock("@/modules/auditoria/presentation/view-models/feed/use-feed.hook", () => ({
   useFeed: () => ({
     register: () => ({}),
-    campoDeAtor: {
-      termo: "",
-      onTermoChange: () => {},
-      onKeyDown: () => {},
-      buscando: false,
-      orientacao: "",
-      opcoes: [],
-      indiceAtivo: null,
-      onDestacar: () => {},
-      onEscolher: () => {},
-      escolhido: null,
-      onRemover: () => {},
-      idLista: "lista",
-      idOpcao: (i: number) => `opcao-${i}`,
-    },
+    campoDeAtor: jest
+      .requireActual<typeof FabricaDoCampo>("../../../../../../test-support/campo-de-ator-de-teste")
+      .campoDeAtorDeTeste(),
     errors: {},
     aoSubmeter,
     aoLimpar,
