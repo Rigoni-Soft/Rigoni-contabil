@@ -5,21 +5,31 @@ import { desativarUsuarioAction } from "./desativar-usuario.actions";
 
 export function useDesativarUsuario(usuarioId: string) {
   const [confirmando, setConfirmando] = useState(false);
+  const [devolverFoco, setDevolverFoco] = useState(false);
   const { pendente, erro, executar } = useAcaoComPendente(
     "Não foi possível desativar agora. Tente novamente.",
   );
 
-  const aoConfirmar = () => {
+  const fecharConfirmacao = () => {
     setConfirmando(false);
-    return executar(() => desativarUsuarioAction({ usuarioId }));
+    setDevolverFoco(true);
+  };
+
+  const aoConfirmar = async () => {
+    if (pendente) return;
+    await executar(() => desativarUsuarioAction({ usuarioId }));
+    if (confirmando) fecharConfirmacao();
   };
 
   return {
     confirmando,
+    devolverFoco,
     pendente,
     erro,
     aoPedirConfirmacao: () => setConfirmando(true),
-    aoCancelar: () => setConfirmando(false),
+    aoCancelar: () => {
+      if (!pendente) fecharConfirmacao();
+    },
     aoConfirmar,
   };
 }

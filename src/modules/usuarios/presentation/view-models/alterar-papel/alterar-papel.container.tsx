@@ -20,6 +20,11 @@ export function AlterarPapelContainer({
 }) {
   const papelAlvo = papelOposto(papel);
   return (
-    <AlterarPapel nome={nome} papelAlvo={papelAlvo} {...useAlterarPapel(usuarioId, papelAlvo)} />
+    <AlterarPapel
+      nome={nome}
+      idDaLinha={`papel-${usuarioId}`}
+      papelAlvo={papelAlvo}
+      {...useAlterarPapel(usuarioId, papelAlvo)}
+    />
   );
 }

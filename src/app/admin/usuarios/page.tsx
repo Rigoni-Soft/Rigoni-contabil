@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 
 import { GrupoDeAcoes } from "@/presentation/components/atoms/grupo-de-acoes.component";
+import { FalhaDeCarga } from "@/presentation/components/molecules/falha-de-carga.component";
 import { UsuariosLista } from "@/presentation/components/organisms/usuarios-lista.component";
 import { UsuariosListaPage } from "@/presentation/components/pages/usuarios-lista.page";
 import {
@@ -20,38 +21,46 @@ export default async function Page() {
     carregarRotulosDeSetor(),
   ]);
   const sessao = validarSessao(sessaoOuNula);
-  if (!usuarios.ok) redirect("/");
-  const acoesPorId = new Map(usuarios.value.map((u) => [u.id, u.acoes]));
+  if (!usuarios.ok && usuarios.error.code === "FORBIDDEN") redirect("/");
+  const acoesPorId = new Map(usuarios.ok ? usuarios.value.map((u) => [u.id, u.acoes]) : []);
 
   return (
     <UsuariosListaPage
       header={<CabecalhoDoShellContainer sessao={sessao} />}
+      falhou={!usuarios.ok}
       lista={
-        <UsuariosLista
-          usuarios={usuarios.value}
-          rotulosDeSetor={rotulos}
-          acoes={(usuario) => {
-            const acoes = acoesPorId.get(usuario.id) ?? [];
-            return (
-              <GrupoDeAcoes>
-                {(acoes.includes("promover") || acoes.includes("rebaixar")) && (
-                  <AlterarPapelContainer
-                    usuarioId={usuario.id}
-                    nome={usuario.nome}
-                    papel={usuario.papel}
-                  />
-                )}
-                {acoes.includes("desativar") && (
-                  <DesativarUsuarioContainer
-                    usuarioId={usuario.id}
-                    nome={usuario.nome}
-                    desativacaoPendente={usuario.desativacaoPendente}
-                  />
-                )}
-              </GrupoDeAcoes>
-            );
-          }}
-        />
+        !usuarios.ok ? (
+          <FalhaDeCarga
+            texto="Houve um erro ao ler os dados. Tente novamente."
+            tentarNovamenteHref="/admin/usuarios"
+          />
+        ) : (
+          <UsuariosLista
+            usuarios={usuarios.value}
+            rotulosDeSetor={rotulos}
+            acoes={(usuario) => {
+              const acoes = acoesPorId.get(usuario.id) ?? [];
+              return (
+                <GrupoDeAcoes>
+                  {(acoes.includes("promover") || acoes.includes("rebaixar")) && (
+                    <AlterarPapelContainer
+                      usuarioId={usuario.id}
+                      nome={usuario.nome}
+                      papel={usuario.papel}
+                    />
+                  )}
+                  {acoes.includes("desativar") && (
+                    <DesativarUsuarioContainer
+                      usuarioId={usuario.id}
+                      nome={usuario.nome}
+                      desativacaoPendente={usuario.desativacaoPendente}
+                    />
+                  )}
+                </GrupoDeAcoes>
+              );
+            }}
+          />
+        )
       }
     />
   );

@@ -1098,11 +1098,18 @@ novamente" para a própria rota. O `<h1>` da tela de falha diz o que houve
 
 `/admin/usuarios` (só Admin) lista usuários ativos num `<ul>` de linhas sobre
 `card` com `divide-border`. A ação "Desativar" é um `Button` `outline`/`sm`; ao
-clicar, troca no próprio lugar por "Confirmar" (`destructive`) + "Cancelar"
-(`ghost`) — confirmação inline, sem modal. Erro aparece abaixo com
+clicar, troca no próprio lugar pela `ConfirmacaoEmLinha` (pergunta, "Confirmar"
+`destructive` e "Cancelar" `outline`, foco em "Cancelar"; ao cancelar, o foco volta a
+"Desativar"), sem modal. Erro aparece abaixo com
 `AlertTriangle` + `text-destructive` (`role="alert"`). A linha do Admin não tem
 ação. `ShellHeader` ganhou o link "Usuários" (ícone `Users`, rótulo oculto
 abaixo de `sm`, mesmo padrão dos demais links de ação).
+
+Falha ao ler a lista mostra `FalhaDeCarga`, com o título dizendo o que houve.
+Enquanto a tela do ADM não existe, a descrição do cabeçalho explica por que há linhas
+sem ação: o Admin só age no Setor Administrativo, e o último usuário ativo dele não
+pode ser desativado. Em andamento, os botões da linha ficam ocupados (`aria-disabled`,
+sem perder o foco) com o rótulo do que está acontecendo, e o erro descreve o botão.
 
 ### Troca de papel inline (#57)
 

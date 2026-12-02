@@ -11,6 +11,8 @@ export function useAlterarPapel(usuarioId: string, papel: PapelAlteravel) {
   return {
     pendente,
     erro,
-    aoAlterar: () => executar(() => alterarPapelUsuarioAction({ usuarioId, papel })),
+    aoAlterar: async () => {
+      if (!pendente) await executar(() => alterarPapelUsuarioAction({ usuarioId, papel }));
+    },
   };
 }

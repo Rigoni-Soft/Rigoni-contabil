@@ -23,6 +23,7 @@ describe("useDesativarUsuario", () => {
     expect(result.current.confirmando).toBe(true);
     act(() => result.current.aoCancelar());
     expect(result.current.confirmando).toBe(false);
+    expect(result.current.devolverFoco).toBe(true);
     expect(actionMock).not.toHaveBeenCalled();
   });
 
@@ -35,6 +36,32 @@ describe("useDesativarUsuario", () => {
     expect(actionMock).toHaveBeenCalledWith({ usuarioId: "u1" });
     expect(refreshMock).toHaveBeenCalled();
     expect(result.current.erro).toBeUndefined();
+  });
+
+  it("a confirmação fica aberta até a action terminar e não repete a chamada", async () => {
+    let concluir: (valor: unknown) => void = () => {};
+    actionMock.mockReturnValue(new Promise((resolver) => (concluir = resolver)));
+    const { result } = renderHook(() => useDesativarUsuario("u1"));
+    act(() => result.current.aoPedirConfirmacao());
+
+    let emCurso: Promise<void> = Promise.resolve();
+    act(() => {
+      emCurso = result.current.aoConfirmar();
+    });
+    act(() => result.current.aoCancelar());
+    await act(() => result.current.aoConfirmar());
+
+    expect(result.current.confirmando).toBe(true);
+    expect(result.current.pendente).toBe(true);
+    expect(actionMock).toHaveBeenCalledTimes(1);
+
+    await act(async () => {
+      concluir({ ok: false, error: { code: "X", message: "Falhou." } });
+      await emCurso;
+    });
+
+    expect(result.current.confirmando).toBe(false);
+    expect(result.current.devolverFoco).toBe(true);
   });
 
   it("erro da action vira mensagem e não recarrega", async () => {

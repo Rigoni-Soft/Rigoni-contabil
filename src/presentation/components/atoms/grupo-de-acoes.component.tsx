@@ -1,3 +1,3 @@
 export function GrupoDeAcoes({ children }: { children: React.ReactNode }) {
-  return <div className="flex items-start gap-2">{children}</div>;
+  return <div className="flex flex-wrap items-start justify-end gap-2">{children}</div>;
 }

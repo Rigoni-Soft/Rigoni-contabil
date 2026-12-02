@@ -49,6 +49,7 @@ export function ConfirmacaoEmLinha({
       </BotaoDaGuia>
       <BotaoDaGuia
         variant="outline"
+        ocupado={ocupado}
         autoFocus={focoInicial === "cancelar"}
         onClick={onCancelar}
         aria-label={nomeDoCancelar}
