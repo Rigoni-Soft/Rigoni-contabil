@@ -64,12 +64,9 @@ async function criaCliente(supabase: SupabaseClient) {
     p_contrato_social_caminho: `${id}/contrato-social/c.pdf`,
     p_alteracoes: [],
   });
-  if (!error) {
-    await removerClientesDeTeste([CNPJ_DO_NOVO]);
-    return true;
-  }
-  expect(error.code).toBe(SEM_PERMISSAO);
-  return false;
+  if (!permitiu(error)) return false;
+  await removerClientesDeTeste([CNPJ_DO_NOVO]);
+  return true;
 }
 
 function permitiu(error: { code: string } | null) {
