@@ -93,9 +93,17 @@ module.exports = {
         pathNot: [
           "^src/main/(atendimento|auditoria|clientes|usuarios)\.factory",
           "^src/main/supabase-admin\.factory\.ts$",
+          "^src/main/fichas-publica\.factory\.ts$",
         ],
       },
       to: { path: "^src/main/supabase-admin\.factory\.ts$" },
+    },
+    {
+      // arquitetura.md §3.13 (ADR 0027): o acesso sem sessão só serve à tela pública do módulo fichas.
+      name: "acesso-publico-so-no-modulo-fichas",
+      severity: "error",
+      from: { pathNot: ["^src/modules/fichas/presentation/"] },
+      to: { path: "^src/main/fichas-publica\.factory\.ts$" },
     },
     {
       name: "supabase-so-em-infra-main-e-auth",

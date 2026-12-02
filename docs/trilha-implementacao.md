@@ -33,8 +33,8 @@ Cada ticket é uma fatia vertical; o rótulo `frente:` diz o que ele toca. Se um
 - [x] **PR 3: Política de acesso ao Cliente, etapa 1** (spec #352; sem dependência)
   - [x] #426 (backend): Política de acesso ao Cliente, etapa 1: uma função e uma matriz, sem mudar comportamento (sem bloqueio)
 
-- [ ] **PR 4: Ação por token (ADR 0027)** (spec #372; sem dependência)
-  - [ ] #451 (backend): Ação por token: emendas de arquitetura, fábrica de acesso restrito e verificadores de CI (ADR 0027) (sem bloqueio)
+- [x] **PR 4: Ação por token (ADR 0027)** (spec #372; sem dependência)
+  - [x] #451 (backend): Ação por token: emendas de arquitetura, fábrica de acesso restrito e verificadores de CI (ADR 0027) (sem bloqueio)
 
 - [ ] **PR 5: Autorização do ADM sobre Setores e pessoas** (spec #329, spec #335; depende da PR 1)
   - [ ] #389 (backend): Autorização do ADM sobre Setores e leitura da lista de Setores (bloqueado por #387)

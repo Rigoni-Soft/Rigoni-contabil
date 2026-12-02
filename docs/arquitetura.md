@@ -376,7 +376,7 @@ export const makeCriarMembro = (): CriarMembroPort =>
 - Uma função `makeXxx()` por caso de uso, devolvendo a **porta IN**.
 - **Por requisição, nunca singleton:** o cliente Supabase depende dos cookies do usuário (sessão e RLS). Um singleton misturaria sessões.
 - `import "server-only"` obrigatório em `main/**`.
-- É o único lugar com `new` de adaptador. Chaves privilegiadas (`service_role`) só existem aqui, em fábricas de uso explícito (jobs), nunca no caminho de uma requisição de usuário.
+- É o único lugar com `new` de adaptador. Chaves privilegiadas (`service_role`) só existem aqui, em fábricas de uso explícito (jobs), nunca no caminho de uma requisição de usuário com sessão. A ação por token (§3.13) usa a fábrica própria, `fichas-publica.factory.ts`. **[lint]**
 - **`main/client/`** reúne as factories que rodam no navegador (Realtime e upload em partes, ADR 0007). Não importa `server-only` nem o `main` de servidor, e só `*.realtime.ts` e `*.upload.ts` a importam.
 
 ### 3.11 Comunicação entre módulos
@@ -390,7 +390,7 @@ Módulos não se importam. Quando `financeiro` precisa de algo de `membros`:
 ### 3.12 Autorização em camadas
 
 1. **Middleware/proxy:** só renova a sessão. Não decide acesso.
-2. **Server Action:** exige sessão válida antes de chamar o caso de uso.
+2. **Server Action:** exige sessão válida antes de chamar o caso de uso. A única exceção é a ação por token (§3.13).
 3. **Caso de uso + domain service:** RBAC e hierarquia (papéis, matriz sede/filial). É testável sem banco.
 4. **RLS no Postgres:** defesa em profundidade. Protege mesmo se a aplicação falhar, mas **não substitui** a camada 3, porque não é testável em unidade nem expressa regras condicionais ricas.
 
@@ -411,6 +411,19 @@ export async function criarMembroAction(input: CriarMembroInput): Promise<Action
   return toActionResult(await makeCriarMembro().execute(parsed.data));
 }
 ```
+
+#### Ação por token: a borda sem sessão (ADR 0027)
+
+Terceira forma de borda, ao lado da Server Action com sessão e do webhook. Serve só à tela do prospect, `/ficha/[token]` (ADR 0021). A tela chama Server Actions com o mesmo pipeline, trocando o passo 2:
+
+1. validar o input com Zod (`*.schema.ts`), inclusive o token;
+2. validar o **token** no lugar da sessão (hash, expiração e revogação), em cada ação;
+3. chamar a porta IN do módulo `fichas`, obtida de `main/fichas-publica.factory.ts`;
+4. converter o resultado em `ActionResult`.
+
+A tela não importa Supabase. O acesso restrito do servidor entra só por `fichas-publica.factory.ts`, que está na lista de fábricas permitidas a usar `service_role` (`service-role-so-em-fabricas-permitidas`) e só pode ser importada por `modules/fichas/presentation/` (`acesso-publico-so-no-modulo-fichas`). **[lint]**
+
+A exceção de sessão é uma **lista explícita**: `ficha/[token]/page.tsx` em `PAGINAS_PUBLICAS` (`scripts/check-troca-senha-guard.mjs`). Nenhuma outra rota, nem uma filha dela, fica sem sessão. A ação por token não abre `route.ts` e valida com Zod como as demais, então `check-rotas` e `check-actions` valem para ela sem exceção.
 
 #### Webhooks de terceiros: a única exceção a "sem Route Handlers"
 
@@ -443,7 +456,7 @@ As decisões de acesso estão aqui e nos ADRs 0001, 0002 e 0005. As que a estrut
 - `@supabase/*` só em `infra`, `main` e `presentation/auth/`. **[lint]**
 - Webhook: assinatura sempre verificada antes de qualquer efeito, e processamento idempotente.
 - `import "server-only"` em `main/**` e em `*.server.ts`.
-- Nenhuma Server Action sem validação de input e sem checagem de sessão.
+- Nenhuma Server Action sem validação de input e sem checagem de sessão; na ação por token (§3.13, ADR 0027), o token validado a cada chamada faz o papel da sessão, e só a rota da lista explícita fica sem ela. **[lint]**
 - Nenhum dado por usuário, papel ou filial em cache compartilhado (seção 6.3).
 - RLS ativa em toda tabela exposta, **e o `anon` sem privilégio nenhum no schema `public`**: o sistema não tem acesso anônimo (o login usa a API de Auth, que não toca nas tabelas). As policies são `to authenticated`; `authenticated` não tem `TRUNCATE`, `REFERENCES` nem `TRIGGER` (o RLS não cobre `TRUNCATE`); RPCs e helpers não são executáveis por `anon`/`PUBLIC`. Objetos novos herdam isso por `alter default privileges`. A suíte `privilegios-anon.repository.test.ts` falha se alguma tabela ou RPC voltar a responder ao `anon`.
 - **View de leitura exposta a `authenticated`**: `grant select` não remove os INSERT/UPDATE/DELETE que o Supabase concede por default privileges, e uma view simples é atualizável com os privilégios do dono. Sempre `revoke all ... from public, anon, authenticated` antes do `grant select`, e teste negativo pela Data API.

@@ -3,7 +3,12 @@ import { join } from "node:path";
 
 export const APP_DIR = "src/app";
 
-export const PAGINAS_PUBLICAS = new Set(["login/page.tsx", "privacidade/page.tsx"]);
+// Lista explícita: "ficha/[token]" é a tela do prospect, que troca a sessão por um token (ADR 0027).
+export const PAGINAS_PUBLICAS = new Set([
+  "login/page.tsx",
+  "privacidade/page.tsx",
+  "ficha/[token]/page.tsx",
+]);
 
 const CHAMA_GUARDA_DE_SESSAO = /(exigirSessao|validarSessao)[(]/;
 
