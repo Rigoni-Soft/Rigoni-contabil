@@ -7,6 +7,15 @@ describe("classificarPagina", () => {
     ).toBeNull();
   });
 
+  it("a tela do prospect passa sem sessão; nenhuma rota vizinha herda a exceção", () => {
+    const semSessao = "export default function Ficha() { return null; }";
+
+    expect(classificarPagina("ficha/[token]/page.tsx", semSessao)).toBeNull();
+    for (const vizinha of ["ficha/page.tsx", "ficha/[token]/anexos/page.tsx"]) {
+      expect(classificarPagina(vizinha, semSessao)).toContain(vizinha);
+    }
+  });
+
   it("página nova que esquece de chamar carregarSessao é pega (endurecimento do ajuste 2)", () => {
     const erro = classificarPagina(
       "admin/relatorio/page.tsx",

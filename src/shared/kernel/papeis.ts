@@ -1,3 +1,4 @@
+import { pode } from "@/shared/kernel/acesso-ao-cliente";
 import { SETOR_RH, SETOR_SN } from "@/shared/kernel/setores";
 
 const RESPONSAVEL_OUTRO_SETOR_LABEL = "Responsável de outro setor";
@@ -22,17 +23,11 @@ export function rotuloResponsavel(id: string | null, nome: string | null): strin
 }
 
 export function podeEditarCadastroOperacional(papel: string, setor: string): boolean {
-  return (
-    papel === "admin" ||
-    ((papel === "lider_setor" || papel === "funcionario") && setor === SETOR_SN)
-  );
+  return pode({ papel, setor }, "editar_cadastro_operacional");
 }
 
 export function podeGerirParcelamento(papel: string, setorDoAtor: string, setor: string): boolean {
-  return (
-    papel === "admin" ||
-    ((papel === "lider_setor" || papel === "funcionario") && setorDoAtor === setor)
-  );
+  return pode({ papel, setor: setorDoAtor }, "gerir_parcelamento", { setorDoParcelamento: setor });
 }
 
 export function podeOperarParcelamento(papel: string, setor: string): boolean {
@@ -54,14 +49,11 @@ export function usaCadastroDoRh(papel: string, setor: string): boolean {
 }
 
 export function podeEditarCadastroRh(papel: string, setor: string): boolean {
-  return (
-    papel === "admin" ||
-    ((papel === "lider_setor" || papel === "funcionario") && setor === SETOR_RH)
-  );
+  return pode({ papel, setor }, "editar_cadastro_rh");
 }
 
 export function podeAtribuirResponsavel(papel: string, setorEhRecepcao: boolean): boolean {
-  return papel === "lider_setor" && !setorEhRecepcao;
+  return pode({ papel, setor: "", setorEhRecepcao }, "atribuir_responsavel");
 }
 
 export function veCarteiraInteira(papel: string): boolean {
@@ -69,7 +61,7 @@ export function veCarteiraInteira(papel: string): boolean {
 }
 
 export function podeAnexarAlteracaoContratual(papel: string): boolean {
-  return papel === "admin";
+  return pode({ papel, setor: "" }, "anexar_alteracao_contratual");
 }
 
 export function podeVerAcompanhamentoRh(papel: string, setor: string): boolean {

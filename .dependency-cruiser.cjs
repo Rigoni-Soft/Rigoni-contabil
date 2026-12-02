@@ -85,17 +85,26 @@ module.exports = {
       to: { path: ["^src/main/(?!client/)", "node_modules/server-only/"] },
     },
     {
-      // arquitetura.md §3.10: service_role fica em fábricas de uso explícito (ADR 0001 e 0005, jobs), nunca
-      // no caminho de uma requisição de usuário. Fábrica nova que precise dele entra aqui com a ADR.
       name: "service-role-so-em-fabricas-permitidas",
+      comment:
+        "arquitetura.md §3.10: service_role fica em fábricas de uso explícito (jobs, ADR 0001 e 0005), nunca " +
+        "numa requisição de usuário com sessão, salvo as exceções registradas no §3.10; a ação por token, " +
+        "sem sessão, é do ADR 0027. Fábrica nova que precise dele entra aqui com a ADR.",
       severity: "error",
       from: {
         pathNot: [
           "^src/main/(atendimento|auditoria|clientes|usuarios)\.factory",
           "^src/main/supabase-admin\.factory\.ts$",
+          "^src/main/fichas-publica\.factory\.ts$",
         ],
       },
       to: { path: "^src/main/supabase-admin\.factory\.ts$" },
+    },
+    {
+      name: "acesso-publico-so-no-modulo-fichas",
+      severity: "error",
+      from: { pathNot: ["^src/modules/fichas/presentation/"] },
+      to: { path: "^src/main/fichas-publica\.factory\.ts$" },
     },
     {
       name: "supabase-so-em-infra-main-e-auth",

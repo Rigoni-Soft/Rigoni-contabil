@@ -2,7 +2,7 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
 import { exigirSupabaseLocal } from "./exigir-supabase-local";
 
-const URL_LOCAL = "http://127.0.0.1:54321";
+export const URL_LOCAL = "http://127.0.0.1:54321";
 
 type Criar = (
   url: string,

@@ -11,7 +11,7 @@ Os e2e rodam contra deploy com mensageria real e não podem falar com a Meta. Re
 Onde vive: src/main/segredos-mensageria.factory.ts:pedeAdapterFalsoDoE2E (teste: segredos-mensageria.factory.spec.ts)
 
 ## service_role confinado
-O client service_role só existe no factory admin; não reexportar nem passar adiante além do gateway que o consome (ADR 0001).
+O client service_role só é criado no factory admin; as fábricas permitidas o entregam apenas à peça que o consome (gateway, repositório ou o helper que monta a porta), sem reexportar (ADRs 0001 e 0005). Exceção temporária até a #474: `fichas-publica.factory.ts` o devolve cru (arquitetura.md §3.13).
 Onde vive: src/main/supabase-admin.factory.ts
 
 ## Cookies somente leitura em Server Component
