@@ -13,7 +13,8 @@ como já decidiu para os Setores (ADR 0014).
 
 - **O ADM gere as pessoas**: cadastra, promove e rebaixa Líder, desativa, reativa e move usuários. O Líder de
   cada Setor continua cadastrando Funcionário da própria equipe e atribuindo o Responsável; o ADM e o Admin não
-  cadastram Funcionário de outro Setor. O Admin age só dentro do ADM, como válvula de segurança.
+  cadastram Funcionário de outro Setor. O Admin age só dentro do ADM, como válvula de segurança: cadastra,
+  promove, rebaixa, desativa e reativa (não move).
 - **Um usuário, um Setor, um Papel, sempre.** Não existe estado "sem Setor" nem Funcionário em dois Setores.
 - **Reativar não devolve o Setor antigo.** Quem reativa informa um Setor ativo; o usuário volta como Funcionário,
   com nova Senha provisória. O trabalho já redistribuído (Clientes, Atendimentos) e a foto não voltam.
@@ -22,7 +23,8 @@ como já decidiu para os Setores (ADR 0014).
   Setor de origem, com auditoria e contagens para o modal.
 - **A matriz de autorização de pessoas é uma só**, de domínio, espelhada em RLS e RPC e conferida pela mesma
   tabela de casos de teste.
-- **Nunca se desativa nem se move o último usuário ativo do ADM.**
+- **Nunca se desativa nem se move o último usuário ativo do ADM.** A conta de Papel Admin não conta: vale o
+  último Líder ou Funcionário ativo.
 
 ## Alternativa descartada
 

@@ -1,4 +1,5 @@
 import { usuarioParaDto } from "@/modules/usuarios/application/mappers/usuario-para-dto.mapper";
+import { usuarioParaMatriz } from "@/modules/usuarios/application/mappers/usuario-para-matriz.mapper";
 import type {
   CriarUsuarioInput,
   CriarUsuarioOutput,
@@ -9,9 +10,9 @@ import type { AuthAdminPort } from "@/modules/usuarios/application/ports/out/aut
 import type { RegistroDeErrosPort } from "@/modules/usuarios/application/ports/out/registro-de-erros.provider";
 import type { SessaoPort } from "@/modules/usuarios/application/ports/out/sessao.provider";
 import type { UsuarioRepository } from "@/modules/usuarios/application/ports/out/usuario.repository";
+import { carregarAtor } from "@/modules/usuarios/application/use-cases/carregar-ator.use-case";
 import { Usuario } from "@/modules/usuarios/domain/entities/usuario.entity";
-import { AutorizacaoService } from "@/modules/usuarios/domain/services/autorizacao.service";
-import { Setor } from "@/modules/usuarios/domain/value-objects/setor.vo";
+import { motivoDaRecusa } from "@/modules/usuarios/domain/services/matriz-de-pessoas.service";
 import type { AppError } from "@/shared/errors/app.error";
 import { EstadoInconsistenteError } from "@/shared/errors/estado-inconsistente.error";
 import { ForbiddenError } from "@/shared/errors/forbidden.error";
@@ -26,22 +27,16 @@ export class CriarUsuario implements CriarUsuarioPort {
     private readonly authAdmin: AuthAdminPort,
     private readonly auditoria: AuditoriaPort,
     private readonly erros: RegistroDeErrosPort,
-    private readonly autorizacao = new AutorizacaoService(),
   ) {}
 
   async execute(input: CriarUsuarioInput): Promise<Result<CriarUsuarioOutput, AppError>> {
-    const atorId = await this.sessao.usuarioAtualId();
-    if (!atorId) return err(new ForbiddenError("Sessão inválida."));
-
-    const perfilAtor = await this.usuarios.buscarPorId(atorId);
-    if (!perfilAtor.ok) return perfilAtor;
-    const ator = perfilAtor.value;
-    if (!ator || ator.estaDesativado() || !this.podeCadastrar(ator, input)) {
-      return err(
-        new ForbiddenError(
-          "Só Admin cadastra Líder/Funcionário; Líder só cadastra Funcionário do próprio Setor.",
-        ),
-      );
+    const carregado = await carregarAtor(this.sessao, this.usuarios);
+    if (!carregado.ok) return carregado;
+    const ator = carregado.value;
+    const motivo = motivoDaRecusa(usuarioParaMatriz(ator), "cadastrar", input);
+    if (motivo) {
+      await this.registrarAuditoriaBestEffort(ator.id, input, "falha");
+      return err(new ForbiddenError(motivo));
     }
 
     const conta = await this.authAdmin.criarConta(input.email);
@@ -90,13 +85,6 @@ export class CriarUsuario implements CriarUsuarioPort {
       usuario: usuarioParaDto(construido.value),
       senhaProvisoria: conta.value.senhaProvisoria,
     });
-  }
-
-  private podeCadastrar(ator: Usuario, input: CriarUsuarioInput): boolean {
-    if (ator.papel.ehAdmin()) return true;
-    if (!ator.papel.ehLiderSetor() || input.papel !== "funcionario") return false;
-    const setor = Setor.criar(input.setor);
-    return setor.ok && this.autorizacao.podeAcessarSetor(ator, setor.value);
   }
 
   private async falharComCompensacao(

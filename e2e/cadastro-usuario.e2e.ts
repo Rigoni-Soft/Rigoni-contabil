@@ -13,7 +13,7 @@ test.describe("Cadastro de Líder/Funcionário (Admin only)", () => {
     await page.getByLabel("Nome").fill("Funcionário E2E");
     await page.getByLabel("E-mail").fill(email);
     await page.getByLabel("Papel").selectOption("funcionario");
-    await page.getByLabel("Setor").selectOption("financeiro");
+    await page.getByLabel("Setor").selectOption("administrativo");
     await page.getByRole("button", { name: "Cadastrar" }).click();
 
     await expect(page.getByText(`Funcionário E2E`)).toBeVisible();
@@ -31,7 +31,7 @@ test.describe("Cadastro de Líder/Funcionário (Admin only)", () => {
     await page.getByLabel("Nome").fill("Funcionário E2E 2");
     await page.getByLabel("E-mail").fill(`e2e-2-${Date.now()}@rigonicontabil.local`);
     await page.getByLabel("Papel").selectOption("funcionario");
-    await page.getByLabel("Setor").selectOption("financeiro");
+    await page.getByLabel("Setor").selectOption("administrativo");
     await page.getByRole("button", { name: "Cadastrar" }).click();
     await expect(page.getByText(`Funcionário E2E 2`)).toBeVisible();
 
@@ -43,7 +43,7 @@ test.describe("Cadastro de Líder/Funcionário (Admin only)", () => {
     await page.getByLabel("Nome").fill("Funcionário E2E 3");
     await page.getByLabel("E-mail").fill(`e2e-3-${Date.now()}@rigonicontabil.local`);
     await page.getByLabel("Papel").selectOption("funcionario");
-    await page.getByLabel("Setor").selectOption("financeiro");
+    await page.getByLabel("Setor").selectOption("administrativo");
     await page.getByRole("button", { name: "Cadastrar" }).click();
     await expect(page.getByText(`Funcionário E2E 3`)).toBeVisible();
 

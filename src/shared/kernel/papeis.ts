@@ -1,5 +1,5 @@
 import { pode } from "@/shared/kernel/acesso-ao-cliente";
-import { SETOR_RH, SETOR_SN } from "@/shared/kernel/setores";
+import { SETOR_ADM, SETOR_RH, SETOR_SN } from "@/shared/kernel/setores";
 
 const RESPONSAVEL_OUTRO_SETOR_LABEL = "Responsável de outro setor";
 
@@ -20,6 +20,12 @@ export const SEM_RESPONSAVEL_ID = "sem_responsavel";
 
 export function rotuloResponsavel(id: string | null, nome: string | null): string {
   return id ? (nome ?? RESPONSAVEL_OUTRO_SETOR_LABEL) : SEM_RESPONSAVEL_LABEL;
+}
+
+// Líder e Funcionário do setor Administrativo, com o mesmo poder sobre Setores e pessoas
+// (ADR 0014 e 0015). O Papel Admin não conta. O banco repete em `e_do_adm()`.
+export function ehDoAdm(papel: string, setor: string): boolean {
+  return setor === SETOR_ADM && (papel === "lider_setor" || papel === "funcionario");
 }
 
 export function podeEditarCadastroOperacional(papel: string, setor: string): boolean {

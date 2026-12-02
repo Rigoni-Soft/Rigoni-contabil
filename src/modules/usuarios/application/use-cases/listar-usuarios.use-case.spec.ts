@@ -60,6 +60,12 @@ describe("ListarUsuarios", () => {
     }
   });
 
+  it("diz o que o ator pode fazer sobre cada um: o Admin, nada fora do ADM", async () => {
+    const resultado = await montar("admin-1", usuario("admin-1", "admin")).execute();
+
+    expect(resultado.ok && resultado.value.map((u) => u.acoes)).toEqual([[], []]);
+  });
+
   it.each([
     ["sem sessão", null, null],
     ["Líder", "lider-1", usuario("lider-1", "lider_setor")],

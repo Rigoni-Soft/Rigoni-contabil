@@ -23,7 +23,8 @@ function usuario(id: string, papel: string, setor = "simples_nacional", desativa
   return resultado.value;
 }
 
-const ADMIN = () => usuario("admin-1", "admin", "administrativo");
+const ADMIN = () => usuario("adm-1", "funcionario", "administrativo");
+const PAPEL_ADMIN_NO_ADM = () => usuario("admin-1", "admin", "administrativo");
 
 function montar(opcoes: { atorId?: string | null; perfis?: Usuario[] } = {}) {
   const perfis = opcoes.perfis ?? [ADMIN(), usuario("func-1", "funcionario")];
@@ -31,9 +32,10 @@ function montar(opcoes: { atorId?: string | null; perfis?: Usuario[] } = {}) {
   const falhas: { alterar?: AppError; buscar?: AppError } = {};
 
   const sessao = {
-    usuarioAtualId: async () => (opcoes.atorId === undefined ? "admin-1" : opcoes.atorId),
+    usuarioAtualId: async () => (opcoes.atorId === undefined ? "adm-1" : opcoes.atorId),
   } as unknown as SessaoPort;
   const usuarios = {
+    listarAtivos: async () => ok(perfis.filter((p) => !p.estaDesativado())),
     buscarPorId: async (id: UsuarioId): Promise<Result<Usuario | null, AppError>> =>
       falhas.buscar ? err(falhas.buscar) : ok(perfis.find((p) => p.id === id) ?? null),
     buscarLiderAtivoDoSetor: async (setor: { slug: string }) =>
@@ -50,11 +52,19 @@ function montar(opcoes: { atorId?: string | null; perfis?: Usuario[] } = {}) {
     },
   };
 
-  return { casoDeUso: new AlterarPapelUsuario(sessao, usuarios, alteracao), chamadas, falhas };
+  const casoDeUso = new AlterarPapelUsuario(
+    sessao,
+    usuarios,
+    alteracao,
+    { registrar: async () => ok(undefined) },
+    { registrar: () => undefined },
+  );
+
+  return { casoDeUso, chamadas, falhas };
 }
 
 describe("AlterarPapelUsuario", () => {
-  it("Admin rebaixa Líder para Funcionário", async () => {
+  it("o ADM rebaixa Líder para Funcionário", async () => {
     const { casoDeUso, chamadas } = montar({
       perfis: [ADMIN(), usuario("lider-1", "lider_setor")],
     });
@@ -62,14 +72,14 @@ describe("AlterarPapelUsuario", () => {
     const r = await casoDeUso.execute({ usuarioId: "lider-1", papel: "funcionario" });
 
     expect(r.ok).toBe(true);
-    expect(chamadas).toEqual(["alterar:lider-1:admin-1:funcionario"]);
+    expect(chamadas).toEqual(["alterar:lider-1:adm-1:funcionario"]);
   });
 
-  it("Admin promove Funcionário quando o Setor não tem Líder ativo", async () => {
+  it("o ADM promove Funcionário quando o Setor não tem Líder ativo", async () => {
     const { casoDeUso, chamadas } = montar();
 
     expect((await casoDeUso.execute({ usuarioId: "func-1", papel: "lider_setor" })).ok).toBe(true);
-    expect(chamadas).toEqual(["alterar:func-1:admin-1:lider_setor"]);
+    expect(chamadas).toEqual(["alterar:func-1:adm-1:lider_setor"]);
   });
 
   it("Líder desativado do Setor não conta: promoção é permitida", async () => {
@@ -122,16 +132,21 @@ describe("AlterarPapelUsuario", () => {
       "func-1",
     ],
     [
-      "ator Admin desativado",
+      "ator do ADM desativado",
       {
         perfis: [
-          usuario("admin-1", "admin", "administrativo", true),
+          usuario("adm-1", "funcionario", "administrativo", true),
           usuario("func-1", "funcionario"),
         ],
       },
       "func-1",
     ],
-    ["alvo é a própria conta", {}, "admin-1"],
+    ["alvo é a própria conta", {}, "adm-1"],
+    [
+      "Admin fora do ADM",
+      { atorId: "admin-1", perfis: [PAPEL_ADMIN_NO_ADM(), usuario("func-1", "funcionario")] },
+      "func-1",
+    ],
     ["alvo é outro Admin", { perfis: [ADMIN(), usuario("admin-2", "admin")] }, "admin-2"],
   ])("recusa por permissão (%s) sem tocar em nada", async (_nome, opcoes, alvo) => {
     const { casoDeUso, chamadas } = montar(opcoes);

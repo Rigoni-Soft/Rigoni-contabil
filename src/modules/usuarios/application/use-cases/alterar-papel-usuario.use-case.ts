@@ -6,12 +6,14 @@ import {
   ORIENTACAO_SETOR_COM_LIDER,
   type AlteracaoPapelPort,
 } from "@/modules/usuarios/application/ports/out/alteracao-papel.provider";
+import type { AuditoriaPort } from "@/modules/usuarios/application/ports/out/auditoria.provider";
+import type { RegistroDeErrosPort } from "@/modules/usuarios/application/ports/out/registro-de-erros.provider";
 import type { SessaoPort } from "@/modules/usuarios/application/ports/out/sessao.provider";
 import type { UsuarioRepository } from "@/modules/usuarios/application/ports/out/usuario.repository";
-import { exigirAdmin } from "@/modules/usuarios/application/use-cases/exigir-admin.use-case";
+import { autorizarSobrePessoa } from "@/modules/usuarios/application/use-cases/autorizar-sobre-pessoa.use-case";
+import { carregarAtor } from "@/modules/usuarios/application/use-cases/carregar-ator.use-case";
 import type { UsuarioId } from "@/modules/usuarios/domain/entities/usuario.entity";
 import type { AppError } from "@/shared/errors/app.error";
-import { ForbiddenError } from "@/shared/errors/forbidden.error";
 import { ValidationError } from "@/shared/errors/validation.error";
 import { err, type Result } from "@/shared/kernel/result";
 
@@ -20,28 +22,29 @@ export class AlterarPapelUsuario implements AlterarPapelUsuarioPort {
     private readonly sessao: SessaoPort,
     private readonly usuarios: UsuarioRepository,
     private readonly alteracao: AlteracaoPapelPort,
+    private readonly auditoria: AuditoriaPort,
+    private readonly erros: RegistroDeErrosPort,
   ) {}
 
   async execute({ usuarioId, papel }: AlterarPapelUsuarioInput): Promise<Result<void, AppError>> {
-    const ator = await exigirAdmin(
-      this.sessao,
-      this.usuarios,
-      "Só Admin altera o papel de usuários.",
-    );
+    const ator = await carregarAtor(this.sessao, this.usuarios);
     if (!ator.ok) return ator;
 
     if (papel !== "lider_setor" && papel !== "funcionario") {
       return err(new ValidationError("Papel inválido: só Líder de setor ou Funcionário."));
     }
-    if (usuarioId === ator.value.id) {
-      return err(new ForbiddenError("Você não pode alterar o próprio papel."));
-    }
     const alvo = await this.usuarios.buscarPorId(usuarioId as UsuarioId);
     if (!alvo.ok) return alvo;
     if (!alvo.value) return err(new ValidationError("Usuário não encontrado."));
-    if (alvo.value.papel.ehAdmin()) {
-      return err(new ForbiddenError("O papel de Admin não pode ser alterado."));
-    }
+    const autorizado = await autorizarSobrePessoa(
+      { usuarios: this.usuarios, auditoria: this.auditoria, erros: this.erros },
+      {
+        ator: ator.value,
+        acao: papel === "lider_setor" ? "promover" : "rebaixar",
+        alvo: alvo.value,
+      },
+    );
+    if (!autorizado.ok) return autorizado;
     if (alvo.value.estaDesativado()) {
       return err(new ValidationError("Usuário desativado não pode mudar de papel."));
     }

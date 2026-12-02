@@ -39,7 +39,7 @@ Cada ticket é uma fatia vertical; o rótulo `frente:` diz o que ele toca. Se um
 - [ ] **PR 5: Autorização do ADM sobre Setores e pessoas** (spec #329, spec #335; depende da PR 1)
   - [x] #389 (backend): Autorização do ADM sobre Setores e leitura da lista de Setores (bloqueado por #387)
   - [x] #402 (backend): Liberar a pessoa do Setor: função atômica, usada pela desativação (sem bloqueio)
-  - [ ] #403 (backend): Matriz única de autorização de pessoas (ADM), com espelho no banco (bloqueado por #389)
+  - [x] #403 (backend): Matriz única de autorização de pessoas (ADM), com espelho no banco (bloqueado por #389)
 
 - [ ] **PR 6: Módulo busca e filtros da auditoria** (spec #335, spec #352; sem dependência)
   - [ ] #404 (backend): Módulo busca: motor, unaccent e contrato (sem bloqueio)

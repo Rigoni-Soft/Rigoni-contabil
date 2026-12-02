@@ -12,7 +12,7 @@ async function cadastrarFuncionario(page: Page): Promise<{ email: string; senha:
   await page.getByLabel("Nome").fill("Funcionário Troca Senha E2E");
   await page.getByLabel("E-mail").fill(email);
   await page.getByLabel("Papel").selectOption("funcionario");
-  await page.getByLabel("Setor").selectOption("financeiro");
+  await page.getByLabel("Setor").selectOption("administrativo");
   await page.getByRole("button", { name: "Cadastrar" }).click();
 
   const senha = await page.locator("p.font-mono").innerText();

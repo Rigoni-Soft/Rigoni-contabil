@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 import { login } from "./support/criar-cliente";
 
-const SETOR = "condominios";
+const SETOR = "administrativo";
 
 async function cadastrarFuncionario(page: Page, nome: string) {
   await page.goto("/admin/usuarios/novo");

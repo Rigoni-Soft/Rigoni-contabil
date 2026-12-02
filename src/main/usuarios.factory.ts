@@ -9,6 +9,7 @@ import type { AlterarPapelUsuarioPort } from "@/modules/usuarios/application/por
 import type { CriarUsuarioPort } from "@/modules/usuarios/application/ports/in/criar-usuario.provider";
 import type { DesativarUsuarioPort } from "@/modules/usuarios/application/ports/in/desativar-usuario.provider";
 import type { EnviarAvatarPort } from "@/modules/usuarios/application/ports/in/enviar-avatar.provider";
+import type { ListarAcoesSobrePessoaPort } from "@/modules/usuarios/application/ports/in/listar-acoes-sobre-pessoa.provider";
 import type { ListarUsuariosPort } from "@/modules/usuarios/application/ports/in/listar-usuarios.provider";
 import type { LoginPort } from "@/modules/usuarios/application/ports/in/login.provider";
 import type { LogoutPort } from "@/modules/usuarios/application/ports/in/logout.provider";
@@ -22,6 +23,7 @@ import { AlterarPapelUsuario } from "@/modules/usuarios/application/use-cases/al
 import { CriarUsuario } from "@/modules/usuarios/application/use-cases/criar-usuario.use-case";
 import { DesativarUsuario } from "@/modules/usuarios/application/use-cases/desativar-usuario.use-case";
 import { EnviarAvatar } from "@/modules/usuarios/application/use-cases/enviar-avatar.use-case";
+import { ListarAcoesSobrePessoa } from "@/modules/usuarios/application/use-cases/listar-acoes-sobre-pessoa.use-case";
 import { ListarUsuarios } from "@/modules/usuarios/application/use-cases/listar-usuarios.use-case";
 import { Login } from "@/modules/usuarios/application/use-cases/login.use-case";
 import { Logout } from "@/modules/usuarios/application/use-cases/logout.use-case";
@@ -106,6 +108,14 @@ export async function makeListarUsuarios(): Promise<ListarUsuariosPort> {
   );
 }
 
+export async function makeListarAcoesSobrePessoa(): Promise<ListarAcoesSobrePessoaPort> {
+  const supabase = await createSupabaseServer();
+  return new ListarAcoesSobrePessoa(
+    new SupabaseSessaoGateway(supabase),
+    new SupabaseUsuarioRepository(supabase),
+  );
+}
+
 export async function makeResolverNomesDeAtores(): Promise<ResolverNomesDeAtoresPort> {
   const supabase = await createSupabaseServer();
   return new ResolverNomesDeAtores(new SupabaseUsuarioRepository(supabase));
@@ -121,6 +131,7 @@ export async function makeDesativarUsuario(): Promise<DesativarUsuarioPort> {
     new SupabaseAuthAdminGateway(supabaseAdmin),
     new SupabaseAvatarArmazenamentoGateway(supabaseAdmin),
     new SupabaseAvatarMarcaGateway(supabaseAdmin),
+    auditoriaViaModuloAuditoria(),
     errosUsuarios,
   );
 }
@@ -131,6 +142,8 @@ export async function makeAlterarPapelUsuario(): Promise<AlterarPapelUsuarioPort
     new SupabaseSessaoGateway(supabase),
     new SupabaseUsuarioRepository(supabase),
     new SupabaseAlteracaoPapelGateway(createSupabaseAdmin()),
+    auditoriaViaModuloAuditoria(),
+    errosUsuarios,
   );
 }
 

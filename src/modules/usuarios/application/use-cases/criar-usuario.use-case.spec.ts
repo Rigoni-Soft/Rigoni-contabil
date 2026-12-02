@@ -7,7 +7,6 @@ import type { RegistroDeErrosPort } from "@/modules/usuarios/application/ports/o
 import type { SessaoPort } from "@/modules/usuarios/application/ports/out/sessao.provider";
 import type { UsuarioRepository } from "@/modules/usuarios/application/ports/out/usuario.repository";
 import { Usuario, type UsuarioId } from "@/modules/usuarios/domain/entities/usuario.entity";
-import { AutorizacaoService } from "@/modules/usuarios/domain/services/autorizacao.service";
 import type { AppError } from "@/shared/errors/app.error";
 import { EstadoInconsistenteError } from "@/shared/errors/estado-inconsistente.error";
 import { ForbiddenError } from "@/shared/errors/forbidden.error";
@@ -31,7 +30,7 @@ function usuarioFalso(id: string, papel: string, setor = "administrativo"): Usua
 }
 
 class SessaoFalsa implements SessaoPort {
-  atorId: UsuarioId | null = "admin-1" as UsuarioId;
+  atorId: UsuarioId | null = "lider-1" as UsuarioId;
   async autenticar(): Promise<Result<void, AppError>> {
     return ok(undefined);
   }
@@ -47,14 +46,14 @@ class SessaoFalsa implements SessaoPort {
 }
 
 class UsuarioRepositoryFalso implements UsuarioRepository {
-  ator: Usuario | null = usuarioFalso("admin-1", "admin");
+  ator: Usuario | null = usuarioFalso("lider-1", "lider_setor", "simples_nacional");
   criado: Usuario | null = null;
   erroAoCriar = false;
   erroTecnicoAoBuscarAtor: AppError | null = null;
 
   async buscarPorId(id: UsuarioId): Promise<Result<Usuario | null, AppError>> {
     if (this.erroTecnicoAoBuscarAtor) return err(this.erroTecnicoAoBuscarAtor);
-    return ok(id === "admin-1" ? this.ator : null);
+    return ok(id === "lider-1" ? this.ator : null);
   }
   async listarComDesativacaoPendente(): Promise<Result<Usuario[], AppError>> {
     return ok([]);
@@ -113,20 +112,15 @@ const INPUT_VALIDO = {
 };
 
 describe("CriarUsuario", () => {
-  it("Admin cria a conta: gera senha provisória, cria no Auth, salva o perfil e registra sucesso na auditoria", async () => {
+  it("o Líder cria um Funcionário do próprio Setor: gera senha provisória, cria no Auth, salva o perfil e registra sucesso na auditoria", async () => {
     const sessao = new SessaoFalsa();
     const usuarios = new UsuarioRepositoryFalso();
     const authAdmin = new AuthAdminFalso();
     const auditoria = new AuditoriaFalsa();
 
-    const resultado = await new CriarUsuario(
-      sessao,
-      usuarios,
-      authAdmin,
-      auditoria,
-      erros,
-      new AutorizacaoService(),
-    ).execute(INPUT_VALIDO);
+    const resultado = await new CriarUsuario(sessao, usuarios, authAdmin, auditoria, erros).execute(
+      INPUT_VALIDO,
+    );
 
     expect(resultado.ok).toBe(true);
     if (resultado.ok) {
@@ -137,12 +131,56 @@ describe("CriarUsuario", () => {
     expect(usuarios.criado?.id).toBe("novo-usuario-1");
     expect(auditoria.registros).toEqual([
       expect.objectContaining({
-        ator: "admin-1",
+        ator: "lider-1",
         setor: "simples_nacional",
         acao: "usuario.criar",
         alvo: "jessica@rigonicontabil.local",
         resultado: "sucesso",
       }),
+    ]);
+  });
+
+  it.each([
+    ["o ADM cadastra Líder de outro Setor", "funcionario", "administrativo", "lider_setor", "rh"],
+    [
+      "o Admin cadastra Funcionário dentro do ADM",
+      "admin",
+      "administrativo",
+      "funcionario",
+      "administrativo",
+    ],
+  ] as const)("%s", async (_caso, papelDoAtor, setorDoAtor, papel, setor) => {
+    const usuarios = new UsuarioRepositoryFalso();
+    usuarios.ator = usuarioFalso("lider-1", papelDoAtor, setorDoAtor);
+
+    const resultado = await new CriarUsuario(
+      new SessaoFalsa(),
+      usuarios,
+      new AuthAdminFalso(),
+      new AuditoriaFalsa(),
+      erros,
+    ).execute({ ...INPUT_VALIDO, papel, setor });
+
+    expect(resultado.ok).toBe(true);
+  });
+
+  it("o Admin não cadastra fora do ADM, e a recusa fica na auditoria", async () => {
+    const usuarios = new UsuarioRepositoryFalso();
+    usuarios.ator = usuarioFalso("lider-1", "admin");
+    const auditoria = new AuditoriaFalsa();
+
+    const resultado = await new CriarUsuario(
+      new SessaoFalsa(),
+      usuarios,
+      new AuthAdminFalso(),
+      auditoria,
+      erros,
+    ).execute(INPUT_VALIDO);
+
+    expect(!resultado.ok && resultado.error.code).toBe("FORBIDDEN");
+    expect(usuarios.criado).toBeNull();
+    expect(auditoria.registros).toEqual([
+      expect.objectContaining({ acao: "usuario.criar", resultado: "falha" }),
     ]);
   });
 
@@ -153,14 +191,9 @@ describe("CriarUsuario", () => {
     const authAdmin = new AuthAdminFalso();
     const auditoria = new AuditoriaFalsa();
 
-    const resultado = await new CriarUsuario(
-      sessao,
-      usuarios,
-      authAdmin,
-      auditoria,
-      erros,
-      new AutorizacaoService(),
-    ).execute(INPUT_VALIDO);
+    const resultado = await new CriarUsuario(sessao, usuarios, authAdmin, auditoria, erros).execute(
+      INPUT_VALIDO,
+    );
 
     expect(resultado.ok).toBe(true);
     expect(usuarios.criado?.id).toBe("novo-usuario-1");
@@ -173,14 +206,9 @@ describe("CriarUsuario", () => {
     const authAdmin = new AuthAdminFalso();
     const auditoria = new AuditoriaFalsa();
 
-    const resultado = await new CriarUsuario(
-      sessao,
-      usuarios,
-      authAdmin,
-      auditoria,
-      erros,
-      new AutorizacaoService(),
-    ).execute(INPUT_VALIDO);
+    const resultado = await new CriarUsuario(sessao, usuarios, authAdmin, auditoria, erros).execute(
+      INPUT_VALIDO,
+    );
 
     expect(resultado.ok).toBe(false);
     if (!resultado.ok) expect(resultado.error).toBeInstanceOf(ForbiddenError);
@@ -194,38 +222,28 @@ describe("CriarUsuario", () => {
     const authAdmin = new AuthAdminFalso();
     const auditoria = new AuditoriaFalsa();
 
-    const resultado = await new CriarUsuario(
-      sessao,
-      usuarios,
-      authAdmin,
-      auditoria,
-      erros,
-      new AutorizacaoService(),
-    ).execute({
-      ...INPUT_VALIDO,
-      papel: "lider_setor",
-    });
+    const resultado = await new CriarUsuario(sessao, usuarios, authAdmin, auditoria, erros).execute(
+      {
+        ...INPUT_VALIDO,
+        papel: "lider_setor",
+      },
+    );
 
     expect(resultado.ok).toBe(false);
     if (!resultado.ok) expect(resultado.error).toBeInstanceOf(ForbiddenError);
     expect(usuarios.criado).toBeNull();
   });
 
-  it("nega quando quem chama não é Admin", async () => {
+  it("nega quando quem chama é um Funcionário", async () => {
     const sessao = new SessaoFalsa();
     const usuarios = new UsuarioRepositoryFalso();
-    usuarios.ator = usuarioFalso("admin-1", "funcionario");
+    usuarios.ator = usuarioFalso("lider-1", "funcionario");
     const authAdmin = new AuthAdminFalso();
     const auditoria = new AuditoriaFalsa();
 
-    const resultado = await new CriarUsuario(
-      sessao,
-      usuarios,
-      authAdmin,
-      auditoria,
-      erros,
-      new AutorizacaoService(),
-    ).execute(INPUT_VALIDO);
+    const resultado = await new CriarUsuario(sessao, usuarios, authAdmin, auditoria, erros).execute(
+      INPUT_VALIDO,
+    );
 
     expect(resultado.ok).toBe(false);
     if (!resultado.ok) expect(resultado.error).toBeInstanceOf(ForbiddenError);
@@ -235,7 +253,7 @@ describe("CriarUsuario", () => {
   it("nega quando o Líder foi desativado mas a sessão ainda vale (#58)", async () => {
     const usuarios = new UsuarioRepositoryFalso();
     const lider = Usuario.builder()
-      .comId("admin-1")
+      .comId("lider-1")
       .comNome("Alguém")
       .comEmail("alguem@rigonicontabil.local")
       .comPapel("lider_setor")
@@ -251,7 +269,6 @@ describe("CriarUsuario", () => {
       new AuthAdminFalso(),
       new AuditoriaFalsa(),
       erros,
-      new AutorizacaoService(),
     ).execute(INPUT_VALIDO);
 
     expect(resultado.ok).toBe(false);
@@ -266,14 +283,9 @@ describe("CriarUsuario", () => {
     const authAdmin = new AuthAdminFalso();
     const auditoria = new AuditoriaFalsa();
 
-    const resultado = await new CriarUsuario(
-      sessao,
-      usuarios,
-      authAdmin,
-      auditoria,
-      erros,
-      new AutorizacaoService(),
-    ).execute(INPUT_VALIDO);
+    const resultado = await new CriarUsuario(sessao, usuarios, authAdmin, auditoria, erros).execute(
+      INPUT_VALIDO,
+    );
 
     expect(resultado.ok).toBe(false);
     if (!resultado.ok) expect(resultado.error.message).not.toMatch(/Admin cadastra/);
@@ -289,7 +301,6 @@ describe("CriarUsuario", () => {
       new AuthAdminFalso(),
       new AuditoriaFalsa(),
       erros,
-      new AutorizacaoService(),
     ).execute(INPUT_VALIDO);
 
     expect(resultado.ok).toBe(false);
@@ -302,14 +313,9 @@ describe("CriarUsuario", () => {
     authAdmin.erro = new ValidationError("E-mail já cadastrado.", { email: ["já cadastrado"] });
     const auditoria = new AuditoriaFalsa();
 
-    const resultado = await new CriarUsuario(
-      sessao,
-      usuarios,
-      authAdmin,
-      auditoria,
-      erros,
-      new AutorizacaoService(),
-    ).execute(INPUT_VALIDO);
+    const resultado = await new CriarUsuario(sessao, usuarios, authAdmin, auditoria, erros).execute(
+      INPUT_VALIDO,
+    );
 
     expect(resultado.ok).toBe(false);
     expect(usuarios.criado).toBeNull();
@@ -323,14 +329,9 @@ describe("CriarUsuario", () => {
     const authAdmin = new AuthAdminFalso();
     const auditoria = new AuditoriaFalsa();
 
-    const resultado = await new CriarUsuario(
-      sessao,
-      usuarios,
-      authAdmin,
-      auditoria,
-      erros,
-      new AutorizacaoService(),
-    ).execute(INPUT_VALIDO);
+    const resultado = await new CriarUsuario(sessao, usuarios, authAdmin, auditoria, erros).execute(
+      INPUT_VALIDO,
+    );
 
     expect(resultado.ok).toBe(false);
     expect(auditoria.registros).toEqual([expect.objectContaining({ resultado: "falha" })]);
@@ -343,14 +344,7 @@ describe("CriarUsuario", () => {
     const authAdmin = new AuthAdminFalso();
     const auditoria = new AuditoriaFalsa();
 
-    await new CriarUsuario(
-      sessao,
-      usuarios,
-      authAdmin,
-      auditoria,
-      erros,
-      new AutorizacaoService(),
-    ).execute(INPUT_VALIDO);
+    await new CriarUsuario(sessao, usuarios, authAdmin, auditoria, erros).execute(INPUT_VALIDO);
 
     expect(authAdmin.contasRemovidas).toEqual(["novo-usuario-1"]);
   });
@@ -362,14 +356,9 @@ describe("CriarUsuario", () => {
     const auditoria = new AuditoriaFalsa();
     auditoria.erroNoSucesso = new ValidationError("falha ao gravar auditoria");
 
-    const resultado = await new CriarUsuario(
-      sessao,
-      usuarios,
-      authAdmin,
-      auditoria,
-      erros,
-      new AutorizacaoService(),
-    ).execute(INPUT_VALIDO);
+    const resultado = await new CriarUsuario(sessao, usuarios, authAdmin, auditoria, erros).execute(
+      INPUT_VALIDO,
+    );
 
     expect(resultado.ok).toBe(false);
     expect(authAdmin.contasRemovidas).toEqual(["novo-usuario-1"]);
@@ -384,14 +373,9 @@ describe("CriarUsuario", () => {
     const auditoria = new AuditoriaFalsa();
     jest.mocked(erros.registrar).mockClear();
 
-    const resultado = await new CriarUsuario(
-      sessao,
-      usuarios,
-      authAdmin,
-      auditoria,
-      erros,
-      new AutorizacaoService(),
-    ).execute(INPUT_VALIDO);
+    const resultado = await new CriarUsuario(sessao, usuarios, authAdmin, auditoria, erros).execute(
+      INPUT_VALIDO,
+    );
 
     expect(resultado.ok).toBe(false);
     if (!resultado.ok) {
@@ -413,14 +397,9 @@ describe("CriarUsuario", () => {
     const authAdmin = new AuthAdminFalso();
     const auditoria = new AuditoriaFalsa();
 
-    const resultado = await new CriarUsuario(
-      sessao,
-      usuarios,
-      authAdmin,
-      auditoria,
-      erros,
-      new AutorizacaoService(),
-    ).execute(INPUT_VALIDO);
+    const resultado = await new CriarUsuario(sessao, usuarios, authAdmin, auditoria, erros).execute(
+      INPUT_VALIDO,
+    );
 
     expect(resultado.ok).toBe(false);
     if (!resultado.ok) expect(resultado.error.message).toBe("falha ao salvar");

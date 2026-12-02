@@ -48,8 +48,6 @@ async function responsavelEm(clienteId: string, setor: string, id: string): Prom
   if (error) throw new Error(error.message);
 }
 
-// Uma pessoa Responsável por um Cliente no Simples Nacional e por outro em outro Setor, com um
-// Atendimento em andamento: o trabalho inteiro que sair do Setor tem de soltar.
 async function pessoaComTrabalho() {
   const pessoa = await criarFuncionario("rh");
   const [clienteRh, clienteSn] = await Promise.all(

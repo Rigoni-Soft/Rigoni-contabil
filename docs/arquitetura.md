@@ -293,7 +293,7 @@ Regras do Builder:
 - Referência a outro agregado é sempre por id, nunca por objeto.
 - Uma transação não deve alterar dois agregados; quando precisar de atomicidade entre eles, use uma porta OUT dedicada implementada como função SQL transacional (RPC), nunca uma sequência de chamadas soltas.
 
-**Domain Service.** Regra que envolve mais de um agregado ou não pertence a nenhum, sem estado. Exemplo: `AutorizacaoService` com a hierarquia de papéis e a matriz sede/filial.
+**Domain Service.** Regra que envolve mais de um agregado ou não pertence a nenhum, sem estado. Exemplo: `matriz-de-pessoas.service.ts`, com a hierarquia de quem age sobre quem.
 
 ### 3.6 Application: portas e casos de uso
 

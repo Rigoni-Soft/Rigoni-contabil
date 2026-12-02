@@ -5,14 +5,22 @@ import { login } from "./support/criar-cliente";
 test("Admin desativa um Funcionário e ele não consegue mais logar", async ({ page }) => {
   await login(page, "admin@rigonicontabil.local", "admin123");
   await expect(page).toHaveURL("/");
+  // O último usuário ativo do ADM não se desativa: este fica, e o de baixo sai.
   await page.goto("/admin/usuarios/novo");
+  await page.getByLabel("Nome").fill("Funcionário que Fica");
+  await page.getByLabel("E-mail").fill(`e2e-fica-${Date.now()}@rigonicontabil.local`);
+  await page.getByLabel("Papel").selectOption("funcionario");
+  await page.getByLabel("Setor").selectOption("administrativo");
+  await page.getByRole("button", { name: "Cadastrar" }).click();
+  await expect(page.locator("p.font-mono")).toBeVisible();
 
+  await page.goto("/admin/usuarios/novo");
   const email = `e2e-desativar-${Date.now()}@rigonicontabil.local`;
   const nome = `Funcionário Desativar ${Date.now()}`;
   await page.getByLabel("Nome").fill(nome);
   await page.getByLabel("E-mail").fill(email);
   await page.getByLabel("Papel").selectOption("funcionario");
-  await page.getByLabel("Setor").selectOption("financeiro");
+  await page.getByLabel("Setor").selectOption("administrativo");
   await page.getByRole("button", { name: "Cadastrar" }).click();
   const senha = await page.locator("p.font-mono").innerText();
 

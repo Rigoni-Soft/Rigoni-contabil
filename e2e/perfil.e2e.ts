@@ -11,7 +11,7 @@ async function criarFuncionarioComSenhaDefinitiva(page: Page) {
   await page.getByLabel("Nome").fill("Funcionário Perfil E2E");
   await page.getByLabel("E-mail").fill(email);
   await page.getByLabel("Papel").selectOption("funcionario");
-  await page.getByLabel("Setor").selectOption("financeiro");
+  await page.getByLabel("Setor").selectOption("administrativo");
   await page.getByRole("button", { name: "Cadastrar" }).click();
   const provisoria = await page.locator("p.font-mono").innerText();
 
@@ -44,7 +44,7 @@ test.describe("Perfil do usuário", () => {
     await expect(page.getByRole("heading", { name: "Meu perfil" })).toBeVisible();
     await expect(page.locator("dd", { hasText: "Funcionário Perfil E2E" })).toBeVisible();
     await expect(page.getByText(email, { exact: true })).toBeVisible();
-    await expect(page.getByText("Financeiro", { exact: true })).toBeVisible();
+    await expect(page.locator("dd", { hasText: "Administrativo" })).toBeVisible();
 
     await page.getByLabel("Nova senha", { exact: true }).fill("senha-nova-456");
     await page.getByLabel("Confirmar nova senha").fill("senha-nova-456");

@@ -2,6 +2,7 @@ import type {
   DesativarUsuarioInput,
   DesativarUsuarioPort,
 } from "@/modules/usuarios/application/ports/in/desativar-usuario.provider";
+import type { AuditoriaPort } from "@/modules/usuarios/application/ports/out/auditoria.provider";
 import type { AuthAdminPort } from "@/modules/usuarios/application/ports/out/auth-admin.provider";
 import type { AvatarArmazenamentoPort } from "@/modules/usuarios/application/ports/out/avatar-armazenamento.provider";
 import type { AvatarMarcaPort } from "@/modules/usuarios/application/ports/out/avatar-marca.provider";
@@ -9,11 +10,11 @@ import type { DesativacaoPort } from "@/modules/usuarios/application/ports/out/d
 import type { RegistroDeErrosPort } from "@/modules/usuarios/application/ports/out/registro-de-erros.provider";
 import type { SessaoPort } from "@/modules/usuarios/application/ports/out/sessao.provider";
 import type { UsuarioRepository } from "@/modules/usuarios/application/ports/out/usuario.repository";
-import { exigirAdmin } from "@/modules/usuarios/application/use-cases/exigir-admin.use-case";
+import { autorizarSobrePessoa } from "@/modules/usuarios/application/use-cases/autorizar-sobre-pessoa.use-case";
+import { carregarAtor } from "@/modules/usuarios/application/use-cases/carregar-ator.use-case";
 import type { Usuario, UsuarioId } from "@/modules/usuarios/domain/entities/usuario.entity";
 import type { AppError } from "@/shared/errors/app.error";
 import { EstadoInconsistenteError } from "@/shared/errors/estado-inconsistente.error";
-import { ForbiddenError } from "@/shared/errors/forbidden.error";
 import { ValidationError } from "@/shared/errors/validation.error";
 import { err, ok, type Result } from "@/shared/kernel/result";
 
@@ -25,22 +26,22 @@ export class DesativarUsuario implements DesativarUsuarioPort {
     private readonly authAdmin: AuthAdminPort,
     private readonly armazenamento: AvatarArmazenamentoPort,
     private readonly marca: AvatarMarcaPort,
+    private readonly auditoria: AuditoriaPort,
     private readonly erros: RegistroDeErrosPort,
   ) {}
 
   async execute({ usuarioId }: DesativarUsuarioInput): Promise<Result<void, AppError>> {
-    const ator = await exigirAdmin(this.sessao, this.usuarios, "Só Admin desativa usuários.");
+    const ator = await carregarAtor(this.sessao, this.usuarios);
     if (!ator.ok) return ator;
 
-    if (usuarioId === ator.value.id) {
-      return err(new ForbiddenError("Você não pode desativar a própria conta."));
-    }
     const alvo = await this.usuarios.buscarPorId(usuarioId as UsuarioId);
     if (!alvo.ok) return alvo;
     if (!alvo.value) return err(new ValidationError("Usuário não encontrado."));
-    if (alvo.value.papel.ehAdmin()) {
-      return err(new ForbiddenError("Só Líder ou Funcionário podem ser desativados."));
-    }
+    const autorizado = await autorizarSobrePessoa(
+      { usuarios: this.usuarios, auditoria: this.auditoria, erros: this.erros },
+      { ator: ator.value, acao: "desativar", alvo: alvo.value },
+    );
+    if (!autorizado.ok) return autorizado;
 
     const desativado = await this.desativacao.desativar(alvo.value.id, ator.value.id);
     if (!desativado.ok) return desativado;

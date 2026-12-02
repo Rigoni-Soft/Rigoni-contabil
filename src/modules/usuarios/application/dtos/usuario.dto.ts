@@ -8,3 +8,5 @@ export type UsuarioDto = {
   desativacaoPendente: boolean;
   avatarAtualizadoEm: string | null;
 };
+
+export type UsuarioListadoDto = UsuarioDto & { acoes: string[] };

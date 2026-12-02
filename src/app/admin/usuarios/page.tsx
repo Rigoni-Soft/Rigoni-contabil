@@ -21,6 +21,7 @@ export default async function Page() {
   ]);
   const sessao = validarSessao(sessaoOuNula);
   if (!usuarios.ok) redirect("/");
+  const acoesPorId = new Map(usuarios.value.map((u) => [u.id, u.acoes]));
 
   return (
     <UsuariosListaPage
@@ -29,24 +30,27 @@ export default async function Page() {
         <UsuariosLista
           usuarios={usuarios.value}
           rotulosDeSetor={rotulos}
-          acoes={(usuario) =>
-            usuario.papel === "admin" ? null : (
+          acoes={(usuario) => {
+            const acoes = acoesPorId.get(usuario.id) ?? [];
+            return (
               <GrupoDeAcoes>
-                {!usuario.desativacaoPendente && (
+                {(acoes.includes("promover") || acoes.includes("rebaixar")) && (
                   <AlterarPapelContainer
                     usuarioId={usuario.id}
                     nome={usuario.nome}
                     papel={usuario.papel}
                   />
                 )}
-                <DesativarUsuarioContainer
-                  usuarioId={usuario.id}
-                  nome={usuario.nome}
-                  desativacaoPendente={usuario.desativacaoPendente}
-                />
+                {acoes.includes("desativar") && (
+                  <DesativarUsuarioContainer
+                    usuarioId={usuario.id}
+                    nome={usuario.nome}
+                    desativacaoPendente={usuario.desativacaoPendente}
+                  />
+                )}
               </GrupoDeAcoes>
-            )
-          }
+            );
+          }}
         />
       }
     />
