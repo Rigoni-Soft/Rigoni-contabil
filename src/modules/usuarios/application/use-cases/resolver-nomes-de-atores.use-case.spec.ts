@@ -11,12 +11,12 @@ const AUSENTE = "33333333-3333-3333-3333-333333333333";
 
 function montar(nomes: Record<string, string>) {
   const consultas: string[][] = [];
-  const usuarios = {
-    listarNomesPorIds: async (ids: string[]) => {
-      consultas.push(ids);
+  const usuarios: NomesDeAtoresRepository = {
+    listarNomesPorIds: async (ids) => {
+      consultas.push([...ids]);
       return ok(new Map(ids.filter((id) => id in nomes).map((id) => [id, nomes[id]])));
     },
-  } as unknown as NomesDeAtoresRepository;
+  };
   return { caso: new ResolverNomesDeAtores(usuarios), consultas };
 }
 
@@ -76,9 +76,9 @@ describe("ResolverNomesDeAtores", () => {
   });
 
   it("propaga a falha da leitura", async () => {
-    const usuarios = {
+    const usuarios: NomesDeAtoresRepository = {
       listarNomesPorIds: async () => err(new PersistenciaError("caiu")),
-    } as unknown as NomesDeAtoresRepository;
+    };
 
     const resultado = await new ResolverNomesDeAtores(usuarios).execute([ATIVO]);
 

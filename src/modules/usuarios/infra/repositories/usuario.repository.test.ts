@@ -268,7 +268,7 @@ describe("SupabaseUsuarioRepository (integração)", () => {
     });
   });
 
-  it("listarNomesPorIds lê ativo e desativado numa consulta, só id e nome, e deixa de fora o id sem perfil", async () => {
+  async function criarPerfilDesativado() {
     const conta = await criarContaAuthDeTeste();
     const servico = createClient(SUPABASE_URL, SERVICE_ROLE_KEY, {
       auth: { autoRefreshToken: false, persistSession: false },
@@ -284,6 +284,11 @@ describe("SupabaseUsuarioRepository (integração)", () => {
     });
     if (error) throw new Error(`Falha ao salvar perfil de teste: ${error.message}`);
     const { data: admin } = await servico.from("perfis").select("nome").eq("id", ADMIN_ID).single();
+    return { conta, nomeDoDesativado, admin };
+  }
+
+  it("listarNomesPorIds lê ativo e desativado numa consulta, só id e nome, e deixa de fora o id sem perfil", async () => {
+    const { conta, nomeDoDesativado, admin } = await criarPerfilDesativado();
     const repositorio = new SupabaseUsuarioRepository(await comoAdmin());
 
     const resultado = await repositorio.listarNomesPorIds([
@@ -302,21 +307,7 @@ describe("SupabaseUsuarioRepository (integração)", () => {
   });
 
   it("ResolverNomesDeAtores pela porta real: ativo, desativado, sistema, ausente e repetido numa leitura", async () => {
-    const conta = await criarContaAuthDeTeste();
-    const servico = createClient(SUPABASE_URL, SERVICE_ROLE_KEY, {
-      auth: { autoRefreshToken: false, persistSession: false },
-    });
-    const nomeDoDesativado = `Desativado ${conta.id.slice(0, 8)}`;
-    const { error } = await servico.from("perfis").insert({
-      id: conta.id,
-      nome: nomeDoDesativado,
-      email: conta.email,
-      papel: "funcionario",
-      setor: "simples_nacional",
-      desativado_em: new Date().toISOString(),
-    });
-    if (error) throw new Error(`Falha ao salvar perfil de teste: ${error.message}`);
-    const { data: admin } = await servico.from("perfis").select("nome").eq("id", ADMIN_ID).single();
+    const { conta, nomeDoDesativado, admin } = await criarPerfilDesativado();
     const ausente = crypto.randomUUID();
     const resolver = new ResolverNomesDeAtores(new SupabaseUsuarioRepository(await comoAdmin()));
 
