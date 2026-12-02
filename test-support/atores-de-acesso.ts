@@ -23,6 +23,11 @@ export async function entrarComoAtor({ email, ator }: CasoDeAcesso): Promise<Sup
   return supabase;
 }
 
+async function apagarUsuario(id: string): Promise<void> {
+  const { error } = await adminDoBanco().auth.admin.deleteUser(id);
+  if (error) throw new Error(`Falha ao apagar o usuário ${id}: ${error.message}`);
+}
+
 async function criarAtorForaDoSeed({ nome, email, ator }: CasoDeAcesso): Promise<void> {
   const admin = adminDoBanco();
   const { data, error } = await admin.auth.admin.createUser({
@@ -39,13 +44,16 @@ async function criarAtorForaDoSeed({ nome, email, ator }: CasoDeAcesso): Promise
     setor: ator.setor,
     senha_trocada_em: new Date().toISOString(),
   });
-  if (perfil.error) throw new Error(`Falha ao salvar o perfil: ${perfil.error.message}`);
+  if (perfil.error) {
+    await apagarUsuario(data.user.id);
+    throw new Error(`Falha ao salvar o perfil: ${perfil.error.message}`);
+  }
 }
 
 async function removerAtorForaDoSeed(email: string): Promise<void> {
-  const admin = adminDoBanco();
-  const { data } = await admin.from("perfis").select("id").eq("email", email);
-  for (const { id } of data ?? []) await admin.auth.admin.deleteUser(id as string);
+  const { data, error } = await adminDoBanco().from("perfis").select("id").eq("email", email);
+  if (error) throw new Error(`Falha ao buscar ${email}: ${error.message}`);
+  for (const { id } of data) await apagarUsuario(id as string);
 }
 
 export async function prepararAtores(): Promise<void> {
