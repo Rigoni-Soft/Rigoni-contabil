@@ -37,7 +37,7 @@ Cada ticket é uma fatia vertical; o rótulo `frente:` diz o que ele toca. Se um
   - [x] #451 (backend): Ação por token: emendas de arquitetura, fábrica de acesso restrito e verificadores de CI (ADR 0027) (sem bloqueio)
 
 - [ ] **PR 5: Autorização do ADM sobre Setores e pessoas** (spec #329, spec #335; depende da PR 1)
-  - [ ] #389 (backend): Autorização do ADM sobre Setores e leitura da lista de Setores (bloqueado por #387)
+  - [x] #389 (backend): Autorização do ADM sobre Setores e leitura da lista de Setores (bloqueado por #387)
   - [ ] #402 (backend): Liberar a pessoa do Setor: função atômica, usada pela desativação (sem bloqueio)
   - [ ] #403 (backend): Matriz única de autorização de pessoas (ADM), com espelho no banco (bloqueado por #389)
 
