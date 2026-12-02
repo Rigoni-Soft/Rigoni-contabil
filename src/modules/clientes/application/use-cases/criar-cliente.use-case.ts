@@ -19,6 +19,7 @@ import type { AppError } from "@/shared/errors/app.error";
 import { EstadoInconsistenteError } from "@/shared/errors/estado-inconsistente.error";
 import { ForbiddenError } from "@/shared/errors/forbidden.error";
 import { ResultadoIncertoError } from "@/shared/errors/resultado-incerto.error";
+import { pode } from "@/shared/kernel/acesso-ao-cliente";
 import { err, ok, type Result } from "@/shared/kernel/result";
 
 function manterUploadsParaConferencia(enviados: string[]): void {
@@ -36,7 +37,7 @@ export class CriarCliente implements CriarClientePort {
 
   async execute(input: CriarClienteInput): Promise<Result<CriarClienteOutput, AppError>> {
     const ator = await this.sessao.usuarioAtual();
-    if (!ator || ator.papel !== "admin") {
+    if (!ator || !pode(ator, "criar_cliente")) {
       return err(new ForbiddenError("Só Admin cadastra Cliente."));
     }
 

@@ -30,8 +30,8 @@ Cada ticket é uma fatia vertical; o rótulo `frente:` diz o que ele toca. Se um
   - [x] #415 (backend): Resolver o nome do ator (id para nome de identificação) (sem bloqueio)
   - [x] #341 (ambas): Feed de auditoria mostra e filtra o ator pelo id em vez do nome (bloqueado por #415)
 
-- [ ] **PR 3: Política de acesso ao Cliente, etapa 1** (spec #352; sem dependência)
-  - [ ] #426 (backend): Política de acesso ao Cliente, etapa 1: uma função e uma matriz, sem mudar comportamento (sem bloqueio)
+- [x] **PR 3: Política de acesso ao Cliente, etapa 1** (spec #352; sem dependência)
+  - [x] #426 (backend): Política de acesso ao Cliente, etapa 1: uma função e uma matriz, sem mudar comportamento (sem bloqueio)
 
 - [ ] **PR 4: Ação por token (ADR 0027)** (spec #372; sem dependência)
   - [ ] #451 (backend): Ação por token: emendas de arquitetura, fábrica de acesso restrito e verificadores de CI (ADR 0027) (sem bloqueio)

@@ -1,0 +1,101 @@
+import type { AcaoNoCliente } from "@/shared/kernel/acesso-ao-cliente";
+
+export type ChaveDeAcesso =
+  Exclude<AcaoNoCliente, "gerir_parcelamento"> | "gerir_parcelamento_sn" | "gerir_parcelamento_rh";
+
+export type CasoDeAcesso = {
+  nome: string;
+  email: string;
+  ator: { papel: string; setor: string; setorEhRecepcao: boolean };
+  responsavel: boolean;
+  pode: ChaveDeAcesso[];
+};
+
+const atorDe = (papel: string, setor: string) => ({
+  papel,
+  setor,
+  setorEhRecepcao: setor === "recepcao",
+});
+
+const caso = (
+  nome: string,
+  email: string,
+  ator: CasoDeAcesso["ator"],
+  responsavel: boolean,
+  pode: ChaveDeAcesso[],
+): CasoDeAcesso => ({ nome, email: `${email}@rigonicontabil.local`, ator, responsavel, pode });
+
+export const CASOS_DE_ACESSO: CasoDeAcesso[] = [
+  caso("Admin", "admin", atorDe("admin", "administrativo"), false, [
+    "ver",
+    "editar_cadastro_operacional",
+    "editar_cadastro_rh",
+    "gerir_parcelamento_sn",
+    "gerir_parcelamento_rh",
+    "anexar_alteracao_contratual",
+    "ver_documentos_contratuais",
+    "criar_cliente",
+  ]),
+  caso("Líder do SN", "lider.sn", atorDe("lider_setor", "simples_nacional"), false, [
+    "ver",
+    "editar_cadastro_operacional",
+    "gerir_parcelamento_sn",
+    "atribuir_responsavel",
+    "ver_documentos_contratuais",
+  ]),
+  caso(
+    "Funcionário do SN Responsável",
+    "funcionario.sn",
+    atorDe("funcionario", "simples_nacional"),
+    true,
+    ["ver", "editar_cadastro_operacional", "gerir_parcelamento_sn", "ver_documentos_contratuais"],
+  ),
+  caso(
+    "Funcionário do SN não Responsável",
+    "funcionario2.sn",
+    atorDe("funcionario", "simples_nacional"),
+    false,
+    [],
+  ),
+  caso("Líder do RH", "lider.rh", atorDe("lider_setor", "rh"), false, [
+    "ver",
+    "editar_cadastro_rh",
+    "gerir_parcelamento_rh",
+    "atribuir_responsavel",
+    "ver_documentos_contratuais",
+  ]),
+  caso("Funcionário do RH Responsável", "funcionario.rh", atorDe("funcionario", "rh"), true, [
+    "ver",
+    "editar_cadastro_rh",
+    "gerir_parcelamento_rh",
+    "ver_documentos_contratuais",
+  ]),
+  caso(
+    "Funcionário do RH não Responsável",
+    "funcionario2.rh",
+    atorDe("funcionario", "rh"),
+    false,
+    [],
+  ),
+  caso(
+    "Líder da Recepção",
+    "teste-acesso-lider.recepcao",
+    atorDe("lider_setor", "recepcao"),
+    false,
+    ["ver"],
+  ),
+  caso(
+    "Funcionário da Recepção Responsável",
+    "funcionario.recepcao",
+    atorDe("funcionario", "recepcao"),
+    true,
+    ["ver"],
+  ),
+  caso(
+    "Funcionário da Recepção não Responsável",
+    "funcionario2.recepcao",
+    atorDe("funcionario", "recepcao"),
+    false,
+    ["ver"],
+  ),
+];
