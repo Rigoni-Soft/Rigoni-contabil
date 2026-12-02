@@ -81,7 +81,7 @@ test.describe("Feed de auditoria (Admin only)", () => {
       resultado: "sucesso",
     });
     if (error) throw error;
-    const doEscolhido = page.getByRole("row").filter({ hasText: alvo });
+    const linhaQueSoARespostaDaBuscaTraz = page.getByRole("row").filter({ hasText: alvo });
     const deOutroAtor = linhaSucessoSeed(page).filter({ hasText: "usuario.criar" });
 
     await login(page, "admin@rigonicontabil.local", "admin123");
@@ -98,9 +98,7 @@ test.describe("Feed de auditoria (Admin only)", () => {
     await expect(deOutroAtor).toBeVisible();
     await page.getByRole("button", { name: "Filtrar" }).click();
 
-    // a tabela esvazia durante a busca: só a linha do escolhido prova que a resposta chegou
-    await expect(deOutroAtor).toHaveCount(0);
-    await expect(doEscolhido).toBeVisible();
+    await expect(linhaQueSoARespostaDaBuscaTraz).toBeVisible();
     await expect(deOutroAtor).toHaveCount(0);
 
     await page.getByRole("button", { name: "Limpar" }).click();
