@@ -1,4 +1,10 @@
-import { casaComTodasAsPalavras, contarCaracteres, emojiValido } from "./texto";
+import { casaComTodasAsPalavras, contarCaracteres, emojiValido, semAcento } from "./texto";
+
+describe("semAcento", () => {
+  it("tira as marcas de acento e preserva caixa, espaços e pontuação", () => {
+    expect(semAcento("  João D´Ávila, CONCEIÇÃO ")).toBe("  Joao D´Avila, CONCEICAO ");
+  });
+});
 
 describe("contarCaracteres", () => {
   it("conta emoji como 1 caractere, não como 2 unidades UTF-16", () => {

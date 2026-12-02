@@ -6,13 +6,12 @@ export const TAMANHO_MINIMO_DO_TERMO_DE_BUSCA = 3;
 
 const MARCAS_DE_ACENTO = /\p{M}/gu;
 
+export function semAcento(texto: string): string {
+  return texto.normalize("NFD").replace(MARCAS_DE_ACENTO, "");
+}
+
 function normalizarParaBusca(texto: string): string {
-  return texto
-    .normalize("NFD")
-    .replace(MARCAS_DE_ACENTO, "")
-    .toLowerCase()
-    .trim()
-    .replace(/\s+/g, " ");
+  return semAcento(texto).toLowerCase().trim().replace(/\s+/g, " ");
 }
 
 export function casaComTodasAsPalavras(texto: string, termo: string): boolean {
