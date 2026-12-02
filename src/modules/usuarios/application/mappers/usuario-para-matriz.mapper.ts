@@ -1,5 +1,8 @@
 import type { Usuario } from "@/modules/usuarios/domain/entities/usuario.entity";
-import type { PessoaDaMatriz } from "@/modules/usuarios/domain/services/matriz-de-pessoas.service";
+import {
+  ehUltimoDoAdm,
+  type PessoaDaMatriz,
+} from "@/modules/usuarios/domain/services/matriz-de-pessoas.service";
 
 export function usuarioParaMatriz(usuario: Usuario): PessoaDaMatriz {
   return {
@@ -8,5 +11,12 @@ export function usuarioParaMatriz(usuario: Usuario): PessoaDaMatriz {
     setor: usuario.setor.slug,
     desativado: usuario.estaDesativado(),
     desativacaoPendente: usuario.desativacaoPendente(),
+  };
+}
+
+export function alvoDaMatriz(alvo: Usuario, ativos: Usuario[]): PessoaDaMatriz {
+  return {
+    ...usuarioParaMatriz(alvo),
+    ultimoDoAdm: ehUltimoDoAdm(alvo.id, ativos.map(usuarioParaMatriz)),
   };
 }

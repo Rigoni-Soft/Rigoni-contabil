@@ -3,7 +3,7 @@
 import { z } from "zod";
 
 import { makeListarAcoesSobrePessoa } from "@/main/usuarios.factory";
-import type { AcaoSobrePessoaDto } from "@/modules/usuarios/application/ports/in/listar-acoes-sobre-pessoa.provider";
+import type { AcaoSobrePessoaDto } from "@/modules/usuarios/application/dtos/usuario.dto";
 import type { ActionResult } from "@/shared/dtos/action-result.dto";
 import { toActionResult } from "@/shared/kernel/to-action-result";
 

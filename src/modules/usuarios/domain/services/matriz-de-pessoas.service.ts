@@ -54,7 +54,7 @@ export type PessoaDaMatriz = AlvoDaMatriz & {
   desativacaoPendente: boolean;
 };
 
-type AcaoSobreQuemExiste = Exclude<AcaoSobrePessoa, "cadastrar">;
+export type AcaoSobreQuemExiste = Exclude<AcaoSobrePessoa, "cadastrar">;
 
 const CABE_NO_ESTADO: Record<AcaoSobreQuemExiste, (pessoa: PessoaDaMatriz) => boolean> = {
   promover: (p) => !p.desativado && p.papel === "funcionario",

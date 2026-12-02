@@ -22,7 +22,6 @@ export default async function Page() {
   ]);
   const sessao = validarSessao(sessaoOuNula);
   if (!usuarios.ok && usuarios.error.code === "FORBIDDEN") redirect("/");
-  const acoesPorId = new Map(usuarios.ok ? usuarios.value.map((u) => [u.id, u.acoes]) : []);
 
   return (
     <UsuariosListaPage
@@ -38,8 +37,7 @@ export default async function Page() {
           <UsuariosLista
             usuarios={usuarios.value}
             rotulosDeSetor={rotulos}
-            acoes={(usuario) => {
-              const acoes = acoesPorId.get(usuario.id) ?? [];
+            acoes={({ acoes, ...usuario }) => {
               return (
                 <GrupoDeAcoes>
                   {(acoes.includes("promover") || acoes.includes("rebaixar")) && (

@@ -1,10 +1,12 @@
-import { usuarioParaMatriz } from "@/modules/usuarios/application/mappers/usuario-para-matriz.mapper";
+import {
+  alvoDaMatriz,
+  usuarioParaMatriz,
+} from "@/modules/usuarios/application/mappers/usuario-para-matriz.mapper";
 import type { AuditoriaPort } from "@/modules/usuarios/application/ports/out/auditoria.provider";
 import type { RegistroDeErrosPort } from "@/modules/usuarios/application/ports/out/registro-de-erros.provider";
 import type { UsuarioRepository } from "@/modules/usuarios/application/ports/out/usuario.repository";
 import type { Usuario } from "@/modules/usuarios/domain/entities/usuario.entity";
 import {
-  ehUltimoDoAdm,
   motivoDaRecusa,
   type AcaoSobrePessoa,
 } from "@/modules/usuarios/domain/services/matriz-de-pessoas.service";
@@ -25,10 +27,7 @@ export async function autorizarSobrePessoa(
   const ativos = await usuarios.listarAtivos();
   if (!ativos.ok) return ativos;
 
-  const motivo = motivoDaRecusa(usuarioParaMatriz(ator), acao, {
-    ...usuarioParaMatriz(alvo),
-    ultimoDoAdm: ehUltimoDoAdm(alvo.id, ativos.value.map(usuarioParaMatriz)),
-  });
+  const motivo = motivoDaRecusa(usuarioParaMatriz(ator), acao, alvoDaMatriz(alvo, ativos.value));
   if (!motivo) return ok(undefined);
 
   const registrado = await auditoria.registrar({

@@ -1,13 +1,15 @@
 import type { UsuarioListadoDto } from "@/modules/usuarios/application/dtos/usuario.dto";
 import { usuarioParaDto } from "@/modules/usuarios/application/mappers/usuario-para-dto.mapper";
-import { usuarioParaMatriz } from "@/modules/usuarios/application/mappers/usuario-para-matriz.mapper";
+import {
+  alvoDaMatriz,
+  usuarioParaMatriz,
+} from "@/modules/usuarios/application/mappers/usuario-para-matriz.mapper";
 import type { ListarUsuariosPort } from "@/modules/usuarios/application/ports/in/listar-usuarios.provider";
 import type { SessaoPort } from "@/modules/usuarios/application/ports/out/sessao.provider";
 import type { UsuarioRepository } from "@/modules/usuarios/application/ports/out/usuario.repository";
 import { carregarAtor } from "@/modules/usuarios/application/use-cases/carregar-ator.use-case";
 import {
   acoesPermitidas,
-  ehUltimoDoAdm,
   podeListarPessoas,
 } from "@/modules/usuarios/domain/services/matriz-de-pessoas.service";
 import type { AppError } from "@/shared/errors/app.error";
@@ -30,14 +32,10 @@ export class ListarUsuarios implements ListarUsuariosPort {
     if (!ativos.ok) return ativos;
     const pendentes = await this.usuarios.listarComDesativacaoPendente();
     if (!pendentes.ok) return pendentes;
-    const pessoasAtivas = ativos.value.map(usuarioParaMatriz);
     return ok(
       [...ativos.value, ...pendentes.value].map((usuario) => ({
         ...usuarioParaDto(usuario),
-        acoes: acoesPermitidas(quemAge, {
-          ...usuarioParaMatriz(usuario),
-          ultimoDoAdm: ehUltimoDoAdm(usuario.id, pessoasAtivas),
-        }),
+        acoes: acoesPermitidas(quemAge, alvoDaMatriz(usuario, ativos.value)),
       })),
     );
   }
