@@ -72,15 +72,6 @@ test.describe("Feed de auditoria (Admin only)", () => {
     page,
   }) => {
     const alvo = `e2e-filtro-ator-${crypto.randomUUID()}`;
-    const { error } = await admin.from("registros_auditoria").insert({
-      id: crypto.randomUUID(),
-      ator: "22222222-2222-2222-2222-222222222222",
-      setor: "simples_nacional",
-      acao: "teste.filtro_ator",
-      alvo,
-      resultado: "sucesso",
-    });
-    if (error) throw error;
     const linhaQueSoARespostaDaBuscaTraz = page.getByRole("row").filter({ hasText: alvo });
     const deOutroAtor = linhaSucessoSeed(page).filter({ hasText: "usuario.criar" });
 
@@ -96,6 +87,18 @@ test.describe("Feed de auditoria (Admin only)", () => {
     await page.getByRole("option", { name: /Funcionário Simples Nacional/ }).click();
     await expect(page.getByRole("button", { name: "Remover ator" })).toBeVisible();
     await expect(deOutroAtor).toBeVisible();
+
+    // inserida com a tela já carregada: só a resposta do filtro pode trazê-la
+    const { error } = await admin.from("registros_auditoria").insert({
+      id: crypto.randomUUID(),
+      ator: "22222222-2222-2222-2222-222222222222",
+      setor: "simples_nacional",
+      acao: "teste.filtro_ator",
+      alvo,
+      resultado: "sucesso",
+    });
+    if (error) throw error;
+    await expect(linhaQueSoARespostaDaBuscaTraz).toHaveCount(0);
     await page.getByRole("button", { name: "Filtrar" }).click();
 
     await expect(linhaQueSoARespostaDaBuscaTraz).toBeVisible();
