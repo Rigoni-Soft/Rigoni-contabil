@@ -78,10 +78,6 @@ function responsavelAtendido(regra: Regra, ator: AtorDoAcesso, cliente?: Cliente
     : setores.length > 0;
 }
 
-/**
- * Sem `setoresEmQueSouResponsavel`, responde se o papel e o Setor permitem a ação em algum
- * Cliente; quem confere o Responsável daquele Cliente é o banco.
- */
 export function pode(ator: AtorDoAcesso, acao: AcaoNoCliente, cliente?: ClienteDoAcesso): boolean {
   const regra = Object.hasOwn(MATRIZ[acao], ator.papel) ? MATRIZ[acao][ator.papel] : undefined;
   if (!regra) return false;

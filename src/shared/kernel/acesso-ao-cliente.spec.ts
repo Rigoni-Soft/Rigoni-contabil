@@ -11,15 +11,15 @@ const clienteDo = ({ ator, responsavel }: CasoDeAcesso) => ({
 
 const permitidos = (caso: CasoDeAcesso): ChaveDeAcesso[] => {
   const cliente = clienteDo(caso);
-  const { gerir_parcelamento: _semSetor, ...acessos } = acessosDoCliente(caso.ator, cliente);
   const gerir = (setorDoParcelamento: string) =>
     pode(caso.ator, "gerir_parcelamento", { ...cliente, setorDoParcelamento });
-  const todos: Record<ChaveDeAcesso, boolean> = {
-    ...acessos,
+  const todos: Record<string, boolean> = {
+    ...acessosDoCliente(caso.ator, cliente),
+    gerir_parcelamento: false,
     gerir_parcelamento_sn: gerir("simples_nacional"),
     gerir_parcelamento_rh: gerir("rh"),
   };
-  return (Object.keys(todos) as ChaveDeAcesso[]).filter((chave) => todos[chave]);
+  return Object.keys(todos).filter((chave) => todos[chave]) as ChaveDeAcesso[];
 };
 
 describe("matriz de acesso ao Cliente", () => {

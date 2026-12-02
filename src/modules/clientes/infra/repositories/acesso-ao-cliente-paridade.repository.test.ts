@@ -1,9 +1,8 @@
-/** Paridade da matriz de acesso ao Cliente com o banco (ADR 0026): mesma tabela de casos da spec. */
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import {
   adminDoBanco,
-  atribuirComoResponsavel,
+  atribuirComoResponsavelNoProprioSetor,
   criarAtorForaDoSeed,
   entrarComoAtor,
   removerAtorForaDoSeed,
@@ -36,7 +35,7 @@ beforeAll(async () => {
     { numero: 1, data: "2026-01-10" },
   ]);
   for (const caso of CASOS_DE_ACESSO.filter(({ responsavel }) => responsavel)) {
-    await atribuirComoResponsavel(clienteId, caso);
+    await atribuirComoResponsavelNoProprioSetor(clienteId, caso);
   }
 });
 

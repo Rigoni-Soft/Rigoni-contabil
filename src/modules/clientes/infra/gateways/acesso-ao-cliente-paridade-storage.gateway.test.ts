@@ -1,7 +1,6 @@
-/** Paridade da matriz com as políticas do Storage de documentos (ADR 0026). */
 import {
   adminDoBanco,
-  atribuirComoResponsavel,
+  atribuirComoResponsavelNoProprioSetor,
   criarAtorForaDoSeed,
   entrarComoAtor,
   removerAtorForaDoSeed,
@@ -28,7 +27,7 @@ beforeAll(async () => {
   }
   clienteId = await criarClienteDeTeste(CNPJS[0], "simples_nacional");
   for (const caso of CASOS_DE_ACESSO.filter(({ responsavel }) => responsavel)) {
-    await atribuirComoResponsavel(clienteId, caso);
+    await atribuirComoResponsavelNoProprioSetor(clienteId, caso);
   }
   const contrato = `${clienteId}/contrato-social/c.pdf`;
   const { error } = await documentos().upload(contrato, pdf());

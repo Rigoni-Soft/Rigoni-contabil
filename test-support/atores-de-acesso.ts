@@ -22,8 +22,7 @@ export async function entrarComoAtor({ email, ator }: CasoDeAcesso): Promise<Sup
   return supabase;
 }
 
-/** O seed não tem Líder da Recepção: cria o do caso e devolve o id para a suíte remover. */
-export async function criarAtorForaDoSeed({ nome, email, ator }: CasoDeAcesso): Promise<string> {
+export async function criarAtorForaDoSeed({ nome, email, ator }: CasoDeAcesso): Promise<void> {
   const admin = adminDoBanco();
   const { data, error } = await admin.auth.admin.createUser({
     email,
@@ -40,7 +39,6 @@ export async function criarAtorForaDoSeed({ nome, email, ator }: CasoDeAcesso): 
     senha_trocada_em: new Date().toISOString(),
   });
   if (perfil.error) throw new Error(`Falha ao salvar o perfil: ${perfil.error.message}`);
-  return data.user.id;
 }
 
 export async function removerAtorForaDoSeed(email: string): Promise<void> {
@@ -49,8 +47,7 @@ export async function removerAtorForaDoSeed(email: string): Promise<void> {
   for (const { id } of data ?? []) await admin.auth.admin.deleteUser(id as string);
 }
 
-/** Torna o ator do caso Responsável pelo Cliente no próprio Setor. */
-export async function atribuirComoResponsavel(
+export async function atribuirComoResponsavelNoProprioSetor(
   clienteId: string,
   { email, ator }: CasoDeAcesso,
 ): Promise<void> {
