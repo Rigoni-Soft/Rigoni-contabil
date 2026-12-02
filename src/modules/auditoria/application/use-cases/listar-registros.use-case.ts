@@ -12,6 +12,8 @@ import { err, ok, type Result } from "@/shared/kernel/result";
 
 const LIMITE_FEED = 50;
 
+const NOME_INDISPONIVEL = "Nome indisponível";
+
 const OFFSET_DO_FUSO_DE_NEGOCIO = "-03:00";
 
 function inicioDoDia(data: string): string {
@@ -50,10 +52,10 @@ export class ListarRegistros implements ListarRegistrosPort {
 
     const atores = [...new Set(registros.value.map((registro) => registro.ator))];
     const nomes = await this.nomes.resolver(atores);
-    if (!nomes.ok) return nomes;
+    const nomeDo = (id: string) => (nomes.ok ? nomes.value[id] : NOME_INDISPONIVEL);
 
     return ok(
-      registros.value.map((registro) => ({ ...registro, atorNome: nomes.value[registro.ator] })),
+      registros.value.map((registro) => ({ ...registro, atorNome: nomeDo(registro.ator) })),
     );
   }
 }

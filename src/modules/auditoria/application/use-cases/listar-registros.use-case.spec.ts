@@ -99,7 +99,7 @@ describe("ListarRegistros", () => {
     expect(nomes.consultas).toEqual([]);
   });
 
-  it("falha ao resolver os nomes devolve erro, nunca o id no lugar do nome", async () => {
+  it("falha ao resolver os nomes mantém o feed com 'Nome indisponível', nunca o id", async () => {
     const repositorio = new RegistroAcaoRepositoryFalso();
     repositorio.registros = [REGISTRO_FALSO];
     const nomes = new NomesFalsos();
@@ -107,7 +107,7 @@ describe("ListarRegistros", () => {
 
     const resultado = await new ListarRegistros(repositorio, new SessaoFalsa(), nomes).execute();
 
-    expect(resultado.ok).toBe(false);
+    expect(resultado).toEqual(ok([{ ...REGISTRO_FALSO, atorNome: "Nome indisponível" }]));
   });
 
   it("nega acesso para quem não é Admin", async () => {
