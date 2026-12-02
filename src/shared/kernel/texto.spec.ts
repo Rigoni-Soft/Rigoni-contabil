@@ -36,6 +36,10 @@ describe("casaComTodasAsPalavras", () => {
     expect(casaComTodasAsPalavras("JOÃO da Conceição", "  joao   CONCEIÇÃO ")).toBe(true);
   });
 
+  it("tab e quebra de linha separam palavras como o espaço", () => {
+    expect(casaComTodasAsPalavras("João da Conceição", "joao\tconceicao\n")).toBe(true);
+  });
+
   it("termo vazio não casa com nada", () => {
     expect(casaComTodasAsPalavras("Maria", "   ")).toBe(false);
   });
