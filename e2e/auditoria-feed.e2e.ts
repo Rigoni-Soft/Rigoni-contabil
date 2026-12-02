@@ -88,7 +88,6 @@ test.describe("Feed de auditoria (Admin only)", () => {
     await expect(page.getByRole("button", { name: "Remover ator" })).toBeVisible();
     await expect(deOutroAtor).toBeVisible();
 
-    // inserida com a tela já carregada: só a resposta do filtro pode trazê-la
     const { error } = await admin.from("registros_auditoria").insert({
       id: crypto.randomUUID(),
       ator: "22222222-2222-2222-2222-222222222222",
