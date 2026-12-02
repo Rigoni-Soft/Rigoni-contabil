@@ -1,10 +1,15 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { z } from "zod";
 
+import type { NomesDeAtoresRepository } from "@/modules/usuarios/application/ports/out/nomes-de-atores.repository";
 import type { RegistroDeErrosPort } from "@/modules/usuarios/application/ports/out/registro-de-erros.provider";
 import type { UsuarioRepository } from "@/modules/usuarios/application/ports/out/usuario.repository";
 import type { Usuario, UsuarioId } from "@/modules/usuarios/domain/entities/usuario.entity";
 import type { Setor } from "@/modules/usuarios/domain/value-objects/setor.vo";
-import { perfilRowSchema } from "@/modules/usuarios/infra/dtos/perfil-row.dto";
+import {
+  nomeDePerfilRowSchema,
+  perfilRowSchema,
+} from "@/modules/usuarios/infra/dtos/perfil-row.dto";
 import { ConsoleRegistroDeErrosGateway } from "@/modules/usuarios/infra/gateways/console-registro-de-erros.gateway";
 import { perfilParaUsuario } from "@/modules/usuarios/infra/mappers/perfil-para-usuario.mapper";
 import type { AppError } from "@/shared/errors/app.error";
@@ -13,7 +18,7 @@ import { err, ok, type Result } from "@/shared/kernel/result";
 
 const FILTRO_DESATIVADO_COM_PENDENCIA = "banido_em.is.null,avatar_atualizado_em.not.is.null";
 
-export class SupabaseUsuarioRepository implements UsuarioRepository {
+export class SupabaseUsuarioRepository implements UsuarioRepository, NomesDeAtoresRepository {
   constructor(
     private readonly supabase: SupabaseClient,
     private readonly erros: RegistroDeErrosPort = new ConsoleRegistroDeErrosGateway(),
@@ -62,6 +67,24 @@ export class SupabaseUsuarioRepository implements UsuarioRepository {
       return err(new PersistenciaError("Falha ao listar usuários."));
     }
     return this.paraUsuarios(data);
+  }
+
+  async listarNomesPorIds(ids: readonly string[]): Promise<Result<Map<string, string>, AppError>> {
+    if (ids.length === 0) return ok(new Map());
+    const { data, error } = await this.supabase
+      .from("perfis")
+      .select("id, nome")
+      .in("id", [...ids]);
+    if (error) {
+      this.erros.registrar(`Falha ao ler nomes de perfis: ${error.message}`);
+      return err(new PersistenciaError("Falha ao ler o nome dos usuários."));
+    }
+    const linhas = z.array(nomeDePerfilRowSchema).safeParse(data);
+    if (!linhas.success) {
+      this.erros.registrar(`Nomes de perfis em formato inesperado: ${linhas.error.message}`);
+      return err(new PersistenciaError("Falha ao ler o nome dos usuários."));
+    }
+    return ok(new Map(linhas.data.map(({ id, nome }) => [id, nome])));
   }
 
   private paraUsuarios(rows: unknown[]): Result<Usuario[], AppError> {

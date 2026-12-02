@@ -520,7 +520,7 @@ src/
 **Container** (`*.container.tsx`)
 - Único arquivo com `'use client'` do módulo.
 - Chama o hook do ViewModel e passa o resultado à View. Aceita `children` e slots vindos do servidor.
-- Não guarda estado, ação nem orquestração: `useState`, `useTransition`, `useForm` e as chamadas a Server Action ficam no hook (`use-<tela>.hook.ts`). O hook não importa View; o tipo de View que ele precisa sai pelo presenter (`export type { X } from` a View).
+- Não guarda estado, ação nem orquestração: `useState`, `useTransition`, `useForm` e as chamadas a Server Action ficam no hook (`use-<tela>.hook.ts`). O hook não importa View; o tipo de View que ele precisa sai pelo presenter (`export type { X } from` a View), ou o retorno do hook fica inferido, sem anotação (o Container e a View checam a compatibilidade). `yarn check:deps` reprova o import (`so-container-e-presenter-importam-view`).
 - Só ele e o presenter importam Views. **[lint]**
 
 **Loader** (`*.server.ts`)

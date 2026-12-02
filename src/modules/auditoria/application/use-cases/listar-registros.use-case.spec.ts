@@ -1,4 +1,5 @@
 import type { RegistroAcaoDto } from "@/modules/auditoria/application/dtos/registro-acao.dto";
+import type { NomesDeAtoresPort } from "@/modules/auditoria/application/ports/out/nomes-de-atores.provider";
 import type {
   RegistroAcaoFiltro,
   RegistroAcaoRepository,
@@ -8,7 +9,9 @@ import type {
   SessaoPort,
 } from "@/modules/auditoria/application/ports/out/sessao.provider";
 import type { AppError } from "@/shared/errors/app.error";
-import { ok, type Result } from "@/shared/kernel/result";
+import { PersistenciaError } from "@/shared/errors/persistencia.error";
+import { ATOR_DE_SISTEMA_ID } from "@/shared/kernel/ator-de-sistema";
+import { err, ok, type Result } from "@/shared/kernel/result";
 
 import { ListarRegistros } from "./listar-registros.use-case";
 
@@ -32,6 +35,16 @@ class RegistroAcaoRepositoryFalso implements RegistroAcaoRepository {
   }
 }
 
+class NomesFalsos implements NomesDeAtoresPort {
+  consultas: string[][] = [];
+  falha = false;
+  async resolver(ids: readonly string[]): Promise<Result<Record<string, string>, AppError>> {
+    this.consultas.push([...ids]);
+    if (this.falha) return err(new PersistenciaError("caiu"));
+    return ok(Object.fromEntries(ids.map((id) => [id, `Nome de ${id}`])));
+  }
+}
+
 const REGISTRO_FALSO: RegistroAcaoDto = {
   id: "1",
   ator: "admin-1",
@@ -48,10 +61,71 @@ describe("ListarRegistros", () => {
     const repositorio = new RegistroAcaoRepositoryFalso();
     repositorio.registros = [REGISTRO_FALSO];
 
-    const resultado = await new ListarRegistros(repositorio, sessao).execute();
+    const resultado = await new ListarRegistros(repositorio, sessao, new NomesFalsos()).execute();
 
     expect(resultado.ok).toBe(true);
-    if (resultado.ok) expect(resultado.value).toEqual([REGISTRO_FALSO]);
+    if (resultado.ok) {
+      expect(resultado.value).toEqual([{ ...REGISTRO_FALSO, atorNome: "Nome de admin-1" }]);
+    }
+  });
+
+  it("resolve o nome de todos os atores do feed numa chamada só, sem repetir id", async () => {
+    const repositorio = new RegistroAcaoRepositoryFalso();
+    repositorio.registros = [
+      REGISTRO_FALSO,
+      { ...REGISTRO_FALSO, id: "2" },
+      { ...REGISTRO_FALSO, id: "3", ator: "func-1" },
+    ];
+    const nomes = new NomesFalsos();
+
+    const resultado = await new ListarRegistros(repositorio, new SessaoFalsa(), nomes).execute();
+
+    expect(nomes.consultas).toEqual([["admin-1", "func-1"]]);
+    expect(resultado.ok && resultado.value.map((r) => r.atorNome)).toEqual([
+      "Nome de admin-1",
+      "Nome de admin-1",
+      "Nome de func-1",
+    ]);
+  });
+
+  it("feed vazio não consulta nomes", async () => {
+    const nomes = new NomesFalsos();
+
+    await new ListarRegistros(
+      new RegistroAcaoRepositoryFalso(),
+      new SessaoFalsa(),
+      nomes,
+    ).execute();
+
+    expect(nomes.consultas).toEqual([]);
+  });
+
+  it("falha ao resolver os nomes mantém o feed com 'Nome indisponível', nunca o id", async () => {
+    const repositorio = new RegistroAcaoRepositoryFalso();
+    repositorio.registros = [REGISTRO_FALSO];
+    const nomes = new NomesFalsos();
+    nomes.falha = true;
+
+    const resultado = await new ListarRegistros(repositorio, new SessaoFalsa(), nomes).execute();
+
+    expect(resultado).toEqual(ok([{ ...REGISTRO_FALSO, atorNome: "Nome indisponível" }]));
+  });
+
+  it("falha ao resolver os nomes mantém 'Sistema' para o ator de sistema", async () => {
+    const repositorio = new RegistroAcaoRepositoryFalso();
+    repositorio.registros = [
+      REGISTRO_FALSO,
+      { ...REGISTRO_FALSO, id: "2", ator: ATOR_DE_SISTEMA_ID },
+    ];
+    const nomes = new NomesFalsos();
+    nomes.falha = true;
+
+    const resultado = await new ListarRegistros(repositorio, new SessaoFalsa(), nomes).execute();
+
+    expect(resultado.ok && resultado.value.map((r) => r.atorNome)).toEqual([
+      "Nome indisponível",
+      "Sistema",
+    ]);
   });
 
   it("nega acesso para quem não é Admin", async () => {
@@ -59,7 +133,7 @@ describe("ListarRegistros", () => {
     sessao.ator = { id: "func-1", papel: "funcionario" };
     const repositorio = new RegistroAcaoRepositoryFalso();
 
-    const resultado = await new ListarRegistros(repositorio, sessao).execute();
+    const resultado = await new ListarRegistros(repositorio, sessao, new NomesFalsos()).execute();
 
     expect(resultado.ok).toBe(false);
   });
@@ -69,7 +143,7 @@ describe("ListarRegistros", () => {
     sessao.ator = null;
     const repositorio = new RegistroAcaoRepositoryFalso();
 
-    const resultado = await new ListarRegistros(repositorio, sessao).execute();
+    const resultado = await new ListarRegistros(repositorio, sessao, new NomesFalsos()).execute();
 
     expect(resultado.ok).toBe(false);
   });
@@ -78,7 +152,7 @@ describe("ListarRegistros", () => {
     const sessao = new SessaoFalsa();
     const repositorio = new RegistroAcaoRepositoryFalso();
 
-    await new ListarRegistros(repositorio, sessao).execute({
+    await new ListarRegistros(repositorio, sessao, new NomesFalsos()).execute({
       setor: "administrativo",
       ator: "admin-1",
       acao: "usuario.criar",
@@ -99,7 +173,7 @@ describe("ListarRegistros", () => {
     const sessao = new SessaoFalsa();
     const repositorio = new RegistroAcaoRepositoryFalso();
 
-    await new ListarRegistros(repositorio, sessao).execute({
+    await new ListarRegistros(repositorio, sessao, new NomesFalsos()).execute({
       dataInicio: "2026-09-01",
       dataFim: "2026-09-22",
     });
@@ -112,7 +186,7 @@ describe("ListarRegistros", () => {
     const sessao = new SessaoFalsa();
     const repositorio = new RegistroAcaoRepositoryFalso();
 
-    await new ListarRegistros(repositorio, sessao).execute({
+    await new ListarRegistros(repositorio, sessao, new NomesFalsos()).execute({
       dataInicio: "2026-09-29",
       dataFim: "2026-09-29",
     });
@@ -126,7 +200,7 @@ describe("ListarRegistros", () => {
     const sessao = new SessaoFalsa();
     const repositorio = new RegistroAcaoRepositoryFalso();
 
-    await new ListarRegistros(repositorio, sessao).execute();
+    await new ListarRegistros(repositorio, sessao, new NomesFalsos()).execute();
 
     expect(repositorio.filtroRecebido?.dataInicio).toBeUndefined();
     expect(repositorio.filtroRecebido?.dataFim).toBeUndefined();

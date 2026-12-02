@@ -16,6 +16,7 @@ import { GeracaoDeDocumentoError } from "@/shared/errors/geracao-de-documento.er
 import { NotFoundError } from "@/shared/errors/not-found.error";
 import { ValidationError } from "@/shared/errors/validation.error";
 import { err, ok, type Result } from "@/shared/kernel/result";
+import { semAcento } from "@/shared/kernel/texto";
 
 const ACAO = "rh.ponto.baixar-pdf";
 
@@ -74,9 +75,7 @@ export class BaixarPdfDoCartao implements BaixarPdfDoCartaoPort {
 }
 
 function nomeSeguroDoArquivo(empregado: string, competencia: string): string {
-  const slug = empregado
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
+  const slug = semAcento(empregado)
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");

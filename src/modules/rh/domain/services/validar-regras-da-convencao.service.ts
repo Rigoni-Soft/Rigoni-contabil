@@ -13,7 +13,7 @@ import {
   type RegraRejeitada,
   type RegrasDaConvencao,
 } from "@/shared/kernel/regras-da-convencao";
-import { TEXTO_CURTO_MAXIMO } from "@/shared/kernel/texto";
+import { semAcento, TEXTO_CURTO_MAXIMO } from "@/shared/kernel/texto";
 
 export type RegraCandidata = {
   chave: string;
@@ -92,8 +92,8 @@ function avaliar(candidata: RegraCandidata): MotivoDeRejeicao | RegraAplicada {
 
   const excecoes = excecoesDeFeriado(candidata.valor);
   if (!excecoes) return "valor_invalido";
-  const texto = semAcento(trechoLimpo);
-  if (!excecoes.every((e) => texto.includes(semAcento(e.descricao)))) return "fora_do_trecho";
+  const texto = comparavel(trechoLimpo);
+  if (!excecoes.every((e) => texto.includes(comparavel(e.descricao)))) return "fora_do_trecho";
   return { chave, valor: excecoes, ...citacao };
 }
 
@@ -138,8 +138,8 @@ function dataNoTrecho(data: string, trecho: string): boolean {
   return new RegExp(`(^|\\D)0?${dia}\\s*[/.-]\\s*0?${mes}(\\D|$)`).test(trecho);
 }
 
-function semAcento(texto: string): string {
-  return texto.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+function comparavel(texto: string): string {
+  return semAcento(texto).toLowerCase();
 }
 
 function objeto(item: unknown): Record<string, unknown> | null {

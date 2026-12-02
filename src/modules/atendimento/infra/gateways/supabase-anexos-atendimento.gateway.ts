@@ -10,15 +10,14 @@ import type {
 import type { AppError } from "@/shared/errors/app.error";
 import { ServicoExternoError } from "@/shared/errors/servico-externo.error";
 import { err, ok, type Result } from "@/shared/kernel/result";
+import { semAcento } from "@/shared/kernel/texto";
 
 const BUCKET = "anexos-atendimento";
 const VALIDADE_LINK_SEGUNDOS = 3600;
 
 function nomeSeguro(nome: string): string {
   return (
-    nome
-      .normalize("NFD")
-      .replace(/\p{M}/gu, "")
+    semAcento(nome)
       .replace(/[^\w.-]+/g, "_")
       .slice(-120) || "arquivo"
   );

@@ -1,9 +1,7 @@
 ---
 name: publicar-pr
 description: Publica o grupo de tickets de uma pilha de branches — commita o que sobrou, faz o push da branch do topo e abre UMA PR com todas as issues da pilha (Closes #n), autoatribuída ao usuário e com o diagrama da pilha no corpo. Roda à mão, depois do /gate-qualidade e do /roteiro-teste-local (se houver UI). Uso — /publicar-pr [base].
-argument-hint: [base]
-model: claude-sonnet-5-5
-effort: low
+argument-hint: "base"
 disable-model-invocation: true
 ---
 

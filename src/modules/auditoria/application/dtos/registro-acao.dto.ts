@@ -7,3 +7,5 @@ export type RegistroAcaoDto = {
   resultado: string;
   dataHora: string;
 };
+
+export type RegistroDoFeedDto = RegistroAcaoDto & { atorNome: string };
