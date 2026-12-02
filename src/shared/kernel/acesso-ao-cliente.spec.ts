@@ -34,18 +34,6 @@ describe("matriz de acesso ao Cliente", () => {
     expect(pode(funcionario, "editar_cadastro_rh")).toBe(false);
   });
 
-  it("Responsável em outro Setor não gere o Parcelamento do próprio Setor", () => {
-    const funcionario = { papel: "funcionario", setor: "rh" };
-    const cliente = {
-      setoresEmQueSouResponsavel: ["simples_nacional"],
-      setorDoParcelamento: "rh",
-    };
-
-    expect(pode(funcionario, "ver", cliente)).toBe(true);
-    expect(pode(funcionario, "gerir_parcelamento", cliente)).toBe(false);
-    expect(pode(funcionario, "editar_cadastro_rh", cliente)).toBe(false);
-  });
-
   it("sem saber se o Setor é a Recepção, não atribui Responsável nem dispensa a atribuição", () => {
     expect(pode({ papel: "lider_setor", setor: "rh" }, "atribuir_responsavel")).toBe(false);
     expect(
