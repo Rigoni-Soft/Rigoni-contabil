@@ -1,6 +1,7 @@
 import { execFileSync } from "node:child_process";
 
-const ARQUIVO = /^((src|test-support|e2e)\/.+\.tsx?|scripts\/.+\.(mjs|tsx?)|\.dependency-cruiser\.cjs)$/;
+const ARQUIVO =
+  /^((src|test-support|e2e)\/.+\.tsx?|scripts\/.+\.(mjs|tsx?)|\.dependency-cruiser\.cjs)$/;
 const PASTAS = ["src", "test-support", "e2e", "scripts", ".dependency-cruiser.cjs"];
 const COMENTARIO = /^\s*(\/\/|\/\*)/;
 const DE_FERRAMENTA =
