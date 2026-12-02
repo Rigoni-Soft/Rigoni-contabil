@@ -73,6 +73,11 @@ describe("CampoDeAtor", () => {
 
     expect(campo).toHaveValue("Ana Souza");
     expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
+    expect(screen.getByRole("combobox", { name: "Ator" })).toHaveAttribute(
+      "aria-expanded",
+      "false",
+    );
+    expect(screen.getByRole("status")).toHaveTextContent("Ana Souza selecionado.");
 
     await userEvent.setup().click(screen.getByRole("button", { name: "Remover ator" }));
 

@@ -7,7 +7,10 @@ import { Button } from "@/presentation/components/ui/button";
 import { Input } from "@/presentation/components/ui/input";
 import { Label } from "@/presentation/components/ui/label";
 import { cn } from "@/presentation/lib/utils";
-import { TAMANHO_MAXIMO_DO_TERMO_DE_BUSCA } from "@/shared/kernel/texto";
+import {
+  TAMANHO_MAXIMO_DO_TERMO_DE_BUSCA,
+  TAMANHO_MINIMO_DO_TERMO_DE_BUSCA,
+} from "@/shared/kernel/texto";
 
 const ID_DO_ERRO = "ator-erro";
 
@@ -72,7 +75,7 @@ export function CampoDeAtor({
         <Input
           id={idCampo}
           maxLength={TAMANHO_MAXIMO_DO_TERMO_DE_BUSCA}
-          placeholder="Digite ao menos 3 letras do nome"
+          placeholder={`Digite ao menos ${TAMANHO_MINIMO_DO_TERMO_DE_BUSCA} letras do nome`}
           autoComplete="off"
           value={escolhido ? escolhido.nome : termo}
           readOnly={!!escolhido}
@@ -83,10 +86,10 @@ export function CampoDeAtor({
           onKeyDown={onKeyDown}
           onFocus={onAbrir}
           onBlur={onFechar}
-          role={escolhido ? undefined : "combobox"}
-          aria-expanded={escolhido ? undefined : listaAberta}
+          role="combobox"
+          aria-expanded={listaAberta}
           aria-controls={listaAberta ? idLista : undefined}
-          aria-autocomplete={escolhido ? undefined : "list"}
+          aria-autocomplete="list"
           aria-activedescendant={
             listaAberta && indiceAtivo !== null ? idOpcao(indiceAtivo) : undefined
           }
@@ -107,7 +110,9 @@ export function CampoDeAtor({
       </Linha>
 
       <Texto variante="somenteLeitor" role="status" aria-live="polite">
-        {escolhido ? "" : anuncio(buscando, opcoes.length, orientacao)}
+        {escolhido
+          ? `${escolhido.nome} selecionado.`
+          : anuncio(buscando, opcoes.length, orientacao)}
       </Texto>
       {!escolhido && !buscando && opcoes.length === 0 && orientacao && (
         <Texto variante="apoio">{orientacao}</Texto>
@@ -133,7 +138,7 @@ export function CampoDeAtor({
               id={idOpcao(indice)}
               role="option"
               aria-selected={indice === indiceAtivo}
-              onMouseEnter={() => onDestacar(indice)}
+              onMouseMove={() => onDestacar(indice)}
               onClick={() => onEscolher(opcao.id)}
               className={cn(
                 "flex cursor-pointer flex-col items-start gap-0.5 px-3 py-2 text-left",

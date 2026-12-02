@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import { AuditoriaFeedFiltro } from "@/presentation/components/organisms/auditoria-feed-filtro.component";
@@ -85,6 +85,18 @@ describe("useCampoDeAtor", () => {
 
     expect(rolar).toHaveBeenCalledWith({ block: "nearest" });
     expect(rolar.mock.contexts.at(-1)).toBe(opcoes[1]);
+  });
+
+  it("ponteiro parado sob a lista que rola não rouba o destaque; mover o ponteiro destaca", async () => {
+    const { usuario } = await digitarEEsperarLista();
+    const opcoes = within(screen.getByRole("listbox")).getAllByRole("option");
+    await usuario.keyboard("{ArrowDown}{ArrowDown}");
+
+    fireEvent.mouseEnter(opcoes[0]);
+    expect(destacada()).toContain("Anabel Lima");
+
+    await usuario.hover(opcoes[0]);
+    expect(destacada()).toContain("Ana Souza");
   });
 
   it("filtrar com termo sem escolha leva o foco ao campo Ator", async () => {
