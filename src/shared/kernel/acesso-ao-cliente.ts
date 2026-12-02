@@ -1,17 +1,5 @@
 import { SETOR_RH, SETOR_SN } from "./setores";
 
-const ACOES_NO_CLIENTE = [
-  "ver",
-  "editar_cadastro_operacional",
-  "editar_cadastro_rh",
-  "atribuir_responsavel",
-  "gerir_parcelamento",
-  "anexar_alteracao_contratual",
-  "ver_documentos_contratuais",
-  "criar_cliente",
-] as const;
-export type AcaoNoCliente = (typeof ACOES_NO_CLIENTE)[number];
-
 export type AtorDoAcesso = { papel: string; setor: string; setorEhRecepcao?: boolean };
 
 export type ClienteDoAcesso = {
@@ -30,7 +18,7 @@ const SN = [SETOR_SN];
 const RH = [SETOR_RH];
 const SN_E_RH = [SETOR_SN, SETOR_RH];
 
-const MATRIZ: Record<AcaoNoCliente, Partial<Record<string, Regra>>> = {
+const MATRIZ = {
   ver: {
     admin: TODOS,
     lider_setor: TODOS,
@@ -61,7 +49,9 @@ const MATRIZ: Record<AcaoNoCliente, Partial<Record<string, Regra>>> = {
     funcionario: { setores: SN_E_RH, exigeResponsavel: "em_qualquer_setor" },
   },
   criar_cliente: { admin: TODOS },
-};
+} satisfies Record<string, Partial<Record<string, Regra>>>;
+
+export type AcaoNoCliente = keyof typeof MATRIZ;
 
 function setorPermitido(regra: Regra, ator: AtorDoAcesso, cliente?: ClienteDoAcesso): boolean {
   if (!regra.setores) return true;
@@ -79,7 +69,8 @@ function responsavelAtendido(regra: Regra, ator: AtorDoAcesso, cliente?: Cliente
 }
 
 export function pode(ator: AtorDoAcesso, acao: AcaoNoCliente, cliente?: ClienteDoAcesso): boolean {
-  const regra = Object.hasOwn(MATRIZ[acao], ator.papel) ? MATRIZ[acao][ator.papel] : undefined;
+  const regras: Partial<Record<string, Regra>> = MATRIZ[acao];
+  const regra = Object.hasOwn(regras, ator.papel) ? regras[ator.papel] : undefined;
   if (!regra) return false;
   if (regra.recepcao === "fica_de_fora" && ator.setorEhRecepcao !== false) return false;
   return setorPermitido(regra, ator, cliente) && responsavelAtendido(regra, ator, cliente);
@@ -90,6 +81,6 @@ export function acessosDoCliente(
   cliente: ClienteDoAcesso,
 ): Record<AcaoNoCliente, boolean> {
   return Object.fromEntries(
-    ACOES_NO_CLIENTE.map((acao) => [acao, pode(ator, acao, cliente)]),
+    (Object.keys(MATRIZ) as AcaoNoCliente[]).map((acao) => [acao, pode(ator, acao, cliente)]),
   ) as Record<AcaoNoCliente, boolean>;
 }
