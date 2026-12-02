@@ -2,10 +2,10 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 import {
   adminDoBanco,
-  atribuirComoResponsavelNoProprioSetor,
-  criarAtorForaDoSeed,
+  atribuirResponsaveis,
   entrarComoAtor,
-  removerAtorForaDoSeed,
+  prepararAtores,
+  removerAtores,
 } from "../../../../../test-support/atores-de-acesso";
 import {
   CASOS_DE_ACESSO,
@@ -21,27 +21,21 @@ const CNPJ_DO_CLIENTE = "42600001000117";
 const CNPJ_DO_NOVO = "42600002000161";
 const CNPJS = [CNPJ_DO_CLIENTE, CNPJ_DO_NOVO];
 const SEM_PERMISSAO = "42501";
-const FORA_DO_SEED = CASOS_DE_ACESSO.filter(({ email }) => email.startsWith("teste-"));
 
 let clienteId: string;
 
 beforeAll(async () => {
   await removerClientesDeTeste(CNPJS);
-  for (const caso of FORA_DO_SEED) {
-    await removerAtorForaDoSeed(caso.email);
-    await criarAtorForaDoSeed(caso);
-  }
+  await prepararAtores();
   clienteId = await criarClienteDeTeste(CNPJ_DO_CLIENTE, "simples_nacional", [
     { numero: 1, data: "2026-01-10" },
   ]);
-  for (const caso of CASOS_DE_ACESSO.filter(({ responsavel }) => responsavel)) {
-    await atribuirComoResponsavelNoProprioSetor(clienteId, caso);
-  }
+  await atribuirResponsaveis(clienteId);
 });
 
 afterAll(async () => {
   await removerClientesDeTeste(CNPJS);
-  for (const caso of FORA_DO_SEED) await removerAtorForaDoSeed(caso.email);
+  await removerAtores();
 });
 
 async function confere(supabase: SupabaseClient, funcao: string, setor?: string) {
@@ -102,14 +96,15 @@ type AcaoNoBanco = Exclude<ChaveDeAcesso, "atribuir_responsavel">;
 async function oQueOBancoPermite(caso: CasoDeAcesso, numero: number): Promise<AcaoNoBanco[]> {
   const supabase = await entrarComoAtor(caso);
   const documentos = (await confere(supabase, "documentos_contratuais_do_cliente")) as unknown[];
+  const gereNoRh = (await confere(supabase, "pode_gerir_parcelamento", "rh")) === true;
   const permitido: Record<AcaoNoBanco, boolean> = {
     ver: await veOCliente(supabase),
     editar_cadastro_operacional:
       (await confere(supabase, "pode_editar_cadastro_operacional")) === true,
-    editar_cadastro_rh: (await confere(supabase, "pode_gerir_parcelamento", "rh")) === true,
+    editar_cadastro_rh: gereNoRh,
     gerir_parcelamento_sn:
       (await confere(supabase, "pode_gerir_parcelamento", "simples_nacional")) === true,
-    gerir_parcelamento_rh: (await confere(supabase, "pode_gerir_parcelamento", "rh")) === true,
+    gerir_parcelamento_rh: gereNoRh,
     ver_documentos_contratuais: documentos.length > 0,
     anexar_alteracao_contratual: await anexaAlteracao(supabase, numero),
     criar_cliente: await criaCliente(supabase),

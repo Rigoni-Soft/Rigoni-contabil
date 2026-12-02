@@ -1,9 +1,9 @@
 import {
   adminDoBanco,
-  atribuirComoResponsavelNoProprioSetor,
-  criarAtorForaDoSeed,
+  atribuirResponsaveis,
   entrarComoAtor,
-  removerAtorForaDoSeed,
+  prepararAtores,
+  removerAtores,
 } from "../../../../../test-support/atores-de-acesso";
 import { CASOS_DE_ACESSO } from "../../../../../test-support/casos-de-acesso-ao-cliente";
 import {
@@ -12,7 +12,6 @@ import {
 } from "../../../../../test-support/clientes-de-teste";
 
 const CNPJS = ["42600003000106"];
-const FORA_DO_SEED = CASOS_DE_ACESSO.filter(({ email }) => email.startsWith("teste-"));
 const pdf = () => new Blob(["%PDF-1.4"], { type: "application/pdf" });
 
 let clienteId: string;
@@ -21,14 +20,9 @@ const documentos = () => adminDoBanco().storage.from("documentos-clientes");
 
 beforeAll(async () => {
   await removerClientesDeTeste(CNPJS);
-  for (const caso of FORA_DO_SEED) {
-    await removerAtorForaDoSeed(caso.email);
-    await criarAtorForaDoSeed(caso);
-  }
+  await prepararAtores();
   clienteId = await criarClienteDeTeste(CNPJS[0], "simples_nacional");
-  for (const caso of CASOS_DE_ACESSO.filter(({ responsavel }) => responsavel)) {
-    await atribuirComoResponsavelNoProprioSetor(clienteId, caso);
-  }
+  await atribuirResponsaveis(clienteId);
   const contrato = `${clienteId}/contrato-social/c.pdf`;
   const { error } = await documentos().upload(contrato, pdf());
   if (error) throw new Error(`Falha ao subir o contrato: ${error.message}`);
@@ -38,7 +32,7 @@ beforeAll(async () => {
 afterAll(async () => {
   if (enviados.length) await documentos().remove(enviados);
   await removerClientesDeTeste(CNPJS);
-  for (const caso of FORA_DO_SEED) await removerAtorForaDoSeed(caso.email);
+  await removerAtores();
 });
 
 describe("paridade da matriz de acesso ao Cliente com o Storage de documentos", () => {
@@ -46,7 +40,7 @@ describe("paridade da matriz de acesso ao Cliente com o Storage de documentos", 
     const supabase = await entrarComoAtor(caso);
     const bucket = supabase.storage.from("documentos-clientes");
 
-    const lido = await bucket.createSignedUrl(`${clienteId}/contrato-social/c.pdf`, 60);
+    const lido = await bucket.createSignedUrl(enviados[0], 60);
     expect(lido.error === null).toBe(caso.pode.includes("ver_documentos_contratuais"));
 
     const caminho = `${clienteId}/alteracoes-contratuais/${crypto.randomUUID()}.pdf`;

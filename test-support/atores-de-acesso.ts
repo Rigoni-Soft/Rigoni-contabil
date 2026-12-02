@@ -1,9 +1,10 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
 import { criarAdminLocal } from "./admin-supabase-local";
-import type { CasoDeAcesso } from "./casos-de-acesso-ao-cliente";
+import { CASOS_DE_ACESSO, type CasoDeAcesso } from "./casos-de-acesso-ao-cliente";
 
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "http://127.0.0.1:54321";
+const FORA_DO_SEED = CASOS_DE_ACESSO.filter(({ email }) => email.startsWith("teste-"));
 
 export const adminDoBanco = () => criarAdminLocal(process.env.SUPABASE_SERVICE_ROLE_KEY ?? "");
 
@@ -22,7 +23,7 @@ export async function entrarComoAtor({ email, ator }: CasoDeAcesso): Promise<Sup
   return supabase;
 }
 
-export async function criarAtorForaDoSeed({ nome, email, ator }: CasoDeAcesso): Promise<void> {
+async function criarAtorForaDoSeed({ nome, email, ator }: CasoDeAcesso): Promise<void> {
   const admin = adminDoBanco();
   const { data, error } = await admin.auth.admin.createUser({
     email,
@@ -41,13 +42,30 @@ export async function criarAtorForaDoSeed({ nome, email, ator }: CasoDeAcesso): 
   if (perfil.error) throw new Error(`Falha ao salvar o perfil: ${perfil.error.message}`);
 }
 
-export async function removerAtorForaDoSeed(email: string): Promise<void> {
+async function removerAtorForaDoSeed(email: string): Promise<void> {
   const admin = adminDoBanco();
   const { data } = await admin.from("perfis").select("id").eq("email", email);
   for (const { id } of data ?? []) await admin.auth.admin.deleteUser(id as string);
 }
 
-export async function atribuirComoResponsavelNoProprioSetor(
+export async function prepararAtores(): Promise<void> {
+  for (const caso of FORA_DO_SEED) {
+    await removerAtorForaDoSeed(caso.email);
+    await criarAtorForaDoSeed(caso);
+  }
+}
+
+export async function removerAtores(): Promise<void> {
+  for (const caso of FORA_DO_SEED) await removerAtorForaDoSeed(caso.email);
+}
+
+export async function atribuirResponsaveis(clienteId: string): Promise<void> {
+  for (const caso of CASOS_DE_ACESSO.filter(({ responsavel }) => responsavel)) {
+    await atribuirComoResponsavelNoProprioSetor(clienteId, caso);
+  }
+}
+
+async function atribuirComoResponsavelNoProprioSetor(
   clienteId: string,
   { email, ator }: CasoDeAcesso,
 ): Promise<void> {
