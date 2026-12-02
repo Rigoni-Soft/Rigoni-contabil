@@ -12,7 +12,7 @@ jest.mock("@/modules/auditoria/presentation/view-models/feed/use-feed.hook", () 
     register: () => ({}),
     campoDeAtor: jest
       .requireActual<typeof FabricaDoCampo>("../../../../../../test-support/campo-de-ator-de-teste")
-      .campoDeAtorDeTeste(),
+      .campoDeAtorDeTeste({ termo: "Ana" }),
     errors: {},
     aoSubmeter,
     aoLimpar,
@@ -33,10 +33,11 @@ jest.mock("@/modules/auditoria/presentation/view-models/feed/use-feed.hook", () 
 }));
 
 describe("FeedContainer", () => {
-  it("passa os registros do hook pra View", () => {
+  it("passa os registros e o campo de ator do hook pra View", () => {
     render(<FeedContainer initialData={[]} setores={[]} />);
 
     expect(screen.getByText("funcionario@rigonicontabil.local")).toBeInTheDocument();
+    expect(screen.getByRole("combobox", { name: "Ator" })).toHaveValue("Ana");
   });
 
   it("clicar em Limpar chama a função do hook", async () => {
