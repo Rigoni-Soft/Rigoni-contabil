@@ -7,8 +7,8 @@ import { Button } from "@/presentation/components/ui/button";
 import { Input } from "@/presentation/components/ui/input";
 import { Label } from "@/presentation/components/ui/label";
 import { cn } from "@/presentation/lib/utils";
+import { TAMANHO_MAXIMO_DO_TERMO_DE_BUSCA } from "@/shared/kernel/texto";
 
-const ID_DO_CAMPO = "ator-busca";
 const ID_DO_ERRO = "ator-erro";
 
 type OpcaoDeAtor = { id: string; nome: string; detalhe: string };
@@ -28,6 +28,7 @@ export type CampoDeAtorProps = {
   onEscolher: (id: string) => void;
   escolhido: { id: string; nome: string } | null;
   onRemover: () => void;
+  idCampo: string;
   idLista: string;
   idOpcao: (indice: number) => string;
   erro?: string;
@@ -56,6 +57,7 @@ export function CampoDeAtor({
   onEscolher,
   escolhido,
   onRemover,
+  idCampo,
   idLista,
   idOpcao,
   erro,
@@ -63,17 +65,13 @@ export function CampoDeAtor({
 }: CampoDeAtorProps) {
   const listaAberta = !escolhido && aberta && opcoes.length > 0;
 
-  const remover = () => {
-    document.getElementById(ID_DO_CAMPO)?.focus();
-    onRemover();
-  };
-
   return (
     <Pilha espaco="campo" className="relative">
-      <Label htmlFor={ID_DO_CAMPO}>Ator</Label>
+      <Label htmlFor={idCampo}>Ator</Label>
       <Linha espaco={2} alinhar="centro">
         <Input
-          id={ID_DO_CAMPO}
+          id={idCampo}
+          maxLength={TAMANHO_MAXIMO_DO_TERMO_DE_BUSCA}
           placeholder="Digite ao menos 3 letras do nome"
           autoComplete="off"
           value={escolhido ? escolhido.nome : termo}
@@ -101,7 +99,7 @@ export function CampoDeAtor({
             className="shrink-0"
             aria-label="Remover ator"
             title="Remover ator"
-            onClick={remover}
+            onClick={onRemover}
           >
             <X aria-hidden="true" />
           </Button>

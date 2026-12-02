@@ -1,3 +1,5 @@
+import { memo } from "react";
+
 import {
   CabecalhoDeColuna,
   Tabela,
@@ -12,7 +14,7 @@ const COLUNAS = ["Data/hora", "Ator", "Setor", "Ação", "Alvo", "Resultado"];
 
 type AuditoriaFeedProps = { registros: RegistroAcaoView[] };
 
-export function AuditoriaFeed({ registros }: AuditoriaFeedProps) {
+export const AuditoriaFeed = memo(function AuditoriaFeed({ registros }: AuditoriaFeedProps) {
   if (registros.length === 0) {
     return (
       <Texto
@@ -35,4 +37,4 @@ export function AuditoriaFeed({ registros }: AuditoriaFeedProps) {
       ))}
     </Tabela>
   );
-}
+});

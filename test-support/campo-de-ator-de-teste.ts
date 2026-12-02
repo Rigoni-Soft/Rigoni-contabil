@@ -16,6 +16,7 @@ export function campoDeAtorDeTeste(sobrescritas: Partial<CampoDeAtorProps> = {})
     onEscolher: () => {},
     escolhido: null,
     onRemover: () => {},
+    idCampo: "campo",
     idLista: "lista",
     idOpcao: (indice) => `opcao-${indice}`,
     ...sobrescritas,

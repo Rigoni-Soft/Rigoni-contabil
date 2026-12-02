@@ -72,6 +72,39 @@ describe("useCampoDeAtor", () => {
     expect(destacada()).toContain("Ana Souza");
   });
 
+  it("o teclado rola a lista até a opção destacada; o mouse não", async () => {
+    const rolar = jest.fn();
+    Element.prototype.scrollIntoView = rolar;
+    const { usuario } = await digitarEEsperarLista();
+
+    const opcoes = within(screen.getByRole("listbox")).getAllByRole("option");
+
+    await usuario.hover(opcoes[0]);
+    expect(rolar).not.toHaveBeenCalled();
+    await usuario.keyboard("{ArrowDown}");
+
+    expect(rolar).toHaveBeenCalledWith({ block: "nearest" });
+    expect(rolar.mock.contexts.at(-1)).toBe(opcoes[1]);
+  });
+
+  it("filtrar com termo sem escolha leva o foco ao campo Ator", async () => {
+    const { usuario, campo } = await digitarEEsperarLista();
+
+    await usuario.click(screen.getByRole("button", { name: "Filtrar" }));
+
+    await waitFor(() => expect(campo).toHaveFocus());
+  });
+
+  it("remover o ator escolhido devolve o foco ao campo", async () => {
+    const { usuario, campo } = await digitarEEsperarLista();
+    await usuario.keyboard("{ArrowDown}{Enter}");
+
+    await usuario.click(screen.getByRole("button", { name: "Remover ator" }));
+
+    expect(campo).toHaveValue("");
+    expect(campo).toHaveFocus();
+  });
+
   it("Enter escolhe o destacado", async () => {
     const { usuario, campo } = await digitarEEsperarLista();
 

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 
@@ -33,7 +33,10 @@ export function useFeed(
   initialData: RegistroDoFeedDto[],
   setores: { slug: string; nome: string }[],
 ) {
-  const rotulosDeSetor = Object.fromEntries(setores.map(({ slug, nome }) => [slug, nome]));
+  const rotulosDeSetor = useMemo(
+    () => Object.fromEntries(setores.map(({ slug, nome }) => [slug, nome])),
+    [setores],
+  );
   const [filtroAplicado, setFiltroAplicado] = useState<FiltroFeedValues>({});
 
   const {
@@ -49,6 +52,7 @@ export function useFeed(
   const {
     campo: campoDeAtor,
     limpar: limparAtor,
+    focar: focarAtor,
     pendente: atorPendente,
   } = useCampoDeAtor({
     definirAtor: (id) => setValue("ator", id),
@@ -58,8 +62,17 @@ export function useFeed(
 
   const query = useFeedAuditoria(filtroAplicado, initialData);
 
+  const registros = useMemo(
+    () => (query.data ?? []).map((registro) => registroAcaoParaView(registro, rotulosDeSetor)),
+    [query.data, rotulosDeSetor],
+  );
+
   const aoSubmeter = handleSubmit((valores) => {
-    if (atorPendente) return setError("ator", { message: AVISO_ATOR_PENDENTE });
+    if (atorPendente) {
+      setError("ator", { message: AVISO_ATOR_PENDENTE });
+      focarAtor();
+      return;
+    }
     setFiltroAplicado(removerCamposVazios(valores));
   });
 
@@ -75,7 +88,7 @@ export function useFeed(
     errors,
     aoSubmeter,
     aoLimpar,
-    registros: (query.data ?? []).map((registro) => registroAcaoParaView(registro, rotulosDeSetor)),
+    registros,
     carregando: query.isFetching,
     erro: query.isError ? (query.error as Error).message : undefined,
   };

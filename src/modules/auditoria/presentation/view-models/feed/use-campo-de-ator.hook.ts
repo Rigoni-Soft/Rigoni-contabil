@@ -8,6 +8,7 @@ import { useBuscarAtores } from "@/modules/auditoria/presentation/view-models/fe
 import { contarCaracteres, TAMANHO_MINIMO_DO_TERMO_DE_BUSCA } from "@/shared/kernel/texto";
 
 const DEBOUNCE_MS = 300;
+const ID_DO_CAMPO = "ator-busca";
 const ID_LISTA = "feed-ator-lista";
 const ERRO_DE_BUSCA = "Não foi possível buscar usuários. Tente de novo.";
 const idOpcao = (indice: number) => `feed-ator-opcao-${indice}`;
@@ -63,7 +64,10 @@ export function useCampoDeAtor({ definirAtor, limparAviso, rotulosDeSetor }: Use
     reiniciar();
   };
 
+  const focar = () => document.getElementById(ID_DO_CAMPO)?.focus();
+
   const remover = () => {
+    focar();
     setEscolhido(null);
     definirAtor("");
   };
@@ -72,7 +76,9 @@ export function useCampoDeAtor({ definirAtor, limparAviso, rotulosDeSetor }: Use
     if (opcoes.length === 0) return;
     evento.preventDefault();
     setAberta(true);
-    setIndiceAtivo((anterior) => Math.max(0, Math.min(proximo(anterior), opcoes.length - 1)));
+    const indice = Math.max(0, Math.min(proximo(indiceAtivo), opcoes.length - 1));
+    setIndiceAtivo(indice);
+    document.getElementById(idOpcao(indice))?.scrollIntoView?.({ block: "nearest" });
   };
 
   const aoTeclar: React.KeyboardEventHandler<HTMLInputElement> = (evento) => {
@@ -109,11 +115,12 @@ export function useCampoDeAtor({ definirAtor, limparAviso, rotulosDeSetor }: Use
     onEscolher: escolher,
     escolhido,
     onRemover: remover,
+    idCampo: ID_DO_CAMPO,
     idLista: ID_LISTA,
     idOpcao,
   };
 
   const pendente = !escolhido && termo.trim() !== "";
 
-  return { campo, limpar, pendente };
+  return { campo, limpar, focar, pendente };
 }

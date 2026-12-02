@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, renderHook, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import { AuditoriaFeedFiltro } from "@/presentation/components/organisms/auditoria-feed-filtro.component";
@@ -44,6 +44,24 @@ function renderComQueryClient() {
     </QueryClientProvider>,
   );
 }
+
+describe("useFeed - linhas do feed", () => {
+  it("rerender sem dado novo reaproveita as linhas, sem formatar tudo de novo", () => {
+    const iniciais: never[] = [];
+    const setores = [{ slug: "contabil", nome: "Contábil" }];
+    const client = new QueryClient();
+    const { result, rerender } = renderHook(() => useFeed(iniciais, setores), {
+      wrapper: ({ children }) => (
+        <QueryClientProvider client={client}>{children}</QueryClientProvider>
+      ),
+    });
+    const linhas = result.current.registros;
+
+    rerender();
+
+    expect(result.current.registros).toBe(linhas);
+  });
+});
 
 describe("useFeed - Limpar", () => {
   it("limpa de fato os campos de data e texto preenchidos, não só o estado do filtro", () => {

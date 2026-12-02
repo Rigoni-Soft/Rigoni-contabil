@@ -61,7 +61,13 @@ describe("CampoDeAtor", () => {
     expect(campo).toHaveAccessibleDescription("Identificador de ator inválido.");
   });
 
-  it("escolhido: mostra o nome sem lista e remove devolvendo o foco ao campo", async () => {
+  it("o campo não aceita termo maior do que a busca aceita", () => {
+    montar();
+
+    expect(screen.getByLabelText("Ator")).toHaveAttribute("maxlength", "80");
+  });
+
+  it("escolhido: mostra o nome sem lista e pede a remoção", async () => {
     const props = montar({ escolhido: { id: "a1", nome: "Ana Souza" } });
     const campo = screen.getByLabelText("Ator");
 
@@ -71,6 +77,5 @@ describe("CampoDeAtor", () => {
     await userEvent.setup().click(screen.getByRole("button", { name: "Remover ator" }));
 
     expect(props.onRemover).toHaveBeenCalledTimes(1);
-    expect(campo).toHaveFocus();
   });
 });
