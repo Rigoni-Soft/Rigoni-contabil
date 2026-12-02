@@ -345,7 +345,7 @@ sem precisar de classe.
   RBAC, às vezes reduzidas a 1) segue o mesmo padrão em vez de forçar uma
   seleção sem escolha real.
 
-  **Campo travado, um padrão só (30/11/2026).** Todo campo que a pessoa não pode alterar (Empresa, CNPJ, Regime, Responsável sem permissão, DAS já enviado, Data de envio, Papel/Setor de valor único, contato de outro Setor, qualquer visualização somente leitura) tem a aparência de `disabled readOnly` do cabeçalho do cadastro: `opacity-50` e cursor `not-allowed`. Está em `input.tsx`, `select.tsx` e `textarea.tsx` (`disabled:` e `read-only:`); nenhuma tela passa classe para clarear ou escurecer campo travado. `readOnly` sozinho (o valor volta no Salvar) fica igual a `disabled`. **Exceção única, a visualização:** valor só exibido numa linha que ainda não entrou em edição (linha de contato e horários do cartão de ponto) usa `Input visualizacao`: `readOnly` legível, em cor plena e cursor comum. Campo travado por regra (contato de outro Setor, dia abonado) segue esmaecido. Isto revoga o `disabled:opacity-100` de Papel/Setor (28/09 e 21/10) e o fundo `bg-muted` do contato de outro Setor (o contato em visualização segue legível, pela exceção acima).
+  **Campo travado, um padrão só (30/11/2026).** Todo campo que a pessoa não pode alterar (Empresa, CNPJ, Regime, Responsável sem permissão, DAS já enviado, Data de envio, Papel/Setor de valor único, contato de outro Setor, qualquer visualização somente leitura) tem a aparência de `disabled readOnly` do cabeçalho do cadastro: `opacity-50` e cursor `not-allowed`. Está em `input.tsx`, `select.tsx` e `textarea.tsx` (`disabled:` e `read-only:`); nenhuma tela passa classe para clarear ou escurecer campo travado. `readOnly` sozinho (o valor volta no Salvar) fica igual a `disabled`. **Exceção única, a visualização:** valor só exibido, numa linha que ainda não entrou em edição (linha de contato e horários do cartão de ponto) ou no ator já escolhido no filtro do feed de auditoria (`CampoDeAtor`, que se troca pelo botão "Remover ator"), usa `Input visualizacao`: `readOnly` legível, em cor plena e cursor comum. Campo travado por regra (contato de outro Setor, dia abonado) segue esmaecido. Isto revoga o `disabled:opacity-100` de Papel/Setor (28/09 e 21/10) e o fundo `bg-muted` do contato de outro Setor (o contato em visualização segue legível, pela exceção acima).
 - `label.tsx`, `atoms/field-error.component.tsx` — erro de campo sempre ícone (`AlertCircle`)
   + texto + cor, nunca só cor (contrato "Talão de Cheque": estado por
   padrão/ícone além de cor).
@@ -727,8 +727,9 @@ escolha não filtra e avisa "Escolha um usuário da lista.". A lista é um
 `<ul role="listbox">` sobreposto (`absolute`, `bg-popover`) para não empurrar a
 grade do filtro; ela fecha quando o foco sai do campo e reabre ao focar, digitar
 ou usar as setas, e `aria-controls` só existe com ela aberta. Escolher grava o
-**id** num campo oculto do formulário (o filtro segue por id no banco) e o campo
-passa a mostrar o nome só para leitura (`visualizacao`) com o botão de ícone `X`
+**id** no valor do formulário (o filtro segue por id no banco) e o campo, ainda
+`combobox` e anunciando "<nome> selecionado.", passa a mostrar o nome só para
+leitura (`visualizacao`) com o botão de ícone `X`
 "Remover ator" (`ghost`, `icon`); abaixo de `lg` a célula do Ator ocupa duas
 colunas da grade, para o nome não ser espremido (320 px e 640–767 px). Ao
 remover, ou quando "Filtrar" recusa o termo sem escolha, o foco vai ao campo. As

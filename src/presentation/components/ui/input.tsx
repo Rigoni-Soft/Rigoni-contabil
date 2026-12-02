@@ -1,7 +1,7 @@
 import { cn } from "@/presentation/lib/utils";
 
 type InputProps = React.InputHTMLAttributes<HTMLInputElement> & {
-  /** Valor só exibido (linha fora da edição): `readOnly` legível, sem o esmaecido de campo travado. */
+  /** Valor só exibido (linha fora da edição, ator já escolhido): `readOnly` legível, sem o esmaecido de campo travado. */
   visualizacao?: boolean;
 };
 
