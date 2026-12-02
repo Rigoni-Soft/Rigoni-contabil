@@ -37,26 +37,24 @@ export default async function Page() {
           <UsuariosLista
             usuarios={usuarios.value}
             rotulosDeSetor={rotulos}
-            acoes={({ acoes, ...usuario }) => {
-              return (
-                <GrupoDeAcoes>
-                  {(acoes.includes("promover") || acoes.includes("rebaixar")) && (
-                    <AlterarPapelContainer
-                      usuarioId={usuario.id}
-                      nome={usuario.nome}
-                      papel={usuario.papel}
-                    />
-                  )}
-                  {acoes.includes("desativar") && (
-                    <DesativarUsuarioContainer
-                      usuarioId={usuario.id}
-                      nome={usuario.nome}
-                      desativacaoPendente={usuario.desativacaoPendente}
-                    />
-                  )}
-                </GrupoDeAcoes>
-              );
-            }}
+            acoes={({ acoes, ...usuario }) => (
+              <GrupoDeAcoes>
+                {(acoes.includes("promover") || acoes.includes("rebaixar")) && (
+                  <AlterarPapelContainer
+                    usuarioId={usuario.id}
+                    nome={usuario.nome}
+                    papel={usuario.papel}
+                  />
+                )}
+                {acoes.includes("desativar") && (
+                  <DesativarUsuarioContainer
+                    usuarioId={usuario.id}
+                    nome={usuario.nome}
+                    desativacaoPendente={usuario.desativacaoPendente}
+                  />
+                )}
+              </GrupoDeAcoes>
+            )}
           />
         )
       }
