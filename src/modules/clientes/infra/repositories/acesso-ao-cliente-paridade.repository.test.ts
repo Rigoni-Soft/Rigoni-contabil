@@ -21,6 +21,7 @@ const CNPJ_DO_CLIENTE = "42600001000117";
 const CNPJ_DO_NOVO = "42600002000161";
 const CNPJS = [CNPJ_DO_CLIENTE, CNPJ_DO_NOVO];
 const SEM_PERMISSAO = "42501";
+const NUMERO_DA_ALTERACAO_ANEXADA = 2;
 
 let clienteId: string;
 
@@ -47,14 +48,8 @@ async function chamarRpcDoCliente(supabase: SupabaseClient, funcao: string, seto
   return data as unknown;
 }
 
-async function veOCliente(supabase: SupabaseClient) {
-  const { data, error } = await supabase.from("clientes_basico").select("id").eq("id", clienteId);
-  if (error) throw new Error(error.message);
-  return data.length === 1;
-}
-
-async function leATabelaDeClientes(supabase: SupabaseClient) {
-  const { data, error } = await supabase.from("clientes").select("id").eq("id", clienteId);
+async function enxergaOCliente(supabase: SupabaseClient, relacao: "clientes_basico" | "clientes") {
+  const { data, error } = await supabase.from(relacao).select("id").eq("id", clienteId);
   if (error) throw new Error(error.message);
   return data.length === 1;
 }
@@ -77,45 +72,74 @@ async function criaCliente(supabase: SupabaseClient) {
   return false;
 }
 
-async function anexaAlteracao(supabase: SupabaseClient, numero: number) {
+function permitiu(error: { code: string } | null) {
+  if (error) expect(error.code).toBe(SEM_PERMISSAO);
+  return !error;
+}
+
+async function editaCadastroOperacional(supabase: SupabaseClient) {
+  const mes = await supabase.rpc("mes_corrente_sp");
+  if (mes.error) throw new Error(`mes_corrente_sp: ${mes.error.message}`);
+  const { error } = await supabase.rpc("editar_cadastro_operacional_cliente", {
+    p_cliente_id: clienteId,
+    p_forma_envio: "email",
+    p_documento_obrigatorio: "positivo",
+    p_das_status: "pronto",
+    p_data_envio_das: null,
+    p_observacoes_gerais: "paridade",
+    p_contatos: [],
+    p_ano_mes: mes.data,
+    p_industria: false,
+    p_comercio: false,
+    p_servico: false,
+  });
+  return permitiu(error);
+}
+
+async function editaCadastroDoRh(supabase: SupabaseClient) {
+  const { error } = await supabase.rpc("editar_cadastro_rh_cliente", {
+    p_cliente_id: clienteId,
+    p_observacoes: "paridade",
+  });
+  return permitiu(error);
+}
+
+async function anexaAlteracao(supabase: SupabaseClient) {
   const { error } = await supabase.rpc("anexar_alteracao_contratual", {
     p_cliente_id: clienteId,
     p_id: crypto.randomUUID(),
-    p_numero: numero,
+    p_numero: NUMERO_DA_ALTERACAO_ANEXADA,
     p_data: "2026-02-10",
-    p_caminho: `${clienteId}/alteracoes-contratuais/${numero}-a.pdf`,
+    p_caminho: `${clienteId}/alteracoes-contratuais/${NUMERO_DA_ALTERACAO_ANEXADA}-a.pdf`,
   });
-  if (!error) {
-    await adminDoBanco()
-      .from("cliente_alteracoes_contratuais")
-      .delete()
-      .eq("cliente_id", clienteId)
-      .eq("numero", numero);
-    return true;
-  }
-  expect(error.code).toBe(SEM_PERMISSAO);
-  return false;
+  if (!permitiu(error)) return false;
+  const remocao = await adminDoBanco()
+    .from("cliente_alteracoes_contratuais")
+    .delete()
+    .eq("cliente_id", clienteId)
+    .eq("numero", NUMERO_DA_ALTERACAO_ANEXADA);
+  if (remocao.error) throw new Error(`Falha ao remover a alteração: ${remocao.error.message}`);
+  return true;
 }
 
 type AcaoNoBanco = Exclude<ChaveDeAcesso, "atribuir_responsavel">;
 
-async function oQueOBancoPermite(caso: CasoDeAcesso, numero: number): Promise<AcaoNoBanco[]> {
+async function oQueOBancoPermite(caso: CasoDeAcesso): Promise<AcaoNoBanco[]> {
   const supabase = await entrarComoAtor(caso);
   const documentos = (await chamarRpcDoCliente(
     supabase,
     "documentos_contratuais_do_cliente",
   )) as unknown[];
-  const gereNoRh = (await chamarRpcDoCliente(supabase, "pode_gerir_parcelamento", "rh")) === true;
   const permitido: Record<AcaoNoBanco, boolean> = {
-    ver: await veOCliente(supabase),
-    editar_cadastro_operacional:
-      (await chamarRpcDoCliente(supabase, "pode_editar_cadastro_operacional")) === true,
-    editar_cadastro_rh: gereNoRh,
+    ver: await enxergaOCliente(supabase, "clientes_basico"),
+    editar_cadastro_operacional: await editaCadastroOperacional(supabase),
+    editar_cadastro_rh: await editaCadastroDoRh(supabase),
     gerir_parcelamento_sn:
       (await chamarRpcDoCliente(supabase, "pode_gerir_parcelamento", "simples_nacional")) === true,
-    gerir_parcelamento_rh: gereNoRh,
+    gerir_parcelamento_rh:
+      (await chamarRpcDoCliente(supabase, "pode_gerir_parcelamento", "rh")) === true,
     ver_documentos_contratuais: documentos.length > 0,
-    anexar_alteracao_contratual: await anexaAlteracao(supabase, numero),
+    anexar_alteracao_contratual: await anexaAlteracao(supabase),
     criar_cliente: await criaCliente(supabase),
   };
   return (Object.keys(permitido) as AcaoNoBanco[]).filter((acao) => permitido[acao]);
@@ -125,15 +149,12 @@ describe("paridade da matriz de acesso ao Cliente com o banco", () => {
   it.each(CASOS_DE_ACESSO)("só o Admin lê a tabela clientes direto: $nome", async (caso) => {
     const supabase = await entrarComoAtor(caso);
 
-    expect(await leATabelaDeClientes(supabase)).toBe(caso.ator.papel === "admin");
+    expect(await enxergaOCliente(supabase, "clientes")).toBe(caso.ator.papel === "admin");
   });
 
-  it.each(CASOS_DE_ACESSO.map((caso, indice) => ({ ...caso, numero: indice + 2 })))(
-    "$nome",
-    async (caso) => {
-      const esperado = caso.pode.filter((acao) => acao !== "atribuir_responsavel");
+  it.each(CASOS_DE_ACESSO)("$nome", async (caso) => {
+    const esperado = caso.pode.filter((acao) => acao !== "atribuir_responsavel");
 
-      expect((await oQueOBancoPermite(caso, caso.numero)).sort()).toEqual(esperado.sort());
-    },
-  );
+    expect((await oQueOBancoPermite(caso)).sort()).toEqual(esperado.sort());
+  });
 });
