@@ -60,7 +60,7 @@ function avisosContexto(dados) {
   const tokens = tokensEmUso(dados.transcript_path);
   const faixa = FAIXAS_CTX.filter((f) => tokens >= f).length; // 0..3
   if (!faixa) return [];
-  const marca = join(tmpdir(), `claude-ctx-${dados.session_id ?? "x"}`);
+  const marca = join(tmpdir(), `claude-ctx-${String(dados.session_id ?? "x").replace(/[^\w-]/g, "")}`);
   let ultima = 0;
   try {
     ultima = Number(readFileSync(marca, "utf8")) || 0;

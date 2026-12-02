@@ -2,6 +2,23 @@ export const TEXTO_CURTO_MAXIMO = 120;
 
 export const NOME_DO_ARQUIVO_MAXIMO = 255;
 
+export const TAMANHO_MINIMO_DO_TERMO_DE_BUSCA = 3;
+
+export const TAMANHO_MAXIMO_DO_TERMO_DE_BUSCA = 80;
+
+const MARCAS_DE_ACENTO = /\p{M}/gu;
+
+export function semAcento(texto: string): string {
+  return texto.normalize("NFD").replace(MARCAS_DE_ACENTO, "");
+}
+
+export function casaComTodasAsPalavras(texto: string, termo: string): boolean {
+  const palavras = semAcento(termo).toLowerCase().split(/\s+/).filter(Boolean);
+  if (palavras.length === 0) return false;
+  const alvo = semAcento(texto).toLowerCase();
+  return palavras.every((palavra) => alvo.includes(palavra));
+}
+
 export function contarCaracteres(texto: string): number {
   return [...texto].length;
 }

@@ -5,6 +5,7 @@ import {
   ROTULO_GUIA,
 } from "@/modules/atendimento/domain/services/documento-contratual.service";
 import { linhasNumeradas, paginar } from "@/modules/atendimento/domain/services/paginacao.service";
+import { semAcento } from "@/shared/kernel/texto";
 
 export const OPCOES_MENU: { rotulo: string; guia?: TipoGuia }[] = [
   { rotulo: "Contrato social e alterações" },
@@ -54,12 +55,8 @@ export const PEDIDO_DE_PESSOA = new RegExp(`\\b(${PALAVRAS_DE_PESSOA})\\b`);
 
 export const PEDIDO_DE_ATENDENTE = new RegExp(`\\b(${PALAVRAS_DE_PESSOA}|suporte|ajuda|duvida)\\b`);
 
-export function tirarAcentos(texto: string): string {
-  return texto.normalize("NFD").replace(/\p{M}/gu, "");
-}
-
 export function pedeUmaPessoa(texto: string): boolean {
-  return PEDIDO_DE_PESSOA.test(tirarAcentos(texto));
+  return PEDIDO_DE_PESSOA.test(semAcento(texto));
 }
 
 export const AVISO_RECEPCAO_SEM_CADASTRO = `Não encontramos você entre os contatos cadastrados. ${ENCAMINHANDO_PARA_RECEPCAO}`;

@@ -345,7 +345,7 @@ sem precisar de classe.
   RBAC, às vezes reduzidas a 1) segue o mesmo padrão em vez de forçar uma
   seleção sem escolha real.
 
-  **Campo travado, um padrão só (30/11/2026).** Todo campo que a pessoa não pode alterar (Empresa, CNPJ, Regime, Responsável sem permissão, DAS já enviado, Data de envio, Papel/Setor de valor único, contato de outro Setor, qualquer visualização somente leitura) tem a aparência de `disabled readOnly` do cabeçalho do cadastro: `opacity-50` e cursor `not-allowed`. Está em `input.tsx`, `select.tsx` e `textarea.tsx` (`disabled:` e `read-only:`); nenhuma tela passa classe para clarear ou escurecer campo travado. `readOnly` sozinho (o valor volta no Salvar) fica igual a `disabled`. **Exceção única, a visualização:** valor só exibido numa linha que ainda não entrou em edição (linha de contato e horários do cartão de ponto) usa `Input visualizacao`: `readOnly` legível, em cor plena e cursor comum. Campo travado por regra (contato de outro Setor, dia abonado) segue esmaecido. Isto revoga o `disabled:opacity-100` de Papel/Setor (28/09 e 21/10) e o fundo `bg-muted` do contato de outro Setor (o contato em visualização segue legível, pela exceção acima).
+  **Campo travado, um padrão só (30/11/2026).** Todo campo que a pessoa não pode alterar (Empresa, CNPJ, Regime, Responsável sem permissão, DAS já enviado, Data de envio, Papel/Setor de valor único, contato de outro Setor, qualquer visualização somente leitura) tem a aparência de `disabled readOnly` do cabeçalho do cadastro: `opacity-50` e cursor `not-allowed`. Está em `input.tsx`, `select.tsx` e `textarea.tsx` (`disabled:` e `read-only:`); nenhuma tela passa classe para clarear ou escurecer campo travado. `readOnly` sozinho (o valor volta no Salvar) fica igual a `disabled`. **Exceção única, a visualização:** valor só exibido, numa linha que ainda não entrou em edição (linha de contato e horários do cartão de ponto) ou no ator já escolhido no filtro do feed de auditoria (`CampoDeAtor`, que se troca pelo botão "Remover ator"), usa `Input visualizacao`: `readOnly` legível, em cor plena e cursor comum. Campo travado por regra (contato de outro Setor, dia abonado) segue esmaecido. Isto revoga o `disabled:opacity-100` de Papel/Setor (28/09 e 21/10) e o fundo `bg-muted` do contato de outro Setor (o contato em visualização segue legível, pela exceção acima).
 - `label.tsx`, `atoms/field-error.component.tsx` — erro de campo sempre ícone (`AlertCircle`)
   + texto + cor, nunca só cor (contrato "Talão de Cheque": estado por
   padrão/ícone além de cor).
@@ -713,6 +713,35 @@ que só ajuda quem enxerga a tela). Ao selecionar um resultado, o foco move
 pro título do painel que abre (`ref` + `tabIndex={-1}` + `.focus()`
 num `useEffect`) — sem isso, navegação por teclado/leitor de tela perde o
 contexto da troca de tela.
+
+**`CampoDeAtor` (filtro "Ator" do feed de auditoria):** molécula que reaproveita
+o padrão acima num campo de formulário. Digita-se o nome (mínimo 3 caracteres;
+abaixo disso o campo não consulta e diz "Digite ao menos 3 letras."), a lista
+mostra cada usuário com **Setor · Papel** (nomes parecidos se distinguem sem
+e-mail; inclui desativados) e sem resultado diz "Nenhum usuário encontrado.".
+Termo que casa com "Sistema" oferece o ator de sistema, com o detalhe "Ações
+automáticas". Enquanto o termo digitado não foi buscado o campo diz "Buscando…"
+e não mostra a lista do termo anterior; falha na busca diz "Não foi possível
+buscar usuários. Tente de novo.". Filtrar (ou Enter) com termo digitado e sem
+escolha não filtra e avisa "Escolha um usuário da lista.". A lista é um
+`<ul role="listbox">` sobreposto (`absolute`, `bg-popover`) para não empurrar a
+grade do filtro; ela fecha quando o foco sai do campo e reabre ao focar, digitar
+ou usar as setas, e `aria-controls` só existe com ela aberta. Escolher grava o
+**id** no valor do formulário (o filtro segue por id no banco) e o campo, ainda
+`combobox` e anunciando "<nome> selecionado.", passa a mostrar o nome só para
+leitura (`visualizacao`) com o botão de ícone `X`
+"Remover ator" (`ghost`, `icon`); abaixo de `lg` a célula do Ator ocupa duas
+colunas da grade, para o nome não ser espremido (320 px e 640–767 px). Ao
+remover, ou quando "Filtrar" recusa o termo sem escolha, o foco vai ao campo. As
+setas rolam a lista até o item ativo. O campo aceita no máximo 80 caracteres. A lista ignora o `mousedown` para o foco não sair
+do campo. O item ativo
+leva `bg-accent` mais `ring-2 ring-inset ring-ring` (o fundo sozinho não chega a
+3:1), a borda da lista é `border-input` e a mensagem de erro vive dentro da
+molécula, ligada ao campo por `aria-invalid` e `aria-describedby`. Não
+compartilha a marcação com `BuscaDeCliente` de propósito: aqui há valor escolhido
+(campo só de leitura com "Remover ator"), lista sobreposta e erro de formulário,
+que a busca de Clientes não tem. O listbox e o teclado comuns saem numa extração
+única quando o módulo `busca` trouxer o terceiro combobox.
 
 ### Resumo do setor (anéis de status, #36)
 

@@ -17,7 +17,6 @@ import {
   RESUMO_PEDIU_ATENDENTE,
   RESUMO_RESPOSTAS_INVALIDAS,
   SIM_OU_NAO,
-  tirarAcentos,
 } from "@/modules/atendimento/application/mensagens/textos-da-ura";
 import type { MensagemRecebida } from "@/modules/atendimento/application/ports/in/receber-mensagem.provider";
 import type { IdentificacaoContatoPort } from "@/modules/atendimento/application/ports/out/identificacao-contato.provider";
@@ -32,6 +31,7 @@ import type {
 import type { AppError } from "@/shared/errors/app.error";
 import { cnpjValido, normalizarCnpj } from "@/shared/kernel/cnpj";
 import { type Result } from "@/shared/kernel/result";
+import { semAcento } from "@/shared/kernel/texto";
 
 export class IdentificacaoDeNovoContatoNaUra {
   constructor(
@@ -48,12 +48,12 @@ export class IdentificacaoDeNovoContatoNaUra {
   ): Promise<Result<void, AppError>> {
     const origem: Origem = { telefone, chave, idExterno, textoDoContato, clienteId: null };
     const etapa = texto === COMANDO_MENU ? null : sessao?.etapa;
-    const semAcento = tirarAcentos(texto);
+    const textoSemAcento = semAcento(texto);
 
-    if (texto !== COMANDO_MENU && PEDIDO_DE_ATENDENTE.test(semAcento)) {
+    if (texto !== COMANDO_MENU && PEDIDO_DE_ATENDENTE.test(textoSemAcento)) {
       return this.canal.encaminhar(origem, { resumo: RESUMO_PEDIU_ATENDENTE });
     }
-    if (etapa === "ja_cliente") return this.responderSeEhCliente(origem, semAcento, sessao);
+    if (etapa === "ja_cliente") return this.responderSeEhCliente(origem, textoSemAcento, sessao);
     if (etapa === "cnpj" || etapa === "cnpj_nova_tentativa") {
       return this.receberCnpj(origem, etapa, texto, sessao);
     }
@@ -62,11 +62,11 @@ export class IdentificacaoDeNovoContatoNaUra {
 
   private responderSeEhCliente(
     origem: Origem,
-    semAcento: string,
+    textoSemAcento: string,
     sessao: SessaoAtendimento | null,
   ): Promise<Result<void, AppError>> {
-    if (["sim", "s"].includes(semAcento)) return this.avancar(origem, "cnpj", PEDIR_CNPJ);
-    if (["nao", "n"].includes(semAcento)) {
+    if (["sim", "s"].includes(textoSemAcento)) return this.avancar(origem, "cnpj", PEDIR_CNPJ);
+    if (["nao", "n"].includes(textoSemAcento)) {
       return this.canal.encaminhar(origem, { resumo: RESUMO_NAO_E_CLIENTE });
     }
     return this.tratarInvalido(origem, "ja_cliente", sessao, SIM_OU_NAO);

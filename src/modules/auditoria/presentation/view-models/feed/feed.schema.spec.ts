@@ -1,4 +1,18 @@
-import { filtroFeedSchema } from "./feed.schema";
+import { buscarAtoresSchema, filtroFeedSchema } from "./feed.schema";
+
+describe("buscarAtoresSchema", () => {
+  it("aceita termo de 80 caracteres", () => {
+    expect(buscarAtoresSchema.safeParse({ termo: "a".repeat(80) }).success).toBe(true);
+  });
+
+  it("recusa termo de 81 caracteres, com aviso no campo termo", () => {
+    const resultado = buscarAtoresSchema.safeParse({ termo: "a".repeat(81) });
+
+    expect(resultado.error?.issues).toMatchObject([
+      { path: ["termo"], message: "Termo longo demais." },
+    ]);
+  });
+});
 
 describe("filtroFeedSchema", () => {
   it('aceita "" nos campos de data e resultado (valor padrão de input/select vazios)', () => {

@@ -4,8 +4,7 @@ description: Estação 1 da esteira de desenvolvimento — refina uma ideia crua
 argument-hint: <descrição>
 # Estação de maior alavancagem (mapa, grilling, arquitetura, spec): um erro aqui se propaga a todos os tickets.
 # Fable 5.2 em esforço médio; subir para high só se a spec vier rasa.
-model: claude-fable-5-2
-effort: medium
+
 disable-model-invocation: true
 ---
 

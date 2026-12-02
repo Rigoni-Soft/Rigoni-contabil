@@ -1,4 +1,10 @@
-import { contarCaracteres, emojiValido } from "./texto";
+import { casaComTodasAsPalavras, contarCaracteres, emojiValido, semAcento } from "./texto";
+
+describe("semAcento", () => {
+  it("tira as marcas de acento e preserva caixa, espaços e pontuação", () => {
+    expect(semAcento("  João D´Ávila, CONCEIÇÃO ")).toBe("  Joao D´Avila, CONCEICAO ");
+  });
+});
 
 describe("contarCaracteres", () => {
   it("conta emoji como 1 caractere, não como 2 unidades UTF-16", () => {
@@ -16,5 +22,25 @@ describe("emojiValido", () => {
 
   it("recusa vazio, texto comum, número solto e acima do limite", () => {
     for (const e of ["", "oi", "123", "a👍", "👍".repeat(9)]) expect(emojiValido(e)).toBe(false);
+  });
+});
+
+describe("casaComTodasAsPalavras", () => {
+  it("cada palavra do termo precisa estar no texto, em qualquer ordem, sem acento nem caixa", () => {
+    expect(casaComTodasAsPalavras("Maria Conceição Silva", "silva MARIA")).toBe(true);
+    expect(casaComTodasAsPalavras("Maria Conceição Silva", "conceicao")).toBe(true);
+    expect(casaComTodasAsPalavras("Maria Conceição Silva", "maria souza")).toBe(false);
+  });
+
+  it("ignora acento no texto e no termo, caixa e espaços repetidos ou nas pontas", () => {
+    expect(casaComTodasAsPalavras("JOÃO da Conceição", "  joao   CONCEIÇÃO ")).toBe(true);
+  });
+
+  it("tab e quebra de linha separam palavras como o espaço", () => {
+    expect(casaComTodasAsPalavras("João da Conceição", "joao\tconceicao\n")).toBe(true);
+  });
+
+  it("termo vazio não casa com nada", () => {
+    expect(casaComTodasAsPalavras("Maria", "   ")).toBe(false);
   });
 });
