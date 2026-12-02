@@ -25,6 +25,10 @@ Gerar o SQL a partir da matriz, ou guardar a matriz no banco para o TS ler: é m
 - Os 58 usos de `papeis.ts` migram aos poucos; os predicados de tela de Setor ficam onde estão.
 - A política de criação de Cliente (hoje `meu_papel()='admin'` em duas camadas) muda de Admin para Societário numa só tabela, nas duas pontas, na etapa 2.
 
+## Emenda (2026-12-02, #426): atribuir Responsável na Recepção é regra só da aplicação
+
+A matriz nega `atribuir_responsavel` a quem lidera o Setor Recepção, mas o banco não: as políticas de `cliente_responsaveis` e o gatilho `proteger_cliente_responsavel` exigem apenas ser Líder do próprio Setor, então a Data API aceita a gravação. A diferença é anterior à matriz, fica por decisão do dono e a ação está fora do teste de paridade.
+
 ## Emenda (spec do sócio PJ, tarefa 7 da frente da Ficha)
 
 O Societário não tem Responsável por Cliente, então a regra "Funcionário só enxerga os Clientes de que é Responsável" não se aplica a ele: o Líder e o Funcionário do Societário **leem todos os Clientes**, como a Recepção. A matriz ganha a linha "ver Cliente" para o Societário, com o caso de teste correspondente, e o `pode_ver_cliente` do banco a espelha na etapa 2. A leitura continua limitada aos campos que o Societário já vê (os valores seguem só do Admin e do ADM).

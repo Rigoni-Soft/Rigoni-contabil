@@ -1,6 +1,8 @@
 import { execFileSync } from "node:child_process";
 
-const ARQUIVO = /^(src|test-support|e2e)\/.+\.tsx?$/;
+const ARQUIVO =
+  /^((src|test-support|e2e)\/.+\.tsx?|scripts\/.+\.(mjs|tsx?)|\.dependency-cruiser\.cjs)$/;
+const PASTAS = ["src", "test-support", "e2e", "scripts", ".dependency-cruiser.cjs"];
 const COMENTARIO = /^\s*(\/\/|\/\*)/;
 const DE_FERRAMENTA =
   /eslint-disable|eslint-enable|@ts-|istanbul|prettier-ignore|@jest-environment|TODO\(#\d+\)|\/\/\/ <reference/;
@@ -27,9 +29,7 @@ if (!base) {
 const achados = [];
 let arquivo = null;
 let numero = 0;
-for (const linha of git("diff", "-U0", `${base}...HEAD`, "--", "src", "test-support", "e2e").split(
-  /\r?\n/,
-)) {
+for (const linha of git("diff", "-U0", `${base}...HEAD`, "--", ...PASTAS).split(/\r?\n/)) {
   if (linha.startsWith("+++ ")) {
     arquivo = linha.startsWith("+++ b/") ? linha.slice(6) : null;
     continue;
