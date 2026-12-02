@@ -10,6 +10,7 @@ import type {
 } from "@/modules/auditoria/application/ports/out/sessao.provider";
 import type { AppError } from "@/shared/errors/app.error";
 import { PersistenciaError } from "@/shared/errors/persistencia.error";
+import { ATOR_DE_SISTEMA_ID } from "@/shared/kernel/ator-de-sistema";
 import { err, ok, type Result } from "@/shared/kernel/result";
 
 import { ListarRegistros } from "./listar-registros.use-case";
@@ -108,6 +109,23 @@ describe("ListarRegistros", () => {
     const resultado = await new ListarRegistros(repositorio, new SessaoFalsa(), nomes).execute();
 
     expect(resultado).toEqual(ok([{ ...REGISTRO_FALSO, atorNome: "Nome indisponível" }]));
+  });
+
+  it("falha ao resolver os nomes mantém 'Sistema' para o ator de sistema", async () => {
+    const repositorio = new RegistroAcaoRepositoryFalso();
+    repositorio.registros = [
+      REGISTRO_FALSO,
+      { ...REGISTRO_FALSO, id: "2", ator: ATOR_DE_SISTEMA_ID },
+    ];
+    const nomes = new NomesFalsos();
+    nomes.falha = true;
+
+    const resultado = await new ListarRegistros(repositorio, new SessaoFalsa(), nomes).execute();
+
+    expect(resultado.ok && resultado.value.map((r) => r.atorNome)).toEqual([
+      "Nome indisponível",
+      "Sistema",
+    ]);
   });
 
   it("nega acesso para quem não é Admin", async () => {

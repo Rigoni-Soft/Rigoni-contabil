@@ -8,6 +8,7 @@ import type { RegistroAcaoRepository } from "@/modules/auditoria/application/por
 import type { SessaoPort } from "@/modules/auditoria/application/ports/out/sessao.provider";
 import type { AppError } from "@/shared/errors/app.error";
 import { ForbiddenError } from "@/shared/errors/forbidden.error";
+import { ATOR_DE_SISTEMA_ID, NOME_DO_ATOR_DE_SISTEMA } from "@/shared/kernel/ator-de-sistema";
 import { err, ok, type Result } from "@/shared/kernel/result";
 
 const LIMITE_FEED = 50;
@@ -15,6 +16,10 @@ const LIMITE_FEED = 50;
 const NOME_INDISPONIVEL = "Nome indisponível";
 
 const OFFSET_DO_FUSO_DE_NEGOCIO = "-03:00";
+
+function nomeSemLeitura(id: string): string {
+  return id === ATOR_DE_SISTEMA_ID ? NOME_DO_ATOR_DE_SISTEMA : NOME_INDISPONIVEL;
+}
 
 function inicioDoDia(data: string): string {
   return new Date(`${data}T00:00:00.000${OFFSET_DO_FUSO_DE_NEGOCIO}`).toISOString();
@@ -52,7 +57,7 @@ export class ListarRegistros implements ListarRegistrosPort {
 
     const atores = [...new Set(registros.value.map((registro) => registro.ator))];
     const nomes = await this.nomes.resolver(atores);
-    const nomeDo = (id: string) => (nomes.ok ? nomes.value[id] : NOME_INDISPONIVEL);
+    const nomeDo = (id: string) => (nomes.ok ? nomes.value[id] : nomeSemLeitura(id));
 
     return ok(
       registros.value.map((registro) => ({ ...registro, atorNome: nomeDo(registro.ator) })),
