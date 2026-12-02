@@ -88,8 +88,8 @@ module.exports = {
       name: "service-role-so-em-fabricas-permitidas",
       comment:
         "arquitetura.md §3.10: service_role fica em fábricas de uso explícito (jobs, ADR 0001 e 0005), nunca " +
-        "numa requisição de usuário com sessão, salvo as exceções desses ADRs; a ação por token, sem sessão, " +
-        "é do ADR 0027. Fábrica nova que precise dele entra aqui com a ADR.",
+        "numa requisição de usuário com sessão, salvo as exceções registradas no §3.10; a ação por token, " +
+        "sem sessão, é do ADR 0027. Fábrica nova que precise dele entra aqui com a ADR.",
       severity: "error",
       from: {
         pathNot: [

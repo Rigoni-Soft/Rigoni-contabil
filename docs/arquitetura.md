@@ -377,7 +377,7 @@ export const makeCriarMembro = (): CriarMembroPort =>
 - Uma função `makeXxx()` por caso de uso, devolvendo a **porta IN**.
 - **Por requisição, nunca singleton:** o cliente Supabase depende dos cookies do usuário (sessão e RLS). Um singleton misturaria sessões.
 - `import "server-only"` obrigatório em `main/**`.
-- É o único lugar com `new` de adaptador. Chaves privilegiadas (`service_role`) só existem aqui, em fábricas de uso explícito (jobs), nunca no caminho de uma requisição de usuário com sessão. A ação por token (§3.13) usa a fábrica própria, `fichas-publica.factory.ts`. **[lint]**
+- É o único lugar com `new` de adaptador. Chaves privilegiadas (`service_role`) só existem aqui, nas fábricas que a regra `service-role-so-em-fabricas-permitidas` lista: jobs e webhooks, sem sessão, e as exceções em que uma requisição de usuário com sessão usa o cliente privilegiado depois da autorização no caso de uso (criação e manutenção de conta em `usuarios.factory.ts`, ADR 0001; Painel de Atendimento, ADR 0005; avatar, ADR 0012; PDFs de PGFN, `docs/regras/02-scripts-check-rotas.md`; Registro de auditoria, ADR 0001). Fora delas, nunca no caminho de uma requisição de usuário com sessão. A ação por token (§3.13), sem sessão, usa a fábrica própria, `fichas-publica.factory.ts`. **[lint]**
 - **`main/client/`** reúne as factories que rodam no navegador (Realtime e upload em partes, ADR 0007). Não importa `server-only` nem o `main` de servidor, e só `*.realtime.ts` e `*.upload.ts` a importam.
 
 ### 3.11 Comunicação entre módulos
