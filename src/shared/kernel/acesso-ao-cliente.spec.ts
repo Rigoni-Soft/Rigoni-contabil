@@ -7,15 +7,20 @@ import { acessosDoCliente, pode } from "./acesso-ao-cliente";
 
 const clienteDo = ({ ator, responsavel, setorAnterior }: CasoDeAcesso) => ({
   setoresEmQueSouResponsavel: responsavel ? [setorAnterior ?? ator.setor] : [],
+  setorDoParcelamento: ator.setor,
 });
 
 const permitidos = (caso: CasoDeAcesso): ChaveDeAcesso[] => {
   const cliente = clienteDo(caso);
   const gerir = (setorDoParcelamento: string) =>
     pode(caso.ator, "gerir_parcelamento", { ...cliente, setorDoParcelamento });
+  const { gerir_parcelamento: gerirNoProprioSetor, ...demais } = acessosDoCliente(
+    caso.ator,
+    cliente,
+  );
+  expect(gerirNoProprioSetor).toBe(gerir(caso.ator.setor));
   const todos: Record<string, boolean> = {
-    ...acessosDoCliente(caso.ator, cliente),
-    gerir_parcelamento: false,
+    ...demais,
     gerir_parcelamento_sn: gerir("simples_nacional"),
     gerir_parcelamento_rh: gerir("rh"),
   };
@@ -41,8 +46,21 @@ describe("matriz de acesso ao Cliente", () => {
     ).toBe(false);
   });
 
+  it("acessosDoCliente responde o Parcelamento do Setor informado", () => {
+    const lider = { papel: "lider_setor", setor: "rh" };
+    const gerirNo = (setorDoParcelamento: string) =>
+      acessosDoCliente(lider, { setoresEmQueSouResponsavel: [], setorDoParcelamento })
+        .gerir_parcelamento;
+
+    expect(gerirNo("rh")).toBe(true);
+    expect(gerirNo("simples_nacional")).toBe(false);
+  });
+
   it("papel desconhecido não pode nada", () => {
-    const acessos = acessosDoCliente({ papel: "visitante", setor: "rh" }, {});
+    const acessos = acessosDoCliente(
+      { papel: "visitante", setor: "rh" },
+      { setoresEmQueSouResponsavel: ["rh"], setorDoParcelamento: "rh" },
+    );
 
     expect(Object.values(acessos).some(Boolean)).toBe(false);
   });

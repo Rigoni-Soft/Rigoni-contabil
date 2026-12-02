@@ -1,3 +1,4 @@
+import type { Papel } from "./papeis";
 import { SETOR_RH, SETOR_SN } from "./setores";
 
 export type AtorDoAcesso = { papel: string; setor: string; setorEhRecepcao?: boolean };
@@ -49,7 +50,7 @@ const MATRIZ = {
     funcionario: { setores: SN_E_RH, exigeResponsavel: "em_qualquer_setor" },
   },
   criar_cliente: { admin: SEM_RESTRICAO },
-} satisfies Record<string, Partial<Record<string, Regra>>>;
+} satisfies Record<string, Partial<Record<Papel, Regra>>>;
 
 export type AcaoNoCliente = keyof typeof MATRIZ;
 
@@ -78,7 +79,7 @@ export function pode(ator: AtorDoAcesso, acao: AcaoNoCliente, cliente?: ClienteD
 
 export function acessosDoCliente(
   ator: AtorDoAcesso,
-  cliente: ClienteDoAcesso,
+  cliente: Required<ClienteDoAcesso>,
 ): Record<AcaoNoCliente, boolean> {
   return Object.fromEntries(
     (Object.keys(MATRIZ) as AcaoNoCliente[]).map((acao) => [acao, pode(ator, acao, cliente)]),
