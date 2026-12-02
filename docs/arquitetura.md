@@ -170,7 +170,8 @@ src/
 ├─ middleware.ts                 (proxy.ts no Next 16) somente refresh de sessão do Supabase
 ├─ shared/                       TypeScript puro, sem framework e sem biblioteca
 │  ├─ kernel/    result.ts · preconditions.ts · id.types.ts (Brand, Id) · setores.ts (formato do slug, SETOR_RH/SETOR_SN, rotas, rotuloDoSetor;
-│  │             a lista de Setores é do módulo `setores`, ADR 0014; Views recebem o rótulo por props)
+│  │             a lista de Setores é do módulo `setores`, ADR 0014; Views recebem o rótulo por props) ·
+│  │             papeis.ts · acesso-ao-cliente.ts (matriz de acesso ao Cliente, ADR 0026)
 │  ├─ errors/    app.error.ts · domain.error.ts · validation.error.ts · forbidden.error.ts · not-found.error.ts · estado-inconsistente.error.ts · servico-externo.error.ts · geracao-de-documento.error.ts
 │  └─ dtos/      action-result.dto.ts · error.dto.ts · paginated.dto.ts
 ├─ modules/
@@ -215,7 +216,7 @@ e2e/  supabase/  docs/  scripts/  CLAUDE.md
 
 | Camada | Faz | Não faz |
 |---|---|---|
-| `shared` | Pré-condições (*guard clauses*), `Result`, erros base, DTOs genéricos (`ActionResult`, paginação), helpers puros | Regra de negócio de qualquer módulo; importar framework, Supabase ou React |
+| `shared` | Pré-condições (*guard clauses*), `Result`, erros base, DTOs genéricos (`ActionResult`, paginação), helpers puros | Regra de negócio de qualquer módulo (única exceção: a política de acesso ao Cliente, ADR 0026); importar framework, Supabase ou React |
 | `domain` | Entidades, agregados, value objects, builders, domain services, regras e invariantes | Saber que existe banco, HTTP, React ou Next |
 | `application` | Casos de uso, portas IN e OUT, DTOs de entrada/saída, orquestração e autorização | Acessar Supabase, importar `infra` ou `presentation` |
 | `infra` | Implementar portas OUT (Supabase, serviços externos), validar linhas com Zod, mapear Row ↔ entidade | Regra de negócio; ser chamada por quem não seja `main` |
@@ -391,7 +392,7 @@ Módulos não se importam. Quando `financeiro` precisa de algo de `membros`:
 
 1. **Middleware/proxy:** só renova a sessão. Não decide acesso.
 2. **Server Action:** exige sessão válida antes de chamar o caso de uso. A única exceção é a ação por token (§3.13).
-3. **Caso de uso + domain service:** RBAC e hierarquia (papéis, matriz sede/filial). É testável sem banco.
+3. **Caso de uso + domain service:** RBAC e hierarquia (papéis, matriz sede/filial). É testável sem banco. Ação sobre um Cliente se decide pela matriz de `shared/kernel/acesso-ao-cliente.ts` (ADR 0026).
 4. **RLS no Postgres:** defesa em profundidade. Protege mesmo se a aplicação falhar, mas **não substitui** a camada 3, porque não é testável em unidade nem expressa regras condicionais ricas.
 
 ### 3.13 Server Actions como única borda
@@ -422,6 +423,8 @@ Terceira forma de borda, ao lado da Server Action com sessão e do webhook. Serv
 4. converter o resultado em `ActionResult`.
 
 A tela não importa Supabase. O acesso restrito do servidor entra só por `fichas-publica.factory.ts`, que está na lista de fábricas permitidas a usar `service_role` (`service-role-so-em-fabricas-permitidas`) e só pode ser importada por `modules/fichas/presentation/` (`acesso-publico-so-no-modulo-fichas`). **[lint]**
+
+**Exceção temporária (até a #474):** o módulo `fichas` ainda não existe, e por isso `fichas-publica.factory.ts` expõe `criarAcessoRestritoDaFicha`, que devolve o cliente `service_role` cru em vez de um `makeXxx()` com porta IN (§3.10). Não há consumidor. O lint barra o `import` de `@supabase/*` na tela, mas não o uso do objeto devolvido; a #474 troca a função pela porta IN antes de a primeira tela chamá-la.
 
 A exceção de sessão é uma **lista explícita**: `ficha/[token]/page.tsx` em `PAGINAS_PUBLICAS` (`scripts/check-troca-senha-guard.mjs`). Nenhuma outra rota, nem uma filha dela, fica sem sessão. A ação por token não abre `route.ts` e valida com Zod como as demais, então `check-rotas` e `check-actions` valem para ela sem exceção.
 
@@ -1064,7 +1067,7 @@ console.log(`módulo "${nome}" criado em ${base} + src/main/${nome}.factory.ts`)
 - [ ] Nenhuma entidade sai da `application`; Output DTO é objeto simples.
 - [ ] Toda criação de entidade passa por Builder; nenhum `new` de entidade fora dela.
 - [ ] Caso de uso só depende de portas; adaptadores só são criados em `main`.
-- [ ] Server Action: valida input, exige sessão, devolve `ActionResult`.
+- [ ] Server Action: valida input, exige sessão (ou o token, na ação por token do §3.13), devolve `ActionResult`.
 - [ ] `'use client'` só onde a lista da seção 4.6 exige, no menor nível possível.
 - [ ] View nova não usa hook, `next/*` nem conhece módulo; props declaradas na própria View.
 - [ ] Todo `'use cache'` tem `cacheLife` explícito, `cacheTag`, dado público e um único dono de cache.
