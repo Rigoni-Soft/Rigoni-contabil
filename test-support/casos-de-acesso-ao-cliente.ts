@@ -24,7 +24,15 @@ const caso = (
   ator: CasoDeAcesso["ator"],
   responsavel: boolean,
   pode: ChaveDeAcesso[],
-): CasoDeAcesso => ({ nome, email: `${email}@rigonicontabil.local`, ator, responsavel, pode });
+  setorAnterior?: string,
+): CasoDeAcesso => ({
+  nome,
+  email: `${email}@rigonicontabil.local`,
+  ator,
+  responsavel,
+  pode,
+  setorAnterior,
+});
 
 export const CASOS_DE_ACESSO: CasoDeAcesso[] = [
   caso("Admin", "admin", atorDe("admin", "administrativo"), false, [
@@ -99,24 +107,20 @@ export const CASOS_DE_ACESSO: CasoDeAcesso[] = [
     false,
     ["ver"],
   ),
-  {
-    ...caso(
-      "Funcionário do SN Responsável pelo Setor anterior",
-      "teste-acesso-transferido.sn",
-      atorDe("funcionario", "simples_nacional"),
-      true,
-      ["ver", "editar_cadastro_operacional", "ver_documentos_contratuais"],
-    ),
-    setorAnterior: "contabil",
-  },
-  {
-    ...caso(
-      "Funcionário do RH Responsável pelo Setor anterior",
-      "teste-acesso-transferido.rh",
-      atorDe("funcionario", "rh"),
-      true,
-      ["ver", "ver_documentos_contratuais"],
-    ),
-    setorAnterior: "tributario",
-  },
+  caso(
+    "Funcionário do SN Responsável pelo Setor anterior",
+    "teste-acesso-transferido.sn",
+    atorDe("funcionario", "simples_nacional"),
+    true,
+    ["ver", "editar_cadastro_operacional", "ver_documentos_contratuais"],
+    "contabil",
+  ),
+  caso(
+    "Funcionário do RH Responsável pelo Setor anterior",
+    "teste-acesso-transferido.rh",
+    atorDe("funcionario", "rh"),
+    true,
+    ["ver", "ver_documentos_contratuais"],
+    "tributario",
+  ),
 ];
