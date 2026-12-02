@@ -38,7 +38,7 @@ afterAll(async () => {
   await removerAtores();
 });
 
-async function confere(supabase: SupabaseClient, funcao: string, setor?: string) {
+async function chamarRpcDoCliente(supabase: SupabaseClient, funcao: string, setor?: string) {
   const { data, error } = await supabase.rpc(funcao, {
     p_cliente_id: clienteId,
     ...(setor && { p_setor: setor }),
@@ -49,6 +49,12 @@ async function confere(supabase: SupabaseClient, funcao: string, setor?: string)
 
 async function veOCliente(supabase: SupabaseClient) {
   const { data, error } = await supabase.from("clientes_basico").select("id").eq("id", clienteId);
+  if (error) throw new Error(error.message);
+  return data.length === 1;
+}
+
+async function leATabelaDeClientes(supabase: SupabaseClient) {
+  const { data, error } = await supabase.from("clientes").select("id").eq("id", clienteId);
   if (error) throw new Error(error.message);
   return data.length === 1;
 }
@@ -95,15 +101,18 @@ type AcaoNoBanco = Exclude<ChaveDeAcesso, "atribuir_responsavel">;
 
 async function oQueOBancoPermite(caso: CasoDeAcesso, numero: number): Promise<AcaoNoBanco[]> {
   const supabase = await entrarComoAtor(caso);
-  const documentos = (await confere(supabase, "documentos_contratuais_do_cliente")) as unknown[];
-  const gereNoRh = (await confere(supabase, "pode_gerir_parcelamento", "rh")) === true;
+  const documentos = (await chamarRpcDoCliente(
+    supabase,
+    "documentos_contratuais_do_cliente",
+  )) as unknown[];
+  const gereNoRh = (await chamarRpcDoCliente(supabase, "pode_gerir_parcelamento", "rh")) === true;
   const permitido: Record<AcaoNoBanco, boolean> = {
     ver: await veOCliente(supabase),
     editar_cadastro_operacional:
-      (await confere(supabase, "pode_editar_cadastro_operacional")) === true,
+      (await chamarRpcDoCliente(supabase, "pode_editar_cadastro_operacional")) === true,
     editar_cadastro_rh: gereNoRh,
     gerir_parcelamento_sn:
-      (await confere(supabase, "pode_gerir_parcelamento", "simples_nacional")) === true,
+      (await chamarRpcDoCliente(supabase, "pode_gerir_parcelamento", "simples_nacional")) === true,
     gerir_parcelamento_rh: gereNoRh,
     ver_documentos_contratuais: documentos.length > 0,
     anexar_alteracao_contratual: await anexaAlteracao(supabase, numero),
@@ -113,6 +122,12 @@ async function oQueOBancoPermite(caso: CasoDeAcesso, numero: number): Promise<Ac
 }
 
 describe("paridade da matriz de acesso ao Cliente com o banco", () => {
+  it.each(CASOS_DE_ACESSO)("só o Admin lê a tabela clientes direto: $nome", async (caso) => {
+    const supabase = await entrarComoAtor(caso);
+
+    expect(await leATabelaDeClientes(supabase)).toBe(caso.ator.papel === "admin");
+  });
+
   it.each(CASOS_DE_ACESSO.map((caso, indice) => ({ ...caso, numero: indice + 2 })))(
     "$nome",
     async (caso) => {

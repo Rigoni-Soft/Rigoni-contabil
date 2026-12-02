@@ -5,8 +5,8 @@ import {
 } from "../../../test-support/casos-de-acesso-ao-cliente";
 import { acessosDoCliente, pode } from "./acesso-ao-cliente";
 
-const clienteDo = ({ ator, responsavel }: CasoDeAcesso) => ({
-  setoresEmQueSouResponsavel: responsavel ? [ator.setor] : [],
+const clienteDo = ({ ator, responsavel, setorAnterior }: CasoDeAcesso) => ({
+  setoresEmQueSouResponsavel: responsavel ? [setorAnterior ?? ator.setor] : [],
 });
 
 const permitidos = (caso: CasoDeAcesso): ChaveDeAcesso[] => {

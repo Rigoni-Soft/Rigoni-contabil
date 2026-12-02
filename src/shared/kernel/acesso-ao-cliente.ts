@@ -13,24 +13,24 @@ type Regra = {
   recepcao?: "fica_de_fora" | "dispensa_responsavel";
 };
 
-const TODOS: Regra = {};
+const SEM_RESTRICAO: Regra = {};
 const SN = [SETOR_SN];
 const RH = [SETOR_RH];
 const SN_E_RH = [SETOR_SN, SETOR_RH];
 
 const MATRIZ = {
   ver: {
-    admin: TODOS,
-    lider_setor: TODOS,
+    admin: SEM_RESTRICAO,
+    lider_setor: SEM_RESTRICAO,
     funcionario: { exigeResponsavel: "em_qualquer_setor", recepcao: "dispensa_responsavel" },
   },
   editar_cadastro_operacional: {
-    admin: TODOS,
+    admin: SEM_RESTRICAO,
     lider_setor: { setores: SN },
     funcionario: { setores: SN, exigeResponsavel: "em_qualquer_setor" },
   },
   editar_cadastro_rh: {
-    admin: TODOS,
+    admin: SEM_RESTRICAO,
     lider_setor: { setores: RH },
     funcionario: { setores: RH, exigeResponsavel: "no_proprio_setor" },
   },
@@ -38,17 +38,17 @@ const MATRIZ = {
     lider_setor: { recepcao: "fica_de_fora" },
   },
   gerir_parcelamento: {
-    admin: TODOS,
+    admin: SEM_RESTRICAO,
     lider_setor: { setores: "o_do_parcelamento" },
     funcionario: { setores: "o_do_parcelamento", exigeResponsavel: "no_proprio_setor" },
   },
-  anexar_alteracao_contratual: { admin: TODOS },
+  anexar_alteracao_contratual: { admin: SEM_RESTRICAO },
   ver_documentos_contratuais: {
-    admin: TODOS,
+    admin: SEM_RESTRICAO,
     lider_setor: { setores: SN_E_RH },
     funcionario: { setores: SN_E_RH, exigeResponsavel: "em_qualquer_setor" },
   },
-  criar_cliente: { admin: TODOS },
+  criar_cliente: { admin: SEM_RESTRICAO },
 } satisfies Record<string, Partial<Record<string, Regra>>>;
 
 export type AcaoNoCliente = keyof typeof MATRIZ;

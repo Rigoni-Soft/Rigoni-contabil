@@ -8,6 +8,7 @@ export type CasoDeAcesso = {
   email: string;
   ator: { papel: string; setor: string; setorEhRecepcao: boolean };
   responsavel: boolean;
+  setorAnterior?: string;
   pode: ChaveDeAcesso[];
 };
 
@@ -98,4 +99,24 @@ export const CASOS_DE_ACESSO: CasoDeAcesso[] = [
     false,
     ["ver"],
   ),
+  {
+    ...caso(
+      "Funcionário do SN Responsável pelo Setor anterior",
+      "teste-acesso-transferido.sn",
+      atorDe("funcionario", "simples_nacional"),
+      true,
+      ["ver", "editar_cadastro_operacional", "ver_documentos_contratuais"],
+    ),
+    setorAnterior: "contabil",
+  },
+  {
+    ...caso(
+      "Funcionário do RH Responsável pelo Setor anterior",
+      "teste-acesso-transferido.rh",
+      atorDe("funcionario", "rh"),
+      true,
+      ["ver", "ver_documentos_contratuais"],
+    ),
+    setorAnterior: "tributario",
+  },
 ];

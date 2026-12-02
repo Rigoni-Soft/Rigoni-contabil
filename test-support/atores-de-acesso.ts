@@ -1,9 +1,9 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
-import { criarAdminLocal } from "./admin-supabase-local";
+import { criarAdminLocal, URL_LOCAL } from "./admin-supabase-local";
 import { CASOS_DE_ACESSO, type CasoDeAcesso } from "./casos-de-acesso-ao-cliente";
 
-const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "http://127.0.0.1:54321";
+const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL ?? URL_LOCAL;
 const FORA_DO_SEED = CASOS_DE_ACESSO.filter(({ email }) => email.startsWith("teste-"));
 
 export const adminDoBanco = () => criarAdminLocal(process.env.SUPABASE_SERVICE_ROLE_KEY ?? "");
@@ -61,22 +61,30 @@ export async function removerAtores(): Promise<void> {
 
 export async function atribuirResponsaveis(clienteId: string): Promise<void> {
   for (const caso of CASOS_DE_ACESSO.filter(({ responsavel }) => responsavel)) {
-    await atribuirComoResponsavelNoProprioSetor(clienteId, caso);
+    await atribuirResponsavel(clienteId, caso);
   }
 }
 
-async function atribuirComoResponsavelNoProprioSetor(
+async function mudarDeSetor(perfilId: string, setor: string): Promise<void> {
+  const { error } = await adminDoBanco().from("perfis").update({ setor }).eq("id", perfilId);
+  if (error) throw new Error(`Falha ao mudar de Setor: ${error.message}`);
+}
+
+async function atribuirResponsavel(
   clienteId: string,
-  { email, ator }: CasoDeAcesso,
+  { email, ator, setorAnterior }: CasoDeAcesso,
 ): Promise<void> {
   const admin = adminDoBanco();
   const perfil = await admin.from("perfis").select("id").eq("email", email).single();
   if (perfil.error) throw new Error(`Perfil ausente: ${email}`);
+  const setor = setorAnterior ?? ator.setor;
+  if (setorAnterior) await mudarDeSetor(perfil.data.id, setorAnterior);
   const { error } = await admin
     .from("cliente_responsaveis")
     .upsert(
-      { cliente_id: clienteId, setor: ator.setor, responsavel_id: perfil.data.id },
+      { cliente_id: clienteId, setor, responsavel_id: perfil.data.id },
       { onConflict: "cliente_id,setor" },
     );
   if (error) throw new Error(`Falha ao atribuir Responsável: ${error.message}`);
+  if (setorAnterior) await mudarDeSetor(perfil.data.id, ator.setor);
 }

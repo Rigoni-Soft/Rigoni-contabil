@@ -456,7 +456,7 @@ As decisões de acesso estão aqui e nos ADRs 0001, 0002 e 0005. As que a estrut
 - `@supabase/*` só em `infra`, `main` e `presentation/auth/`. **[lint]**
 - Webhook: assinatura sempre verificada antes de qualquer efeito, e processamento idempotente.
 - `import "server-only"` em `main/**` e em `*.server.ts`.
-- Nenhuma Server Action sem validação de input e sem checagem de sessão; na ação por token (§3.13, ADR 0027), o token validado a cada chamada faz o papel da sessão, e só a rota da lista explícita fica sem ela. **[lint]**
+- Nenhuma Server Action sem validação de input e sem checagem de sessão; na ação por token (§3.13, ADR 0027), o token validado a cada chamada faz o papel da sessão, e só a rota da lista explícita fica sem ela.
 - Nenhum dado por usuário, papel ou filial em cache compartilhado (seção 6.3).
 - RLS ativa em toda tabela exposta, **e o `anon` sem privilégio nenhum no schema `public`**: o sistema não tem acesso anônimo (o login usa a API de Auth, que não toca nas tabelas). As policies são `to authenticated`; `authenticated` não tem `TRUNCATE`, `REFERENCES` nem `TRIGGER` (o RLS não cobre `TRUNCATE`); RPCs e helpers não são executáveis por `anon`/`PUBLIC`. Objetos novos herdam isso por `alter default privileges`. A suíte `privilegios-anon.repository.test.ts` falha se alguma tabela ou RPC voltar a responder ao `anon`.
 - **View de leitura exposta a `authenticated`**: `grant select` não remove os INSERT/UPDATE/DELETE que o Supabase concede por default privileges, e uma view simples é atualizável com os privilégios do dono. Sempre `revoke all ... from public, anon, authenticated` antes do `grant select`, e teste negativo pela Data API.
