@@ -22,8 +22,6 @@ export function rotuloResponsavel(id: string | null, nome: string | null): strin
   return id ? (nome ?? RESPONSAVEL_OUTRO_SETOR_LABEL) : SEM_RESPONSAVEL_LABEL;
 }
 
-// Líder e Funcionário do setor Administrativo, com o mesmo poder sobre Setores e pessoas
-// (ADR 0014 e 0015). O Papel Admin não conta. O banco repete em `e_do_adm()`.
 export function ehDoAdm(papel: string, setor: string): boolean {
   return setor === SETOR_ADM && (papel === "lider_setor" || papel === "funcionario");
 }

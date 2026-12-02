@@ -6,13 +6,10 @@ export type AcaoSobrePessoa =
 
 export type AtorDaMatriz = { id: string; papel: string; setor: string };
 
-// Em `cadastrar`, papel e Setor são os da conta nova; nas demais ações, os atuais da pessoa.
 export type AlvoDaMatriz = { id?: string; papel: string; setor: string; ultimoDoAdm?: boolean };
 
 const SO_O_ADM = "Só o setor Administrativo faz essa ação com pessoas.";
 
-// A única regra de quem age sobre quem (ADR 0015). O banco a repete em `pode_sobre_pessoa()`, e a
-// mesma tabela de casos confere as duas pontas.
 export function motivoDaRecusa(
   ator: AtorDaMatriz,
   acao: AcaoSobrePessoa,
@@ -41,7 +38,6 @@ export function motivoDaRecusa(
   return null;
 }
 
-// O Admin não conta: sobra quem de fato gere (e `ativos` já exclui os desativados).
 export function ehUltimoDoAdm(alvoId: string, ativos: AtorDaMatriz[]): boolean {
   const doAdm = ativos.filter((p) => ehDoAdm(p.papel, p.setor));
   return doAdm.length === 1 && doAdm[0].id === alvoId;

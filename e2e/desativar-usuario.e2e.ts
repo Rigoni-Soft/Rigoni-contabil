@@ -5,7 +5,6 @@ import { login } from "./support/criar-cliente";
 test("Admin desativa um Funcionário e ele não consegue mais logar", async ({ page }) => {
   await login(page, "admin@rigonicontabil.local", "admin123");
   await expect(page).toHaveURL("/");
-  // O último usuário ativo do ADM não se desativa: este fica, e o de baixo sai.
   await page.goto("/admin/usuarios/novo");
   await page.getByLabel("Nome").fill("Funcionário que Fica");
   await page.getByLabel("E-mail").fill(`e2e-fica-${Date.now()}@rigonicontabil.local`);

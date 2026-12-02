@@ -80,7 +80,6 @@ async function noBanco(
   return data as boolean;
 }
 
-// O "último usuário ativo do ADM" depende de quem mais está lá: os outros saem de cena e voltam.
 async function comoUnicoDoAdm<T>(id: string, verificar: () => Promise<T>): Promise<T> {
   const { data } = await servico
     .from("perfis")
@@ -120,8 +119,6 @@ afterAll(async () => {
   for (const id of criados) await servico.auth.admin.deleteUser(id);
 });
 
-// Quem é "de outro Setor" vive no Societário, porque o RH do seed já tem Líder: o `rh` da tabela
-// que é o Setor dele vira `societario`.
 const noSetorDeTeste = (quem: QuemAge, setor: string) =>
   setor === PERFIL_DE_QUEM_AGE[quem].setor && setor === "rh" ? "societario" : setor;
 

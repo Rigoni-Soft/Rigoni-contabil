@@ -18,7 +18,6 @@ type Dependencias = {
   erros: RegistroDeErrosPort;
 };
 
-// Pergunta à matriz sobre uma pessoa que já existe; a recusa fica registrada na auditoria.
 export async function autorizarSobrePessoa(
   { usuarios, auditoria, erros }: Dependencias,
   { ator, acao, alvo }: { ator: Usuario; acao: AcaoSobrePessoa; alvo: Usuario },
