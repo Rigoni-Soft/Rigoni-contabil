@@ -71,6 +71,19 @@ test.describe("Feed de auditoria (Admin only)", () => {
   test("Admin filtra por ator escolhendo o nome na lista (sem acento, qualquer ordem)", async ({
     page,
   }) => {
+    const alvo = `e2e-filtro-ator-${crypto.randomUUID()}`;
+    const { error } = await admin.from("registros_auditoria").insert({
+      id: crypto.randomUUID(),
+      ator: "22222222-2222-2222-2222-222222222222",
+      setor: "simples_nacional",
+      acao: "teste.filtro_ator",
+      alvo,
+      resultado: "sucesso",
+    });
+    if (error) throw error;
+    const doEscolhido = page.getByRole("row").filter({ hasText: alvo });
+    const deOutroAtor = linhaSucessoSeed(page).filter({ hasText: "usuario.criar" });
+
     await login(page, "admin@rigonicontabil.local", "admin123");
     await expect(page).toHaveURL("/");
     await page.goto("/admin/auditoria");
@@ -82,12 +95,16 @@ test.describe("Feed de auditoria (Admin only)", () => {
     await campo.fill("simples FUNCIONARIO");
     await page.getByRole("option", { name: /Funcionário Simples Nacional/ }).click();
     await expect(page.getByRole("button", { name: "Remover ator" })).toBeVisible();
+    await expect(deOutroAtor).toBeVisible();
     await page.getByRole("button", { name: "Filtrar" }).click();
 
-    await expect(linhaSucessoSeed(page)).not.toBeVisible();
+    // a tabela esvazia durante a busca: só a linha do escolhido prova que a resposta chegou
+    await expect(deOutroAtor).toHaveCount(0);
+    await expect(doEscolhido).toBeVisible();
+    await expect(deOutroAtor).toHaveCount(0);
 
     await page.getByRole("button", { name: "Limpar" }).click();
-    await expect(linhaSucessoSeed(page)).toBeVisible();
+    await expect(deOutroAtor).toBeVisible();
   });
 
   test("preencher só uma ponta do período mostra aviso e não filtra", async ({ page }) => {
