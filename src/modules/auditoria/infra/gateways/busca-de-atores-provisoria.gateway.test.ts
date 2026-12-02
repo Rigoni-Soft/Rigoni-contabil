@@ -54,6 +54,25 @@ describe("BuscaDeAtoresProvisoriaGateway (integração)", () => {
     });
   });
 
+  it("leitura recusada pelo banco devolve mensagem genérica e registra o detalhe", async () => {
+    const registro = jest.spyOn(console, "error").mockImplementation(() => {});
+    const gateway = new BuscaDeAtoresProvisoriaGateway(
+      createClient(SUPABASE_URL, SUPABASE_ANON_KEY),
+    );
+
+    const resultado = await gateway.buscar("ana");
+
+    expect(resultado.ok).toBe(false);
+    if (!resultado.ok) {
+      expect(resultado.error.code).toBe("CONSULTA_ERROR");
+      expect(resultado.error.message).toBe("Falha ao buscar atores.");
+    }
+    expect(registro.mock.calls).toEqual([
+      ["Falha ao buscar atores:", expect.stringContaining("permission denied")],
+    ]);
+    registro.mockRestore();
+  });
+
   it("termo sem correspondência devolve lista vazia", async () => {
     const gateway = new BuscaDeAtoresProvisoriaGateway(await comoAdmin());
 

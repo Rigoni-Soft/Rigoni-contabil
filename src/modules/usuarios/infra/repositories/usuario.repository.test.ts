@@ -330,6 +330,20 @@ describe("SupabaseUsuarioRepository (integração)", () => {
     });
   });
 
+  it("listarNomesPorIds recusado pelo banco devolve mensagem genérica e registra o detalhe", async () => {
+    const registrados: string[] = [];
+    const repositorio = new SupabaseUsuarioRepository(
+      createClient(SUPABASE_URL, SUPABASE_ANON_KEY),
+      { registrar: (...partes: string[]) => registrados.push(partes.join(" ")) },
+    );
+
+    const resultado = await repositorio.listarNomesPorIds([ADMIN_ID]);
+
+    expect(resultado.ok).toBe(false);
+    if (!resultado.ok) expect(resultado.error.message).toBe("Falha ao ler o nome dos usuários.");
+    expect(registrados).toEqual([expect.stringContaining("permission denied")]);
+  });
+
   it("listarNomesPorIds com conjunto vazio devolve vazio", async () => {
     const repositorio = new SupabaseUsuarioRepository(await comoAdmin());
 

@@ -6,7 +6,10 @@ import type { RegistroDeErrosPort } from "@/modules/usuarios/application/ports/o
 import type { UsuarioRepository } from "@/modules/usuarios/application/ports/out/usuario.repository";
 import type { Usuario, UsuarioId } from "@/modules/usuarios/domain/entities/usuario.entity";
 import type { Setor } from "@/modules/usuarios/domain/value-objects/setor.vo";
-import { perfilRowSchema } from "@/modules/usuarios/infra/dtos/perfil-row.dto";
+import {
+  nomeDePerfilRowSchema,
+  perfilRowSchema,
+} from "@/modules/usuarios/infra/dtos/perfil-row.dto";
 import { ConsoleRegistroDeErrosGateway } from "@/modules/usuarios/infra/gateways/console-registro-de-erros.gateway";
 import { perfilParaUsuario } from "@/modules/usuarios/infra/mappers/perfil-para-usuario.mapper";
 import type { AppError } from "@/shared/errors/app.error";
@@ -76,7 +79,7 @@ export class SupabaseUsuarioRepository implements UsuarioRepository, NomesDeAtor
       this.erros.registrar(`Falha ao ler nomes de perfis: ${error.message}`);
       return err(new PersistenciaError("Falha ao ler o nome dos usuários."));
     }
-    const linhas = z.array(perfilRowSchema.pick({ id: true, nome: true })).safeParse(data);
+    const linhas = z.array(nomeDePerfilRowSchema).safeParse(data);
     if (!linhas.success) {
       this.erros.registrar(`Nomes de perfis em formato inesperado: ${linhas.error.message}`);
       return err(new PersistenciaError("Falha ao ler o nome dos usuários."));

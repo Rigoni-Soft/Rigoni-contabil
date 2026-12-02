@@ -18,3 +18,5 @@ export const perfilRowSchema = z.object({
 });
 
 export type PerfilRowDto = z.infer<typeof perfilRowSchema>;
+
+export const nomeDePerfilRowSchema = perfilRowSchema.pick({ id: true, nome: true });
