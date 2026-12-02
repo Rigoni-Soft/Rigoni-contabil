@@ -2,9 +2,7 @@ import type { NomesDeAtoresPort } from "@/modules/auditoria/application/ports/ou
 import type { AppError } from "@/shared/errors/app.error";
 import type { Result } from "@/shared/kernel/result";
 
-type ResolverNomes = {
-  execute(ids: readonly string[]): Promise<Result<Record<string, string>, AppError>>;
-};
+type ResolverNomes = { execute: NomesDeAtoresPort["resolver"] };
 
 export class NomesDeAtoresViaUsuariosGateway implements NomesDeAtoresPort {
   constructor(private readonly usuarios: ResolverNomes) {}
