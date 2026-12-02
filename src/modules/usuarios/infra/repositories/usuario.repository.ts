@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { z } from "zod";
 
 import type { NomesDeAtoresRepository } from "@/modules/usuarios/application/ports/out/nomes-de-atores.repository";
 import type { RegistroDeErrosPort } from "@/modules/usuarios/application/ports/out/registro-de-erros.provider";
@@ -75,7 +76,12 @@ export class SupabaseUsuarioRepository implements UsuarioRepository, NomesDeAtor
       this.erros.registrar(`Falha ao ler nomes de perfis: ${error.message}`);
       return err(new PersistenciaError("Falha ao ler o nome dos usuários."));
     }
-    return ok(new Map(data.map((row) => [String(row.id), String(row.nome)])));
+    const linhas = z.array(perfilRowSchema.pick({ id: true, nome: true })).safeParse(data);
+    if (!linhas.success) {
+      this.erros.registrar(`Nomes de perfis em formato inesperado: ${linhas.error.message}`);
+      return err(new PersistenciaError("Falha ao ler o nome dos usuários."));
+    }
+    return ok(new Map(linhas.data.map(({ id, nome }) => [id, nome])));
   }
 
   private paraUsuarios(rows: unknown[]): Result<Usuario[], AppError> {
