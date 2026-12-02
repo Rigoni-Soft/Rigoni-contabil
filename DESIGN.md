@@ -729,8 +729,9 @@ grade do filtro; ela fecha quando o foco sai do campo e reabre ao focar, digitar
 ou usar as setas, e `aria-controls` só existe com ela aberta. Escolher grava o
 **id** num campo oculto do formulário (o filtro segue por id no banco) e o campo
 passa a mostrar o nome só para leitura (`visualizacao`) com o botão de ícone `X`
-"Remover ator" (`ghost`, `icon`, para o nome não ser espremido em 320 px); ao
-remover, o foco volta ao campo. A lista ignora o `mousedown` para o foco não sair
+"Remover ator" (`ghost`, `icon`); no celular a célula do Ator ocupa as duas
+colunas da grade, para o nome não ser espremido em 320 px. Ao remover, o foco
+volta ao campo. A lista ignora o `mousedown` para o foco não sair
 do campo. O item ativo
 leva `bg-accent` mais `ring-2 ring-inset ring-ring` (o fundo sozinho não chega a
 3:1), a borda da lista é `border-input` e a mensagem de erro vive dentro da

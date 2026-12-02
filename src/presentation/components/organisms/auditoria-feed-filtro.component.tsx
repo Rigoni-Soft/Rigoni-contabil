@@ -95,7 +95,7 @@ export function AuditoriaFeedFiltro({
           </Select>
         </Pilha>
 
-        <Pilha espaco="campo">
+        <Pilha espaco="campo" className="col-span-2 sm:col-span-1">
           <CampoDeAtor {...campoDeAtor} erro={errors.ator?.message} />
           <Input type="hidden" {...register("ator")} />
         </Pilha>
