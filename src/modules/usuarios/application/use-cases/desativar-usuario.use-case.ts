@@ -10,12 +10,9 @@ import type { DesativacaoPort } from "@/modules/usuarios/application/ports/out/d
 import type { RegistroDeErrosPort } from "@/modules/usuarios/application/ports/out/registro-de-erros.provider";
 import type { SessaoPort } from "@/modules/usuarios/application/ports/out/sessao.provider";
 import type { UsuarioRepository } from "@/modules/usuarios/application/ports/out/usuario.repository";
-import {
-  autorizarSobrePessoa,
-  recusarAlvoNaoEncontrado,
-} from "@/modules/usuarios/application/services/autorizar-sobre-pessoa.service";
+import { autorizarSobrePessoa } from "@/modules/usuarios/application/services/autorizar-sobre-pessoa.service";
 import { carregarAtor } from "@/modules/usuarios/application/services/carregar-ator.service";
-import type { Usuario, UsuarioId } from "@/modules/usuarios/domain/entities/usuario.entity";
+import type { Usuario } from "@/modules/usuarios/domain/entities/usuario.entity";
 import type { AppError } from "@/shared/errors/app.error";
 import { EstadoInconsistenteError } from "@/shared/errors/estado-inconsistente.error";
 import { err, ok, type Result } from "@/shared/kernel/result";
@@ -36,23 +33,11 @@ export class DesativarUsuario implements DesativarUsuarioPort {
     const ator = await carregarAtor(this.sessao, this.usuarios);
     if (!ator.ok) return ator;
 
-    const alvo = await this.usuarios.buscarPorId(usuarioId as UsuarioId);
+    const alvo = await autorizarSobrePessoa(
+      { usuarios: this.usuarios, auditoria: this.auditoria, erros: this.erros },
+      { ator: ator.value, acao: "desativar", alvoId: usuarioId },
+    );
     if (!alvo.ok) return alvo;
-    const dependencias = {
-      usuarios: this.usuarios,
-      auditoria: this.auditoria,
-      erros: this.erros,
-    };
-    if (!alvo.value) {
-      const recusa = { ator: ator.value, acao: "desativar" as const, alvoId: usuarioId };
-      return err(await recusarAlvoNaoEncontrado(dependencias, recusa));
-    }
-    const autorizado = await autorizarSobrePessoa(dependencias, {
-      ator: ator.value,
-      acao: "desativar",
-      alvo: alvo.value,
-    });
-    if (!autorizado.ok) return autorizado;
 
     const desativado = await this.desativacao.desativar(alvo.value.id, ator.value.id);
     if (!desativado.ok) return desativado;

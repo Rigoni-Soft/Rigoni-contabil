@@ -5,7 +5,7 @@ import {
 import type { AuditoriaPort } from "@/modules/usuarios/application/ports/out/auditoria.provider";
 import type { RegistroDeErrosPort } from "@/modules/usuarios/application/ports/out/registro-de-erros.provider";
 import type { UsuarioRepository } from "@/modules/usuarios/application/ports/out/usuario.repository";
-import type { Usuario } from "@/modules/usuarios/domain/entities/usuario.entity";
+import type { Usuario, UsuarioId } from "@/modules/usuarios/domain/entities/usuario.entity";
 import {
   motivoDaRecusa,
   motivoDeAlvoInvisivel,
@@ -22,6 +22,7 @@ type Dependencias = {
   erros: RegistroDeErrosPort;
 };
 
+type Pedido = { ator: Usuario; acao: AcaoSobrePessoa; alvoId: string };
 type Recusa = { ator: Usuario; acao: AcaoSobrePessoa; setor: string; alvo: string };
 
 async function auditarRecusa(
@@ -38,9 +39,9 @@ async function auditarRecusa(
   if (!registrado.ok) erros.registrar("Falha ao registrar auditoria:", registrado.error.message);
 }
 
-export async function recusarAlvoNaoEncontrado(
+async function recusarAlvoNaoEncontrado(
   dependencias: Dependencias,
-  { ator, acao, alvoId }: { ator: Usuario; acao: AcaoSobrePessoa; alvoId: string },
+  { ator, acao, alvoId }: Pedido,
 ): Promise<AppError> {
   const motivo = motivoDeAlvoInvisivel(usuarioParaMatriz(ator));
   if (!motivo) return new ValidationError("Usuário não encontrado.");
@@ -50,14 +51,23 @@ export async function recusarAlvoNaoEncontrado(
 
 export async function autorizarSobrePessoa(
   dependencias: Dependencias,
-  { ator, acao, alvo }: { ator: Usuario; acao: AcaoSobrePessoa; alvo: Usuario },
-): Promise<Result<void, AppError>> {
+  pedido: Pedido,
+): Promise<Result<Usuario, AppError>> {
+  const { ator, acao, alvoId } = pedido;
+  const alvo = await dependencias.usuarios.buscarPorId(alvoId as UsuarioId);
+  if (!alvo.ok) return alvo;
+  if (!alvo.value) return err(await recusarAlvoNaoEncontrado(dependencias, pedido));
   const ativos = await dependencias.usuarios.listarAtivos();
   if (!ativos.ok) return ativos;
 
-  const motivo = motivoDaRecusa(usuarioParaMatriz(ator), acao, alvoDaMatriz(alvo, ativos.value));
-  if (!motivo) return ok(undefined);
+  const motivo = motivoDaRecusa(
+    usuarioParaMatriz(ator),
+    acao,
+    alvoDaMatriz(alvo.value, ativos.value),
+  );
+  if (!motivo) return ok(alvo.value);
 
-  await auditarRecusa(dependencias, { ator, acao, setor: alvo.setor.slug, alvo: alvo.email });
+  const { setor, email } = alvo.value;
+  await auditarRecusa(dependencias, { ator, acao, setor: setor.slug, alvo: email });
   return err(new ForbiddenError(motivo));
 }

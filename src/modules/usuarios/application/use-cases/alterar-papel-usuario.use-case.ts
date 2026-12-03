@@ -10,12 +10,8 @@ import type { AuditoriaPort } from "@/modules/usuarios/application/ports/out/aud
 import type { RegistroDeErrosPort } from "@/modules/usuarios/application/ports/out/registro-de-erros.provider";
 import type { SessaoPort } from "@/modules/usuarios/application/ports/out/sessao.provider";
 import type { UsuarioRepository } from "@/modules/usuarios/application/ports/out/usuario.repository";
-import {
-  autorizarSobrePessoa,
-  recusarAlvoNaoEncontrado,
-} from "@/modules/usuarios/application/services/autorizar-sobre-pessoa.service";
+import { autorizarSobrePessoa } from "@/modules/usuarios/application/services/autorizar-sobre-pessoa.service";
 import { carregarAtor } from "@/modules/usuarios/application/services/carregar-ator.service";
-import type { UsuarioId } from "@/modules/usuarios/domain/entities/usuario.entity";
 import type { AppError } from "@/shared/errors/app.error";
 import { ValidationError } from "@/shared/errors/validation.error";
 import { err, type Result } from "@/shared/kernel/result";
@@ -36,24 +32,15 @@ export class AlterarPapelUsuario implements AlterarPapelUsuarioPort {
     if (papel !== "lider_setor" && papel !== "funcionario") {
       return err(new ValidationError("Papel inválido: só Líder de setor ou Funcionário."));
     }
-    const alvo = await this.usuarios.buscarPorId(usuarioId as UsuarioId);
+    const alvo = await autorizarSobrePessoa(
+      { usuarios: this.usuarios, auditoria: this.auditoria, erros: this.erros },
+      {
+        ator: ator.value,
+        acao: papel === "lider_setor" ? "promover" : "rebaixar",
+        alvoId: usuarioId,
+      },
+    );
     if (!alvo.ok) return alvo;
-    const dependencias = {
-      usuarios: this.usuarios,
-      auditoria: this.auditoria,
-      erros: this.erros,
-    };
-    const acao = papel === "lider_setor" ? "promover" : "rebaixar";
-    if (!alvo.value) {
-      const recusa = { ator: ator.value, acao, alvoId: usuarioId } as const;
-      return err(await recusarAlvoNaoEncontrado(dependencias, recusa));
-    }
-    const autorizado = await autorizarSobrePessoa(dependencias, {
-      ator: ator.value,
-      acao,
-      alvo: alvo.value,
-    });
-    if (!autorizado.ok) return autorizado;
     if (alvo.value.estaDesativado()) {
       return err(new ValidationError("Usuário desativado não pode mudar de papel."));
     }
