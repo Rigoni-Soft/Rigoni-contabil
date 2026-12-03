@@ -35,6 +35,21 @@ async function abrirComoFuncionarioSn(page: Page, empresa: string) {
   return clienteId;
 }
 
+async function segurarProximaAcao(page: Page) {
+  let liberar = () => {};
+  const espera = new Promise<void>((resolver) => (liberar = resolver));
+  let segurou = false;
+  await page.route("**/clientes/**", async (rota) => {
+    const requisicao = rota.request();
+    if (!segurou && requisicao.method() === "POST" && requisicao.headers()["next-action"]) {
+      segurou = true;
+      await espera;
+    }
+    await rota.fallback();
+  });
+  return liberar;
+}
+
 test.describe("Parcelamentos no Editar cliente (#122)", () => {
   test("Funcionário SN cadastra parcelamentos com PDF, edita e remove @smoke", async ({ page }) => {
     const clienteId = await abrirComoFuncionarioSn(page, "Parcelamentos E2E Ltda");
@@ -343,5 +358,65 @@ test.describe("Guia mensal da parcela PGFN: anexar, ver a confirmar e confirmar 
     await regiao.getByRole("button", { name: "Liberar 10/2026 ao envio" }).click();
     await expect(regiao.getByText(/Guia confirmada e liberada ao envio/)).toBeVisible();
     await expect(regiao.getByText("A confirmar", { exact: true })).toHaveCount(0);
+  });
+
+  test("durante outra ação, Remover e Liberar pelo teclado pedem para aguardar e a confirmação ocupada não responde", async ({
+    page,
+  }) => {
+    const clienteId = await abrirComoFuncionarioSn(page, "Guia Aguardar E2E Ltda");
+    await anexarEEsperarSugestao(page, 0, pdf("acordo-aguardar.pdf"));
+    await page.getByRole("button", { name: "Salvar", exact: true }).click();
+    await expect(page).toHaveURL("/simples-nacional");
+    await page.goto(`/clientes/${clienteId}`);
+    await esperarHidratacao(page);
+
+    const regiao = page.getByRole("group", { name: "Guias da parcela" });
+    const { data: cliente } = await adminLocal()
+      .from("clientes")
+      .select("cnpj")
+      .eq("id", clienteId)
+      .single();
+    await regiao
+      .getByLabel(/pdf da guia/i)
+      .setInputFiles(
+        pdf("guia-outra-conta.pdf", `[leitor:guia=${cliente!.cnpj};OUTRA-999;202610]`),
+      );
+    await regiao.getByRole("button", { name: "Anexar guia" }).click();
+    await expect(regiao.getByText("A confirmar", { exact: true })).toBeVisible();
+    await expect(regiao).not.toHaveAttribute("aria-busy", "true");
+
+    const aviso = regiao.getByText("Aguarde a ação em andamento terminar.");
+    const remover = regiao.getByRole("button", { name: "Remover guia de 10/2026" });
+    const liberar = regiao.getByRole("button", {
+      name: "Confirmar e liberar guia de 10/2026 ao envio",
+    });
+    const confirmarRemocao = regiao.getByRole("button", {
+      name: "Confirmar remoção da guia de 10/2026",
+    });
+
+    const liberarTroca = await segurarProximaAcao(page);
+    await regiao.getByLabel("Trocar guia de 10/2026").setInputFiles(pdf("guia-nova.pdf"));
+    await expect(regiao).toHaveAttribute("aria-busy", "true");
+    await remover.press("Enter");
+    await expect(aviso).toBeVisible();
+    await expect(confirmarRemocao).toHaveCount(0);
+    await liberar.press("Enter");
+    await expect(aviso).toBeVisible();
+    await expect(regiao.getByRole("button", { name: "Liberar 10/2026 ao envio" })).toHaveCount(0);
+    liberarTroca();
+    await expect(regiao.getByText(/guia trocada, mas ainda não liberada/i)).toBeVisible();
+    await expect(aviso).toHaveCount(0);
+
+    await remover.click();
+    const liberarRemocao = await segurarProximaAcao(page);
+    await confirmarRemocao.click();
+    const emCurso = regiao.getByRole("button", { name: "Removendo…" });
+    await expect(emCurso).toBeVisible();
+    await regiao
+      .getByRole("button", { name: "Cancelar remoção da guia de 10/2026" })
+      .press("Enter");
+    await expect(emCurso).toBeVisible();
+    liberarRemocao();
+    await expect(regiao.getByText("Guia removida.")).toBeVisible();
   });
 });

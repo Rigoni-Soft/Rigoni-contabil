@@ -35,10 +35,10 @@ describe("CriarUsuarioContainer", () => {
       />,
     );
 
-    await usuario.type(screen.getByLabelText("Nome"), "Jéssica Souza");
-    await usuario.type(screen.getByLabelText("E-mail"), "jessica@rigonicontabil.local");
-    await usuario.selectOptions(screen.getByLabelText("Papel"), "funcionario");
-    await usuario.selectOptions(screen.getByLabelText("Setor"), "simples_nacional");
+    await usuario.type(screen.getByLabelText(/^Nome/), "Jéssica Souza");
+    await usuario.type(screen.getByLabelText(/^E-mail/), "jessica@rigonicontabil.local");
+    await usuario.selectOptions(screen.getByLabelText(/^Papel/), "funcionario");
+    await usuario.selectOptions(screen.getByLabelText(/^Setor/), "simples_nacional");
     await usuario.click(screen.getByRole("button", { name: "Cadastrar" }));
 
     expect(await screen.findByText("ABCDEFGHJKLM")).toBeInTheDocument();
@@ -55,10 +55,10 @@ describe("CriarUsuarioContainer", () => {
       />,
     );
 
-    await usuario.type(screen.getByLabelText("Nome"), "Jéssica Souza");
-    await usuario.type(screen.getByLabelText("E-mail"), "jessica@rigonicontabil.local");
-    await usuario.selectOptions(screen.getByLabelText("Papel"), "funcionario");
-    await usuario.selectOptions(screen.getByLabelText("Setor"), "simples_nacional");
+    await usuario.type(screen.getByLabelText(/^Nome/), "Jéssica Souza");
+    await usuario.type(screen.getByLabelText(/^E-mail/), "jessica@rigonicontabil.local");
+    await usuario.selectOptions(screen.getByLabelText(/^Papel/), "funcionario");
+    await usuario.selectOptions(screen.getByLabelText(/^Setor/), "simples_nacional");
     await usuario.click(screen.getByRole("button", { name: "Cadastrar" }));
 
     expect(await screen.findByText("Falha inesperada. Tente novamente.")).toBeInTheDocument();
@@ -86,19 +86,19 @@ describe("CriarUsuarioContainer", () => {
       />,
     );
 
-    await usuario.type(screen.getByLabelText("Nome"), "Jéssica Souza");
-    await usuario.type(screen.getByLabelText("E-mail"), "jessica@rigonicontabil.local");
+    await usuario.type(screen.getByLabelText(/^Nome/), "Jéssica Souza");
+    await usuario.type(screen.getByLabelText(/^E-mail/), "jessica@rigonicontabil.local");
     await usuario.click(screen.getByRole("button", { name: "Cadastrar" }));
     await screen.findByText("ABCDEFGHJKLM");
 
     await usuario.click(screen.getByRole("button", { name: "Cadastrar outro" }));
 
     expect(screen.queryByText("ABCDEFGHJKLM")).not.toBeInTheDocument();
-    expect(screen.getByLabelText("Nome")).toHaveValue("");
-    expect(screen.getByLabelText("E-mail")).toHaveValue("");
-    expect(screen.getByLabelText("Papel")).toBeDisabled();
-    expect(screen.getByLabelText("Papel")).toHaveValue("funcionario");
-    expect(screen.getByLabelText("Setor")).toBeDisabled();
-    expect(screen.getByLabelText("Setor")).toHaveValue("contabil");
+    expect(screen.getByLabelText(/^Nome/)).toHaveValue("");
+    expect(screen.getByLabelText(/^E-mail/)).toHaveValue("");
+    expect(screen.getByLabelText(/^Papel/)).toBeDisabled();
+    expect(screen.getByLabelText(/^Papel/)).toHaveValue("funcionario");
+    expect(screen.getByLabelText(/^Setor/)).toBeDisabled();
+    expect(screen.getByLabelText(/^Setor/)).toHaveValue("contabil");
   });
 });

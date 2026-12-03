@@ -11,6 +11,8 @@ const SERVICE_ROLE_KEY =
   process.env.SUPABASE_SERVICE_ROLE_KEY ??
   "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImV4cCI6MTk4MzgxMjk5Nn0.EGIM96RAZx35lJzdJsyH-qQwv8Hdp7fsn3W0YpN81IU";
 const SENHA = "senha-de-teste-123";
+const ADM_ID = "ffffffff-ffff-ffff-ffff-ffffffffffff" as UsuarioId;
+const ADMIN_ID = "11111111-1111-1111-1111-111111111111" as UsuarioId;
 const SETOR = "recepcao";
 
 const admin = createClient(SUPABASE_URL, SERVICE_ROLE_KEY, {
@@ -46,19 +48,18 @@ describe("alteração de papel (integração)", () => {
   const gateway = new SupabaseAlteracaoPapelGateway(admin);
 
   it("promove, rebaixa e audita 1 vez por troca; repetir é idempotente", async () => {
-    const ator = await criarPerfil("admin");
     const alvo = await criarPerfil("funcionario");
 
-    expect((await gateway.alterar(alvo.id, ator.id, "lider_setor")).ok).toBe(true);
-    expect((await gateway.alterar(alvo.id, ator.id, "lider_setor")).ok).toBe(true);
+    expect((await gateway.alterar(alvo.id, ADM_ID, "lider_setor")).ok).toBe(true);
+    expect((await gateway.alterar(alvo.id, ADM_ID, "lider_setor")).ok).toBe(true);
     expect(await papelDe(alvo.id)).toBe("lider_setor");
-    expect((await gateway.alterar(alvo.id, ator.id, "funcionario")).ok).toBe(true);
+    expect((await gateway.alterar(alvo.id, ADM_ID, "funcionario")).ok).toBe(true);
     expect(await papelDe(alvo.id)).toBe("funcionario");
 
     const { data } = await admin
       .from("registros_auditoria")
       .select("acao, alvo, resultado, setor")
-      .eq("ator", ator.id)
+      .eq("alvo", alvo.email)
       .order("criado_em");
     expect(data).toEqual([
       { acao: "usuario.promover", alvo: alvo.email, resultado: "sucesso", setor: SETOR },
@@ -67,27 +68,25 @@ describe("alteração de papel (integração)", () => {
   });
 
   it("banco recusa segundo Líder ativo no Setor, sem trocar nem auditar (corrida)", async () => {
-    const ator = await criarPerfil("admin");
     await criarPerfil("lider_setor");
     const alvo = await criarPerfil("funcionario");
 
-    const r = await gateway.alterar(alvo.id, ator.id, "lider_setor");
+    const r = await gateway.alterar(alvo.id, ADM_ID, "lider_setor");
 
     expect(r.ok).toBe(false);
     if (!r.ok) expect(r.error.code).toBe("VALIDATION_ERROR");
     expect(await papelDe(alvo.id)).toBe("funcionario");
-    const { data } = await admin.from("registros_auditoria").select("id").eq("ator", ator.id);
+    const { data } = await admin.from("registros_auditoria").select("id").eq("alvo", alvo.email);
     expect(data).toEqual([]);
   });
 
   it("duas promoções simultâneas no mesmo Setor: só uma vence", async () => {
-    const ator = await criarPerfil("admin");
     const a = await criarPerfil("funcionario");
     const b = await criarPerfil("funcionario");
 
     const resultados = await Promise.all([
-      gateway.alterar(a.id, ator.id, "lider_setor"),
-      gateway.alterar(b.id, ator.id, "lider_setor"),
+      gateway.alterar(a.id, ADM_ID, "lider_setor"),
+      gateway.alterar(b.id, ADM_ID, "lider_setor"),
     ]);
 
     expect(resultados.filter((r) => r.ok)).toHaveLength(1);
@@ -100,22 +99,30 @@ describe("alteração de papel (integração)", () => {
   });
 
   it("Líder desativado não bloqueia a promoção de outro", async () => {
-    const ator = await criarPerfil("admin");
     const velho = await criarPerfil("lider_setor");
     const alvo = await criarPerfil("funcionario");
-    await new SupabaseDesativacaoGateway(admin).desativar(velho.id, ator.id);
+    await new SupabaseDesativacaoGateway(admin).desativar(velho.id, ADM_ID);
 
-    expect((await gateway.alterar(alvo.id, ator.id, "lider_setor")).ok).toBe(true);
+    expect((await gateway.alterar(alvo.id, ADM_ID, "lider_setor")).ok).toBe(true);
   });
 
   it("recusa Admin e usuário desativado como alvo", async () => {
-    const ator = await criarPerfil("admin");
     const outroAdmin = await criarPerfil("admin");
     const desativado = await criarPerfil("funcionario");
-    await new SupabaseDesativacaoGateway(admin).desativar(desativado.id, ator.id);
+    await new SupabaseDesativacaoGateway(admin).desativar(desativado.id, ADM_ID);
 
-    expect((await gateway.alterar(outroAdmin.id, ator.id, "funcionario")).ok).toBe(false);
-    expect((await gateway.alterar(desativado.id, ator.id, "lider_setor")).ok).toBe(false);
+    expect((await gateway.alterar(outroAdmin.id, ADM_ID, "funcionario")).ok).toBe(false);
+    expect((await gateway.alterar(desativado.id, ADM_ID, "lider_setor")).ok).toBe(false);
+  });
+
+  it("recusa da matriz no banco vira FORBIDDEN, na troca e na desativação", async () => {
+    const alvo = await criarPerfil("funcionario");
+
+    const troca = await gateway.alterar(alvo.id, ADMIN_ID, "lider_setor");
+    const desativacao = await new SupabaseDesativacaoGateway(admin).desativar(alvo.id, ADMIN_ID);
+
+    expect(!troca.ok && troca.error.code).toBe("FORBIDDEN");
+    expect(!desativacao.ok && desativacao.error.code).toBe("FORBIDDEN");
   });
 
   it("usuário autenticado comum não chama a RPC diretamente", async () => {

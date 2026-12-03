@@ -10,6 +10,7 @@ import {
 } from "@/presentation/view-models/shell/shell.server";
 import { CabecalhoDoShellContainer } from "@/modules/clientes/presentation/view-models/avisos-cadastro/cabecalho-do-shell.container";
 import { AlterarPapelContainer } from "@/modules/usuarios/presentation/view-models/alterar-papel/alterar-papel.container";
+import { AnuncioDaListaContainer } from "@/modules/usuarios/presentation/view-models/anuncio-da-lista/anuncio-da-lista.container";
 import { DesativarUsuarioContainer } from "@/modules/usuarios/presentation/view-models/desativar-usuario/desativar-usuario.container";
 import { carregarUsuarios } from "@/modules/usuarios/presentation/view-models/listar-usuarios/listar-usuarios.server";
 
@@ -20,34 +21,39 @@ export default async function Page() {
     carregarRotulosDeSetor(),
   ]);
   const sessao = validarSessao(sessaoOuNula);
-  if (!usuarios.ok) redirect("/");
+  if (!usuarios.ok && usuarios.error.code === "FORBIDDEN") redirect("/");
 
   return (
     <UsuariosListaPage
       header={<CabecalhoDoShellContainer sessao={sessao} />}
+      falhou={!usuarios.ok}
       lista={
-        <UsuariosLista
-          usuarios={usuarios.value}
-          rotulosDeSetor={rotulos}
-          acoes={(usuario) =>
-            usuario.papel === "admin" ? null : (
-              <GrupoDeAcoes>
-                {!usuario.desativacaoPendente && (
-                  <AlterarPapelContainer
-                    usuarioId={usuario.id}
-                    nome={usuario.nome}
-                    papel={usuario.papel}
-                  />
-                )}
-                <DesativarUsuarioContainer
-                  usuarioId={usuario.id}
-                  nome={usuario.nome}
-                  desativacaoPendente={usuario.desativacaoPendente}
-                />
-              </GrupoDeAcoes>
-            )
-          }
-        />
+        usuarios.ok && (
+          <AnuncioDaListaContainer>
+            <UsuariosLista
+              usuarios={usuarios.value}
+              rotulosDeSetor={rotulos}
+              acoes={({ acoes, ...usuario }) => (
+                <GrupoDeAcoes>
+                  {(acoes.includes("promover") || acoes.includes("rebaixar")) && (
+                    <AlterarPapelContainer
+                      usuarioId={usuario.id}
+                      nome={usuario.nome}
+                      papel={usuario.papel}
+                    />
+                  )}
+                  {acoes.includes("desativar") && (
+                    <DesativarUsuarioContainer
+                      usuarioId={usuario.id}
+                      nome={usuario.nome}
+                      desativacaoPendente={usuario.desativacaoPendente}
+                    />
+                  )}
+                </GrupoDeAcoes>
+              )}
+            />
+          </AnuncioDaListaContainer>
+        )
       }
     />
   );

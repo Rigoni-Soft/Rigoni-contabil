@@ -41,16 +41,21 @@ export function ConfirmacaoEmLinha({
         variant={destrutiva ? "destructive" : "default"}
         ocupado={ocupado}
         autoFocus={focoInicial === "confirmar"}
-        onClick={onConfirmar}
-        aria-label={nomeDoConfirmar}
+        onClick={() => {
+          if (!ocupado) onConfirmar();
+        }}
+        aria-label={emCurso ? undefined : nomeDoConfirmar}
         aria-describedby={idDoTexto}
       >
         {emCurso ? rotuloEmCurso : rotuloDoConfirmar}
       </BotaoDaGuia>
       <BotaoDaGuia
         variant="outline"
+        ocupado={ocupado}
         autoFocus={focoInicial === "cancelar"}
-        onClick={onCancelar}
+        onClick={() => {
+          if (!ocupado) onCancelar();
+        }}
         aria-label={nomeDoCancelar}
         aria-describedby={idDoTexto}
       >

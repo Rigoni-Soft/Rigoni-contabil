@@ -78,13 +78,13 @@ async function criarContaComSenhaVencida(
   return { id: data.user.id, email, senha };
 }
 
-function usuarioValido(id: string): Usuario {
+function usuarioValido(id: string, setor = "simples_nacional"): Usuario {
   const resultado = Usuario.builder()
     .comId(id)
     .comNome("Usuário de Teste")
     .comEmail(`usuario-${id}@rigonicontabil.local`)
     .comPapel("funcionario")
-    .comSetor("simples_nacional")
+    .comSetor(setor)
     .build();
   if (!resultado.ok) throw new Error("setup inválido");
   return resultado.value;
@@ -184,12 +184,12 @@ describe("SupabaseUsuarioRepository (integração)", () => {
     });
   });
 
-  it("Admin cria um perfil novo (RLS: perfis_insert_admin)", async () => {
+  it("Admin cria um perfil novo dentro do ADM (RLS: perfis_insert_matriz)", async () => {
     const supabase = await comoAdmin();
     const repositorio = new SupabaseUsuarioRepository(supabase);
     const { id } = await criarContaAuthDeTeste();
 
-    const resultado = await repositorio.criar(usuarioValido(id));
+    const resultado = await repositorio.criar(usuarioValido(id, "administrativo"));
 
     expect(resultado.ok).toBe(true);
     const salvo = await repositorio.buscarPorId(id as UsuarioId);
@@ -207,7 +207,7 @@ describe("SupabaseUsuarioRepository (integração)", () => {
     expect(resultado.ok).toBe(false);
   });
 
-  describe("Líder insere perfil direto na Data API (RLS: perfis_insert_lider_proprio_setor)", () => {
+  describe("Líder insere perfil direto na Data API (RLS: perfis_insert_matriz)", () => {
     async function inserirComoLiderContabil(papel: string, setor: string) {
       const { id, email } = await criarContaAuthDeTeste();
       const supabase = await comoLiderContabil();
