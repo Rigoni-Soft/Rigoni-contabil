@@ -8,6 +8,10 @@ test.describe("Cadastro de Líder/Funcionário (Admin only)", () => {
     await login(page, "admin@rigonicontabil.local", "admin123");
     await expect(page).toHaveURL("/");
     await page.goto("/admin/usuarios/novo");
+    await expect(page.getByLabel("Setor").locator("option")).toContainText(["Administrativo"]);
+    await expect(page.getByLabel("Setor").locator("option", { hasText: "Contábil" })).toHaveCount(
+      0,
+    );
 
     const email = `e2e-${Date.now()}@rigonicontabil.local`;
     await page.getByLabel("Nome").fill("Funcionário E2E");

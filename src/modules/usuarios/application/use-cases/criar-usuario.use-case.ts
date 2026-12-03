@@ -10,7 +10,7 @@ import type { AuthAdminPort } from "@/modules/usuarios/application/ports/out/aut
 import type { RegistroDeErrosPort } from "@/modules/usuarios/application/ports/out/registro-de-erros.provider";
 import type { SessaoPort } from "@/modules/usuarios/application/ports/out/sessao.provider";
 import type { UsuarioRepository } from "@/modules/usuarios/application/ports/out/usuario.repository";
-import { carregarAtor } from "@/modules/usuarios/application/use-cases/carregar-ator.use-case";
+import { carregarAtor } from "@/modules/usuarios/application/services/carregar-ator.service";
 import { Usuario } from "@/modules/usuarios/domain/entities/usuario.entity";
 import { motivoDaRecusa } from "@/modules/usuarios/domain/services/matriz-de-pessoas.service";
 import type { AppError } from "@/shared/errors/app.error";

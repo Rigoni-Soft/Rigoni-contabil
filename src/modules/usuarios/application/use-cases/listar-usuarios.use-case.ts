@@ -7,7 +7,7 @@ import {
 import type { ListarUsuariosPort } from "@/modules/usuarios/application/ports/in/listar-usuarios.provider";
 import type { SessaoPort } from "@/modules/usuarios/application/ports/out/sessao.provider";
 import type { UsuarioRepository } from "@/modules/usuarios/application/ports/out/usuario.repository";
-import { carregarAtor } from "@/modules/usuarios/application/use-cases/carregar-ator.use-case";
+import { carregarAtor } from "@/modules/usuarios/application/services/carregar-ator.service";
 import {
   acoesPermitidas,
   podeListarPessoas,

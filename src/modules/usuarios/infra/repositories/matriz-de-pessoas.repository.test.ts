@@ -33,6 +33,18 @@ const criados: string[] = [];
 const emails: Record<string, string> = {};
 let quemAge: Record<QuemAge, string>;
 let doAdmSuspensos: string[] = [];
+const rebaixados: string[] = [];
+
+async function liberarLideranca(setor: string) {
+  const { data, error } = await servico
+    .from("perfis")
+    .update({ papel: "funcionario" })
+    .eq("setor", setor)
+    .eq("papel", "lider_setor")
+    .select("id");
+  if (error) throw new Error(error.message);
+  rebaixados.push(...data.map((p) => p.id));
+}
 
 async function criarPerfil(papel: string, setor: string) {
   const email = `matriz-403-${crypto.randomUUID()}@teste.local`;
@@ -101,11 +113,7 @@ async function comoUnicoDoAdm<T>(id: string, verificar: () => Promise<T>): Promi
 }
 
 beforeAll(async () => {
-  await servico
-    .from("perfis")
-    .update({ papel: "funcionario" })
-    .eq("setor", "administrativo")
-    .eq("papel", "lider_setor");
+  await liberarLideranca("administrativo");
   quemAge = {
     admin: ADMIN_ID,
     funcionarioDoAdm: FUNCIONARIO_DO_ADM_ID,
@@ -117,6 +125,7 @@ beforeAll(async () => {
 
 afterAll(async () => {
   for (const id of criados) await servico.auth.admin.deleteUser(id);
+  await servico.from("perfis").update({ papel: "lider_setor" }).in("id", rebaixados);
 });
 
 const noSetorDeTeste = (quem: QuemAge, setor: string) =>
@@ -253,11 +262,7 @@ describe("desativar, promover e rebaixar obedecem à matriz", () => {
 
   it("o ADM promove, rebaixa e desativa em qualquer Setor", async () => {
     const alvo = await criarPerfil("funcionario", "financeiro");
-    await servico
-      .from("perfis")
-      .update({ papel: "funcionario" })
-      .eq("setor", "financeiro")
-      .eq("papel", "lider_setor");
+    await liberarLideranca("financeiro");
     const adm = FUNCIONARIO_DO_ADM_ID;
 
     expect((await alterarComo(adm).execute({ usuarioId: alvo, papel: "lider_setor" })).ok).toBe(

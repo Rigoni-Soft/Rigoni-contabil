@@ -13,8 +13,8 @@ import type { UsuarioRepository } from "@/modules/usuarios/application/ports/out
 import {
   autorizarSobrePessoa,
   recusarAlvoNaoEncontrado,
-} from "@/modules/usuarios/application/use-cases/autorizar-sobre-pessoa.use-case";
-import { carregarAtor } from "@/modules/usuarios/application/use-cases/carregar-ator.use-case";
+} from "@/modules/usuarios/application/services/autorizar-sobre-pessoa.service";
+import { carregarAtor } from "@/modules/usuarios/application/services/carregar-ator.service";
 import type { UsuarioId } from "@/modules/usuarios/domain/entities/usuario.entity";
 import type { AppError } from "@/shared/errors/app.error";
 import { ValidationError } from "@/shared/errors/validation.error";

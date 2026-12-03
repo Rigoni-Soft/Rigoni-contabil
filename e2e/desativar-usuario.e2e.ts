@@ -24,6 +24,8 @@ test("Admin desativa um Funcionário e ele não consegue mais logar", async ({ p
   const senha = await page.locator("p.font-mono").innerText();
 
   await page.goto("/admin/usuarios");
+  await expect(page.getByText("lider.rh@rigonicontabil.local")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Desativar Líder RH" })).toHaveCount(0);
   await page.getByRole("button", { name: `Desativar ${nome}` }).click();
   await page.getByRole("button", { name: `Confirmar desativação de ${nome}` }).click();
   await expect(page.getByText(email)).toHaveCount(0);

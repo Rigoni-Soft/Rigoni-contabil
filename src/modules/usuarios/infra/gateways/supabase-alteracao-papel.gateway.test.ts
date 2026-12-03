@@ -12,6 +12,7 @@ const SERVICE_ROLE_KEY =
   "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImV4cCI6MTk4MzgxMjk5Nn0.EGIM96RAZx35lJzdJsyH-qQwv8Hdp7fsn3W0YpN81IU";
 const SENHA = "senha-de-teste-123";
 const ADM_ID = "ffffffff-ffff-ffff-ffff-ffffffffffff" as UsuarioId;
+const ADMIN_ID = "11111111-1111-1111-1111-111111111111" as UsuarioId;
 const SETOR = "recepcao";
 
 const admin = createClient(SUPABASE_URL, SERVICE_ROLE_KEY, {
@@ -112,6 +113,16 @@ describe("alteração de papel (integração)", () => {
 
     expect((await gateway.alterar(outroAdmin.id, ADM_ID, "funcionario")).ok).toBe(false);
     expect((await gateway.alterar(desativado.id, ADM_ID, "lider_setor")).ok).toBe(false);
+  });
+
+  it("recusa da matriz no banco vira FORBIDDEN, na troca e na desativação", async () => {
+    const alvo = await criarPerfil("funcionario");
+
+    const troca = await gateway.alterar(alvo.id, ADMIN_ID, "lider_setor");
+    const desativacao = await new SupabaseDesativacaoGateway(admin).desativar(alvo.id, ADMIN_ID);
+
+    expect(!troca.ok && troca.error.code).toBe("FORBIDDEN");
+    expect(!desativacao.ok && desativacao.error.code).toBe("FORBIDDEN");
   });
 
   it("usuário autenticado comum não chama a RPC diretamente", async () => {

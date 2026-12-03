@@ -49,6 +49,24 @@ describe("useAlterarPapel", () => {
     expect(refreshMock).not.toHaveBeenCalled();
   });
 
+  it("ignora novo clique enquanto a troca está em andamento", async () => {
+    let concluir: (valor: unknown) => void = () => undefined;
+    actionMock.mockReturnValue(new Promise((resolve) => (concluir = resolve)));
+    const { result } = renderHook(() => useAlterarPapel("u1", "lider_setor"));
+
+    let primeira: Promise<void> = Promise.resolve();
+    act(() => {
+      primeira = result.current.aoAlterar();
+    });
+    await act(() => result.current.aoAlterar());
+    await act(async () => {
+      concluir({ ok: true, data: null });
+      await primeira;
+    });
+
+    expect(actionMock).toHaveBeenCalledTimes(1);
+  });
+
   it("exceção da action vira mensagem genérica", async () => {
     actionMock.mockRejectedValue(new Error("rede"));
     const { result } = renderHook(() => useAlterarPapel("u1", "lider_setor"));

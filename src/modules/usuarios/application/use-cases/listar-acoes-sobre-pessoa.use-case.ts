@@ -6,7 +6,7 @@ import {
 import type { ListarAcoesSobrePessoaPort } from "@/modules/usuarios/application/ports/in/listar-acoes-sobre-pessoa.provider";
 import type { SessaoPort } from "@/modules/usuarios/application/ports/out/sessao.provider";
 import type { UsuarioRepository } from "@/modules/usuarios/application/ports/out/usuario.repository";
-import { carregarAtor } from "@/modules/usuarios/application/use-cases/carregar-ator.use-case";
+import { carregarAtor } from "@/modules/usuarios/application/services/carregar-ator.service";
 import type { UsuarioId } from "@/modules/usuarios/domain/entities/usuario.entity";
 import { acoesPermitidas } from "@/modules/usuarios/domain/services/matriz-de-pessoas.service";
 import type { AppError } from "@/shared/errors/app.error";
