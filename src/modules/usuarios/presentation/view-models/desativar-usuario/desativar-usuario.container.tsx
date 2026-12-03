@@ -18,7 +18,7 @@ export function DesativarUsuarioContainer({
       nome={nome}
       idDaLinha={`desativar-${usuarioId}`}
       desativacaoPendente={desativacaoPendente}
-      {...useDesativarUsuario(usuarioId)}
+      {...useDesativarUsuario(usuarioId, nome)}
     />
   );
 }

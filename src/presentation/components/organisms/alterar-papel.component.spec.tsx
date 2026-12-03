@@ -38,9 +38,10 @@ describe("AlterarPapel", () => {
   it("enquanto pendente, o botão fica ocupado e diz o que está fazendo", () => {
     renderizar({ pendente: true });
 
-    const botao = screen.getByRole("button", { name: /Promover Jéssica/ });
-    expect(botao).toHaveAttribute("aria-disabled", "true");
-    expect(botao).toHaveTextContent("Promovendo…");
+    expect(screen.getByRole("button", { name: "Promovendo…" })).toHaveAttribute(
+      "aria-disabled",
+      "true",
+    );
   });
 
   it("mostra o erro recebido num alerta", () => {

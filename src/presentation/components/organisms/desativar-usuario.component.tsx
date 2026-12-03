@@ -4,7 +4,6 @@ import { BotaoDaGuia } from "@/presentation/components/atoms/botao-da-guia.compo
 import { Caixa, Linha } from "@/presentation/components/atoms/caixa.component";
 import { Texto } from "@/presentation/components/atoms/texto.component";
 import { ConfirmacaoEmLinha } from "@/presentation/components/molecules/confirmacao-em-linha.component";
-import { Button } from "@/presentation/components/ui/button";
 
 type DesativarUsuarioProps = {
   nome: string;
@@ -39,7 +38,8 @@ export function DesativarUsuario({
           variant="outline"
           ocupado={pendente}
           aria-busy={pendente || undefined}
-          aria-label={`Concluir desativação de ${nome}`}
+          autoFocus={devolverFoco || confirmando}
+          aria-label={pendente ? undefined : `Concluir desativação de ${nome}`}
           aria-describedby={idDoErro}
           onClick={aoConfirmar}
         >
@@ -62,17 +62,15 @@ export function DesativarUsuario({
           />
         </Linha>
       ) : (
-        <Button
-          type="button"
+        <BotaoDaGuia
           variant="outline"
-          size="sm"
           autoFocus={devolverFoco}
           aria-label={`Desativar ${nome}`}
           aria-describedby={idDoErro}
           onClick={aoPedirConfirmacao}
         >
           Desativar
-        </Button>
+        </BotaoDaGuia>
       )}
       {erro && (
         <Texto id={idDoErro} variante="alerta" role="alert" className="flex items-start gap-1">

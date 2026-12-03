@@ -9,15 +9,20 @@ jest.mock("./desativar-usuario.actions", () => ({
   desativarUsuarioAction: (...args: unknown[]) => actionMock(...args),
 }));
 jest.mock("next/navigation", () => ({ useRouter: () => ({ refresh: refreshMock }) }));
+const anunciarMock = jest.fn();
+jest.mock("../anuncio-da-lista/use-anuncio-da-lista.hook", () => ({
+  useAnuncioDaLista: () => anunciarMock,
+}));
 
 describe("useDesativarUsuario", () => {
   beforeEach(() => {
     actionMock.mockReset();
     refreshMock.mockReset();
+    anunciarMock.mockReset();
   });
 
   it("pedir confirmação e cancelar alterna o estado sem chamar a action", () => {
-    const { result } = renderHook(() => useDesativarUsuario("u1"));
+    const { result } = renderHook(() => useDesativarUsuario("u1", "Jéssica"));
 
     act(() => result.current.aoPedirConfirmacao());
     expect(result.current.confirmando).toBe(true);
@@ -29,19 +34,22 @@ describe("useDesativarUsuario", () => {
 
   it("confirmar desativa e recarrega a lista", async () => {
     actionMock.mockResolvedValue({ ok: true, data: null });
-    const { result } = renderHook(() => useDesativarUsuario("u1"));
+    const { result } = renderHook(() => useDesativarUsuario("u1", "Jéssica"));
 
     await act(() => result.current.aoConfirmar());
 
     expect(actionMock).toHaveBeenCalledWith({ usuarioId: "u1" });
     expect(refreshMock).toHaveBeenCalled();
     expect(result.current.erro).toBeUndefined();
+    expect(anunciarMock).toHaveBeenCalledWith("Desativação de Jéssica concluída.", {
+      focarLista: true,
+    });
   });
 
   it("a confirmação fica aberta até a action terminar e não repete a chamada", async () => {
     let concluir: (valor: unknown) => void = () => {};
     actionMock.mockReturnValue(new Promise((resolver) => (concluir = resolver)));
-    const { result } = renderHook(() => useDesativarUsuario("u1"));
+    const { result } = renderHook(() => useDesativarUsuario("u1", "Jéssica"));
     act(() => result.current.aoPedirConfirmacao());
 
     let emCurso: Promise<void> = Promise.resolve();
@@ -69,17 +77,18 @@ describe("useDesativarUsuario", () => {
       ok: false,
       error: { code: "FORBIDDEN", message: "Sem acesso." },
     });
-    const { result } = renderHook(() => useDesativarUsuario("u1"));
+    const { result } = renderHook(() => useDesativarUsuario("u1", "Jéssica"));
 
     await act(() => result.current.aoConfirmar());
 
     expect(result.current.erro).toBe("Sem acesso.");
     expect(refreshMock).not.toHaveBeenCalled();
+    expect(anunciarMock).not.toHaveBeenCalled();
   });
 
   it("exceção da action vira mensagem genérica", async () => {
     actionMock.mockRejectedValue(new Error("rede"));
-    const { result } = renderHook(() => useDesativarUsuario("u1"));
+    const { result } = renderHook(() => useDesativarUsuario("u1", "Jéssica"));
 
     await act(() => result.current.aoConfirmar());
 

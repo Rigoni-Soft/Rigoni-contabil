@@ -24,7 +24,7 @@ export function AlterarPapelContainer({
       nome={nome}
       idDaLinha={`papel-${usuarioId}`}
       papelAlvo={papelAlvo}
-      {...useAlterarPapel(usuarioId, papelAlvo)}
+      {...useAlterarPapel(usuarioId, papelAlvo, nome)}
     />
   );
 }

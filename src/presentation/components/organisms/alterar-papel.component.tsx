@@ -32,7 +32,11 @@ export function AlterarPapel({
         aria-busy={pendente || undefined}
         aria-describedby={idDoErro}
         aria-label={
-          promove ? `Promover ${nome} a Líder de setor` : `Rebaixar ${nome} a Funcionário`
+          pendente
+            ? undefined
+            : promove
+              ? `Promover ${nome} a Líder de setor`
+              : `Rebaixar ${nome} a Funcionário`
         }
         onClick={aoAlterar}
       >

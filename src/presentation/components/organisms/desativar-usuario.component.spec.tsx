@@ -52,12 +52,28 @@ describe("DesativarUsuario", () => {
   it("a pergunta descreve Confirmar e Cancelar; em curso, os dois ficam ocupados", () => {
     renderizar({ confirmando: true, pendente: true });
 
-    for (const nome of ["Confirmar desativação de Jéssica", "Cancelar desativação de Jéssica"]) {
+    for (const nome of ["Desativando…", "Cancelar desativação de Jéssica"]) {
       const botao = screen.getByRole("button", { name: nome });
       expect(botao).toHaveAccessibleDescription(/Desativar Jéssica\?/);
       expect(botao).toHaveAttribute("aria-disabled", "true");
     }
-    expect(screen.getByText("Desativando…")).toBeInTheDocument();
+  });
+
+  it("Concluir desativação que toma o lugar da confirmação recebe o foco", () => {
+    const props = {
+      nome: "Jéssica",
+      idDaLinha: "linha",
+      confirmando: true,
+      pendente: false,
+      aoPedirConfirmacao: jest.fn(),
+      aoCancelar: jest.fn(),
+      aoConfirmar: jest.fn(),
+    };
+    const { rerender } = render(<DesativarUsuario {...props} />);
+
+    rerender(<DesativarUsuario {...props} desativacaoPendente />);
+
+    expect(screen.getByRole("button", { name: "Concluir desativação de Jéssica" })).toHaveFocus();
   });
 
   it("depois de cancelar, o foco volta a Desativar", () => {
