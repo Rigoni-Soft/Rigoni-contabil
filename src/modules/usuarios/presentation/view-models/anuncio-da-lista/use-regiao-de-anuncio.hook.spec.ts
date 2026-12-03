@@ -1,6 +1,6 @@
 import { act, renderHook } from "@testing-library/react";
 
-import { useRegiaoDeAnuncio } from "./use-anuncio-da-lista.hook";
+import { useRegiaoDeAnuncio } from "./use-regiao-de-anuncio.hook";
 
 function montar() {
   const { result } = renderHook(() => useRegiaoDeAnuncio());

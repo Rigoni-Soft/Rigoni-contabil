@@ -5,7 +5,7 @@ import { AnuncioDaListaContainer } from "./anuncio-da-lista.container";
 import { useAnuncioDaLista } from "./anuncio-da-lista.context";
 
 const anunciar = jest.fn();
-jest.mock("./use-anuncio-da-lista.hook", () => ({
+jest.mock("./use-regiao-de-anuncio.hook", () => ({
   useRegiaoDeAnuncio: () => ({ anunciar, mensagem: "Feito.", refDaLista: { current: null } }),
 }));
 
