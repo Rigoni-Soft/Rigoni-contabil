@@ -25,8 +25,16 @@ test("Admin desativa um Funcionário e ele não consegue mais logar", async ({ p
   await expect(page.getByText("lider.rh@rigonicontabil.local")).toBeVisible();
   await expect(page.getByRole("button", { name: "Desativar Líder RH" })).toHaveCount(0);
   await page.getByRole("button", { name: `Desativar ${nome}` }).click();
+  await page.getByRole("button", { name: `Cancelar desativação de ${nome}` }).click();
+  await expect(page.getByRole("button", { name: `Desativar ${nome}` })).toBeFocused();
+
+  await page.getByRole("button", { name: `Desativar ${nome}` }).click();
   await page.getByRole("button", { name: `Confirmar desativação de ${nome}` }).click();
   await expect(page.getByText(email)).toHaveCount(0);
+  await expect(
+    page.getByRole("status").filter({ hasText: `Desativação de ${nome} concluída.` }),
+  ).toHaveCount(1);
+  await expect(page.getByRole("group", { name: "Lista de usuários" })).toBeFocused();
 
   await page.getByRole("button", { name: "Sair" }).click();
   await expect(page).toHaveURL(/\/login$/);

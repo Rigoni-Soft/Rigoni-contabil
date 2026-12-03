@@ -2,6 +2,8 @@ import { expect, test, type Page } from "@playwright/test";
 
 import { login } from "./support/criar-cliente";
 
+const anuncio = (page: Page, texto: string) => page.getByRole("status").filter({ hasText: texto });
+
 async function cadastrarFuncionario(page: Page, nome: string) {
   await page.goto("/admin/usuarios/novo");
   await page.getByLabel("Nome").fill(nome);
@@ -29,6 +31,7 @@ test("Admin promove Funcionário a Líder, é barrado num segundo no mesmo Setor
   await expect(
     page.getByRole("button", { name: `Rebaixar ${primeiro} a Funcionário` }),
   ).toBeVisible();
+  await expect(anuncio(page, `${primeiro} agora é Líder de setor.`)).toHaveCount(1);
 
   await page.getByRole("button", { name: `Promover ${segundo} a Líder de setor` }).click();
   await expect(page.getByText("Rebaixe-o a Funcionário antes de promover outro")).toBeVisible();
@@ -37,6 +40,7 @@ test("Admin promove Funcionário a Líder, é barrado num segundo no mesmo Setor
   await expect(
     page.getByRole("button", { name: `Promover ${primeiro} a Líder de setor` }),
   ).toBeVisible();
+  await expect(anuncio(page, `${primeiro} agora é Funcionário.`)).toHaveCount(1);
 
   await page.getByRole("button", { name: `Promover ${segundo} a Líder de setor` }).click();
   await expect(
