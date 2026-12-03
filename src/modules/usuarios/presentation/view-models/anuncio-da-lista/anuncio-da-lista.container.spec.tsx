@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import { AnuncioDaListaContainer } from "./anuncio-da-lista.container";
-import { useAnuncioDaLista } from "./use-anuncio-da-lista.hook";
+import { useAnuncioDaLista } from "./anuncio-da-lista.context";
 
 function Acao({ focarLista }: { focarLista?: boolean }) {
   const anunciar = useAnuncioDaLista();

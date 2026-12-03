@@ -505,6 +505,7 @@ src/
 │     ├─ <tela>.schema.ts               Zod (formulário)
 │     ├─ <tela>.presenter.ts            Output DTO → props da View (função pura)
 │     ├─ use-<tela>.hook.ts             hook do ViewModel: compõe queries, mutation, store e form
+│     ├─ <tela>.context.tsx             (opcional) contexto do Container e hook consumidor
 │     └─ <tela>.container.tsx           'use client'
 └─ presentation/
    ├─ components/  ui/ · atoms/ · molecules/ · organisms/ · templates/ · pages/
@@ -1113,7 +1114,7 @@ const ROLES = [
   [/\/infra\/repositories\//, ["repository"]],
   [/\/infra\/(gateways|realtime)\//, ["gateway"]],
   [/\/presentation\/webhooks\//, ["webhook"]],
-  [/\/presentation\/view-models\//, ["actions", "server", "queries", "realtime", "upload", "store", "schema", "presenter", "hook", "container"]],
+  [/\/presentation\/view-models\//, ["actions", "server", "queries", "realtime", "upload", "store", "schema", "presenter", "hook", "context", "container"]],
   [/\/presentation\/stores\//, ["store"]],
   [/\/presentation\/providers\//, ["provider", "providers"]],
   [/\/presentation\/components\/(atoms|molecules|organisms|templates)\//, ["component"]],

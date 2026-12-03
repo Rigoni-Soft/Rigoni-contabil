@@ -1,10 +1,6 @@
-import { createContext, useCallback, useContext, useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 
-export type AnunciarNaLista = (mensagem: string, opcoes?: { focarLista?: boolean }) => void;
-
-export const AnuncioDaListaContext = createContext<AnunciarNaLista>(() => undefined);
-
-export const useAnuncioDaLista = () => useContext(AnuncioDaListaContext);
+import type { AnunciarNaLista } from "./anuncio-da-lista.context";
 
 export function useRegiaoDeAnuncio() {
   const [mensagem, setMensagem] = useState("");

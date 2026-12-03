@@ -1,7 +1,7 @@
 import type { PapelAlteravel } from "@/modules/usuarios/application/ports/out/alteracao-papel.provider";
 import { PAPEL_LABEL } from "@/shared/kernel/papeis";
 
-import { useAnuncioDaLista } from "../anuncio-da-lista/use-anuncio-da-lista.hook";
+import { useAnuncioDaLista } from "../anuncio-da-lista/anuncio-da-lista.context";
 import { useAcaoComPendente } from "../use-acao-com-pendente.hook";
 import { alterarPapelUsuarioAction } from "./alterar-papel.actions";
 

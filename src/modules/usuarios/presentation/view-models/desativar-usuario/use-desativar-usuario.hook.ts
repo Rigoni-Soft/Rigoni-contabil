@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import { useAnuncioDaLista } from "../anuncio-da-lista/use-anuncio-da-lista.hook";
+import { useAnuncioDaLista } from "../anuncio-da-lista/anuncio-da-lista.context";
 import { useAcaoComPendente } from "../use-acao-com-pendente.hook";
 import { desativarUsuarioAction } from "./desativar-usuario.actions";
 

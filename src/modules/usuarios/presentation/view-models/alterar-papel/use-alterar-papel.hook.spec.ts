@@ -10,7 +10,7 @@ jest.mock("./alterar-papel.actions", () => ({
 }));
 jest.mock("next/navigation", () => ({ useRouter: () => ({ refresh: refreshMock }) }));
 const anunciarMock = jest.fn();
-jest.mock("../anuncio-da-lista/use-anuncio-da-lista.hook", () => ({
+jest.mock("../anuncio-da-lista/anuncio-da-lista.context", () => ({
   useAnuncioDaLista: () => anunciarMock,
 }));
 
