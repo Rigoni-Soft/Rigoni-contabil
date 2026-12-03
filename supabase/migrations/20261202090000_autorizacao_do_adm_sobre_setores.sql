@@ -1,7 +1,5 @@
 BEGIN;
 
--- Quem gere Setores e pessoas (ADR 0014 e 0015): Líder e Funcionário do Setor Administrativo,
--- com o acesso liberado. O Papel Admin não conta.
 CREATE FUNCTION public.sou_do_adm() RETURNS boolean
     LANGUAGE sql STABLE SECURITY DEFINER
     SET search_path TO 'public'
@@ -25,7 +23,7 @@ begin
   return query
     select s.slug, s.nome, s.ativo, s.recepcao, l.nome,
            (select count(*)::integer from public.perfis p
-             where p.setor = s.slug and p.desativado_em is null)
+             where p.setor = s.slug and p.papel <> 'admin' and p.desativado_em is null)
       from public.setores s
       left join public.perfis l
         on l.setor = s.slug and l.papel = 'lider_setor' and l.desativado_em is null;

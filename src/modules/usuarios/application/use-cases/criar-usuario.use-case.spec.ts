@@ -24,6 +24,7 @@ function usuarioFalso(id: string, papel: string, setor = "administrativo"): Usua
     .comEmail("alguem@rigonicontabil.local")
     .comPapel(papel)
     .comSetor(setor)
+    .comSenhaTrocadaEm("2026-01-01T00:00:00.000Z")
     .build();
   if (!resultado.ok) throw new Error("setup inválido");
   return resultado.value;
@@ -258,6 +259,7 @@ describe("CriarUsuario", () => {
       .comEmail("alguem@rigonicontabil.local")
       .comPapel("lider_setor")
       .comSetor("simples_nacional")
+      .comSenhaTrocadaEm("2026-01-01T00:00:00.000Z")
       .comDesativadoEm("2026-10-01T00:00:00Z")
       .build();
     if (!lider.ok) throw new Error("setup inválido");

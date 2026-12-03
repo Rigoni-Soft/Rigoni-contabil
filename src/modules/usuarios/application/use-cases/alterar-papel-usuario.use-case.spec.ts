@@ -17,7 +17,8 @@ function usuario(id: string, papel: string, setor = "simples_nacional", desativa
     .comNome(`Nome ${id}`)
     .comEmail(`${id}@rigonicontabil.local`)
     .comPapel(papel)
-    .comSetor(setor);
+    .comSetor(setor)
+    .comSenhaTrocadaEm("2026-01-01T00:00:00.000Z");
   const resultado = (desativado ? b.comDesativadoEm(new Date().toISOString()) : b).build();
   if (!resultado.ok) throw new Error("setup inválido");
   return resultado.value;
@@ -176,6 +177,39 @@ describe("AlterarPapelUsuario", () => {
 
     expect(r.ok).toBe(false);
     if (!r.ok) expect(r.error.code).toBe("VALIDATION_ERROR");
+    expect(chamadas).toEqual([]);
+  });
+
+  it('quem não é do ADM recebe recusa, e não "não encontrado", num alvo que não vê', async () => {
+    const { casoDeUso, chamadas } = montar({
+      atorId: "lider-1",
+      perfis: [usuario("lider-1", "lider_setor")],
+    });
+
+    const r = await casoDeUso.execute({ usuarioId: "invisivel", papel: "funcionario" });
+
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.error.code).toBe("FORBIDDEN");
+    expect(chamadas).toEqual([]);
+  });
+
+  it("recusa quem ainda não trocou a senha provisória", async () => {
+    const provisorio = Usuario.builder()
+      .comId("adm-1")
+      .comNome("Nome adm-1")
+      .comEmail("adm-1@rigonicontabil.local")
+      .comPapel("funcionario")
+      .comSetor("administrativo")
+      .build();
+    if (!provisorio.ok) throw new Error("setup inválido");
+    const { casoDeUso, chamadas } = montar({
+      perfis: [provisorio.value, usuario("func-1", "funcionario")],
+    });
+
+    const r = await casoDeUso.execute({ usuarioId: "func-1", papel: "lider_setor" });
+
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.error.code).toBe("FORBIDDEN");
     expect(chamadas).toEqual([]);
   });
 

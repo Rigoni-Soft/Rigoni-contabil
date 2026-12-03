@@ -66,7 +66,6 @@ export function DesativarUsuario({
           type="button"
           variant="outline"
           size="sm"
-          disabled={pendente}
           autoFocus={devolverFoco}
           aria-label={`Desativar ${nome}`}
           aria-describedby={idDoErro}

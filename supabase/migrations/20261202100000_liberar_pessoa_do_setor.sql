@@ -1,8 +1,5 @@
 BEGIN;
 
--- Sair do Setor solta o trabalho por uma só função (ADR 0015): desativar a usa hoje; mover e
--- promover entre Setores a reutilizam. Quem chama grava antes o que mudou no perfil, quando isso
--- muda quem pode receber a espera (ex.: `desativado_em`).
 CREATE FUNCTION public.liberar_pessoa_do_setor(
     alvo_id uuid, ator_id uuid,
     OUT clientes_soltos integer, OUT atendimentos_devolvidos integer)
@@ -58,7 +55,6 @@ $$;
 REVOKE ALL ON FUNCTION public.liberar_pessoa_do_setor(uuid, uuid) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.liberar_pessoa_do_setor(uuid, uuid) TO service_role;
 
--- As mesmas contagens, sem alterar nada: o modal de confirmação as mostra antes. Sem nomes.
 CREATE FUNCTION public.contar_trabalho_da_pessoa(
     alvo_id uuid,
     OUT clientes_soltos integer, OUT atendimentos_devolvidos integer)

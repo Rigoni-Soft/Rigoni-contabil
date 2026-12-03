@@ -32,6 +32,7 @@ function usuario(
     .comEmail(`${id}@rigonicontabil.local`)
     .comPapel(papel)
     .comSetor(extras.setor ?? "simples_nacional")
+    .comSenhaTrocadaEm("2026-01-01T00:00:00.000Z")
     .comAvatarAtualizadoEm(extras.avatar ?? null)
     .comDesativadoEm(extras.desativadoEm ?? null)
     .comBanidoEm(extras.banidoEm ?? null)
@@ -163,6 +164,7 @@ describe("DesativarUsuario", () => {
               .comEmail("adm-1@rigonicontabil.local")
               .comPapel("funcionario")
               .comSetor("administrativo")
+              .comSenhaTrocadaEm("2026-01-01T00:00:00.000Z")
               .comDesativadoEm(new Date().toISOString())
               .build();
             if (!r.ok) throw new Error("setup inválido");

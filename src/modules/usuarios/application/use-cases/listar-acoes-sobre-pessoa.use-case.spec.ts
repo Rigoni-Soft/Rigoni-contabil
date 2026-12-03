@@ -12,6 +12,7 @@ function usuario(id: string, papel: string, setor: string): Usuario {
     .comEmail(`${id}@rigonicontabil.local`)
     .comPapel(papel)
     .comSetor(setor)
+    .comSenhaTrocadaEm("2026-01-01T00:00:00.000Z")
     .build();
   if (!resultado.ok) throw new Error("setup inválido");
   return resultado.value;

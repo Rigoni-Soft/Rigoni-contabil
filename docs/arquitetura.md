@@ -216,7 +216,7 @@ e2e/  supabase/  docs/  scripts/  CLAUDE.md
 
 | Camada | Faz | Não faz |
 |---|---|---|
-| `shared` | Pré-condições (*guard clauses*), `Result`, erros base, DTOs genéricos (`ActionResult`, paginação), helpers puros | Regra de negócio de qualquer módulo (única exceção: a política de acesso ao Cliente, ADR 0026); importar framework, Supabase ou React |
+| `shared` | Pré-condições (*guard clauses*), `Result`, erros base, DTOs genéricos (`ActionResult`, paginação), helpers puros | Regra de negócio de qualquer módulo (exceções: a política de acesso ao Cliente, ADR 0026, e os predicados de Papel e Setor usados por mais de um módulo, em `papeis.ts`); importar framework, Supabase ou React |
 | `domain` | Entidades, agregados, value objects, builders, domain services, regras e invariantes | Saber que existe banco, HTTP, React ou Next |
 | `application` | Casos de uso, portas IN e OUT, DTOs de entrada/saída, orquestração e autorização | Acessar Supabase, importar `infra` ou `presentation` |
 | `infra` | Implementar portas OUT (Supabase, serviços externos), validar linhas com Zod, mapear Row ↔ entidade | Regra de negócio; ser chamada por quem não seja `main` |

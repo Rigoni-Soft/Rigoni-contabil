@@ -17,5 +17,8 @@ export async function carregarAtor(
   if (!perfil.value || perfil.value.estaDesativado()) {
     return err(new ForbiddenError("Sessão inválida."));
   }
+  if (perfil.value.precisaTrocarSenha()) {
+    return err(new ForbiddenError("Troque a senha provisória antes de continuar."));
+  }
   return ok(perfil.value);
 }

@@ -38,6 +38,10 @@ export function motivoDaRecusa(
   return null;
 }
 
+export function motivoDeAlvoInvisivel(ator: AtorDaMatriz): string | null {
+  return ator.papel === PAPEL_ADMIN || ehDoAdm(ator.papel, ator.setor) ? null : SO_O_ADM;
+}
+
 export function ehUltimoDoAdm(alvoId: string, ativos: AtorDaMatriz[]): boolean {
   const doAdm = ativos.filter((p) => ehDoAdm(p.papel, p.setor));
   return doAdm.length === 1 && doAdm[0].id === alvoId;

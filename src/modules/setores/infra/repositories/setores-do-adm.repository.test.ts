@@ -95,6 +95,22 @@ describe("lista de Setores do ADM", () => {
     expect(porSlug["recepcao"]?.recepcao).toBe(true);
   });
 
+  it("não conta a conta de Admin nas pessoas ativas do Administrativo", async () => {
+    const semAdmin = await servico
+      .from("perfis")
+      .select("id", { count: "exact", head: true })
+      .eq("setor", "administrativo")
+      .neq("papel", "admin")
+      .is("desativado_em", null);
+
+    const resultado = await listarComo(funcionarioDoAdm);
+
+    expect(resultado.ok).toBe(true);
+    if (!resultado.ok) return;
+    const adm = resultado.value.find((setor) => setor.slug === "administrativo");
+    expect(adm?.pessoasAtivas).toBe(semAdmin.count);
+  });
+
   it.each([
     ["Admin", "admin@rigonicontabil.local", "admin123"],
     ["Líder de outro Setor", "lider.rh@rigonicontabil.local", "lider123"],

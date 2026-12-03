@@ -12,6 +12,7 @@ function usuario(id: string, papel: string): Usuario {
     .comEmail(`${id}@rigonicontabil.local`)
     .comPapel(papel)
     .comSetor("simples_nacional")
+    .comSenhaTrocadaEm("2026-01-01T00:00:00.000Z")
     .build();
   if (!resultado.ok) throw new Error("setup inválido");
   return resultado.value;
@@ -42,6 +43,7 @@ describe("ListarUsuarios", () => {
       .comEmail("func-2@rigonicontabil.local")
       .comPapel("funcionario")
       .comSetor("simples_nacional")
+      .comSenhaTrocadaEm("2026-01-01T00:00:00.000Z")
       .comDesativadoEm(new Date().toISOString())
       .build();
     if (!pendente.ok) throw new Error("setup inválido");

@@ -66,12 +66,6 @@ describe("DesativarUsuario", () => {
     expect(screen.getByRole("button", { name: "Desativar Jéssica" })).toHaveFocus();
   });
 
-  it("desabilita Desativar enquanto pendente", () => {
-    renderizar({ pendente: true });
-
-    expect(screen.getByRole("button", { name: "Desativar Jéssica" })).toBeDisabled();
-  });
-
   it("mostra o erro recebido num alerta, ligado ao botão", () => {
     renderizar({ erro: "Falhou." });
 
