@@ -14,7 +14,6 @@ src/presentation/components/molecules/card-de-conversa.component.tsx
 src/presentation/components/molecules/card-de-espera.component.tsx
 src/presentation/components/molecules/cartao-de-resumo.component.tsx
 src/presentation/components/molecules/confirmacao-de-cadastro.component.tsx
-src/presentation/components/molecules/confirmacao-em-linha.component.tsx
 src/presentation/components/molecules/donut-de-fatias.component.tsx
 src/presentation/components/molecules/indicador-de-leitura.component.tsx
 src/presentation/components/molecules/item-de-aviso.component.tsx
