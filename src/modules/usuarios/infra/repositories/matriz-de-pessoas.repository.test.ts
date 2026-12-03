@@ -14,7 +14,6 @@ import { ok } from "@/shared/kernel/result";
 import { criarAdminLocal, URL_LOCAL } from "../../../../../test-support/admin-supabase-local";
 import {
   CASOS_DA_MATRIZ,
-  PERFIL_DE_QUEM_AGE,
   type QuemAge,
 } from "../../../../../test-support/casos-da-matriz-de-pessoas";
 import { exigirSupabaseLocal } from "../../../../../test-support/exigir-supabase-local";
@@ -185,16 +184,12 @@ describe("alterar_papel_usuario e a desativação do ator", () => {
   });
 });
 
-const noSetorDeTeste = (quem: QuemAge, setor: string) =>
-  setor === PERFIL_DE_QUEM_AGE[quem].setor && setor === "rh" ? "societario" : setor;
-
 describe("pode_sobre_pessoa concorda com a matriz do TypeScript", () => {
   it.each(CASOS_DA_MATRIZ)(
     "$quem $acao $alvo.papel de $alvo.setor (próprio=$alvo.proprio) → $pode",
     async ({ quem, acao, alvo, pode }) => {
       const atorId = quemAge[quem];
-      const alvoNoBanco = { papel: alvo.papel, setor: noSetorDeTeste(quem, alvo.setor) };
-      const perguntar = (alvoId: string | null) => noBanco(atorId, acao, alvoNoBanco, alvoId);
+      const perguntar = (alvoId: string | null) => noBanco(atorId, acao, alvo, alvoId);
 
       const resposta = alvo.ultimoDoAdm
         ? await comoUnicoDoAdm(FUNCIONARIO_DO_ADM_ID, () => perguntar(FUNCIONARIO_DO_ADM_ID))

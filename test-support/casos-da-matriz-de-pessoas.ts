@@ -7,8 +7,8 @@ export const PERFIL_DE_QUEM_AGE: Record<QuemAge, { papel: string; setor: string 
   admin: { papel: "admin", setor: "administrativo" },
   liderDoAdm: { papel: "lider_setor", setor: "administrativo" },
   funcionarioDoAdm: { papel: "funcionario", setor: "administrativo" },
-  liderDeOutro: { papel: "lider_setor", setor: "rh" },
-  funcionarioDeOutro: { papel: "funcionario", setor: "rh" },
+  liderDeOutro: { papel: "lider_setor", setor: "societario" },
+  funcionarioDeOutro: { papel: "funcionario", setor: "societario" },
 };
 
 export type CasoDaMatriz = {
@@ -18,8 +18,8 @@ export type CasoDaMatriz = {
   pode: boolean;
 };
 
-const FUNC_RH = { papel: "funcionario", setor: "rh" };
-const LIDER_RH = { papel: "lider_setor", setor: "rh" };
+const FUNC_SOCIETARIO = { papel: "funcionario", setor: "societario" };
+const LIDER_SOCIETARIO = { papel: "lider_setor", setor: "societario" };
 const FUNC_ADM = { papel: "funcionario", setor: "administrativo" };
 const LIDER_ADM = { papel: "lider_setor", setor: "administrativo" };
 const ADMIN = { papel: "admin", setor: "administrativo" };
@@ -34,16 +34,16 @@ function casos(
 function doAdm(quem: "liderDoAdm" | "funcionarioDoAdm"): CasoDaMatriz[] {
   const proprio = { ...PERFIL_DE_QUEM_AGE[quem], proprio: true };
   return casos(quem, [
-    ["cadastrar", LIDER_RH, true],
+    ["cadastrar", LIDER_SOCIETARIO, true],
     ["cadastrar", LIDER_ADM, true],
-    ["cadastrar", FUNC_RH, false],
+    ["cadastrar", FUNC_SOCIETARIO, false],
     ["cadastrar", FUNC_ADM, quem === "liderDoAdm"],
-    ["promover", FUNC_RH, true],
-    ["rebaixar", LIDER_RH, true],
-    ["desativar", FUNC_RH, true],
-    ["desativar", LIDER_RH, true],
-    ["reativar", FUNC_RH, true],
-    ["mover", FUNC_RH, true],
+    ["promover", FUNC_SOCIETARIO, true],
+    ["rebaixar", LIDER_SOCIETARIO, true],
+    ["desativar", FUNC_SOCIETARIO, true],
+    ["desativar", LIDER_SOCIETARIO, true],
+    ["reativar", FUNC_SOCIETARIO, true],
+    ["mover", FUNC_SOCIETARIO, true],
     ["desativar", ADMIN, false],
     ["promover", proprio, false],
     ["rebaixar", proprio, false],
@@ -62,30 +62,30 @@ export const CASOS_DA_MATRIZ: CasoDaMatriz[] = [
     ["desativar", FUNC_ADM, true],
     ["reativar", FUNC_ADM, true],
     ["mover", FUNC_ADM, false],
-    ["cadastrar", LIDER_RH, false],
-    ["cadastrar", FUNC_RH, false],
-    ["promover", FUNC_RH, false],
-    ["rebaixar", LIDER_RH, false],
-    ["desativar", FUNC_RH, false],
-    ["reativar", FUNC_RH, false],
+    ["cadastrar", LIDER_SOCIETARIO, false],
+    ["cadastrar", FUNC_SOCIETARIO, false],
+    ["promover", FUNC_SOCIETARIO, false],
+    ["rebaixar", LIDER_SOCIETARIO, false],
+    ["desativar", FUNC_SOCIETARIO, false],
+    ["reativar", FUNC_SOCIETARIO, false],
     ["desativar", ADMIN, false],
     ["desativar", { ...FUNC_ADM, ultimoDoAdm: true }, false],
   ]),
   ...casos("liderDeOutro", [
-    ["cadastrar", FUNC_RH, true],
+    ["cadastrar", FUNC_SOCIETARIO, true],
     ["cadastrar", { papel: "funcionario", setor: "contabil" }, false],
-    ["cadastrar", LIDER_RH, false],
-    ["promover", FUNC_RH, false],
-    ["rebaixar", LIDER_RH, false],
-    ["desativar", FUNC_RH, false],
-    ["reativar", FUNC_RH, false],
-    ["mover", FUNC_RH, false],
+    ["cadastrar", LIDER_SOCIETARIO, false],
+    ["promover", FUNC_SOCIETARIO, false],
+    ["rebaixar", LIDER_SOCIETARIO, false],
+    ["desativar", FUNC_SOCIETARIO, false],
+    ["reativar", FUNC_SOCIETARIO, false],
+    ["mover", FUNC_SOCIETARIO, false],
   ]),
   ...casos("funcionarioDeOutro", [
-    ["cadastrar", FUNC_RH, false],
-    ["promover", FUNC_RH, false],
-    ["desativar", FUNC_RH, false],
-    ["reativar", FUNC_RH, false],
-    ["mover", FUNC_RH, false],
+    ["cadastrar", FUNC_SOCIETARIO, false],
+    ["promover", FUNC_SOCIETARIO, false],
+    ["desativar", FUNC_SOCIETARIO, false],
+    ["reativar", FUNC_SOCIETARIO, false],
+    ["mover", FUNC_SOCIETARIO, false],
   ]),
 ];
