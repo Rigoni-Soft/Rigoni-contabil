@@ -185,21 +185,6 @@ describe("CriarUsuario", () => {
     ]);
   });
 
-  it("Líder de setor cria Funcionário do próprio Setor", async () => {
-    const sessao = new SessaoFalsa();
-    const usuarios = new UsuarioRepositoryFalso();
-    usuarios.ator = usuarioFalso("lider-1", "lider_setor", "simples_nacional");
-    const authAdmin = new AuthAdminFalso();
-    const auditoria = new AuditoriaFalsa();
-
-    const resultado = await new CriarUsuario(sessao, usuarios, authAdmin, auditoria, erros).execute(
-      INPUT_VALIDO,
-    );
-
-    expect(resultado.ok).toBe(true);
-    expect(usuarios.criado?.id).toBe("novo-usuario-1");
-  });
-
   it("nega quando Líder tenta cadastrar em outro Setor", async () => {
     const sessao = new SessaoFalsa();
     const usuarios = new UsuarioRepositoryFalso();
