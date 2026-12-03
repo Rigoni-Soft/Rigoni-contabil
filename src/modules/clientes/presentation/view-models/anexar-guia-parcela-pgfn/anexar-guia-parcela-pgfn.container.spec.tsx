@@ -226,9 +226,7 @@ describe("guia da parcela PGFN na linha do Parcelamento", () => {
       regiao.getByRole("button", { name: "Confirmar remoção da guia de 10/2026" }),
     );
 
-    expect(
-      regiao.getByRole("button", { name: "Confirmar remoção da guia de 10/2026" }),
-    ).toHaveTextContent("Removendo…");
+    expect(regiao.getByRole("button", { name: "Removendo…" })).toBeInTheDocument();
     concluir({ ok: true, data: undefined });
   });
 
@@ -302,12 +300,11 @@ describe("guia da parcela PGFN na linha do Parcelamento", () => {
 
     await liberarGuia(usuario);
 
-    const botao = screen.getByRole("button", { name: NOME_LIBERAR });
-    expect(botao).toHaveTextContent("Liberando…");
+    expect(screen.getByRole("button", { name: "Liberando…" })).toBeInTheDocument();
     expect(await regiaoDaGuia()).toHaveAttribute("aria-busy", "true");
     concluir({ ok: true, data: undefined });
     await waitFor(() =>
-      expect(screen.queryByRole("button", { name: NOME_LIBERAR })).not.toBeInTheDocument(),
+      expect(screen.queryByRole("button", { name: "Liberando…" })).not.toBeInTheDocument(),
     );
   });
 

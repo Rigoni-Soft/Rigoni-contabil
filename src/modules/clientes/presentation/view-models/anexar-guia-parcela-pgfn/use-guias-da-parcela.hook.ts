@@ -105,7 +105,7 @@ export function useGuiasDaParcela(parcelamentoId: string, prefixo: string) {
       return;
     }
     setErros({});
-    setAcao(undefined);
+    if (!pendente) setAcao(undefined);
     return executar(
       async () => {
         const resultado = await anexarGuiaParcelaPgfnAction(validado.data);
@@ -143,6 +143,7 @@ export function useGuiasDaParcela(parcelamentoId: string, prefixo: string) {
     });
 
   const pedirAcao = (tipo: AcaoDaGuia["tipo"], competencia: string) => {
+    if (pendente) return;
     limparAvisos();
     setAcao({ tipo, competencia, emCurso: false });
   };
