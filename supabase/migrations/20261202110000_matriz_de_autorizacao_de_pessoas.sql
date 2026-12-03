@@ -20,8 +20,6 @@ CREATE OR REPLACE FUNCTION public.sou_do_adm() RETURNS boolean
   select public.e_do_adm(auth.uid());
 $$;
 
--- Espelho de `matriz-de-pessoas.service.ts` (ADR 0015). Em 'cadastrar', papel e Setor são os da
--- conta nova; nas demais ações, os atuais da pessoa.
 CREATE FUNCTION public.pode_sobre_pessoa(
     ator_id uuid, acao text, alvo_papel public.papel, alvo_setor text, alvo_id uuid DEFAULT NULL)
     RETURNS boolean
@@ -53,7 +51,6 @@ begin
   elsif not public.e_do_adm(ator_id) then
     return false;
   end if;
-  -- Último usuário ativo do ADM: o Admin não conta.
   if acao in ('desativar', 'mover') and exists (
     select 1 from public.perfis p
      where p.id = alvo_id and p.setor = 'administrativo' and p.papel <> 'admin'
@@ -94,7 +91,6 @@ CREATE OR REPLACE FUNCTION public.desativar_usuario(alvo_id uuid, ator_id uuid) 
 declare
   v_alvo public.perfis;
 begin
-  -- Duas desativações simultâneas no ADM não podem se ver como "há outro ativo".
   perform pg_advisory_xact_lock(hashtext('rigoni.ultimo_do_adm'));
   select * into v_alvo from public.perfis where id = alvo_id for update;
   if not found then

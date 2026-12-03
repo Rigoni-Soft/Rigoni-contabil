@@ -60,6 +60,13 @@ describe("check-comentarios", () => {
     expect(acusados(r.stderr)).toEqual(EXAMINADOS);
   });
 
+  it("acusa comentário novo em migration SQL", () => {
+    const r = rodarCheck(["supabase/migrations/a.sql"], "-- explica o obvio\n");
+
+    expect(r.status).toBe(1);
+    expect(acusados(r.stderr)).toEqual(["supabase/migrations/a.sql"]);
+  });
+
   it("aceita comentário de ferramenta", () => {
     const r = rodarCheck(["src/a.ts"], `${"/".repeat(2)} eslint-disable-next-line\n`);
 

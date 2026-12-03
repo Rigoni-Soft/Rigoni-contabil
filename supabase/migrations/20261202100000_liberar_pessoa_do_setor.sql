@@ -17,7 +17,6 @@ begin
     raise exception 'ator inexistente.';
   end if;
 
-  -- A marca cala o gatilho de auditoria de Responsável: o Registro é o daqui, com o ator certo.
   perform set_config('rigoni.removendo_responsavel_por_desativacao', 'on', true);
   with removidos as (
     delete from public.cliente_responsaveis
