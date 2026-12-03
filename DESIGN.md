@@ -1113,14 +1113,16 @@ sem perder o foco) com o rótulo do que está acontecendo, e o erro descreve o b
 
 ### Troca de papel inline (#57)
 
-Na mesma linha, ao lado de "Desativar", um `Button` `outline`/`sm`: "Promover"
+Na mesma linha, ao lado de "Desativar", um `BotaoDaGuia` `outline`: "Promover"
 (Funcionário → Líder de setor) ou "Rebaixar" (Líder → Funcionário), com
 `aria-label` completo ("Promover Fulana a Líder de setor"). Sem confirmação (a
-troca é reversível e auditada). Se o Setor já tem Líder ativo, o erro explícito
+troca é reversível e auditada). Em andamento, o botão fica ocupado com o rótulo
+"Promovendo…" ou "Rebaixando…". Se o Setor já tem Líder ativo, o erro explícito
 aparece abaixo do botão (`AlertTriangle` + `text-destructive`, `role="alert"`,
-`max-w-64`) pedindo para rebaixar o atual antes — nunca há troca automática. Os
-dois botões ficam num `flex gap-2`; a linha do Admin segue sem ação. Nenhum token
-novo.
+`max-w-64`), descreve o botão e pede para rebaixar o atual antes — nunca há troca
+automática. As ações da linha ficam no `GrupoDeAcoes` (`flex-wrap justify-end
+gap-2`) e só aparecem as que a matriz permite: a linha pode ter as duas, uma ou
+nenhuma. Nenhum token novo.
 
 ### Conversa do Atendimento (#49)
 
