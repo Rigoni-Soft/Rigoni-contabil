@@ -918,6 +918,51 @@ describe("trocar, remover e visualizar a guia anexada (#184)", () => {
     expect(aba.location.href).toBe("");
     abrir.mockRestore();
   });
+
+  it.each([
+    ["dá certo", { ok: true, data: { url: "https://storage.exemplo/guia" } }],
+    ["falha", { ok: false, error: { code: "NOT_FOUND", message: "Guia não encontrada." } }],
+  ])("o aviso de aguardar some quando a ação em andamento %s", async (_desfecho, resposta) => {
+    let concluir: (valor: unknown) => void = () => undefined;
+    obterLinkMock.mockReturnValue(new Promise((resolve) => (concluir = resolve)));
+    const aba = { location: { href: "" }, close: jest.fn(), opener: {} };
+    const abrir = jest.spyOn(window, "open").mockReturnValue(aba as unknown as Window);
+    const usuario = userEvent.setup();
+    render();
+    const regiao = within(await regiaoDaGuia());
+    await usuario.click(await regiao.findByRole("button", { name: "Ver guia de 10/2026" }));
+    await usuario.click(regiao.getByRole("button", { name: "Remover guia de 10/2026" }));
+    expect(regiao.getByText(/aguarde a ação em andamento/i)).toBeInTheDocument();
+
+    await act(async () => concluir(resposta));
+
+    expect(regiao.queryByText(/aguarde a ação em andamento/i)).not.toBeInTheDocument();
+    abrir.mockRestore();
+  });
+
+  it("o aviso de aguardar não apaga o resultado da ação em andamento", async () => {
+    let recarregar: (valor: unknown) => void = () => undefined;
+    removerMock.mockResolvedValue({ ok: true, data: undefined });
+    listarMock.mockResolvedValue({
+      ok: true,
+      data: [naoEnviada, { ...naoEnviada, competencia: "202609", enviada: true }],
+    });
+    const usuario = userEvent.setup();
+    render();
+    const regiao = within(await regiaoDaGuia());
+    await usuario.click(await regiao.findByRole("button", { name: "Remover guia de 10/2026" }));
+    listarMock.mockReturnValue(new Promise((resolve) => (recarregar = resolve)));
+    await usuario.click(
+      regiao.getByRole("button", { name: "Confirmar remoção da guia de 10/2026" }),
+    );
+    await usuario.click(regiao.getByRole("button", { name: "Ver guia de 09/2026" }));
+    expect(regiao.getByText(/aguarde a ação em andamento/i)).toBeInTheDocument();
+
+    await act(async () => recarregar({ ok: true, data: [] }));
+
+    expect(regiao.getByText("Guia removida.")).toBeInTheDocument();
+    expect(regiao.queryByText(/aguarde a ação em andamento/i)).not.toBeInTheDocument();
+  });
 });
 
 describe("Parcelamento PGFN cadastrado só ganha guias (#184)", () => {

@@ -50,6 +50,7 @@ export function useGuiasDaParcela(parcelamentoId: string, prefixo: string) {
   const [erroServidor, setErroServidor] = useState<string | undefined>();
   const [resultado, setResultado] = useState<ResultadoDaGuia | undefined>();
   const [acao, setAcao] = useState<AcaoDaGuia | undefined>();
+  const [aguardando, setAguardando] = useState(false);
 
   const lista = useQuery<GuiaDaParcela[]>({
     queryKey: chave,
@@ -64,12 +65,10 @@ export function useGuiasDaParcela(parcelamentoId: string, prefixo: string) {
   const limparAvisos = () => {
     setErroServidor(undefined);
     setResultado(undefined);
+    setAguardando(false);
   };
 
-  const avisarAguarde = () => {
-    setErroServidor(undefined);
-    setResultado({ tipo: "atencao", texto: AVISO_AGUARDE });
-  };
+  const avisarAguarde = () => setAguardando(true);
 
   const executar = async (
     rodar: () => Promise<string | undefined>,
@@ -85,6 +84,7 @@ export function useGuiasDaParcela(parcelamentoId: string, prefixo: string) {
       setErroServidor(ERRO_TRANSPORTE);
     } finally {
       setEmCurso(undefined);
+      setAguardando(false);
     }
   };
 
@@ -244,7 +244,7 @@ export function useGuiasDaParcela(parcelamentoId: string, prefixo: string) {
     pendente,
     anexando: emCurso === "anexo",
     erroServidor,
-    resultado,
+    resultado: aguardando ? ({ tipo: "atencao", texto: AVISO_AGUARDE } as const) : resultado,
     acao,
     acoes,
   };
