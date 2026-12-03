@@ -2,8 +2,6 @@ import { expect, test, type Page } from "@playwright/test";
 
 import { login } from "./support/criar-cliente";
 
-const SETOR = "administrativo";
-
 async function cadastrarFuncionario(page: Page, nome: string) {
   await page.goto("/admin/usuarios/novo");
   await page.getByLabel("Nome").fill(nome);
@@ -11,7 +9,6 @@ async function cadastrarFuncionario(page: Page, nome: string) {
     .getByLabel("E-mail")
     .fill(`e2e-papel-${Date.now()}-${Math.random().toString(36).slice(2, 6)}@rigonicontabil.local`);
   await page.getByLabel("Papel").selectOption("funcionario");
-  await page.getByLabel("Setor").selectOption(SETOR);
   await page.getByRole("button", { name: "Cadastrar" }).click();
   await expect(page.locator("p.font-mono")).toBeVisible();
 }

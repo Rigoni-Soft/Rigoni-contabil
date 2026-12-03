@@ -9,7 +9,6 @@ test("Admin desativa um Funcionário e ele não consegue mais logar", async ({ p
   await page.getByLabel("Nome").fill("Funcionário que Fica");
   await page.getByLabel("E-mail").fill(`e2e-fica-${Date.now()}@rigonicontabil.local`);
   await page.getByLabel("Papel").selectOption("funcionario");
-  await page.getByLabel("Setor").selectOption("administrativo");
   await page.getByRole("button", { name: "Cadastrar" }).click();
   await expect(page.locator("p.font-mono")).toBeVisible();
 
@@ -19,7 +18,6 @@ test("Admin desativa um Funcionário e ele não consegue mais logar", async ({ p
   await page.getByLabel("Nome").fill(nome);
   await page.getByLabel("E-mail").fill(email);
   await page.getByLabel("Papel").selectOption("funcionario");
-  await page.getByLabel("Setor").selectOption("administrativo");
   await page.getByRole("button", { name: "Cadastrar" }).click();
   const senha = await page.locator("p.font-mono").innerText();
 
