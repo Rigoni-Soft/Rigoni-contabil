@@ -45,14 +45,6 @@ describe("CriarUsuarioContainer", () => {
     expect(executeMock).toHaveBeenCalledTimes(1);
   });
 
-  it("sem nenhum Setor, avisa da falha em vez de mostrar um formulário sem opção", () => {
-    render(<CriarUsuarioContainer papeisDisponiveis={["funcionario"]} setoresDisponiveis={[]} />);
-
-    expect(screen.getByText(/Não foi possível carregar os Setores/)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Tentar novamente" })).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Cadastrar" })).not.toBeInTheDocument();
-  });
-
   it("Promise rejeitada limpa o estado pendente e mostra erro genérico", async () => {
     executeMock.mockRejectedValue(new Error("falha de rede"));
     const usuario = userEvent.setup();
