@@ -51,14 +51,8 @@ begin
   elsif not public.e_do_adm(ator_id) then
     return false;
   end if;
-  if acao in ('desativar', 'mover') and exists (
-    select 1 from public.perfis p
-     where p.id = alvo_id and p.setor = 'administrativo' and p.papel <> 'admin'
-       and p.desativado_em is null
-  ) and not exists (
-    select 1 from public.perfis p
-     where p.id <> alvo_id and p.setor = 'administrativo' and p.papel <> 'admin'
-       and p.desativado_em is null
+  if acao in ('desativar', 'mover') and public.e_do_adm(alvo_id) and not exists (
+    select 1 from public.perfis p where p.id <> alvo_id and public.e_do_adm(p.id)
   ) then
     return false;
   end if;
@@ -81,6 +75,8 @@ DROP POLICY perfis_insert_admin ON public.perfis;
 DROP POLICY perfis_insert_lider_proprio_setor ON public.perfis;
 CREATE POLICY perfis_insert_matriz ON public.perfis FOR INSERT TO authenticated
     WITH CHECK (public.posso_cadastrar_pessoa(papel, setor));
+REVOKE INSERT ON public.perfis FROM authenticated;
+GRANT INSERT (id, nome, email, papel, setor) ON public.perfis TO authenticated;
 CREATE POLICY perfis_select_adm ON public.perfis FOR SELECT TO authenticated
     USING (public.sou_do_adm());
 
@@ -123,6 +119,7 @@ begin
     raise exception 'papel invalido.';
   end if;
 
+  perform pg_advisory_xact_lock(hashtext('rigoni.ultimo_do_adm'));
   select * into v_alvo from public.perfis where id = alvo_id for update;
   if not found then
     raise exception 'perfil inexistente.';
