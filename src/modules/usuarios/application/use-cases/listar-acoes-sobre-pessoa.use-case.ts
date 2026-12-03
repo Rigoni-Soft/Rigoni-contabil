@@ -1,6 +1,9 @@
-import type { AcaoSobrePessoaDto } from "@/modules/usuarios/application/dtos/usuario.dto";
 import { usuarioParaMatriz } from "@/modules/usuarios/application/mappers/usuario-para-matriz.mapper";
-import type { ListarAcoesSobrePessoaPort } from "@/modules/usuarios/application/ports/in/listar-acoes-sobre-pessoa.provider";
+import type {
+  ListarAcoesSobrePessoaInput,
+  ListarAcoesSobrePessoaOutput,
+  ListarAcoesSobrePessoaPort,
+} from "@/modules/usuarios/application/ports/in/listar-acoes-sobre-pessoa.provider";
 import type { SessaoPort } from "@/modules/usuarios/application/ports/out/sessao.provider";
 import type { UsuarioRepository } from "@/modules/usuarios/application/ports/out/usuario.repository";
 import { carregarAlvoDaMatriz } from "@/modules/usuarios/application/services/carregar-alvo-da-matriz.service";
@@ -18,9 +21,7 @@ export class ListarAcoesSobrePessoa implements ListarAcoesSobrePessoaPort {
 
   async execute({
     usuarioId,
-  }: {
-    usuarioId: string;
-  }): Promise<Result<AcaoSobrePessoaDto[], AppError>> {
+  }: ListarAcoesSobrePessoaInput): Promise<Result<ListarAcoesSobrePessoaOutput, AppError>> {
     const ator = await carregarAtor(this.sessao, this.usuarios);
     if (!ator.ok) return ator;
     const alvo = await carregarAlvoDaMatriz(this.usuarios, usuarioId);
