@@ -1,7 +1,6 @@
 import { redirect } from "next/navigation";
 
 import { GrupoDeAcoes } from "@/presentation/components/atoms/grupo-de-acoes.component";
-import { FalhaDeCarga } from "@/presentation/components/molecules/falha-de-carga.component";
 import { UsuariosLista } from "@/presentation/components/organisms/usuarios-lista.component";
 import { UsuariosListaPage } from "@/presentation/components/pages/usuarios-lista.page";
 import {
@@ -29,12 +28,7 @@ export default async function Page() {
       header={<CabecalhoDoShellContainer sessao={sessao} />}
       falhou={!usuarios.ok}
       lista={
-        !usuarios.ok ? (
-          <FalhaDeCarga
-            texto="Houve um erro ao ler os dados. Tente novamente."
-            tentarNovamenteHref="/admin/usuarios"
-          />
-        ) : (
+        usuarios.ok && (
           <AnuncioDaListaContainer>
             <UsuariosLista
               usuarios={usuarios.value}

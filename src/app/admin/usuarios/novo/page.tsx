@@ -1,6 +1,5 @@
 import { redirect } from "next/navigation";
 
-import { FalhaDeCarga } from "@/presentation/components/molecules/falha-de-carga.component";
 import { CriarUsuarioPage } from "@/presentation/components/pages/criar-usuario.page";
 import {
   carregarSetoresDaNavegacao,
@@ -21,24 +20,12 @@ export default async function Page() {
   const papeisDisponiveis: PapelCadastravel[] =
     sessao.papel === "admin" ? ["lider_setor", "funcionario"] : ["funcionario"];
 
-  const falhou = setores.length === 0;
-
   return (
     <CriarUsuarioPage
       header={<CabecalhoDoShellContainer sessao={sessao} />}
-      falhou={falhou}
+      falhou={setores.length === 0}
       formulario={
-        falhou ? (
-          <FalhaDeCarga
-            texto="Houve um erro ao ler os dados. Tente novamente."
-            tentarNovamenteHref="/admin/usuarios/novo"
-          />
-        ) : (
-          <CriarUsuarioContainer
-            papeisDisponiveis={papeisDisponiveis}
-            setoresDisponiveis={setores}
-          />
-        )
+        <CriarUsuarioContainer papeisDisponiveis={papeisDisponiveis} setoresDisponiveis={setores} />
       }
     />
   );

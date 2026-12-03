@@ -1,4 +1,5 @@
 import { CabecalhoDeTela } from "@/presentation/components/molecules/cabecalho-de-tela.component";
+import { FalhaDeCarga } from "@/presentation/components/molecules/falha-de-carga.component";
 import { TelaDeTrabalhoTemplate } from "@/presentation/components/templates/tela-de-trabalho-template.component";
 
 type UsuariosListaPageProps = {
@@ -23,7 +24,16 @@ export function UsuariosListaPage({ header, lista, falhou }: UsuariosListaPagePr
           }
         />
       }
-      conteudo={lista}
+      conteudo={
+        falhou ? (
+          <FalhaDeCarga
+            texto="Houve um erro ao ler os dados. Tente novamente."
+            tentarNovamenteHref="/admin/usuarios"
+          />
+        ) : (
+          lista
+        )
+      }
     />
   );
 }
