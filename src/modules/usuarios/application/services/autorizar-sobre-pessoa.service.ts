@@ -37,8 +37,7 @@ async function auditarRecusa(dependencias: Dependencias, { ator, acao, setor, al
   });
 }
 
-// Só no caminho da recusa: quem não enxerga o alvo não recebe nada dele de volta, só o Registro.
-async function identificarAlvo(
+async function identificarAlvoDaRecusa(
   { alvosSemRls, erros }: Dependencias,
   { ator, alvoId }: Pedido,
 ): Promise<{ setor: string; alvo: string }> {
@@ -59,7 +58,7 @@ async function recusarAlvoNaoEncontrado(
   const { ator, acao } = pedido;
   const motivo = motivoDeAtorSemAlcance(usuarioParaMatriz(ator));
   if (!motivo) return new ValidationError("Usuário não encontrado.");
-  const identificado = await identificarAlvo(dependencias, pedido);
+  const identificado = await identificarAlvoDaRecusa(dependencias, pedido);
   await auditarRecusa(dependencias, { ator, acao, ...identificado });
   return new ForbiddenError(motivo);
 }
@@ -81,7 +80,6 @@ export async function autorizarSobrePessoa(
   return err(new ForbiddenError(motivo));
 }
 
-// A aplicação autorizou e o banco recusou (corrida ou divergência da matriz): deixa rastro.
 export async function rastrearRecusaDoBanco(
   dependencias: Dependencias,
   { ator, acao, alvo }: { ator: Usuario; acao: AcaoSobrePessoa; alvo: Usuario },
