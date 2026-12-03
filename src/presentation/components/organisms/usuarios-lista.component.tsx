@@ -12,13 +12,17 @@ type UsuarioListado = {
   desativacaoPendente?: boolean;
 };
 
-type UsuariosListaProps = {
-  usuarios: UsuarioListado[];
+type UsuariosListaProps<T extends UsuarioListado> = {
+  usuarios: T[];
   rotulosDeSetor: Record<string, string>;
-  acoes: (usuario: UsuarioListado) => React.ReactNode;
+  acoes: (usuario: T) => React.ReactNode;
 };
 
-export function UsuariosLista({ usuarios, rotulosDeSetor, acoes }: UsuariosListaProps) {
+export function UsuariosLista<T extends UsuarioListado>({
+  usuarios,
+  rotulosDeSetor,
+  acoes,
+}: UsuariosListaProps<T>) {
   return (
     <ListaComDivisores cartao>
       {usuarios.map((usuario) => (

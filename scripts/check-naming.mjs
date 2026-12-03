@@ -39,6 +39,7 @@ const ROLES = [
       "schema",
       "presenter",
       "hook",
+      "context",
       "container",
     ],
   ],

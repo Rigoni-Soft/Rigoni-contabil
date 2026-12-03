@@ -44,10 +44,10 @@ describe("CriarUsuarioForm", () => {
     const usuario = userEvent.setup();
     render(<Wrapper onSubmit={onSubmit} />);
 
-    await usuario.type(screen.getByLabelText("Nome"), "Jéssica Souza");
-    await usuario.type(screen.getByLabelText("E-mail"), "jessica@rigonicontabil.local");
-    await usuario.selectOptions(screen.getByLabelText("Papel"), "funcionario");
-    await usuario.selectOptions(screen.getByLabelText("Setor"), "simples_nacional");
+    await usuario.type(screen.getByLabelText(/^Nome/), "Jéssica Souza");
+    await usuario.type(screen.getByLabelText(/^E-mail/), "jessica@rigonicontabil.local");
+    await usuario.selectOptions(screen.getByLabelText(/^Papel/), "funcionario");
+    await usuario.selectOptions(screen.getByLabelText(/^Setor/), "simples_nacional");
     await usuario.click(screen.getByRole("button", { name: "Cadastrar" }));
 
     expect(onSubmit.mock.calls[0][0]).toEqual(
@@ -71,15 +71,15 @@ describe("CriarUsuarioForm", () => {
       />,
     );
 
-    const papel = screen.getByLabelText("Papel");
-    const setor = screen.getByLabelText("Setor");
+    const papel = screen.getByLabelText(/^Papel/);
+    const setor = screen.getByLabelText(/^Setor/);
     expect(papel).toBeDisabled();
     expect(papel).toHaveValue("funcionario");
     expect(setor).toBeDisabled();
     expect(setor).toHaveValue("contabil");
 
-    await usuario.type(screen.getByLabelText("Nome"), "Jéssica Souza");
-    await usuario.type(screen.getByLabelText("E-mail"), "jessica@rigonicontabil.local");
+    await usuario.type(screen.getByLabelText(/^Nome/), "Jéssica Souza");
+    await usuario.type(screen.getByLabelText(/^E-mail/), "jessica@rigonicontabil.local");
     await usuario.click(screen.getByRole("button", { name: "Cadastrar" }));
 
     expect(onSubmit.mock.calls[0][0]).toEqual(

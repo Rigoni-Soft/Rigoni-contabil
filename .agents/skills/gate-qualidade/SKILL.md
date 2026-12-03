@@ -16,7 +16,7 @@ Argumento: `$ARGUMENTS` = base do diff. Sem base: `gh pr view --json baseRefName
 ## Como cada etapa roda (laço)
 
 1. **Auditar**: chame o subagent `auditor-de-qualidade` (Agent tool) com: etapa, base, caminho do ledger e a ordem "rode `graphify query` antes de ler código bruto" (o subagent não herda a regra do repo). Ele só lê e devolve uma tabela curta de apontamentos novos. A etapa 3 não usa o subagent (ver abaixo).
-2. **Tratar**: mecânico e inequívoco → corrija. Exige decisão (arquitetura, apagar código que pode ser de ticket planejado, custo, escopo) → **pergunte ao usuário** antes.
+2. **Tratar**: mecânico e inequívoco → corrija. Exige decisão (arquitetura, apagar código que pode ser de ticket planejado, custo, escopo) → **pergunte ao usuário** antes e grave a resposta no ledger assim que ela chegar, antes de editar: sessão que cai no meio da correção não perde a decisão.
 3. **Registrar** no ledger e **rodar de novo** a mesma etapa. Só avança com zero apontamentos novos.
 4. **Teto: 5 rodadas por etapa** (esperar resposta do usuário não conta). Estourou → pare e reporte o que falta e por quê (apontamento que reaparece indica causa raiz não tratada).
 5. Etapa que mudou arquivo → **um commit** (Conventional Commits). Antes de commitar confira `git diff --cached --name-only`: só entram arquivos que o gate tocou, nunca `git add -A`.

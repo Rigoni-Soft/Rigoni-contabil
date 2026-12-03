@@ -8,6 +8,7 @@ function renderizar(props: Partial<React.ComponentProps<typeof AlterarPapel>> = 
   render(
     <AlterarPapel
       nome="Jéssica"
+      idDaLinha="linha"
       papelAlvo="lider_setor"
       pendente={false}
       aoAlterar={aoAlterar}
@@ -34,15 +35,21 @@ describe("AlterarPapel", () => {
     expect(screen.getByRole("button", { name: "Rebaixar Jéssica a Funcionário" })).toBeEnabled();
   });
 
-  it("desabilita o botão enquanto pendente", () => {
+  it("enquanto pendente, o botão fica ocupado e diz o que está fazendo", () => {
     renderizar({ pendente: true });
 
-    expect(screen.getByRole("button", { name: /Promover Jéssica/ })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Promovendo…" })).toHaveAttribute(
+      "aria-disabled",
+      "true",
+    );
   });
 
   it("mostra o erro recebido num alerta", () => {
     renderizar({ erro: "O setor já tem Líder ativo." });
 
     expect(screen.getByRole("alert")).toHaveTextContent("O setor já tem Líder ativo.");
+    expect(screen.getByRole("button", { name: /Promover Jéssica/ })).toHaveAccessibleDescription(
+      "O setor já tem Líder ativo.",
+    );
   });
 });

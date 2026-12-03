@@ -6,7 +6,7 @@ import { DesativarUsuarioContainer } from "./desativar-usuario.container";
 const useHookMock = jest.fn();
 
 jest.mock("./use-desativar-usuario.hook", () => ({
-  useDesativarUsuario: (id: string) => useHookMock(id),
+  useDesativarUsuario: (id: string, nome: string) => useHookMock(id, nome),
 }));
 
 describe("DesativarUsuarioContainer", () => {
@@ -24,7 +24,7 @@ describe("DesativarUsuarioContainer", () => {
 
     await userEvent.click(screen.getByRole("button", { name: "Desativar Jéssica" }));
 
-    expect(useHookMock).toHaveBeenCalledWith("u1");
+    expect(useHookMock).toHaveBeenCalledWith("u1", "Jéssica");
     expect(aoPedirConfirmacao).toHaveBeenCalled();
   });
 });

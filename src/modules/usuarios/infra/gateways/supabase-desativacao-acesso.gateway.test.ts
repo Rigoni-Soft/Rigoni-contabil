@@ -11,7 +11,7 @@ const SERVICE_ROLE_KEY =
   process.env.SUPABASE_SERVICE_ROLE_KEY ??
   "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImV4cCI6MTk4MzgxMjk5Nn0.EGIM96RAZx35lJzdJsyH-qQwv8Hdp7fsn3W0YpN81IU";
 const SENHA = "senha-de-teste-123";
-const ADMIN_ID = "11111111-1111-1111-1111-111111111111" as UsuarioId;
+const ADM_ID = "ffffffff-ffff-ffff-ffff-ffffffffffff" as UsuarioId;
 
 const admin = createClient(SUPABASE_URL, SERVICE_ROLE_KEY, {
   auth: { autoRefreshToken: false, persistSession: false },
@@ -123,7 +123,7 @@ describe("desativação: JWT já emitido perde o acesso no banco (ponto A)", () 
     expect(antesLeitura.data?.map((c) => c.id)).toContain(clienteId);
     expect(antesEdicao.data).toHaveLength(1);
 
-    expect((await desativacao.desativar(funcionario.id, ADMIN_ID)).ok).toBe(true);
+    expect((await desativacao.desativar(funcionario.id, ADM_ID)).ok).toBe(true);
 
     const depoisLeitura = await comoFuncionario.from("clientes_basico").select("id");
     const depoisOperacional = await comoFuncionario
@@ -171,7 +171,7 @@ describe("desativação: JWT já emitido perde o acesso no banco (ponto A)", () 
     const antes = await comoLider.from("perfis").select("id").eq("id", colega.id);
     expect(antes.data).toHaveLength(1);
 
-    expect((await new SupabaseDesativacaoGateway(admin).desativar(lider, ADMIN_ID)).ok).toBe(true);
+    expect((await new SupabaseDesativacaoGateway(admin).desativar(lider, ADM_ID)).ok).toBe(true);
 
     const depois = await comoLider.from("perfis").select("id").eq("id", colega.id);
     const proprio = await comoLider.from("perfis").select("id").eq("id", lider);
@@ -187,8 +187,8 @@ describe("desativação: Responsável por Cliente (ponto B)", () => {
     const funcionario = await criarFuncionarioSN();
     const clientes = [await criarCliente(funcionario.id), await criarCliente(funcionario.id)];
 
-    expect((await desativacao.desativar(funcionario.id, ADMIN_ID)).ok).toBe(true);
-    expect((await desativacao.desativar(funcionario.id, ADMIN_ID)).ok).toBe(true);
+    expect((await desativacao.desativar(funcionario.id, ADM_ID)).ok).toBe(true);
+    expect((await desativacao.desativar(funcionario.id, ADM_ID)).ok).toBe(true);
 
     for (const id of clientes) {
       expect(await responsavelDe(id)).toEqual({ responsavel_id: null, das_status: "pendente" });
@@ -199,14 +199,14 @@ describe("desativação: Responsável por Cliente (ponto B)", () => {
   it("conta sem Clientes desativa normalmente", async () => {
     const funcionario = await criarFuncionarioSN();
 
-    expect((await desativacao.desativar(funcionario.id, ADMIN_ID)).ok).toBe(true);
+    expect((await desativacao.desativar(funcionario.id, ADM_ID)).ok).toBe(true);
   });
 
   it("não deixa reatribuir um desativado, nem pelo Líder via Data API nem pelo servidor", async () => {
     const inativo = await criarFuncionarioSN();
     const dono = await criarFuncionarioSN();
     const clienteId = await criarCliente(dono.id);
-    await desativacao.desativar(inativo.id, ADMIN_ID);
+    await desativacao.desativar(inativo.id, ADM_ID);
     const comoLider = await entrar("lider.sn@rigonicontabil.local", "lider123");
 
     const pelaDataApi = await comoLider
@@ -234,7 +234,7 @@ describe("desativação: Responsável por Cliente (ponto B)", () => {
       const clienteId = await criarCliente(dono.id);
 
       await Promise.all([
-        desativacao.desativar(alvo.id, ADMIN_ID),
+        desativacao.desativar(alvo.id, ADM_ID),
         admin
           .from("cliente_responsaveis")
           .upsert(
@@ -260,7 +260,7 @@ describe("promoção de Funcionário Responsável (ponto C)", () => {
     const clienteId = await criarCliente(funcionario.id);
     await admin.from("perfis").update({ setor: "recepcao" }).eq("id", funcionario.id);
 
-    const recusada = await alteracao.alterar(funcionario.id, ADMIN_ID, "lider_setor");
+    const recusada = await alteracao.alterar(funcionario.id, ADM_ID, "lider_setor");
 
     expect(recusada.ok).toBe(false);
     if (!recusada.ok) expect(recusada.error.message).toMatch(/Responsável por Clientes/);
@@ -277,6 +277,6 @@ describe("promoção de Funcionário Responsável (ponto C)", () => {
       .eq("cliente_id", clienteId)
       .eq("setor", "simples_nacional");
 
-    expect((await alteracao.alterar(funcionario.id, ADMIN_ID, "lider_setor")).ok).toBe(true);
+    expect((await alteracao.alterar(funcionario.id, ADM_ID, "lider_setor")).ok).toBe(true);
   });
 });

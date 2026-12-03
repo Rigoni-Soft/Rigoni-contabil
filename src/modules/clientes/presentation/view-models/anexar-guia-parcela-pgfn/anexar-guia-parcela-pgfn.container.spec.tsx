@@ -226,9 +226,7 @@ describe("guia da parcela PGFN na linha do Parcelamento", () => {
       regiao.getByRole("button", { name: "Confirmar remoção da guia de 10/2026" }),
     );
 
-    expect(
-      regiao.getByRole("button", { name: "Confirmar remoção da guia de 10/2026" }),
-    ).toHaveTextContent("Removendo…");
+    expect(regiao.getByRole("button", { name: "Removendo…" })).toBeInTheDocument();
     concluir({ ok: true, data: undefined });
   });
 
@@ -302,12 +300,11 @@ describe("guia da parcela PGFN na linha do Parcelamento", () => {
 
     await liberarGuia(usuario);
 
-    const botao = screen.getByRole("button", { name: NOME_LIBERAR });
-    expect(botao).toHaveTextContent("Liberando…");
+    expect(screen.getByRole("button", { name: "Liberando…" })).toBeInTheDocument();
     expect(await regiaoDaGuia()).toHaveAttribute("aria-busy", "true");
     concluir({ ok: true, data: undefined });
     await waitFor(() =>
-      expect(screen.queryByRole("button", { name: NOME_LIBERAR })).not.toBeInTheDocument(),
+      expect(screen.queryByRole("button", { name: "Liberando…" })).not.toBeInTheDocument(),
     );
   });
 
@@ -836,6 +833,35 @@ describe("trocar, remover e visualizar a guia anexada (#184)", () => {
     concluir({ ok: true, data: undefined });
   });
 
+  it.each(["Remover guia de 10/2026", NOME_CONFIRMAR])(
+    "clicar em %s durante outra ação avisa para aguardar, sem abrir a confirmação",
+    async (nome) => {
+      let concluir: (valor: unknown) => void = () => undefined;
+      listarMock.mockResolvedValue({
+        ok: true,
+        data: [
+          {
+            competencia: "202610",
+            contaNegociacao: "123456",
+            versao: "v-1",
+            estado: "a_confirmar",
+          },
+        ],
+      });
+      trocarMock.mockReturnValue(new Promise((resolve) => (concluir = resolve)));
+      const usuario = userEvent.setup();
+      render();
+      const regiao = within(await regiaoDaGuia());
+      await usuario.upload(await regiao.findByLabelText(/^Trocar guia de 10\/2026/), pdf);
+
+      await usuario.click(regiao.getByRole("button", { name: nome }));
+
+      expect(await regiao.findByRole("status")).toHaveTextContent(/aguarde a ação em andamento/i);
+      expect(regiao.queryByRole("button", { name: /^Cancelar/ })).not.toBeInTheDocument();
+      concluir({ ok: true, data: undefined });
+    },
+  );
+
   it("remoção recusada (guia já enviada) mostra o motivo e mantém a guia", async () => {
     removerMock.mockResolvedValue({
       ok: false,
@@ -891,6 +917,51 @@ describe("trocar, remover e visualizar a guia anexada (#184)", () => {
     expect(aba.close).toHaveBeenCalled();
     expect(aba.location.href).toBe("");
     abrir.mockRestore();
+  });
+
+  it.each([
+    ["dá certo", { ok: true, data: { url: "https://storage.exemplo/guia" } }],
+    ["falha", { ok: false, error: { code: "NOT_FOUND", message: "Guia não encontrada." } }],
+  ])("o aviso de aguardar some quando a ação em andamento %s", async (_desfecho, resposta) => {
+    let concluir: (valor: unknown) => void = () => undefined;
+    obterLinkMock.mockReturnValue(new Promise((resolve) => (concluir = resolve)));
+    const aba = { location: { href: "" }, close: jest.fn(), opener: {} };
+    const abrir = jest.spyOn(window, "open").mockReturnValue(aba as unknown as Window);
+    const usuario = userEvent.setup();
+    render();
+    const regiao = within(await regiaoDaGuia());
+    await usuario.click(await regiao.findByRole("button", { name: "Ver guia de 10/2026" }));
+    await usuario.click(regiao.getByRole("button", { name: "Remover guia de 10/2026" }));
+    expect(regiao.getByText(/aguarde a ação em andamento/i)).toBeInTheDocument();
+
+    await act(async () => concluir(resposta));
+
+    expect(regiao.queryByText(/aguarde a ação em andamento/i)).not.toBeInTheDocument();
+    abrir.mockRestore();
+  });
+
+  it("o aviso de aguardar não apaga o resultado da ação em andamento", async () => {
+    let recarregar: (valor: unknown) => void = () => undefined;
+    removerMock.mockResolvedValue({ ok: true, data: undefined });
+    listarMock.mockResolvedValue({
+      ok: true,
+      data: [naoEnviada, { ...naoEnviada, competencia: "202609", enviada: true }],
+    });
+    const usuario = userEvent.setup();
+    render();
+    const regiao = within(await regiaoDaGuia());
+    await usuario.click(await regiao.findByRole("button", { name: "Remover guia de 10/2026" }));
+    listarMock.mockReturnValue(new Promise((resolve) => (recarregar = resolve)));
+    await usuario.click(
+      regiao.getByRole("button", { name: "Confirmar remoção da guia de 10/2026" }),
+    );
+    await usuario.click(regiao.getByRole("button", { name: "Ver guia de 09/2026" }));
+    expect(regiao.getByText(/aguarde a ação em andamento/i)).toBeInTheDocument();
+
+    await act(async () => recarregar({ ok: true, data: [] }));
+
+    expect(regiao.getByText("Guia removida.")).toBeInTheDocument();
+    expect(regiao.queryByText(/aguarde a ação em andamento/i)).not.toBeInTheDocument();
   });
 });
 

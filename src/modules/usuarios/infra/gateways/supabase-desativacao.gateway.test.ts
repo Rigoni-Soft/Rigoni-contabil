@@ -13,6 +13,7 @@ const SERVICE_ROLE_KEY =
   process.env.SUPABASE_SERVICE_ROLE_KEY ??
   "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImV4cCI6MTk4MzgxMjk5Nn0.EGIM96RAZx35lJzdJsyH-qQwv8Hdp7fsn3W0YpN81IU";
 const SENHA = "senha-de-teste-123";
+const ADM_ID = "ffffffff-ffff-ffff-ffff-ffffffffffff" as UsuarioId;
 
 function clienteAdmin() {
   return createClient(SUPABASE_URL, SERVICE_ROLE_KEY, {
@@ -20,7 +21,7 @@ function clienteAdmin() {
   });
 }
 
-async function criarPerfil(papel: "admin" | "funcionario"): Promise<{ id: string; email: string }> {
+async function criarPerfil(papel: "funcionario"): Promise<{ id: string; email: string }> {
   const admin = clienteAdmin();
   const email = `teste-${crypto.randomUUID()}@rigonicontabil.local`;
   const { data, error } = await admin.auth.admin.createUser({
@@ -39,19 +40,18 @@ async function criarPerfil(papel: "admin" | "funcionario"): Promise<{ id: string
 describe("desativação de usuário (integração)", () => {
   it("marca o perfil sem apagá-lo, audita 1 vez e é idempotente", async () => {
     const admin = clienteAdmin();
-    const ator = await criarPerfil("admin");
     const alvo = await criarPerfil("funcionario");
     const gateway = new SupabaseDesativacaoGateway(admin);
 
-    expect((await gateway.desativar(alvo.id as UsuarioId, ator.id as UsuarioId)).ok).toBe(true);
-    expect((await gateway.desativar(alvo.id as UsuarioId, ator.id as UsuarioId)).ok).toBe(true);
+    expect((await gateway.desativar(alvo.id as UsuarioId, ADM_ID)).ok).toBe(true);
+    expect((await gateway.desativar(alvo.id as UsuarioId, ADM_ID)).ok).toBe(true);
 
     const perfil = await admin.from("perfis").select("desativado_em").eq("id", alvo.id).single();
     expect(perfil.data?.desativado_em).not.toBeNull();
     const auditorias = await admin
       .from("registros_auditoria")
       .select("acao, alvo, resultado, setor")
-      .eq("ator", ator.id);
+      .eq("alvo", alvo.email);
     expect(auditorias.data).toEqual([
       {
         acao: "usuario.desativar",
@@ -91,15 +91,11 @@ describe("desativação de usuário (integração)", () => {
 
   it("listarAtivos não devolve o usuário desativado", async () => {
     const admin = clienteAdmin();
-    const ator = await criarPerfil("admin");
     const alvo = await criarPerfil("funcionario");
     const repositorio = new SupabaseUsuarioRepository(admin);
 
     const antes = await repositorio.listarAtivos();
-    await new SupabaseDesativacaoGateway(admin).desativar(
-      alvo.id as UsuarioId,
-      ator.id as UsuarioId,
-    );
+    await new SupabaseDesativacaoGateway(admin).desativar(alvo.id as UsuarioId, ADM_ID);
     const depois = await repositorio.listarAtivos();
 
     expect(antes.ok && antes.value.some((u) => u.id === alvo.id)).toBe(true);
@@ -108,7 +104,6 @@ describe("desativação de usuário (integração)", () => {
 
   it("conta desativada sem ban confirmado aparece como desativação pendente e sai depois de registrar o bloqueio", async () => {
     const admin = clienteAdmin();
-    const ator = await criarPerfil("admin");
     const alvo = await criarPerfil("funcionario");
     const repositorio = new SupabaseUsuarioRepository(admin);
     const desativacao = new SupabaseDesativacaoGateway(admin);
@@ -118,7 +113,7 @@ describe("desativação de usuário (integração)", () => {
     };
 
     expect(await pendentes()).toBe(false);
-    await desativacao.desativar(alvo.id as UsuarioId, ator.id as UsuarioId);
+    await desativacao.desativar(alvo.id as UsuarioId, ADM_ID);
     expect(await pendentes()).toBe(true);
 
     expect((await desativacao.registrarBloqueio(alvo.id as UsuarioId)).ok).toBe(true);
@@ -128,7 +123,6 @@ describe("desativação de usuário (integração)", () => {
 
   it("conta desativada e banida com a foto ainda gravada segue pendente até a coluna ser zerada", async () => {
     const admin = clienteAdmin();
-    const ator = await criarPerfil("admin");
     const alvo = await criarPerfil("funcionario");
     const repositorio = new SupabaseUsuarioRepository(admin);
     const desativacao = new SupabaseDesativacaoGateway(admin);
@@ -139,7 +133,7 @@ describe("desativação de usuário (integração)", () => {
     };
 
     await marca.definir(alvo.id as UsuarioId, new Date());
-    await desativacao.desativar(alvo.id as UsuarioId, ator.id as UsuarioId);
+    await desativacao.desativar(alvo.id as UsuarioId, ADM_ID);
     await desativacao.registrarBloqueio(alvo.id as UsuarioId);
     expect(await pendentes()).toBe(true);
 

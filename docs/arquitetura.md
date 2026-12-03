@@ -169,7 +169,7 @@ src/
 │  └─ api/avatar/route.ts                exceção: GET da foto do próprio usuário, sessão por cookie (seção 3.13, ADR 0012)
 ├─ middleware.ts                 (proxy.ts no Next 16) somente refresh de sessão do Supabase
 ├─ shared/                       TypeScript puro, sem framework e sem biblioteca
-│  ├─ kernel/    result.ts · preconditions.ts · id.types.ts (Brand, Id) · setores.ts (formato do slug, SETOR_RH/SETOR_SN, rotas, rotuloDoSetor;
+│  ├─ kernel/    result.ts · preconditions.ts · id.types.ts (Brand, Id) · setores.ts (formato do slug, SETOR_ADM/SETOR_RH/SETOR_SN, rotas, rotuloDoSetor;
 │  │             a lista de Setores é do módulo `setores`, ADR 0014; Views recebem o rótulo por props) ·
 │  │             papeis.ts · acesso-ao-cliente.ts (matriz de acesso ao Cliente, ADR 0026)
 │  ├─ errors/    app.error.ts · domain.error.ts · validation.error.ts · forbidden.error.ts · not-found.error.ts · estado-inconsistente.error.ts · servico-externo.error.ts · geracao-de-documento.error.ts
@@ -216,7 +216,7 @@ e2e/  supabase/  docs/  scripts/  CLAUDE.md
 
 | Camada | Faz | Não faz |
 |---|---|---|
-| `shared` | Pré-condições (*guard clauses*), `Result`, erros base, DTOs genéricos (`ActionResult`, paginação), helpers puros | Regra de negócio de qualquer módulo (única exceção: a política de acesso ao Cliente, ADR 0026); importar framework, Supabase ou React |
+| `shared` | Pré-condições (*guard clauses*), `Result`, erros base, DTOs genéricos (`ActionResult`, paginação), helpers puros | Regra de negócio de qualquer módulo (exceções: a política de acesso ao Cliente, ADR 0026, e os predicados de Papel e Setor usados por mais de um módulo, em `papeis.ts`); importar framework, Supabase ou React |
 | `domain` | Entidades, agregados, value objects, builders, domain services, regras e invariantes | Saber que existe banco, HTTP, React ou Next |
 | `application` | Casos de uso, portas IN e OUT, DTOs de entrada/saída, orquestração e autorização | Acessar Supabase, importar `infra` ou `presentation` |
 | `infra` | Implementar portas OUT (Supabase, serviços externos), validar linhas com Zod, mapear Row ↔ entidade | Regra de negócio; ser chamada por quem não seja `main` |
@@ -293,7 +293,7 @@ Regras do Builder:
 - Referência a outro agregado é sempre por id, nunca por objeto.
 - Uma transação não deve alterar dois agregados; quando precisar de atomicidade entre eles, use uma porta OUT dedicada implementada como função SQL transacional (RPC), nunca uma sequência de chamadas soltas.
 
-**Domain Service.** Regra que envolve mais de um agregado ou não pertence a nenhum, sem estado. Exemplo: `AutorizacaoService` com a hierarquia de papéis e a matriz sede/filial.
+**Domain Service.** Regra que envolve mais de um agregado ou não pertence a nenhum, sem estado. Exemplo: `matriz-de-pessoas.service.ts`, com a hierarquia de quem age sobre quem.
 
 ### 3.6 Application: portas e casos de uso
 
@@ -377,7 +377,7 @@ export const makeCriarMembro = (): CriarMembroPort =>
 - Uma função `makeXxx()` por caso de uso, devolvendo a **porta IN**.
 - **Por requisição, nunca singleton:** o cliente Supabase depende dos cookies do usuário (sessão e RLS). Um singleton misturaria sessões.
 - `import "server-only"` obrigatório em `main/**`.
-- É o único lugar com `new` de adaptador. Chaves privilegiadas (`service_role`) só existem aqui, nas fábricas que a regra `service-role-so-em-fabricas-permitidas` lista: jobs e webhooks, sem sessão, e as exceções em que uma requisição de usuário com sessão usa o cliente privilegiado depois da autorização no caso de uso (criação e manutenção de conta em `usuarios.factory.ts`, ADR 0001; Painel de Atendimento, ADR 0005; avatar, ADR 0012; PDFs de PGFN, `docs/regras/02-scripts-check-rotas.md`; Registro de auditoria, ADR 0001). Fora delas, nunca no caminho de uma requisição de usuário com sessão. A ação por token (§3.13), sem sessão, usa a fábrica própria, `fichas-publica.factory.ts`. **[lint]**
+- É o único lugar com `new` de adaptador. Chaves privilegiadas (`service_role`) só existem aqui, nas fábricas que a regra `service-role-so-em-fabricas-permitidas` lista: jobs e webhooks, sem sessão, e as exceções em que uma requisição de usuário com sessão usa o cliente privilegiado depois da autorização no caso de uso (criação e manutenção de conta em `usuarios.factory.ts`, ADR 0001, inclusive a leitura do alvo para auditar a recusa, ADR 0015; Painel de Atendimento, ADR 0005; avatar, ADR 0012; PDFs de PGFN, `docs/regras/02-scripts-check-rotas.md`; Registro de auditoria, ADR 0001). Fora delas, nunca no caminho de uma requisição de usuário com sessão. A ação por token (§3.13), sem sessão, usa a fábrica própria, `fichas-publica.factory.ts`. **[lint]**
 - **`main/client/`** reúne as factories que rodam no navegador (Realtime e upload em partes, ADR 0007). Não importa `server-only` nem o `main` de servidor, e só `*.realtime.ts` e `*.upload.ts` a importam.
 
 ### 3.11 Comunicação entre módulos
@@ -505,6 +505,7 @@ src/
 │     ├─ <tela>.schema.ts               Zod (formulário)
 │     ├─ <tela>.presenter.ts            Output DTO → props da View (função pura)
 │     ├─ use-<tela>.hook.ts             hook do ViewModel: compõe queries, mutation, store e form
+│     ├─ <tela>.context.tsx             (opcional) contexto do Container e hook consumidor
 │     └─ <tela>.container.tsx           'use client'
 └─ presentation/
    ├─ components/  ui/ · atoms/ · molecules/ · organisms/ · templates/ · pages/
@@ -1113,7 +1114,7 @@ const ROLES = [
   [/\/infra\/repositories\//, ["repository"]],
   [/\/infra\/(gateways|realtime)\//, ["gateway"]],
   [/\/presentation\/webhooks\//, ["webhook"]],
-  [/\/presentation\/view-models\//, ["actions", "server", "queries", "realtime", "upload", "store", "schema", "presenter", "hook", "container"]],
+  [/\/presentation\/view-models\//, ["actions", "server", "queries", "realtime", "upload", "store", "schema", "presenter", "hook", "context", "container"]],
   [/\/presentation\/stores\//, ["store"]],
   [/\/presentation\/providers\//, ["provider", "providers"]],
   [/\/presentation\/components\/(atoms|molecules|organisms|templates)\//, ["component"]],

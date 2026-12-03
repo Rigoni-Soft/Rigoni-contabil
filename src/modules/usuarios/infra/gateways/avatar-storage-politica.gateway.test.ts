@@ -215,7 +215,7 @@ describe("perfis.avatar_atualizado_em", () => {
       avatar_atualizado_em: new Date().toISOString(),
     });
 
-    expect(r.error?.code).toBe("23514");
+    expect(r.error?.code).toBe("42501");
   });
 
   it("o servidor (service role) grava e zera a coluna", async () => {

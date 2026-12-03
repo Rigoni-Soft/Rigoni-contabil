@@ -24,7 +24,9 @@ with usuario (id, email, senha, nome, papel, setor) as (
     ('dddddddd-dddd-dddd-dddd-dddddddddddd', 'funcionario.rh@rigonicontabil.local', 'func123',
      'Funcionário RH', 'funcionario', 'rh'),
     ('eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee', 'funcionario2.rh@rigonicontabil.local', 'func123',
-     'Segundo Funcionário RH', 'funcionario', 'rh')
+     'Segundo Funcionário RH', 'funcionario', 'rh'),
+    ('ffffffff-ffff-ffff-ffff-ffffffffffff', 'funcionario.adm@rigonicontabil.local', 'func123',
+     'Funcionário Administrativo', 'funcionario', 'administrativo')
 ),
 conta as (
   insert into auth.users (

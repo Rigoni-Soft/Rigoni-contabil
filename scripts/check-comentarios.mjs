@@ -2,8 +2,17 @@ import { execFileSync } from "node:child_process";
 
 const ARQUIVO =
   /^((src|test-support|e2e)\/.+\.tsx?|scripts\/.+\.(mjs|tsx?)|\.dependency-cruiser\.cjs)$/;
-const PASTAS = ["src", "test-support", "e2e", "scripts", ".dependency-cruiser.cjs"];
+const MIGRATION = /^supabase\/migrations\/.+\.sql$/;
+const PASTAS = [
+  "src",
+  "test-support",
+  "e2e",
+  "scripts",
+  "supabase/migrations",
+  ".dependency-cruiser.cjs",
+];
 const COMENTARIO = /^\s*(\/\/|\/\*)/;
+const COMENTARIO_SQL = /^\s*(--|\/\*)/;
 const DE_FERRAMENTA =
   /eslint-disable|eslint-enable|@ts-|istanbul|prettier-ignore|@jest-environment|TODO\(#\d+\)|\/\/\/ <reference/;
 
@@ -41,7 +50,13 @@ for (const linha of git("diff", "-U0", `${base}...HEAD`, "--", ...PASTAS).split(
   }
   if (!linha.startsWith("+")) continue;
   const texto = linha.slice(1);
-  if (arquivo && ARQUIVO.test(arquivo) && COMENTARIO.test(texto) && !DE_FERRAMENTA.test(texto))
+  const padrao =
+    arquivo && MIGRATION.test(arquivo)
+      ? COMENTARIO_SQL
+      : arquivo && ARQUIVO.test(arquivo)
+        ? COMENTARIO
+        : null;
+  if (padrao?.test(texto) && !DE_FERRAMENTA.test(texto))
     achados.push(`${arquivo}:${numero}: ${texto.trim()}`);
   numero += 1;
 }

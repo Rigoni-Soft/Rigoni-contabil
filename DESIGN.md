@@ -1097,23 +1097,38 @@ novamente" para a própria rota. O `<h1>` da tela de falha diz o que houve
 ### Lista de usuários e desativação inline (#58)
 
 `/admin/usuarios` (só Admin) lista usuários ativos num `<ul>` de linhas sobre
-`card` com `divide-border`. A ação "Desativar" é um `Button` `outline`/`sm`; ao
-clicar, troca no próprio lugar por "Confirmar" (`destructive`) + "Cancelar"
-(`ghost`) — confirmação inline, sem modal. Erro aparece abaixo com
+`card` com `divide-border`. A ação "Desativar" é um `BotaoDaGuia` `outline`; ao
+clicar, troca no próprio lugar pela `ConfirmacaoEmLinha` (pergunta, "Confirmar"
+`destructive` e "Cancelar" `outline`, foco em "Cancelar"; ao cancelar, o foco volta a
+"Desativar"), sem modal. Erro aparece abaixo com
 `AlertTriangle` + `text-destructive` (`role="alert"`). A linha do Admin não tem
 ação. `ShellHeader` ganhou o link "Usuários" (ícone `Users`, rótulo oculto
 abaixo de `sm`, mesmo padrão dos demais links de ação).
 
+Falha ao ler a lista mostra `FalhaDeCarga`, com o título dizendo o que houve.
+Enquanto a tela do ADM não existe, a descrição do cabeçalho explica por que há linhas
+sem ação: o Admin só age no Setor Administrativo, e o último usuário ativo dele não
+pode ser desativado. Em andamento, o botão da ação em curso fica ocupado (`aria-disabled`,
+sem perder o foco; clique, Enter e Espaço não fazem nada, também no "Cancelar" da
+`ConfirmacaoEmLinha`), o nome acessível passa a ser o rótulo visível ("Desativando…") e o erro
+descreve o botão. A outra ação da linha segue disponível. O sucesso é anunciado numa região
+`role="status"` só para leitor de tela; como a linha desativada some, o foco vai para a lista.
+Na falha parcial a lista recarrega e o foco vai para "Concluir desativação".
+A região é o organismo `ListaComAnuncio`: envolve a lista num grupo focável pelo código ("Lista de usuários",
+anel só com teclado) e guarda a mensagem. Usar quando uma ação faz sumir a linha em que se clicou.
+
 ### Troca de papel inline (#57)
 
-Na mesma linha, ao lado de "Desativar", um `Button` `outline`/`sm`: "Promover"
+Na mesma linha, ao lado de "Desativar", um `BotaoDaGuia` `outline`: "Promover"
 (Funcionário → Líder de setor) ou "Rebaixar" (Líder → Funcionário), com
 `aria-label` completo ("Promover Fulana a Líder de setor"). Sem confirmação (a
-troca é reversível e auditada). Se o Setor já tem Líder ativo, o erro explícito
+troca é reversível e auditada). Em andamento, o botão fica ocupado com o rótulo
+"Promovendo…" ou "Rebaixando…". Se o Setor já tem Líder ativo, o erro explícito
 aparece abaixo do botão (`AlertTriangle` + `text-destructive`, `role="alert"`,
-`max-w-64`) pedindo para rebaixar o atual antes — nunca há troca automática. Os
-dois botões ficam num `flex gap-2`; a linha do Admin segue sem ação. Nenhum token
-novo.
+`max-w-64`), descreve o botão e pede para rebaixar o atual antes — nunca há troca
+automática. As ações da linha ficam no `GrupoDeAcoes` (`flex-wrap justify-end
+gap-2`) e só aparecem as que a matriz permite: a linha pode ter as duas, uma ou
+nenhuma. Nenhum token novo.
 
 ### Conversa do Atendimento (#49)
 

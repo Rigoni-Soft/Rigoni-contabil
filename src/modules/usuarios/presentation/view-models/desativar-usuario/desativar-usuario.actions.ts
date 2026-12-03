@@ -16,10 +16,12 @@ export async function desativarUsuarioAction(input: unknown): Promise<ActionResu
 
   const desativarUsuario = await makeDesativarUsuario();
   const resultado = await desativarUsuario.execute(parsed.data);
+  if (resultado.ok || resultado.error.code === "INCONSISTENT_STATE") {
+    revalidatePath("/admin/usuarios");
+  }
   if (!resultado.ok) {
     return { ok: false, error: { code: resultado.error.code, message: resultado.error.message } };
   }
 
-  revalidatePath("/admin/usuarios");
   return { ok: true, data: null };
 }

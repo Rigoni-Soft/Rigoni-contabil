@@ -1,25 +1,45 @@
 import { useState } from "react";
 
+import { useAnuncioDaLista } from "../anuncio-da-lista/anuncio-da-lista.context";
 import { useAcaoComPendente } from "../use-acao-com-pendente.hook";
 import { desativarUsuarioAction } from "./desativar-usuario.actions";
 
-export function useDesativarUsuario(usuarioId: string) {
+export function useDesativarUsuario(usuarioId: string, nome: string) {
+  const anunciar = useAnuncioDaLista();
   const [confirmando, setConfirmando] = useState(false);
+  const [devolverFoco, setDevolverFoco] = useState(false);
   const { pendente, erro, executar } = useAcaoComPendente(
     "Não foi possível desativar agora. Tente novamente.",
   );
 
-  const aoConfirmar = () => {
+  const fecharConfirmacao = () => {
     setConfirmando(false);
-    return executar(() => desativarUsuarioAction({ usuarioId }));
+    setDevolverFoco(true);
+  };
+
+  const aoConfirmar = async () => {
+    if (pendente) return;
+    const desativou = await executar(() => desativarUsuarioAction({ usuarioId }));
+    if (!desativou) {
+      if (confirmando) fecharConfirmacao();
+      return;
+    }
+    setConfirmando(false);
+    anunciar(`Desativação de ${nome} concluída.`, { focarLista: true });
   };
 
   return {
     confirmando,
+    devolverFoco,
     pendente,
     erro,
-    aoPedirConfirmacao: () => setConfirmando(true),
-    aoCancelar: () => setConfirmando(false),
+    aoPedirConfirmacao: () => {
+      setDevolverFoco(false);
+      setConfirmando(true);
+    },
+    aoCancelar: () => {
+      if (!pendente) fecharConfirmacao();
+    },
     aoConfirmar,
   };
 }

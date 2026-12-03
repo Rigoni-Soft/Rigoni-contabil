@@ -7,6 +7,7 @@ import {
 } from "@/modules/usuarios/application/ports/out/alteracao-papel.provider";
 import type { UsuarioId } from "@/modules/usuarios/domain/entities/usuario.entity";
 import type { AppError } from "@/shared/errors/app.error";
+import { ForbiddenError } from "@/shared/errors/forbidden.error";
 import { PersistenciaError } from "@/shared/errors/persistencia.error";
 import { ValidationError } from "@/shared/errors/validation.error";
 import { err, ok, type Result } from "@/shared/kernel/result";
@@ -24,6 +25,7 @@ export class SupabaseAlteracaoPapelGateway implements AlteracaoPapelPort {
       ator_id: atorId,
       novo_papel: papel,
     });
+    if (error?.code === "42501") return err(new ForbiddenError("Ação não permitida."));
     if (error?.message.includes("setor_com_lider")) {
       return err(new ValidationError(`O setor já tem Líder ativo. ${ORIENTACAO_SETOR_COM_LIDER}`));
     }

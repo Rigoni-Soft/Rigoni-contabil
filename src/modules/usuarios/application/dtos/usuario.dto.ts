@@ -1,3 +1,7 @@
+import type { AcaoSobreQuemExiste } from "@/modules/usuarios/domain/services/matriz-de-pessoas.service";
+
+export type AcaoSobrePessoaDto = AcaoSobreQuemExiste;
+
 export type UsuarioDto = {
   id: string;
   nome: string;
@@ -8,3 +12,5 @@ export type UsuarioDto = {
   desativacaoPendente: boolean;
   avatarAtualizadoEm: string | null;
 };
+
+export type UsuarioListadoDto = UsuarioDto & { acoes: AcaoSobrePessoaDto[] };

@@ -50,6 +50,7 @@ export function useGuiasDaParcela(parcelamentoId: string, prefixo: string) {
   const [erroServidor, setErroServidor] = useState<string | undefined>();
   const [resultado, setResultado] = useState<ResultadoDaGuia | undefined>();
   const [acao, setAcao] = useState<AcaoDaGuia | undefined>();
+  const [aguardando, setAguardando] = useState(false);
 
   const lista = useQuery<GuiaDaParcela[]>({
     queryKey: chave,
@@ -64,17 +65,16 @@ export function useGuiasDaParcela(parcelamentoId: string, prefixo: string) {
   const limparAvisos = () => {
     setErroServidor(undefined);
     setResultado(undefined);
+    setAguardando(false);
   };
+
+  const avisarAguarde = () => setAguardando(true);
 
   const executar = async (
     rodar: () => Promise<string | undefined>,
     { anexo = false }: { anexo?: boolean } = {},
   ) => {
-    if (pendente) {
-      setErroServidor(undefined);
-      setResultado({ tipo: "atencao", texto: AVISO_AGUARDE });
-      return;
-    }
+    if (pendente) return avisarAguarde();
     setEmCurso(anexo ? "anexo" : "outra");
     limparAvisos();
     try {
@@ -84,6 +84,7 @@ export function useGuiasDaParcela(parcelamentoId: string, prefixo: string) {
       setErroServidor(ERRO_TRANSPORTE);
     } finally {
       setEmCurso(undefined);
+      setAguardando(false);
     }
   };
 
@@ -105,7 +106,7 @@ export function useGuiasDaParcela(parcelamentoId: string, prefixo: string) {
       return;
     }
     setErros({});
-    setAcao(undefined);
+    if (!pendente) setAcao(undefined);
     return executar(
       async () => {
         const resultado = await anexarGuiaParcelaPgfnAction(validado.data);
@@ -143,6 +144,7 @@ export function useGuiasDaParcela(parcelamentoId: string, prefixo: string) {
     });
 
   const pedirAcao = (tipo: AcaoDaGuia["tipo"], competencia: string) => {
+    if (pendente) return avisarAguarde();
     limparAvisos();
     setAcao({ tipo, competencia, emCurso: false });
   };
@@ -242,7 +244,7 @@ export function useGuiasDaParcela(parcelamentoId: string, prefixo: string) {
     pendente,
     anexando: emCurso === "anexo",
     erroServidor,
-    resultado,
+    resultado: aguardando ? ({ tipo: "atencao", texto: AVISO_AGUARDE } as const) : resultado,
     acao,
     acoes,
   };

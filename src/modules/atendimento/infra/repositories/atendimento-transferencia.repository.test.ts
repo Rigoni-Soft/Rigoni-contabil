@@ -291,7 +291,7 @@ describe("SupabaseAtendimentoRepository — Transferência", () => {
 
     const desativado = await admin.rpc("desativar_usuario", {
       alvo_id: resp,
-      ator_id: "11111111-1111-1111-1111-111111111111",
+      ator_id: "ffffffff-ffff-ffff-ffff-ffffffffffff",
     });
     if (desativado.error) throw desativado.error;
 
@@ -387,7 +387,7 @@ describe("SupabaseAtendimentoRepository — Transferência", () => {
 
     const desativado = await admin.rpc("desativar_usuario", {
       alvo_id: resp,
-      ator_id: "11111111-1111-1111-1111-111111111111",
+      ator_id: "ffffffff-ffff-ffff-ffff-ffffffffffff",
     });
     if (desativado.error) throw desativado.error;
 

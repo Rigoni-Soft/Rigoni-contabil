@@ -7,7 +7,7 @@ const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "http://127.0.0.1:5
 const SERVICE_KEY =
   process.env.SUPABASE_SERVICE_ROLE_KEY ??
   "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImV4cCI6MTk4MzgxMjk5Nn0.EGIM96RAZx35lJzdJsyH-qQwv8Hdp7fsn3W0YpN81IU";
-const ADMIN_ID = "11111111-1111-1111-1111-111111111111";
+const ADM_ID = "ffffffff-ffff-ffff-ffff-ffffffffffff";
 
 const admin = createClient(SUPABASE_URL, SERVICE_KEY, { auth: { persistSession: false } });
 const repositorio = new SupabaseAtendimentoRepository(admin);
@@ -37,8 +37,7 @@ async function criarPerfil(
   return id;
 }
 
-const desativar = (id: string) =>
-  admin.rpc("desativar_usuario", { alvo_id: id, ator_id: ADMIN_ID });
+const desativar = (id: string) => admin.rpc("desativar_usuario", { alvo_id: id, ator_id: ADM_ID });
 
 function numero(): string {
   const n = `619555740${String(proximoNumero++).padStart(2, "0")}`;
@@ -139,7 +138,7 @@ describe("desativação × Atendimento em andamento", () => {
     expect(await mensagensDe(id)).toEqual(["mensagem 1", "mensagem 2", "mensagem 3"]);
     expect(await assuncoesDe(id)).toEqual([dono]);
     expect(await auditoriasDe("atendimento.devolver-fila", id)).toEqual([
-      { ator: ADMIN_ID, acao: "atendimento.devolver-fila", resultado: "sucesso" },
+      { ator: ADM_ID, acao: "atendimento.devolver-fila", resultado: "sucesso" },
     ]);
   });
 

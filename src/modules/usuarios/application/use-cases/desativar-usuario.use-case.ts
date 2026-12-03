@@ -2,6 +2,8 @@ import type {
   DesativarUsuarioInput,
   DesativarUsuarioPort,
 } from "@/modules/usuarios/application/ports/in/desativar-usuario.provider";
+import type { AlvoDaRecusaRepository } from "@/modules/usuarios/application/ports/out/alvo-da-recusa.repository";
+import type { AuditoriaPort } from "@/modules/usuarios/application/ports/out/auditoria.provider";
 import type { AuthAdminPort } from "@/modules/usuarios/application/ports/out/auth-admin.provider";
 import type { AvatarArmazenamentoPort } from "@/modules/usuarios/application/ports/out/avatar-armazenamento.provider";
 import type { AvatarMarcaPort } from "@/modules/usuarios/application/ports/out/avatar-marca.provider";
@@ -9,12 +11,14 @@ import type { DesativacaoPort } from "@/modules/usuarios/application/ports/out/d
 import type { RegistroDeErrosPort } from "@/modules/usuarios/application/ports/out/registro-de-erros.provider";
 import type { SessaoPort } from "@/modules/usuarios/application/ports/out/sessao.provider";
 import type { UsuarioRepository } from "@/modules/usuarios/application/ports/out/usuario.repository";
-import { exigirAdmin } from "@/modules/usuarios/application/use-cases/exigir-admin.use-case";
-import type { Usuario, UsuarioId } from "@/modules/usuarios/domain/entities/usuario.entity";
+import {
+  autorizarSobrePessoa,
+  rastrearRecusaDoBanco,
+} from "@/modules/usuarios/application/services/autorizar-sobre-pessoa.service";
+import { carregarAtor } from "@/modules/usuarios/application/services/carregar-ator.service";
+import type { Usuario } from "@/modules/usuarios/domain/entities/usuario.entity";
 import type { AppError } from "@/shared/errors/app.error";
 import { EstadoInconsistenteError } from "@/shared/errors/estado-inconsistente.error";
-import { ForbiddenError } from "@/shared/errors/forbidden.error";
-import { ValidationError } from "@/shared/errors/validation.error";
 import { err, ok, type Result } from "@/shared/kernel/result";
 
 export class DesativarUsuario implements DesativarUsuarioPort {
@@ -25,25 +29,37 @@ export class DesativarUsuario implements DesativarUsuarioPort {
     private readonly authAdmin: AuthAdminPort,
     private readonly armazenamento: AvatarArmazenamentoPort,
     private readonly marca: AvatarMarcaPort,
+    private readonly auditoria: AuditoriaPort,
     private readonly erros: RegistroDeErrosPort,
+    private readonly alvosDaRecusa: AlvoDaRecusaRepository,
   ) {}
 
   async execute({ usuarioId }: DesativarUsuarioInput): Promise<Result<void, AppError>> {
-    const ator = await exigirAdmin(this.sessao, this.usuarios, "Só Admin desativa usuários.");
+    const ator = await carregarAtor(this.sessao, this.usuarios);
     if (!ator.ok) return ator;
 
-    if (usuarioId === ator.value.id) {
-      return err(new ForbiddenError("Você não pode desativar a própria conta."));
-    }
-    const alvo = await this.usuarios.buscarPorId(usuarioId as UsuarioId);
+    const dependencias = {
+      usuarios: this.usuarios,
+      auditoria: this.auditoria,
+      erros: this.erros,
+      alvosDaRecusa: this.alvosDaRecusa,
+    };
+    const alvo = await autorizarSobrePessoa(dependencias, {
+      ator: ator.value,
+      acao: "desativar",
+      alvoId: usuarioId,
+    });
     if (!alvo.ok) return alvo;
-    if (!alvo.value) return err(new ValidationError("Usuário não encontrado."));
-    if (alvo.value.papel.ehAdmin()) {
-      return err(new ForbiddenError("Só Líder ou Funcionário podem ser desativados."));
-    }
 
     const desativado = await this.desativacao.desativar(alvo.value.id, ator.value.id);
-    if (!desativado.ok) return desativado;
+    if (!desativado.ok) {
+      await rastrearRecusaDoBanco(
+        dependencias,
+        { ator: ator.value, acao: "desativar", alvo: alvo.value },
+        desativado.error,
+      );
+      return desativado;
+    }
 
     const pendencias: string[] = [];
     const bloqueio = await this.concluirBloqueio(alvo.value);

@@ -3,6 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { DesativacaoPort } from "@/modules/usuarios/application/ports/out/desativacao.provider";
 import type { UsuarioId } from "@/modules/usuarios/domain/entities/usuario.entity";
 import type { AppError } from "@/shared/errors/app.error";
+import { ForbiddenError } from "@/shared/errors/forbidden.error";
 import { PersistenciaError } from "@/shared/errors/persistencia.error";
 import { err, ok, type Result } from "@/shared/kernel/result";
 
@@ -14,6 +15,7 @@ export class SupabaseDesativacaoGateway implements DesativacaoPort {
       alvo_id: alvoId,
       ator_id: atorId,
     });
+    if (error?.code === "42501") return err(new ForbiddenError("Ação não permitida."));
     if (error) return err(new PersistenciaError(`Falha em desativar_usuario: ${error.message}`));
     return ok(undefined);
   }

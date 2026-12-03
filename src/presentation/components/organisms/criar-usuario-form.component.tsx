@@ -3,6 +3,7 @@ import type { FieldErrors, UseFormRegister } from "react-hook-form";
 import { BotaoSalvar } from "@/presentation/components/atoms/botoes-de-acao.component";
 import { Grade, Pilha } from "@/presentation/components/atoms/caixa.component";
 import { FieldError } from "@/presentation/components/atoms/field-error.component";
+import { NotaDeObrigatorio } from "@/presentation/components/atoms/nota-de-obrigatorio.component";
 import { Texto } from "@/presentation/components/atoms/texto.component";
 import { CampoDeOpcoes } from "@/presentation/components/molecules/campo-de-opcoes.component";
 import { CampoDeTexto } from "@/presentation/components/molecules/campo-de-texto.component";
@@ -72,11 +73,20 @@ export function CriarUsuarioForm({
 
   return (
     <Pilha espaco="formulario" como="form" onSubmit={onSubmit} noValidate>
+      <NotaDeObrigatorio />
+
       <Grade colunas="1>2" espaco={5}>
-        <CampoDeTexto id="nome" rotulo="Nome" erro={errors.nome?.message} {...register("nome")} />
+        <CampoDeTexto
+          id="nome"
+          rotulo="Nome"
+          obrigatorio
+          erro={errors.nome?.message}
+          {...register("nome")}
+        />
         <CampoDeTexto
           id="email"
           rotulo="E-mail"
+          obrigatorio
           type="email"
           erro={errors.email?.message}
           {...register("email")}
@@ -84,6 +94,7 @@ export function CriarUsuarioForm({
         <CampoDeOpcoes
           id="papel"
           rotulo="Papel"
+          obrigatorio
           opcoes={papeisDisponiveis.map((valor) => ({ valor, rotulo: PAPEL_LABEL[valor] }))}
           placeholder={papelUnico ? undefined : "Selecione"}
           placeholderDesabilitado
@@ -95,6 +106,7 @@ export function CriarUsuarioForm({
         <CampoDeOpcoes
           id="setor"
           rotulo="Setor"
+          obrigatorio
           opcoes={setoresDisponiveis.map(({ slug, nome }) => ({ valor: slug, rotulo: nome }))}
           placeholder={setorUnico ? undefined : "Selecione"}
           placeholderDesabilitado
