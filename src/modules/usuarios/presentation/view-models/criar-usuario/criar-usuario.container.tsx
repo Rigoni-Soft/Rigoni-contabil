@@ -5,6 +5,5 @@ import { CriarUsuarioForm } from "@/presentation/components/organisms/criar-usua
 import { useCriarUsuario, type CriarUsuarioContainerProps } from "./use-criar-usuario.hook";
 
 export function CriarUsuarioContainer(props: CriarUsuarioContainerProps) {
-  const formulario = useCriarUsuario(props);
-  return <CriarUsuarioForm {...formulario} />;
+  return <CriarUsuarioForm {...useCriarUsuario(props)} />;
 }
