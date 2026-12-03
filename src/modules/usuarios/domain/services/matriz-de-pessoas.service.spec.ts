@@ -2,7 +2,7 @@ import {
   CASOS_DA_MATRIZ,
   PERFIL_DE_QUEM_AGE,
 } from "../../../../../test-support/casos-da-matriz-de-pessoas";
-import { acoesPermitidas, motivoDaRecusa } from "./matriz-de-pessoas.service";
+import { acoesPermitidas, ehUltimoDoAdm, motivoDaRecusa } from "./matriz-de-pessoas.service";
 
 describe("matriz de autorização de pessoas", () => {
   it.each(CASOS_DA_MATRIZ)(
@@ -54,5 +54,19 @@ describe("matriz de autorização de pessoas", () => {
     it("não oferece nada ao Líder de outro Setor", () => {
       expect(acoesPermitidas({ id: "l", papel: "lider_setor", setor: "rh" }, pessoa)).toEqual([]);
     });
+  });
+});
+
+describe("ehUltimoDoAdm", () => {
+  const doAdm = (id: string, senhaProvisoria: boolean) => ({
+    id,
+    papel: "funcionario",
+    setor: "administrativo",
+    senhaProvisoria,
+  });
+
+  it("quem ainda não trocou a Senha provisória não vale como substituto", () => {
+    expect(ehUltimoDoAdm("a", [doAdm("a", false), doAdm("b", true)])).toBe(true);
+    expect(ehUltimoDoAdm("a", [doAdm("a", false), doAdm("b", false)])).toBe(false);
   });
 });

@@ -43,8 +43,12 @@ export function motivoDeAtorSemAlcance(ator: AtorDaMatriz): string | null {
   return ator.papel === PAPEL_ADMIN || ehDoAdm(ator.papel, ator.setor) ? null : SO_O_ADM;
 }
 
-export function ehUltimoDoAdm(alvoId: string, ativos: AtorDaMatriz[]): boolean {
-  const doAdm = ativos.filter((p) => ehDoAdm(p.papel, p.setor));
+// Quem não trocou a Senha provisória ainda não age pelo ADM, então não vale como substituto.
+export function ehUltimoDoAdm(
+  alvoId: string,
+  ativos: (AtorDaMatriz & { senhaProvisoria: boolean })[],
+): boolean {
+  const doAdm = ativos.filter((p) => ehDoAdm(p.papel, p.setor) && !p.senhaProvisoria);
   return doAdm.length === 1 && doAdm[0].id === alvoId;
 }
 

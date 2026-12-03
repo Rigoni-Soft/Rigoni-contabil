@@ -13,6 +13,19 @@ type AlterarPapelProps = {
   aoAlterar: () => void;
 };
 
+const TEXTOS = {
+  lider_setor: {
+    rotulo: "Promover",
+    emCurso: "Promovendo…",
+    nomeAcessivel: (nome: string) => `Promover ${nome} a Líder de setor`,
+  },
+  funcionario: {
+    rotulo: "Rebaixar",
+    emCurso: "Rebaixando…",
+    nomeAcessivel: (nome: string) => `Rebaixar ${nome} a Funcionário`,
+  },
+} satisfies Record<AlterarPapelProps["papelAlvo"], unknown>;
+
 export function AlterarPapel({
   nome,
   idDaLinha,
@@ -21,9 +34,8 @@ export function AlterarPapel({
   erro,
   aoAlterar,
 }: AlterarPapelProps) {
-  const promove = papelAlvo === "lider_setor";
+  const textos = TEXTOS[papelAlvo];
   const idDoErro = erro ? `${idDaLinha}-erro` : undefined;
-  const emCurso = promove ? "Promovendo…" : "Rebaixando…";
   return (
     <Caixa className="flex shrink-0 flex-col items-end gap-1">
       <BotaoDaGuia
@@ -31,16 +43,10 @@ export function AlterarPapel({
         ocupado={pendente}
         aria-busy={pendente || undefined}
         aria-describedby={idDoErro}
-        aria-label={
-          pendente
-            ? undefined
-            : promove
-              ? `Promover ${nome} a Líder de setor`
-              : `Rebaixar ${nome} a Funcionário`
-        }
+        aria-label={pendente ? undefined : textos.nomeAcessivel(nome)}
         onClick={aoAlterar}
       >
-        {pendente ? emCurso : promove ? "Promover" : "Rebaixar"}
+        {pendente ? textos.emCurso : textos.rotulo}
       </BotaoDaGuia>
       {erro && (
         <Texto
