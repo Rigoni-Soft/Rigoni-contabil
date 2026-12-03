@@ -11,6 +11,7 @@ import type { RegistroDeErrosPort } from "@/modules/usuarios/application/ports/o
 import type { SessaoPort } from "@/modules/usuarios/application/ports/out/sessao.provider";
 import type { UsuarioRepository } from "@/modules/usuarios/application/ports/out/usuario.repository";
 import { carregarAtor } from "@/modules/usuarios/application/services/carregar-ator.service";
+import { registrarAuditoriaBestEffort } from "@/modules/usuarios/application/services/registrar-auditoria-best-effort.service";
 import { Usuario } from "@/modules/usuarios/domain/entities/usuario.entity";
 import { motivoDaRecusa } from "@/modules/usuarios/domain/services/matriz-de-pessoas.service";
 import type { AppError } from "@/shared/errors/app.error";
@@ -35,13 +36,13 @@ export class CriarUsuario implements CriarUsuarioPort {
     const ator = carregado.value;
     const motivo = motivoDaRecusa(usuarioParaMatriz(ator), "cadastrar", input);
     if (motivo) {
-      await this.registrarAuditoriaBestEffort(ator.id, input, "falha");
+      await this.auditarFalha(ator.id, input, "falha");
       return err(new ForbiddenError(motivo));
     }
 
     const conta = await this.authAdmin.criarConta(input.email);
     if (!conta.ok) {
-      await this.registrarAuditoriaBestEffort(ator.id, input, "falha");
+      await this.auditarFalha(ator.id, input, "falha");
       return conta;
     }
 
@@ -101,7 +102,7 @@ export class CriarUsuario implements CriarUsuarioPort {
           `após erro original (${resultadoComErro.error.message}):`,
         removido.error.message,
       );
-      await this.registrarAuditoriaBestEffort(atorId, input, "falha_compensacao");
+      await this.auditarFalha(atorId, input, "falha_compensacao");
       return err(
         new EstadoInconsistenteError(
           "Falha ao criar usuário e também ao desfazer a conta criada. Conta pode ter ficado " +
@@ -110,23 +111,18 @@ export class CriarUsuario implements CriarUsuarioPort {
         ),
       );
     }
-    await this.registrarAuditoriaBestEffort(atorId, input, "falha");
+    await this.auditarFalha(atorId, input, "falha");
     return resultadoComErro;
   }
 
-  private async registrarAuditoriaBestEffort(
+  private async auditarFalha(
     atorId: string,
     input: CriarUsuarioInput,
     resultado: "falha" | "falha_compensacao",
   ): Promise<void> {
-    const registrado = await this.auditoria.registrar({
-      ator: atorId,
-      setor: input.setor,
-      acao: "usuario.criar",
-      alvo: input.email,
-      resultado,
-    });
-    if (!registrado.ok)
-      this.erros.registrar("Falha ao registrar auditoria:", registrado.error.message);
+    await registrarAuditoriaBestEffort(
+      { auditoria: this.auditoria, erros: this.erros },
+      { ator: atorId, setor: input.setor, acao: "usuario.criar", alvo: input.email, resultado },
+    );
   }
 }

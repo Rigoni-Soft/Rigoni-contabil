@@ -11,6 +11,7 @@ import type { SessaoPort } from "@/modules/usuarios/application/ports/out/sessao
 import type { UsuarioRepository } from "@/modules/usuarios/application/ports/out/usuario.repository";
 import { Usuario, type UsuarioId } from "@/modules/usuarios/domain/entities/usuario.entity";
 import { AppError } from "@/shared/errors/app.error";
+import { ForbiddenError } from "@/shared/errors/forbidden.error";
 import { err, ok, type Result } from "@/shared/kernel/result";
 
 import { DesativarUsuario } from "./desativar-usuario.use-case";
@@ -44,7 +45,7 @@ function usuario(
 const doAdm = () => usuario("adm-1", "funcionario", { setor: "administrativo" });
 const admin = () => usuario("admin-1", "admin", { setor: "administrativo" });
 
-function montar(opcoes: { atorId?: string | null; perfis?: Usuario[] } = {}) {
+function montar(opcoes: { atorId?: string | null; perfis?: Usuario[]; semRls?: Usuario[] } = {}) {
   const perfis = opcoes.perfis ?? [doAdm(), usuario("func-1", "funcionario")];
   const chamadas: string[] = [];
   const falhas: {
@@ -112,6 +113,10 @@ function montar(opcoes: { atorId?: string | null; perfis?: Usuario[] } = {}) {
       marca,
       auditoria,
       erros,
+      {
+        buscarPorId: async (id: UsuarioId) =>
+          ok((opcoes.semRls ?? []).find((p) => p.id === id) ?? null),
+      },
     ),
     registros,
     chamadas,
@@ -213,6 +218,62 @@ describe("DesativarUsuario", () => {
     ]);
   });
 
+  it("quem ainda não trocou a Senha provisória não conta como outro usuário do ADM", async () => {
+    const pendente = Usuario.builder()
+      .comId("adm-2")
+      .comNome("Nome adm-2")
+      .comEmail("adm-2@rigonicontabil.local")
+      .comPapel("funcionario")
+      .comSetor("administrativo")
+      .build();
+    if (!pendente.ok) throw new Error("setup inválido");
+    const { casoDeUso, chamadas } = montar({
+      atorId: "admin-1",
+      perfis: [admin(), doAdm(), pendente.value],
+    });
+
+    const resultado = await casoDeUso.execute({ usuarioId: "adm-1" });
+
+    expect(!resultado.ok && resultado.error.message).toMatch(/último usuário ativo/);
+    expect(chamadas).toEqual([]);
+  });
+
+  it("recusa que só o banco detecta fica na auditoria e no registro de erros", async () => {
+    const { casoDeUso, falhas, registros } = montar();
+    falhas.desativar = new ForbiddenError("Ação não permitida.");
+
+    const resultado = await casoDeUso.execute({ usuarioId: "func-1" });
+
+    expect(!resultado.ok && resultado.error.code).toBe("FORBIDDEN");
+    expect(registros).toEqual([
+      {
+        ator: "adm-1",
+        setor: "simples_nacional",
+        acao: "usuario.desativar",
+        alvo: "func-1@rigonicontabil.local",
+        resultado: "falha",
+      },
+    ]);
+    expect(erros.registrar).toHaveBeenCalledWith(
+      "O banco recusou a ação sobre a pessoa:",
+      "Ação não permitida.",
+    );
+  });
+
+  it("alvo fora da visão do ator é auditado com o e-mail e o Setor dele", async () => {
+    const { casoDeUso, registros } = montar({
+      atorId: "lider-1",
+      perfis: [usuario("lider-1", "lider_setor")],
+      semRls: [usuario("func-rh", "funcionario", { setor: "rh" })],
+    });
+
+    await casoDeUso.execute({ usuarioId: "func-rh" });
+
+    expect(registros).toEqual([
+      expect.objectContaining({ setor: "rh", alvo: "func-rh@rigonicontabil.local" }),
+    ]);
+  });
+
   it("alvo inexistente devolve erro de validação", async () => {
     const { casoDeUso, chamadas } = montar();
 
@@ -223,7 +284,7 @@ describe("DesativarUsuario", () => {
     expect(chamadas).toEqual([]);
   });
 
-  it("quem não é do ADM recebe recusa auditada num alvo que não vê", async () => {
+  it("quem não é do ADM recebe recusa auditada num alvo que não existe", async () => {
     const { casoDeUso, chamadas, registros } = montar({
       atorId: "lider-1",
       perfis: [usuario("lider-1", "lider_setor")],

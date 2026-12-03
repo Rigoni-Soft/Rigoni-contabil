@@ -133,17 +133,20 @@ export async function makeDesativarUsuario(): Promise<DesativarUsuarioPort> {
     new SupabaseAvatarMarcaGateway(supabaseAdmin),
     auditoriaViaModuloAuditoria(),
     errosUsuarios,
+    new SupabaseUsuarioRepository(supabaseAdmin),
   );
 }
 
 export async function makeAlterarPapelUsuario(): Promise<AlterarPapelUsuarioPort> {
   const supabase = await createSupabaseServer();
+  const supabaseAdmin = createSupabaseAdmin();
   return new AlterarPapelUsuario(
     new SupabaseSessaoGateway(supabase),
     new SupabaseUsuarioRepository(supabase),
-    new SupabaseAlteracaoPapelGateway(createSupabaseAdmin()),
+    new SupabaseAlteracaoPapelGateway(supabaseAdmin),
     auditoriaViaModuloAuditoria(),
     errosUsuarios,
+    new SupabaseUsuarioRepository(supabaseAdmin),
   );
 }
 

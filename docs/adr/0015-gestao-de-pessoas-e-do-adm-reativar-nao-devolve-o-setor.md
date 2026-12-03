@@ -24,7 +24,12 @@ como já decidiu para os Setores (ADR 0014).
 - **A matriz de autorização de pessoas é uma só**, de domínio, espelhada em RLS e RPC e conferida pela mesma
   tabela de casos de teste.
 - **Nunca se desativa nem se move o último usuário ativo do ADM.** A conta de Papel Admin não conta: vale o
-  último Líder ou Funcionário ativo.
+  último Líder ou Funcionário ativo que já trocou a Senha provisória: quem ainda não trocou não age pelo ADM,
+  então não vale como substituto.
+- **Recusa sobre quem o ator não enxerga** é auditada com o e-mail e o Setor do alvo, lidos com
+  `service_role` só no caminho da recusa; se o alvo não existe, ficam o identificador pedido e o Setor do ator.
+- **Atribuir e retirar Responsável** não entra nesta matriz: é ação sobre o Cliente, decidida pela matriz de
+  acesso ao Cliente (ADR 0026).
 
 ## Alternativa descartada
 

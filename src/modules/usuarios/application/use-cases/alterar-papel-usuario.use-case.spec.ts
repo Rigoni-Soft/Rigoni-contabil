@@ -1,8 +1,10 @@
 import type { AlteracaoPapelPort } from "@/modules/usuarios/application/ports/out/alteracao-papel.provider";
+import type { RegistrarAcaoAuditoria } from "@/modules/usuarios/application/ports/out/auditoria.provider";
 import type { SessaoPort } from "@/modules/usuarios/application/ports/out/sessao.provider";
 import type { UsuarioRepository } from "@/modules/usuarios/application/ports/out/usuario.repository";
 import { Usuario, type UsuarioId } from "@/modules/usuarios/domain/entities/usuario.entity";
 import { AppError } from "@/shared/errors/app.error";
+import { ForbiddenError } from "@/shared/errors/forbidden.error";
 import { err, ok, type Result } from "@/shared/kernel/result";
 
 import { AlterarPapelUsuario } from "./alterar-papel-usuario.use-case";
@@ -53,15 +55,22 @@ function montar(opcoes: { atorId?: string | null; perfis?: Usuario[] } = {}) {
     },
   };
 
+  const registros: RegistrarAcaoAuditoria[] = [];
   const casoDeUso = new AlterarPapelUsuario(
     sessao,
     usuarios,
     alteracao,
-    { registrar: async () => ok(undefined) },
+    {
+      registrar: async (registro) => {
+        registros.push(registro);
+        return ok(undefined);
+      },
+    },
     { registrar: () => undefined },
+    { buscarPorId: async () => ok(null) },
   );
 
-  return { casoDeUso, chamadas, falhas };
+  return { casoDeUso, chamadas, falhas, registros };
 }
 
 describe("AlterarPapelUsuario", () => {
@@ -191,6 +200,37 @@ describe("AlterarPapelUsuario", () => {
     expect(r.ok).toBe(false);
     if (!r.ok) expect(r.error.code).toBe("FORBIDDEN");
     expect(chamadas).toEqual([]);
+  });
+
+  it.each([
+    ["promover", "funcionario", "lider_setor"],
+    ["rebaixar", "lider_setor", "funcionario"],
+  ])("a recusa de %s fica na auditoria", async (acao, papelAtual, papelPedido) => {
+    const { casoDeUso, registros } = montar({
+      atorId: "admin-1",
+      perfis: [PAPEL_ADMIN_NO_ADM(), usuario("pessoa-1", papelAtual)],
+    });
+
+    await casoDeUso.execute({ usuarioId: "pessoa-1", papel: papelPedido });
+
+    expect(registros).toEqual([
+      expect.objectContaining({
+        acao: `usuario.${acao}`,
+        alvo: "pessoa-1@rigonicontabil.local",
+        resultado: "falha",
+      }),
+    ]);
+  });
+
+  it("recusa que só o banco detecta fica na auditoria", async () => {
+    const { casoDeUso, falhas, registros } = montar();
+    falhas.alterar = new ForbiddenError("Ação não permitida.");
+
+    await casoDeUso.execute({ usuarioId: "func-1", papel: "lider_setor" });
+
+    expect(registros).toEqual([
+      expect.objectContaining({ acao: "usuario.promover", resultado: "falha" }),
+    ]);
   });
 
   it("recusa quem ainda não trocou a senha provisória", async () => {

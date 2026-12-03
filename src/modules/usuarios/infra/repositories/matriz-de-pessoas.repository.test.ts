@@ -1,4 +1,5 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { Client } from "pg";
 
 import { RegistrarAcao } from "@/modules/auditoria/application/use-cases/registrar-acao.use-case";
 import { SupabaseRegistroAcaoRepository } from "@/modules/auditoria/infra/repositories/registro-acao.repository";
@@ -16,6 +17,7 @@ import {
   PERFIL_DE_QUEM_AGE,
   type QuemAge,
 } from "../../../../../test-support/casos-da-matriz-de-pessoas";
+import { exigirSupabaseLocal } from "../../../../../test-support/exigir-supabase-local";
 import { SupabaseUsuarioRepository } from "./usuario.repository";
 
 const SERVICE_KEY =
@@ -24,6 +26,10 @@ const SERVICE_KEY =
 const ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "";
 const URL_DO_BANCO = process.env.NEXT_PUBLIC_SUPABASE_URL ?? URL_LOCAL;
 const SENHA = "senha-de-teste-123";
+const DATABASE_URL =
+  process.env.SUPABASE_DB_URL ?? "postgresql://postgres:postgres@127.0.0.1:54322/postgres";
+
+exigirSupabaseLocal(URL_DO_BANCO, DATABASE_URL);
 
 const ADMIN_ID = "11111111-1111-1111-1111-111111111111";
 const FUNCIONARIO_DO_ADM_ID = "ffffffff-ffff-ffff-ffff-ffffffffffff";
@@ -46,7 +52,7 @@ async function liberarLideranca(setor: string) {
   rebaixados.push(...data.map((p) => p.id));
 }
 
-async function criarPerfil(papel: string, setor: string) {
+async function criarPerfil(papel: string, setor: string, { senhaTrocada = true } = {}) {
   const email = `matriz-403-${crypto.randomUUID()}@teste.local`;
   const { data, error } = await servico.auth.admin.createUser({
     email,
@@ -62,7 +68,7 @@ async function criarPerfil(papel: string, setor: string) {
     email,
     papel,
     setor,
-    senha_trocada_em: new Date().toISOString(),
+    senha_trocada_em: senhaTrocada ? new Date().toISOString() : null,
   });
   if (perfil.error) throw new Error(perfil.error.message);
   return data.user.id;
@@ -128,6 +134,57 @@ afterAll(async () => {
   await servico.from("perfis").update({ papel: "lider_setor" }).in("id", rebaixados);
 });
 
+describe("último usuário ativo do ADM", () => {
+  it("quem ainda não trocou a Senha provisória não conta como substituto", async () => {
+    const resposta = await comoUnicoDoAdm(FUNCIONARIO_DO_ADM_ID, async () => {
+      await criarPerfil("funcionario", "administrativo", { senhaTrocada: false });
+      return noBanco(
+        ADMIN_ID,
+        "desativar",
+        { papel: "funcionario", setor: "administrativo" },
+        FUNCIONARIO_DO_ADM_ID,
+      );
+    });
+
+    expect(resposta).toBe(false);
+  });
+});
+
+describe("alterar_papel_usuario e a desativação do ator", () => {
+  it("espera a desativação em andamento e recusa quem acabou de sair", async () => {
+    const ator = await criarPerfil("funcionario", "administrativo");
+    const alvo = await criarPerfil("funcionario", "financeiro");
+    await liberarLideranca("financeiro");
+    const [desativando, promovendo] = [DATABASE_URL, DATABASE_URL].map(
+      (connectionString) => new Client({ connectionString }),
+    );
+    await Promise.all([desativando.connect(), promovendo.connect()]);
+
+    try {
+      await desativando.query("begin");
+      await desativando.query("select public.desativar_usuario($1::uuid, $2::uuid)", [
+        ator,
+        ADMIN_ID,
+      ]);
+      const promocao = promovendo
+        .query(
+          "select public.alterar_papel_usuario($1::uuid, $2::uuid, 'lider_setor'::public.papel)",
+          [alvo, ator],
+        )
+        .then(
+          () => "promoveu",
+          (erro: { code?: string }) => erro.code,
+        );
+      await new Promise((resolver) => setTimeout(resolver, 300));
+      await desativando.query("commit");
+
+      expect(await promocao).toBe("42501");
+    } finally {
+      await Promise.all([desativando.end(), promovendo.end()]);
+    }
+  });
+});
+
 const noSetorDeTeste = (quem: QuemAge, setor: string) =>
   setor === PERFIL_DE_QUEM_AGE[quem].setor && setor === "rh" ? "societario" : setor;
 
@@ -191,6 +248,32 @@ describe("RLS de perfis segue a matriz", () => {
     expect(await inserir(quem, papel, setor)).toBe(codigo);
   });
 
+  it.each(["senha_trocada_em", "senha_auth_alterada_em", "desativado_em", "banido_em"])(
+    "ninguém grava %s ao inserir o perfil",
+    async (coluna) => {
+      const email = `matriz-403-estado-${crypto.randomUUID()}@teste.local`;
+      const conta = await servico.auth.admin.createUser({
+        email,
+        password: SENHA,
+        email_confirm: true,
+      });
+      const id = conta.data.user!.id;
+      criados.push(id);
+      const sessao = await entrarDoSeed("admin");
+
+      const { error } = await sessao.from("perfis").insert({
+        id,
+        nome: "Novo 403",
+        email,
+        papel: "funcionario",
+        setor: "administrativo",
+        [coluna]: new Date().toISOString(),
+      });
+
+      expect(error?.code).toBe("42501");
+    },
+  );
+
   it("o ADM lê perfis de qualquer Setor; o Funcionário comum, só do próprio", async () => {
     const doAdm = await entrarDoSeed("funcionarioDoAdm");
     const comum = await entrar(quemAge.funcionarioDeOutro);
@@ -223,17 +306,19 @@ describe("desativar, promover e rebaixar obedecem à matriz", () => {
       new SupabaseAlteracaoPapelGateway(servico),
       auditoria,
       erros,
+      usuarios,
     );
-  const desativarComo = (id: string) =>
+  const desativarComo = (id: string, doAtor = usuarios) =>
     new DesativarUsuario(
       sessaoDe(id),
-      usuarios,
+      doAtor,
       new SupabaseDesativacaoGateway(servico),
       { banirConta: semEfeito } as never,
       { apagar: semEfeito } as never,
       { definir: semEfeito },
       auditoria,
       erros,
+      usuarios,
     );
 
   async function registrosDe(email: string) {
@@ -257,6 +342,42 @@ describe("desativar, promover e rebaixar obedecem à matriz", () => {
 
     expect(!pelaAplicacao.ok && pelaAplicacao.error.code).toBe("FORBIDDEN");
     expect(peloBanco.error?.code).toBe("42501");
+    expect(await registrosDe(emails[alvo])).toEqual(["usuario.desativar falha"]);
+  });
+
+  it("recusa promover e rebaixar pelo Admin fora do ADM, com Registro de recusa", async () => {
+    const funcionario = await criarPerfil("funcionario", "tributario");
+    const lider = quemAge.liderDeOutro;
+
+    const promocao = await alterarComo(ADMIN_ID).execute({
+      usuarioId: funcionario,
+      papel: "lider_setor",
+    });
+    const rebaixamento = await alterarComo(ADMIN_ID).execute({
+      usuarioId: lider,
+      papel: "funcionario",
+    });
+    const peloBanco = await servico.rpc("alterar_papel_usuario", {
+      alvo_id: lider,
+      ator_id: ADMIN_ID,
+      novo_papel: "funcionario",
+    });
+
+    expect(!promocao.ok && promocao.error.code).toBe("FORBIDDEN");
+    expect(!rebaixamento.ok && rebaixamento.error.code).toBe("FORBIDDEN");
+    expect(peloBanco.error?.code).toBe("42501");
+    expect(await registrosDe(emails[funcionario])).toEqual(["usuario.promover falha"]);
+    expect(await registrosDe(emails[lider])).toEqual(["usuario.rebaixar falha"]);
+  });
+
+  it("recusa sobre alvo que o ator não enxerga fica com o e-mail do alvo", async () => {
+    const alvo = await criarPerfil("funcionario", "tributario");
+    const lider = quemAge.liderDeOutro;
+    const comRls = new SupabaseUsuarioRepository(await entrar(lider));
+
+    const resultado = await desativarComo(lider, comRls).execute({ usuarioId: alvo });
+
+    expect(!resultado.ok && resultado.error.code).toBe("FORBIDDEN");
     expect(await registrosDe(emails[alvo])).toEqual(["usuario.desativar falha"]);
   });
 

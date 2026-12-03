@@ -169,7 +169,7 @@ src/
 │  └─ api/avatar/route.ts                exceção: GET da foto do próprio usuário, sessão por cookie (seção 3.13, ADR 0012)
 ├─ middleware.ts                 (proxy.ts no Next 16) somente refresh de sessão do Supabase
 ├─ shared/                       TypeScript puro, sem framework e sem biblioteca
-│  ├─ kernel/    result.ts · preconditions.ts · id.types.ts (Brand, Id) · setores.ts (formato do slug, SETOR_RH/SETOR_SN, rotas, rotuloDoSetor;
+│  ├─ kernel/    result.ts · preconditions.ts · id.types.ts (Brand, Id) · setores.ts (formato do slug, SETOR_ADM/SETOR_RH/SETOR_SN, rotas, rotuloDoSetor;
 │  │             a lista de Setores é do módulo `setores`, ADR 0014; Views recebem o rótulo por props) ·
 │  │             papeis.ts · acesso-ao-cliente.ts (matriz de acesso ao Cliente, ADR 0026)
 │  ├─ errors/    app.error.ts · domain.error.ts · validation.error.ts · forbidden.error.ts · not-found.error.ts · estado-inconsistente.error.ts · servico-externo.error.ts · geracao-de-documento.error.ts
@@ -377,7 +377,7 @@ export const makeCriarMembro = (): CriarMembroPort =>
 - Uma função `makeXxx()` por caso de uso, devolvendo a **porta IN**.
 - **Por requisição, nunca singleton:** o cliente Supabase depende dos cookies do usuário (sessão e RLS). Um singleton misturaria sessões.
 - `import "server-only"` obrigatório em `main/**`.
-- É o único lugar com `new` de adaptador. Chaves privilegiadas (`service_role`) só existem aqui, nas fábricas que a regra `service-role-so-em-fabricas-permitidas` lista: jobs e webhooks, sem sessão, e as exceções em que uma requisição de usuário com sessão usa o cliente privilegiado depois da autorização no caso de uso (criação e manutenção de conta em `usuarios.factory.ts`, ADR 0001; Painel de Atendimento, ADR 0005; avatar, ADR 0012; PDFs de PGFN, `docs/regras/02-scripts-check-rotas.md`; Registro de auditoria, ADR 0001). Fora delas, nunca no caminho de uma requisição de usuário com sessão. A ação por token (§3.13), sem sessão, usa a fábrica própria, `fichas-publica.factory.ts`. **[lint]**
+- É o único lugar com `new` de adaptador. Chaves privilegiadas (`service_role`) só existem aqui, nas fábricas que a regra `service-role-so-em-fabricas-permitidas` lista: jobs e webhooks, sem sessão, e as exceções em que uma requisição de usuário com sessão usa o cliente privilegiado depois da autorização no caso de uso (criação e manutenção de conta em `usuarios.factory.ts`, ADR 0001, inclusive a leitura do alvo para auditar a recusa, ADR 0015; Painel de Atendimento, ADR 0005; avatar, ADR 0012; PDFs de PGFN, `docs/regras/02-scripts-check-rotas.md`; Registro de auditoria, ADR 0001). Fora delas, nunca no caminho de uma requisição de usuário com sessão. A ação por token (§3.13), sem sessão, usa a fábrica própria, `fichas-publica.factory.ts`. **[lint]**
 - **`main/client/`** reúne as factories que rodam no navegador (Realtime e upload em partes, ADR 0007). Não importa `server-only` nem o `main` de servidor, e só `*.realtime.ts` e `*.upload.ts` a importam.
 
 ### 3.11 Comunicação entre módulos
