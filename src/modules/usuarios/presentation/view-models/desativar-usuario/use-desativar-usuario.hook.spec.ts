@@ -32,6 +32,16 @@ describe("useDesativarUsuario", () => {
     expect(actionMock).not.toHaveBeenCalled();
   });
 
+  it("pedir de novo depois de cancelar não deixa o botão disputar o foco com a lista", () => {
+    const { result } = renderHook(() => useDesativarUsuario("u1", "Jéssica"));
+    act(() => result.current.aoPedirConfirmacao());
+    act(() => result.current.aoCancelar());
+
+    act(() => result.current.aoPedirConfirmacao());
+
+    expect(result.current.devolverFoco).toBe(false);
+  });
+
   it("confirmar desativa e recarrega a lista", async () => {
     actionMock.mockResolvedValue({ ok: true, data: null });
     const { result } = renderHook(() => useDesativarUsuario("u1", "Jéssica"));

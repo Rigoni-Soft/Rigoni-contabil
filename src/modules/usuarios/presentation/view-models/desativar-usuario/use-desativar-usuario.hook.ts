@@ -33,7 +33,10 @@ export function useDesativarUsuario(usuarioId: string, nome: string) {
     devolverFoco,
     pendente,
     erro,
-    aoPedirConfirmacao: () => setConfirmando(true),
+    aoPedirConfirmacao: () => {
+      setDevolverFoco(false);
+      setConfirmando(true);
+    },
     aoCancelar: () => {
       if (!pendente) fecharConfirmacao();
     },
