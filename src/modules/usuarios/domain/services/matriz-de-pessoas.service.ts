@@ -43,7 +43,6 @@ export function motivoDeAtorSemAlcance(ator: AtorDaMatriz): string | null {
   return ator.papel === PAPEL_ADMIN || ehDoAdm(ator.papel, ator.setor) ? null : SO_O_ADM;
 }
 
-// Quem não trocou a Senha provisória ainda não age pelo ADM, então não vale como substituto.
 export function ehUltimoDoAdm(
   alvoId: string,
   ativos: (AtorDaMatriz & { senhaProvisoria: boolean })[],
