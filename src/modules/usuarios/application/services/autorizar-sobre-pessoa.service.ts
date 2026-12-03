@@ -1,4 +1,5 @@
 import { usuarioParaMatriz } from "@/modules/usuarios/application/mappers/usuario-para-matriz.mapper";
+import type { AlvoDaRecusaRepository } from "@/modules/usuarios/application/ports/out/alvo-da-recusa.repository";
 import type { AuditoriaPort } from "@/modules/usuarios/application/ports/out/auditoria.provider";
 import type { RegistroDeErrosPort } from "@/modules/usuarios/application/ports/out/registro-de-erros.provider";
 import type { UsuarioRepository } from "@/modules/usuarios/application/ports/out/usuario.repository";
@@ -15,13 +16,11 @@ import { ForbiddenError } from "@/shared/errors/forbidden.error";
 import { ValidationError } from "@/shared/errors/validation.error";
 import { err, ok, type Result } from "@/shared/kernel/result";
 
-export type AlvosSemRls = Pick<UsuarioRepository, "buscarPorId">;
-
 type Dependencias = {
   usuarios: UsuarioRepository;
   auditoria: AuditoriaPort;
   erros: RegistroDeErrosPort;
-  alvosSemRls: AlvosSemRls;
+  alvosDaRecusa: AlvoDaRecusaRepository;
 };
 
 type Pedido = { ator: Usuario; acao: AcaoSobrePessoa; alvoId: string };
@@ -38,10 +37,10 @@ async function auditarRecusa(dependencias: Dependencias, { ator, acao, setor, al
 }
 
 async function identificarAlvoDaRecusa(
-  { alvosSemRls, erros }: Dependencias,
+  { alvosDaRecusa, erros }: Dependencias,
   { ator, alvoId }: Pedido,
 ): Promise<{ setor: string; alvo: string }> {
-  const encontrado = await alvosSemRls.buscarPorId(alvoId as UsuarioId);
+  const encontrado = await alvosDaRecusa.buscarPorId(alvoId as UsuarioId);
   if (!encontrado.ok) {
     erros.registrar("Falha ao identificar o alvo da recusa:", encontrado.error.message);
   }
@@ -80,12 +79,24 @@ export async function autorizarSobrePessoa(
   return err(new ForbiddenError(motivo));
 }
 
+type RecusaSobrePessoa = { ator: Usuario; acao: AcaoSobrePessoa; alvo: Usuario };
+
+export async function auditarRecusaSobre(
+  dependencias: Dependencias,
+  { ator, acao, alvo }: RecusaSobrePessoa,
+): Promise<void> {
+  await auditarRecusa(dependencias, { ator, acao, setor: alvo.setor.slug, alvo: alvo.email });
+}
+
 export async function rastrearRecusaDoBanco(
   dependencias: Dependencias,
-  { ator, acao, alvo }: { ator: Usuario; acao: AcaoSobrePessoa; alvo: Usuario },
+  pedido: RecusaSobrePessoa,
   erro: AppError,
 ): Promise<void> {
-  if (!(erro instanceof ForbiddenError)) return;
-  dependencias.erros.registrar("O banco recusou a ação sobre a pessoa:", erro.message);
-  await auditarRecusa(dependencias, { ator, acao, setor: alvo.setor.slug, alvo: alvo.email });
+  const semPermissao = erro instanceof ForbiddenError;
+  if (!semPermissao && !(erro instanceof ValidationError)) return;
+  if (semPermissao) {
+    dependencias.erros.registrar("O banco recusou a ação sobre a pessoa:", erro.message);
+  }
+  await auditarRecusaSobre(dependencias, pedido);
 }

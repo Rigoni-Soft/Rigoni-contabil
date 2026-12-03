@@ -5,6 +5,7 @@ import type { UsuarioRepository } from "@/modules/usuarios/application/ports/out
 import { Usuario, type UsuarioId } from "@/modules/usuarios/domain/entities/usuario.entity";
 import { AppError } from "@/shared/errors/app.error";
 import { ForbiddenError } from "@/shared/errors/forbidden.error";
+import { ValidationError } from "@/shared/errors/validation.error";
 import { err, ok, type Result } from "@/shared/kernel/result";
 
 import { AlterarPapelUsuario } from "./alterar-papel-usuario.use-case";
@@ -219,6 +220,45 @@ describe("AlterarPapelUsuario", () => {
         alvo: "pessoa-1@rigonicontabil.local",
         resultado: "falha",
       }),
+    ]);
+  });
+
+  it.each([
+    [
+      "alvo desativado",
+      [ADMIN(), usuario("func-1", "funcionario", "simples_nacional", true)],
+      "lider_setor",
+      "promover",
+    ],
+    ["já está no papel", undefined, "funcionario", "rebaixar"],
+    [
+      "Setor já tem Líder",
+      [ADMIN(), usuario("func-1", "funcionario"), usuario("lider-1", "lider_setor")],
+      "lider_setor",
+      "promover",
+    ],
+  ])("a recusa por estado (%s) fica na auditoria", async (_nome, perfis, papel, acao) => {
+    const { casoDeUso, registros } = montar({ perfis });
+
+    await casoDeUso.execute({ usuarioId: "func-1", papel });
+
+    expect(registros).toEqual([
+      expect.objectContaining({
+        acao: `usuario.${acao}`,
+        alvo: "func-1@rigonicontabil.local",
+        resultado: "falha",
+      }),
+    ]);
+  });
+
+  it("recusa de regra que só o banco detecta (Responsável por Clientes) fica na auditoria", async () => {
+    const { casoDeUso, falhas, registros } = montar();
+    falhas.alterar = new ValidationError("O Funcionário é Responsável por Clientes.");
+
+    await casoDeUso.execute({ usuarioId: "func-1", papel: "lider_setor" });
+
+    expect(registros).toEqual([
+      expect.objectContaining({ acao: "usuario.promover", resultado: "falha" }),
     ]);
   });
 

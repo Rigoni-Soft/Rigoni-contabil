@@ -28,6 +28,8 @@ como já decidiu para os Setores (ADR 0014).
   então não vale como substituto.
 - **Recusa sobre quem o ator não enxerga** é auditada com o e-mail e o Setor do alvo, lidos com
   `service_role` só no caminho da recusa; se o alvo não existe, ficam o identificador pedido e o Setor do ator.
+- **Recusa por estado ou regra** (pessoa desativada, papel já atribuído, Setor que já tem Líder, Responsável
+  por Clientes) também gera Registro de auditoria com resultado de falha. Falha técnica não conta como recusa.
 - **Atribuir e retirar Responsável** não entra nesta matriz: é ação sobre o Cliente, decidida pela matriz de
   acesso ao Cliente (ADR 0026).
 

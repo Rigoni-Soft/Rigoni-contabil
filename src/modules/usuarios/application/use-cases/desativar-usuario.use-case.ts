@@ -2,6 +2,7 @@ import type {
   DesativarUsuarioInput,
   DesativarUsuarioPort,
 } from "@/modules/usuarios/application/ports/in/desativar-usuario.provider";
+import type { AlvoDaRecusaRepository } from "@/modules/usuarios/application/ports/out/alvo-da-recusa.repository";
 import type { AuditoriaPort } from "@/modules/usuarios/application/ports/out/auditoria.provider";
 import type { AuthAdminPort } from "@/modules/usuarios/application/ports/out/auth-admin.provider";
 import type { AvatarArmazenamentoPort } from "@/modules/usuarios/application/ports/out/avatar-armazenamento.provider";
@@ -13,7 +14,6 @@ import type { UsuarioRepository } from "@/modules/usuarios/application/ports/out
 import {
   autorizarSobrePessoa,
   rastrearRecusaDoBanco,
-  type AlvosSemRls,
 } from "@/modules/usuarios/application/services/autorizar-sobre-pessoa.service";
 import { carregarAtor } from "@/modules/usuarios/application/services/carregar-ator.service";
 import type { Usuario } from "@/modules/usuarios/domain/entities/usuario.entity";
@@ -31,7 +31,7 @@ export class DesativarUsuario implements DesativarUsuarioPort {
     private readonly marca: AvatarMarcaPort,
     private readonly auditoria: AuditoriaPort,
     private readonly erros: RegistroDeErrosPort,
-    private readonly alvosSemRls: AlvosSemRls,
+    private readonly alvosDaRecusa: AlvoDaRecusaRepository,
   ) {}
 
   async execute({ usuarioId }: DesativarUsuarioInput): Promise<Result<void, AppError>> {
@@ -42,20 +42,22 @@ export class DesativarUsuario implements DesativarUsuarioPort {
       usuarios: this.usuarios,
       auditoria: this.auditoria,
       erros: this.erros,
-      alvosSemRls: this.alvosSemRls,
+      alvosDaRecusa: this.alvosDaRecusa,
     };
-    const acao = "desativar" as const;
     const alvo = await autorizarSobrePessoa(dependencias, {
       ator: ator.value,
-      acao,
+      acao: "desativar",
       alvoId: usuarioId,
     });
     if (!alvo.ok) return alvo;
 
     const desativado = await this.desativacao.desativar(alvo.value.id, ator.value.id);
     if (!desativado.ok) {
-      const pedido = { ator: ator.value, acao, alvo: alvo.value };
-      await rastrearRecusaDoBanco(dependencias, pedido, desativado.error);
+      await rastrearRecusaDoBanco(
+        dependencias,
+        { ator: ator.value, acao: "desativar", alvo: alvo.value },
+        desativado.error,
+      );
       return desativado;
     }
 
