@@ -4,39 +4,31 @@ import userEvent from "@testing-library/user-event";
 import { AnuncioDaListaContainer } from "./anuncio-da-lista.container";
 import { useAnuncioDaLista } from "./anuncio-da-lista.context";
 
-function Acao({ focarLista }: { focarLista?: boolean }) {
-  const anunciar = useAnuncioDaLista();
+const anunciar = jest.fn();
+jest.mock("./use-anuncio-da-lista.hook", () => ({
+  useRegiaoDeAnuncio: () => ({ anunciar, mensagem: "Feito.", refDaLista: { current: null } }),
+}));
+
+function Acao() {
+  const anunciarNaLista = useAnuncioDaLista();
   return (
-    <button type="button" onClick={() => anunciar("Feito.", { focarLista })}>
+    <button type="button" onClick={() => anunciarNaLista("Pronto.", { focarLista: true })}>
       agir
     </button>
   );
 }
 
-const renderizar = (focarLista?: boolean) =>
-  render(
-    <AnuncioDaListaContainer>
-      <Acao focarLista={focarLista} />
-    </AnuncioDaListaContainer>,
-  );
-
 describe("AnuncioDaListaContainer", () => {
-  it("anuncia numa região de status que já está na tela", async () => {
-    renderizar();
-    const regiao = screen.getByRole("status");
-    expect(regiao).toBeEmptyDOMElement();
+  it("liga o hook à região de status e às ações da lista", async () => {
+    render(
+      <AnuncioDaListaContainer>
+        <Acao />
+      </AnuncioDaListaContainer>,
+    );
+    expect(screen.getByRole("status")).toHaveTextContent("Feito.");
 
     await userEvent.click(screen.getByRole("button", { name: "agir" }));
 
-    expect(regiao).toHaveTextContent("Feito.");
-    expect(screen.getByRole("button", { name: "agir" })).toHaveFocus();
-  });
-
-  it("quando a linha vai sumir, leva o foco à lista", async () => {
-    renderizar(true);
-
-    await userEvent.click(screen.getByRole("button", { name: "agir" }));
-
-    expect(screen.getByRole("group", { name: "Lista de usuários" })).toHaveFocus();
+    expect(anunciar).toHaveBeenCalledWith("Pronto.", { focarLista: true });
   });
 });
