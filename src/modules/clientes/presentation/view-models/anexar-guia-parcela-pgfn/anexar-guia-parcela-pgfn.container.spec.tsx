@@ -833,6 +833,35 @@ describe("trocar, remover e visualizar a guia anexada (#184)", () => {
     concluir({ ok: true, data: undefined });
   });
 
+  it.each(["Remover guia de 10/2026", NOME_CONFIRMAR])(
+    "clicar em %s durante outra ação avisa para aguardar, sem abrir a confirmação",
+    async (nome) => {
+      let concluir: (valor: unknown) => void = () => undefined;
+      listarMock.mockResolvedValue({
+        ok: true,
+        data: [
+          {
+            competencia: "202610",
+            contaNegociacao: "123456",
+            versao: "v-1",
+            estado: "a_confirmar",
+          },
+        ],
+      });
+      trocarMock.mockReturnValue(new Promise((resolve) => (concluir = resolve)));
+      const usuario = userEvent.setup();
+      render();
+      const regiao = within(await regiaoDaGuia());
+      await usuario.upload(await regiao.findByLabelText(/^Trocar guia de 10\/2026/), pdf);
+
+      await usuario.click(regiao.getByRole("button", { name: nome }));
+
+      expect(await regiao.findByRole("status")).toHaveTextContent(/aguarde a ação em andamento/i);
+      expect(regiao.queryByRole("button", { name: /^Cancelar/ })).not.toBeInTheDocument();
+      concluir({ ok: true, data: undefined });
+    },
+  );
+
   it("remoção recusada (guia já enviada) mostra o motivo e mantém a guia", async () => {
     removerMock.mockResolvedValue({
       ok: false,

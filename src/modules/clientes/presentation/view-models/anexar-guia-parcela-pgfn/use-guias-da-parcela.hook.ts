@@ -66,15 +66,16 @@ export function useGuiasDaParcela(parcelamentoId: string, prefixo: string) {
     setResultado(undefined);
   };
 
+  const avisarAguarde = () => {
+    setErroServidor(undefined);
+    setResultado({ tipo: "atencao", texto: AVISO_AGUARDE });
+  };
+
   const executar = async (
     rodar: () => Promise<string | undefined>,
     { anexo = false }: { anexo?: boolean } = {},
   ) => {
-    if (pendente) {
-      setErroServidor(undefined);
-      setResultado({ tipo: "atencao", texto: AVISO_AGUARDE });
-      return;
-    }
+    if (pendente) return avisarAguarde();
     setEmCurso(anexo ? "anexo" : "outra");
     limparAvisos();
     try {
@@ -143,7 +144,7 @@ export function useGuiasDaParcela(parcelamentoId: string, prefixo: string) {
     });
 
   const pedirAcao = (tipo: AcaoDaGuia["tipo"], competencia: string) => {
-    if (pendente) return;
+    if (pendente) return avisarAguarde();
     limparAvisos();
     setAcao({ tipo, competencia, emCurso: false });
   };
