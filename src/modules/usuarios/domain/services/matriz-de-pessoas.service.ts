@@ -31,7 +31,8 @@ export function motivoDaRecusa(
   if (ehAdmin && (alvo.setor !== SETOR_ADM || acao === "mover")) {
     return "O Admin só age dentro do setor Administrativo.";
   }
-  if (!ehAdmin && !ehDoAdm(ator.papel, ator.setor)) return SO_O_ADM;
+  const semAlcance = motivoDeAlvoInvisivel(ator);
+  if (semAlcance) return semAlcance;
   if (alvo.ultimoDoAdm && (acao === "desativar" || acao === "mover")) {
     return "Não se desativa nem se move o último usuário ativo do setor Administrativo.";
   }

@@ -223,6 +223,27 @@ describe("DesativarUsuario", () => {
     expect(chamadas).toEqual([]);
   });
 
+  it("quem não é do ADM recebe recusa auditada num alvo que não vê", async () => {
+    const { casoDeUso, chamadas, registros } = montar({
+      atorId: "lider-1",
+      perfis: [usuario("lider-1", "lider_setor")],
+    });
+
+    const resultado = await casoDeUso.execute({ usuarioId: "invisivel" });
+
+    expect(!resultado.ok && resultado.error.code).toBe("FORBIDDEN");
+    expect(chamadas).toEqual([]);
+    expect(registros).toEqual([
+      {
+        ator: "lider-1",
+        setor: "simples_nacional",
+        acao: "usuario.desativar",
+        alvo: "invisivel",
+        resultado: "falha",
+      },
+    ]);
+  });
+
   it("erro técnico ao buscar perfil propaga o erro original", async () => {
     const { casoDeUso, falhas } = montar();
     falhas.buscar = new FalhaTecnica("banco fora");
