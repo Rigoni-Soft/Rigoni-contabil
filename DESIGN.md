@@ -1114,6 +1114,8 @@ sem perder o foco; clique, Enter e Espaço não fazem nada, também no "Cancelar
 descreve o botão. A outra ação da linha segue disponível. O sucesso é anunciado numa região
 `role="status"` só para leitor de tela; como a linha desativada some, o foco vai para a lista.
 Na falha parcial a lista recarrega e o foco vai para "Concluir desativação".
+A região é o organismo `ListaComAnuncio`: envolve a lista num grupo focável pelo código ("Lista de usuários",
+anel só com teclado) e guarda a mensagem. Usar quando uma ação faz sumir a linha em que se clicou.
 
 ### Troca de papel inline (#57)
 
