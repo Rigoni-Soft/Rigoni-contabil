@@ -167,6 +167,7 @@ export class ExecutarLembretesDocumentoEDas implements ExecutarLembretesDocument
   private lembrar(cliente: ClienteParaLembrete, agora: Date): Promise<Andamento> {
     const comunicacao: ComunicacaoSemContato = {
       tipo: "lembrete_documento_obrigatorio",
+      setor: SETOR_SN,
       empresa: cliente.empresa,
     };
     return this.comDestinos(cliente, "lembrete_documento", (destinos) =>
@@ -210,6 +211,7 @@ export class ExecutarLembretesDocumentoEDas implements ExecutarLembretesDocument
     publicado.caminho = caminho;
     const comunicacao: ComunicacaoSemContato = {
       tipo: "envio_guia_das",
+      setor: SETOR_SN,
       empresa: cliente.empresa,
       ...conteudo,
     };

@@ -12,11 +12,13 @@ const guia = { url: "https://storage.test/guia.pdf", nomeArquivo: "guia.pdf" };
 
 const lembrete: ComunicacaoProativa = {
   tipo: "lembrete_documento_obrigatorio",
+  setor: "simples_nacional",
   contato: "Ângela",
   empresa: "3A Construções e Reformas LTDA",
 };
 const das: ComunicacaoProativa = {
   tipo: "envio_guia_das",
+  setor: "simples_nacional",
   contato: "Ângela",
   empresa: "3A",
   competencia: "09/2026",
@@ -25,6 +27,7 @@ const das: ComunicacaoProativa = {
 };
 const parcelamento: ComunicacaoProativa = {
   tipo: "envio_guia_parcelamento",
+  setor: "tributario",
   contato: "Ângela",
   empresa: "3A",
   parcela: "parcela 4/12 — 09/2026",
@@ -76,7 +79,7 @@ describe("EnviarComunicacaoProativa", () => {
       telefone,
       nome: "lembrete_documento_obrigatorio",
       idioma: "pt_BR",
-      variaveis: ["Ângela", "3A Construções e Reformas LTDA"],
+      variaveis: ["Ângela", "3A Construções e Reformas LTDA", "Simples Nacional"],
     });
   });
 
@@ -86,7 +89,7 @@ describe("EnviarComunicacaoProativa", () => {
       telefone,
       nome: "envio_guia_das",
       idioma: "pt_BR",
-      variaveis: ["Ângela", "3A", "09/2026", "20/10/2026"],
+      variaveis: ["Ângela", "3A", "09/2026", "20/10/2026", "Simples Nacional"],
       documento: guia,
     });
     expect(envio.requisicoes[0]).toMatchObject({
@@ -103,6 +106,7 @@ describe("EnviarComunicacaoProativa", () => {
               { text: "3A" },
               { text: "09/2026" },
               { text: "20/10/2026" },
+              { text: "Simples Nacional" },
             ],
           },
         ],
@@ -116,7 +120,7 @@ describe("EnviarComunicacaoProativa", () => {
       telefone,
       nome: "envio_guia_parcelamento",
       idioma: "pt_BR",
-      variaveis: ["Ângela", "3A", "parcela 4/12 — 09/2026"],
+      variaveis: ["Ângela", "3A", "parcela 4/12 — 09/2026", "Tributário"],
       documento: guia,
     });
   });

@@ -47,7 +47,11 @@ export function parteTemplate(template: TemplateEnviado): ParteCorpo {
   }
   components.push({
     type: "body",
-    parameters: template.variaveis.map((text) => ({ type: "text", text })),
+    parameters: template.variaveis.map((valor) => ({
+      type: "text",
+      // a Meta recusa parâmetro com quebra de linha, tab ou espaços em sequência
+      text: valor.replace(/\s+/g, " ").trim(),
+    })),
   });
   return {
     to: template.telefone,

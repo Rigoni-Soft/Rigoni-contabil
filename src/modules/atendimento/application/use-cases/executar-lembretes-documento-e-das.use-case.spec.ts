@@ -187,7 +187,11 @@ describe("ExecutarLembretesDocumentoEDas", () => {
     const resultado = await job.execute();
     expect(resultado.ok && resultado.value.lembretes).toBe(1);
     expect(envio.templatesEnviados).toMatchObject([
-      { nome: "lembrete_documento_obrigatorio", telefone, variaveis: ["Ângela", "3A Construções"] },
+      {
+        nome: "lembrete_documento_obrigatorio",
+        telefone,
+        variaveis: ["Ângela", "3A Construções", "Simples Nacional"],
+      },
     ]);
   });
 
@@ -218,7 +222,7 @@ describe("ExecutarLembretesDocumentoEDas", () => {
     expect(envio.templatesEnviados).toMatchObject([
       {
         nome: "envio_guia_das",
-        variaveis: ["Ângela", "3A Construções", "09/2026", "20/10/2026"],
+        variaveis: ["Ângela", "3A Construções", "09/2026", "20/10/2026", "Simples Nacional"],
         documento: { url: "https://storage.test/das.pdf", nomeArquivo: "das.pdf" },
       },
     ]);
