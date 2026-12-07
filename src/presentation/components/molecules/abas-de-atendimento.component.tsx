@@ -1,6 +1,6 @@
 import { Caixa, Linha } from "@/presentation/components/atoms/caixa.component";
 import { Texto } from "@/presentation/components/atoms/texto.component";
-import { cn } from "@/presentation/lib/utils";
+import { classeDaAba } from "@/presentation/lib/classe-da-aba";
 
 type AbaView<T extends string> = {
   valor: T;
@@ -55,13 +55,7 @@ export function AbasDeAtendimento<T extends string>({
           tabIndex={valor === ativa ? 0 : -1}
           onClick={() => onEscolher(valor)}
           onKeyDown={(evento) => aoTeclar(evento, abas, indice, onEscolher)}
-          className={cn(
-            "-mb-px border-b-2 px-3 py-2 text-sm font-medium pointer-coarse:min-h-11",
-            "outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-            valor === ativa
-              ? "border-primary text-primary"
-              : "border-transparent text-muted-foreground hover:text-foreground",
-          )}
+          className={classeDaAba(valor === ativa)}
         >
           {rotulo}
           {contador > 0 && (
