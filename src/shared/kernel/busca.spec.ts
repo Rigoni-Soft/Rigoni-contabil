@@ -7,6 +7,10 @@ describe("padroesDaBusca", () => {
     expect(padroesDaBusca("  João   da CONCEIÇÃO ")).toEqual(["joao", "da", "conceicao"]);
   });
 
+  it("troca traço, apóstrofo e aspas tipográficos como o unaccent do banco", () => {
+    expect(padroesDaBusca("a—b c–d e’f “g”")).toEqual(["a-b", "c-d", "e'f", '"g"']);
+  });
+
   it("não devolve padrão para termo em branco", () => {
     expect(padroesDaBusca("   ")).toEqual([]);
   });

@@ -379,14 +379,14 @@ describe("ObrigacoesFiscaisSerproGateway — DAS de um período", () => {
 
   it("a recusa registra só o código, sem CNPJ nem texto do provedor", async () => {
     const erro = jest.spyOn(console, "error").mockImplementation(() => undefined);
-    const info = jest.spyOn(console, "warn").mockImplementation(() => undefined);
+    const avisos = jest.spyOn(console, "warn").mockImplementation(() => undefined);
     const { gw } = gateway(token, aviso("Aviso-PGMEI-MSG_23018"));
 
     await gw.buscarDas(CLIENTE, MEI);
 
-    expect(info.mock.calls).toEqual([["[serpro] recusa:", "ja_pago"]]);
+    expect(avisos.mock.calls).toEqual([["[serpro] recusa:", "ja_pago"]]);
     expect(erro).not.toHaveBeenCalled();
-    info.mockRestore();
+    avisos.mockRestore();
   });
 
   it("aviso que acompanha um DAS não é recusa", async () => {

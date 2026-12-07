@@ -172,7 +172,7 @@ src/
 │  ├─ kernel/    result.ts · preconditions.ts · id.types.ts (Brand, Id) · setores.ts (formato do slug, SETOR_ADM/SETOR_RH/SETOR_SN, rotas, rotuloDoSetor;
 │  │             a lista de Setores é do módulo `setores`, ADR 0014; Views recebem o rótulo por props) ·
 │  │             papeis.ts · acesso-ao-cliente.ts (matriz de acesso ao Cliente, ADR 0026)
-│  ├─ errors/    app.error.ts · domain.error.ts · validation.error.ts · forbidden.error.ts · not-found.error.ts · estado-inconsistente.error.ts · servico-externo.error.ts · geracao-de-documento.error.ts
+│  ├─ errors/    app.error.ts · domain.error.ts · validation.error.ts · forbidden.error.ts · not-found.error.ts · estado-inconsistente.error.ts · servico-externo.error.ts · geracao-de-documento.error.ts · recusa-fiscal.error.ts
 │  └─ dtos/      action-result.dto.ts · error.dto.ts · paginated.dto.ts
 ├─ modules/
 │  └─ <modulo>/
@@ -340,7 +340,7 @@ DTOs são objetos simples (sem classes): a serialização do React Server Compon
 ### 3.8 Erros e `Result`
 
 - `Result<T, E>` (em `shared`) representa falha esperada: validação, não encontrado, conflito, proibido.
-- Hierarquia base em `shared/errors`: `AppError` → `DomainError`, `ValidationError`, `ForbiddenError`, `NotFoundError`, `EstadoInconsistenteError`, `ServicoExternoError` (falha esperada de serviço de terceiros, como o Serpro), `ConsultaError` (falha ao ler do banco numa consulta, nos gateways de leitura), `GeracaoDeDocumentoError` (falha ao montar um documento, como o PDF do cartão de ponto, no servidor).
+- Hierarquia base em `shared/errors`: `AppError` → `DomainError`, `ValidationError`, `ForbiddenError`, `NotFoundError`, `EstadoInconsistenteError`, `ServicoExternoError` (falha esperada de serviço de terceiros, como o Serpro), `ConsultaError` (falha ao ler do banco numa consulta, nos gateways de leitura), `GeracaoDeDocumentoError` (falha ao montar um documento, como o PDF do cartão de ponto, no servidor), `RecusaFiscalError` (o provedor fiscal não emite a guia por um motivo do Cliente ou do período: falha esperada, sem nova tentativa).
 - A Server Action converte `Result`/`AppError` em `ActionResult` serializável; erros nunca atravessam a fronteira como exceção.
 - **Exceção inesperada e falha de transporte ainda rejeitam a Server Action** (bug no caso de uso, corpo acima de `bodySizeLimit`, arquivo que o navegador não lê, rede). A regra acima vale para o que é esperado; o Container que chama a action trata a rejeição com `try/catch/finally` (solta o botão pendente) e **diz a causa em vez de culpar sempre a conexão**: `TypeError` (o `fetch` não saiu) = sem conexão; qualquer outra = erro inesperado, com o erro completo em `console.error`. Exemplo: o `catch` de `criar-cliente.container.tsx`. O que o usuário pode corrigir antes do envio (ex.: soma de arquivos acima de 10 MB) é validado no schema, para nunca chegar ao transporte.
 
@@ -1075,6 +1075,7 @@ console.log(`módulo "${nome}" criado em ${base} + src/main/${nome}.factory.ts`)
 - [ ] Toda mutation invalida por prefixo (React Query) e por tag (`updateTag`) quando aplicável.
 - [ ] Nenhuma tela dispara várias Server Actions de leitura em paralelo no cliente; a carga inicial vem do loader.
 - [ ] Nenhuma cor crua do Tailwind; tema dark e light conferidos.
+- [ ] Procura por texto digitado usa a Busca (`contratos/busca.md`, `adr/0017`), sem `ilike` montado à mão.
 - [ ] A definição de pronto de `testes.md` (seção 1.2) foi cumprida.
 
 ## Anexo E — Verificador de nomenclatura (`scripts/check-naming.mjs`) **[testado]**

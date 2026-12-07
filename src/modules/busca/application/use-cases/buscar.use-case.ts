@@ -3,14 +3,14 @@ import type {
   GrupoDaBusca,
 } from "@/modules/busca/application/ports/in/buscar.provider";
 import type { AppError } from "@/shared/errors/app.error";
-import { padroesDaBusca, type FonteDeBusca } from "@/shared/kernel/busca";
+import { padroesDaBusca, type FonteDeBuscaPort } from "@/shared/kernel/busca";
 import { err, ok, type Result } from "@/shared/kernel/result";
 import { contarCaracteres, TAMANHO_MINIMO_DO_TERMO_DE_BUSCA } from "@/shared/kernel/texto";
 
 export const LIMITE_POR_TIPO = 20;
 
 export class Buscar implements BuscarPort {
-  constructor(private readonly fontes: readonly FonteDeBusca[]) {}
+  constructor(private readonly fontes: readonly FonteDeBuscaPort[]) {}
 
   async execute(termo: string): Promise<Result<GrupoDaBusca[], AppError>> {
     const aparado = termo.trim();

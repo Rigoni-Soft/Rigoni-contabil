@@ -1,5 +1,5 @@
 import { ConsultaError } from "@/shared/errors/consulta.error";
-import type { ConsultaDeBusca, FonteDeBusca, ItemDaBusca } from "@/shared/kernel/busca";
+import type { ConsultaDeBusca, FonteDeBuscaPort, ItemDaBusca } from "@/shared/kernel/busca";
 import { err, ok } from "@/shared/kernel/result";
 import { semAcento } from "@/shared/kernel/texto";
 
@@ -7,7 +7,7 @@ import { Buscar, LIMITE_POR_TIPO } from "./buscar.use-case";
 
 function fonteEmMemoria(tipo: string, titulos: string[]) {
   const consultas: ConsultaDeBusca[] = [];
-  const fonte: FonteDeBusca = {
+  const fonte: FonteDeBuscaPort = {
     tipo,
     async buscar(consulta) {
       consultas.push(consulta);
@@ -75,7 +75,7 @@ describe("Buscar", () => {
 
   it("devolve a falha de uma fonte, sem resultado parcial", async () => {
     const falha = new ConsultaError("Falha na fonte.");
-    const quebrada: FonteDeBusca = { tipo: "cliente", buscar: async () => err(falha) };
+    const quebrada: FonteDeBuscaPort = { tipo: "cliente", buscar: async () => err(falha) };
 
     const resultado = await new Buscar([
       fonteEmMemoria("pessoa", ["Maria"]).fonte,

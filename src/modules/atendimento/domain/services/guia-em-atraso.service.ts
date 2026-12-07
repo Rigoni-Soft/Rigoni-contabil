@@ -15,7 +15,7 @@ const MESES_DA_COMPETENCIA_AO_VENCIMENTO: Record<TipoDeGuiaEmAtraso, number> = {
 
 const NOME_CURTO_DO_MES = new Intl.DateTimeFormat("pt-BR", { month: "short", timeZone: "UTC" });
 
-function mesPorExtenso(anoMes: string): string {
+function mesAbreviado(anoMes: string): string {
   const [ano, mes] = anoMes.split("-").map(Number);
   return `${NOME_CURTO_DO_MES.format(Date.UTC(ano, mes - 1)).replace(".", "")}/${ano}`;
 }
@@ -25,7 +25,7 @@ export function mesesDaJanelaDeAtraso(tipo: TipoDeGuiaEmAtraso, agora: Date): Me
   return Array.from({ length: MESES_DA_JANELA }, (_, indice) => {
     const vencimento = mesVizinho(corrente, -(indice + 1));
     const competencia = mesVizinho(vencimento, -MESES_DA_COMPETENCIA_AO_VENCIMENTO[tipo]);
-    const rotulo = `vence em ${mesPorExtenso(vencimento)} (competência ${mesPorExtenso(competencia)})`;
+    const rotulo = `vence em ${mesAbreviado(vencimento)} (competência ${mesAbreviado(competencia)})`;
     return { vencimento, competencia, rotulo };
   });
 }

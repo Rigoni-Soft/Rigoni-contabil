@@ -2,7 +2,7 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
 import { Buscar } from "@/modules/busca/application/use-cases/buscar.use-case";
 import { ConsultaError } from "@/shared/errors/consulta.error";
-import type { FonteDeBusca } from "@/shared/kernel/busca";
+import type { FonteDeBuscaPort } from "@/shared/kernel/busca";
 import { err, ok } from "@/shared/kernel/result";
 
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "http://127.0.0.1:54321";
@@ -15,7 +15,7 @@ async function sessaoDe(email: string, password: string): Promise<SupabaseClient
   return supabase;
 }
 
-function fonteDeTeste(supabase: SupabaseClient): FonteDeBusca {
+function fonteDeTeste(supabase: SupabaseClient): FonteDeBuscaPort {
   return {
     tipo: "pessoa",
     async buscar({ padroes, limite }) {

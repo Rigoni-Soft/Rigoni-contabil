@@ -7,8 +7,8 @@ por Setor, Papel ou situação não é busca.
 
 | Peça | Onde | Papel |
 |---|---|---|
-| `padroesDaBusca(termo)` | `shared/kernel/busca.ts` | Termo digitado vira um padrão por palavra: sem acento, em minúsculas e com os curingas escapados. |
-| `FonteDeBusca` | `shared/kernel/busca.ts` | Porta que o módulo dono do dado implementa. |
+| `padroesDaBusca(termo)` | `shared/kernel/busca.ts` | Termo digitado vira um padrão por palavra: sem acento, em minúsculas, com traço, apóstrofo e aspas tipográficos trocados pelos simples (como o `unaccent`) e com os curingas escapados. |
+| `FonteDeBuscaPort` | `shared/kernel/busca.ts` | Porta que o módulo dono do dado implementa. |
 | `Buscar` (`BuscarPort`) | `modules/busca` | Motor: termo mínimo, consulta às fontes, limite e agrupamento por tipo. |
 | `makeBuscar()` | `main/busca.factory.ts` | Registro das fontes. |
 | `public.sem_acento(text)` | migration | Tira o acento do lado do banco (extensão `unaccent`). |
@@ -29,7 +29,7 @@ importa outro módulo.
 ## Fonte
 
 ```ts
-interface FonteDeBusca {
+interface FonteDeBuscaPort {
   readonly tipo: string;
   buscar(consulta: { padroes: readonly string[]; limite: number }): Promise<Result<ItemDaBusca[]>>;
 }

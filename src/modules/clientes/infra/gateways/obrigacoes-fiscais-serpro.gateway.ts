@@ -27,12 +27,12 @@ const TIPO_DE_IDENTIFICADOR_CNPJ_NO_SERPRO = 2;
 const MARGEM_DE_RENOVACAO_DO_TOKEN_EM_SEGUNDOS = 60;
 const STATUS_SEM_DADOS = [204, 404];
 
-type ServicosDoParcelamento = { sistema: string; consulta: string; emissao: string };
 const DAS_POR_REGIME: Record<RegimeDoSimples, { sistema: string; servico: string }> = {
   simples_nacional: { sistema: "PGDASD", servico: "GERARDAS12" },
   mei: { sistema: "PGMEI", servico: "GERARDASPDF21" },
 };
 
+type ServicosDoParcelamento = { sistema: string; consulta: string; emissao: string };
 const PARCELAMENTO_POR_REGIME: Record<RegimeDoSimples, ServicosDoParcelamento> = {
   simples_nacional: { sistema: "PARCSN", consulta: "PARCELASPARAGERAR162", emissao: "GERARDAS161" },
   mei: { sistema: "PARCMEI", consulta: "PARCELASPARAGERAR202", emissao: "GERARDAS201" },
@@ -175,7 +175,7 @@ export class ObrigacoesFiscaisSerproGateway implements ObrigacoesFiscaisPort {
       });
     } catch (e) {
       const exigeProcuracao = pedido !== undefined && regime === "simples_nacional";
-      return err(exigeProcuracao ? await this.falhaDoCliente(cnpj, e) : falhaDeServico(e));
+      return err(exigeProcuracao ? await this.falhaConferindoProcuracao(cnpj, e) : falhaFiscal(e));
     }
   }
 
@@ -212,18 +212,18 @@ export class ObrigacoesFiscaisSerproGateway implements ObrigacoesFiscaisPort {
       return ok(guias);
     } catch (e) {
       if (guias.length > 0) return ok(guias);
-      return err(await this.falhaDoCliente(cnpj, e));
+      return err(await this.falhaConferindoProcuracao(cnpj, e));
     }
   }
 
-  private async falhaDoCliente(cnpj: string, e: unknown): Promise<AppError> {
+  private async falhaConferindoProcuracao(cnpj: string, e: unknown): Promise<AppError> {
     if (!recusaFiscalDe(e)) {
       const autorizacao = await this.consultarAutorizacao(cnpj);
       if (autorizacao.ok && !autorizacao.value.vigente) {
         return new ForbiddenError("Cliente sem autorização vigente para consulta fiscal.");
       }
     }
-    return falhaDeServico(e);
+    return falhaFiscal(e);
   }
 
   private async comRecusa<T>(recusa: Recusa, quandoRecusa: T, fn: () => Promise<T>): Promise<T> {
@@ -259,7 +259,7 @@ export class ObrigacoesFiscaisSerproGateway implements ObrigacoesFiscaisPort {
     try {
       return ok(await fn());
     } catch (e) {
-      return err(falhaDeServico(e));
+      return err(falhaFiscal(e));
     }
   }
 
@@ -354,7 +354,7 @@ function causaParaLog(e: unknown): string {
   return e instanceof Error ? `${e.name}${codigo ? ` ${codigo}` : ""}` : "erro desconhecido";
 }
 
-function falhaDeServico(e: unknown): AppError {
+function falhaFiscal(e: unknown): AppError {
   const recusa = recusaFiscalDe(e);
   if (recusa) {
     console.warn("[serpro] recusa:", recusa);
