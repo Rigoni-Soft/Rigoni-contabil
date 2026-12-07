@@ -34,6 +34,28 @@ describe("ObrigacoesFiscaisHttpGateway", () => {
     expect(r.ok && r.value.vigente).toBe(false);
   });
 
+  it("DAS de um período leva regime, período e consolidação na consulta", async () => {
+    const http = jest.fn().mockResolvedValue(json({}, 503));
+
+    await new ObrigacoesFiscaisHttpGateway(URL_BASE, http).buscarDas("1", {
+      regime: "mei",
+      periodo: "2025-09",
+      consolidacao: "2026-01-16",
+    });
+
+    expect(http.mock.calls[0][0]).toBe(
+      `${URL_BASE}/clientes/1/das?regime=mei&periodo=2025-09&consolidacao=2026-01-16`,
+    );
+  });
+
+  it("422 com código vira a recusa fiscal", async () => {
+    const http = jest.fn().mockResolvedValue(json({ recusa: "ja_pago" }, 422));
+
+    const r = await new ObrigacoesFiscaisHttpGateway(URL_BASE, http).buscarDas("1");
+
+    expect(!r.ok && r.error).toMatchObject({ code: "RECUSA_FISCAL", recusa: "ja_pago" });
+  });
+
   it("status não-2xx vira ServicoExternoError", async () => {
     const http = jest.fn().mockResolvedValue(json({}, 503));
 

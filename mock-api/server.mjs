@@ -13,10 +13,10 @@ const recursos = {
     modo === "sem_autorizacao"
       ? { vigente: false }
       : { vigente: true, dataExpiracao: "2027-12-31" },
-  das: (cnpj) => ({
+  das: (cnpj, _ignorar, periodo) => ({
     nomeArquivo: `das-${cnpj}.pdf`,
     pdfBase64: PDF,
-    competencia: "2026-09",
+    competencia: periodo ?? "2026-09",
     valorCentavos: 150_000,
     vencimento: "2026-10-20",
   }),
@@ -65,7 +65,7 @@ export const servidor = createServer((req, res) => {
   if (req.method !== "GET" || !recurso) return responder(res, 404, { erro: "não encontrado" });
   if (modo === "falha") return responder(res, 503, { erro: "indisponível (simulado)" });
   const ignorar = (url.searchParams.get("ignorar") ?? "").split(",").filter(Boolean);
-  responder(res, 200, recurso(rota[1], ignorar));
+  responder(res, 200, recurso(rota[1], ignorar, url.searchParams.get("periodo")));
 }).listen(Number(process.env.MOCK_API_PORT ?? 4010), () =>
   console.log(`mock-api em http://127.0.0.1:${servidor.address().port}`),
 );

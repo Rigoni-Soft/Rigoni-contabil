@@ -12,12 +12,25 @@ Configuração: `OBRIGACOES_FISCAIS_URL` (padrão `http://127.0.0.1:4010`). Port
 | Recurso | Resposta 200 |
 |---|---|
 | `GET /clientes/{cnpj}/autorizacao` | `{ "vigente": true, "dataExpiracao": "2027-12-31" }` ou `{ "vigente": false }` |
-| `GET /clientes/{cnpj}/das` | `{ nomeArquivo, pdfBase64, competencia "AAAA-MM", valorCentavos, vencimento }` |
+| `GET /clientes/{cnpj}/das` | `{ nomeArquivo, pdfBase64, competencia "AAAA-MM", valorCentavos, multaCentavos?, jurosCentavos?, vencimento }` |
 | `GET /clientes/{cnpj}/parcelamentos?ignorar=AAAAMM,...` | `{ "guias": [{ nomeArquivo, pdfBase64, parcela "AAAAMM", valorCentavos?, vencimento? }] }`: 0, 1 ou várias, uma por parcela (ver abaixo) |
 | `GET /clientes/{cnpj}/cnd` | `{ nomeArquivo, pdfBase64, validade }` |
 
 Qualquer resposta não-2xx, timeout (10 s) ou corpo fora deste formato vira `ServicoExternoError`
 no sistema — falha esperada, nunca derruba o restante.
+
+## DAS de um período
+
+Sem parâmetros, `GET /clientes/{cnpj}/das` é o DAS do mês corrente. Com
+`?regime=simples_nacional|mei&periodo=AAAA-MM[&consolidacao=AAAA-MM-DD]` é o DAS daquele período de apuração, com o valor
+atualizado para a data de consolidação (sem ela, a do dia). `multaCentavos` e `jurosCentavos` vêm quando o provedor os
+devolve.
+
+## Recusas esperadas
+
+O provedor pode não emitir por um motivo do próprio Cliente ou período. A resposta é `422 { "recusa": código }` e vira
+`RecusaFiscalError` (falha por Cliente, não indisponibilidade). Códigos: `ja_pago`, `sem_debito`, `abaixo_do_minimo`,
+`declaracao_nao_transmitida` e `limite_de_parcelas`. No log vai só o código.
 
 ## Guias de parcelamento do CNPJ (#123)
 
@@ -33,7 +46,7 @@ no sistema — falha esperada, nunca derruba o restante.
 
 `OBRIGACOES_FISCAIS_MODO=serpro` troca o mock pelo `ObrigacoesFiscaisSerproGateway` (Integra Contador). Trial no Preview e
 produção com e-CNPJ no Production, por `SERPRO_AMBIENTE`: variáveis e guarda do certificado em `docs/deploy/serpro.md`. Traduções: DAS = PGDASD/GERARDAS12 do **mês anterior**; parcelamento = o parcelamento **ordinário** do regime do Cliente (PARCSN para Simples Nacional, PARCMEI para MEI; PERT e RELP estão fechados a novas adesões), uma guia por parcela emitível
-(atrasadas e a vencer), só PDF e valor (sem vencimento): **1 consulta** (`PARCELASPARAGERAR162`/`202`, lista parcela e valor) e **1 emissão por parcela** (`GERARDAS161`/`201`, que só aceita `parcelaParaEmitir`), sem as de `?ignorar=` e **sem pré-consulta de autorização**. Mensagens do Serpro: `ER_E001`, `ER_N003` e `ER_N008` (nada a emitir) e 204/404 = lista vazia; `ER_N005`/`ER_N006` (a parcela não sai agora) = só aquela parcela fica de fora. Queda no meio devolve as guias já baixadas (as outras vêm na rodada seguinte); sem nenhuma, a autorização (Integra-Procurações) é consultada uma vez só para classificar: vencida = `ForbiddenError`, senão indisponibilidade. A consulta do MEI (`PARCELASPARAGERAR202`) e o formato real de `listaParcela` e de `mensagens[].codigo` ficam a confirmar no CNPJ real; autorização = Integra-Procurações (vigente se alguma procuração não venceu).
+(atrasadas e a vencer), só PDF e valor (sem vencimento): **1 consulta** (`PARCELASPARAGERAR162`/`202`, lista parcela e valor) e **1 emissão por parcela** (`GERARDAS161`/`201`, que só aceita `parcelaParaEmitir`), sem as de `?ignorar=` e **sem pré-consulta de autorização**. DAS de um período = `GERARDAS12` (Simples) ou PGMEI `GERARDASPDF21` (MEI), com `dataConsolidacao`. A procuração é conferida num só lugar, depois da falha, no DAS de um período do Simples e no parcelamento (o PGMEI não a exige). Recusas: `MSG_23018` (já pago); `MSG_23019` e `MSG_ISN_070` (sem débito); `MSG_23017`, `MSG_A0009` e `MSG_ISN_066` (abaixo do mínimo); `MSG_23015`, `MSG_ISN_005` e `MSG_ISN_027` (declaração não transmitida); `ER_N015` (limite de parcelas). O corpo de um aviso sem DAS e a forma de `detalhamento` (objeto ou lista) ficam a confirmar na homologação. Mensagens do parcelamento: `ER_E001`, `ER_N003` e `ER_N008` (nada a emitir) e 204/404 = lista vazia; `ER_N005`/`ER_N006` (a parcela não sai agora) = só aquela parcela fica de fora. Queda no meio devolve as guias já baixadas (as outras vêm na rodada seguinte); sem nenhuma, a autorização (Integra-Procurações) é consultada uma vez só para classificar: vencida = `ForbiddenError`, senão indisponibilidade. A consulta do MEI (`PARCELASPARAGERAR202`) e o formato real de `listaParcela` e de `mensagens[].codigo` ficam a confirmar no CNPJ real; autorização = Integra-Procurações (vigente se alguma procuração não venceu).
 A **CND** é porta separada (`CertidaoCndPort`, `CND_MODO`, 3 variáveis `SERPRO_CND_*`): produto avulso "Consulta CND", token próprio sem certificado, consulta repetida com a `Chave` enquanto o status for 7. O endpoint de produção (`consulta-cnd/v1/certidao`) foi inferido do exemplo de trial: confirmar no Swagger com o contrato ativo.
 
 ## Mock
