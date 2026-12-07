@@ -1,7 +1,8 @@
-import { useState, useSyncExternalStore } from "react";
+import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useFieldArray, useForm } from "react-hook-form";
 
+import { useHidratado } from "@/presentation/hooks/use-hidratado.hook";
 import type { CadastroOperacionalClienteDto } from "@/modules/clientes/application/ports/out/cliente-query.provider";
 import { regimeTemCadastroOperacionalSn } from "@/shared/kernel/regimes";
 import { SETOR_SN } from "@/shared/kernel/setores";
@@ -41,11 +42,7 @@ export function useEditarCadastroOperacional({
   onCancelar,
   aoSalvar,
 }: EntradaDoCadastroOperacional) {
-  const hidratado = useSyncExternalStore(
-    () => () => undefined,
-    () => true,
-    () => false,
-  );
+  const hidratado = useHidratado();
   const admin = ator.papel === "admin";
   const valoresIniciais = dados
     ? {

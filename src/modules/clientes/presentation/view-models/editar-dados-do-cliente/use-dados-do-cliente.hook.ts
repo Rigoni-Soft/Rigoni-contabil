@@ -1,10 +1,12 @@
-import { useState, useSyncExternalStore } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 
+import { useHidratado } from "@/presentation/hooks/use-hidratado.hook";
 import { formatarCnpj } from "@/presentation/lib/cnpj-mask";
 import { mensagemDaFalha } from "@/presentation/lib/mensagem-da-falha";
+import type { DadosDoClienteDto } from "@/modules/clientes/application/ports/out/dados-do-cliente.repository";
 import { REGIME_LABEL } from "@/shared/kernel/regimes";
 
 import { editarDadosDoClienteAction } from "./editar-dados-do-cliente.actions";
@@ -13,21 +15,11 @@ import {
   type DadosDoClienteFormValues,
 } from "./editar-dados-do-cliente.schema";
 
-export type DadosIniciaisDoCliente = {
-  id: string;
-  empresa: string;
-  cnpj: string;
-  regime: string;
-  email: string | null;
-};
+export type DadosIniciaisDoCliente = Omit<DadosDoClienteDto, "contatos">;
 
 export function useDadosDoCliente(dados: DadosIniciaisDoCliente) {
   const router = useRouter();
-  const hidratado = useSyncExternalStore(
-    () => () => undefined,
-    () => true,
-    () => false,
-  );
+  const hidratado = useHidratado();
   const [erroServidor, setErroServidor] = useState<string>();
   const [sucesso, setSucesso] = useState(false);
   const {

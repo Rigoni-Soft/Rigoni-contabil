@@ -6,7 +6,7 @@ import { cn } from "@/presentation/lib/utils";
 
 const SELO = "rounded-full border px-2 py-0.5 font-medium";
 
-type LinhaDeSetorProps = {
+export type LinhaDeSetorProps = {
   href: string;
   nome: string;
   ativo: boolean;

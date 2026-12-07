@@ -64,7 +64,6 @@ export function DadosDoClienteForm({
           id="dados-cnpj"
           rotulo="CNPJ do Cliente"
           obrigatorio
-          inputMode="text"
           erro={errors.cnpj?.message}
           {...campos.cnpj}
         />

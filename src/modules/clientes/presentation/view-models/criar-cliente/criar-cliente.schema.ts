@@ -32,24 +32,26 @@ export const dataNaoFutura = z.iso
 
 const LIMITE_DOS_ARQUIVOS_DO_CADASTRO_EM_BYTES = 10 * 1024 * 1024;
 
+export const cnpjDoCliente = z
+  .string({ error: "CNPJ obrigatório" })
+  .min(1, "CNPJ obrigatório")
+  .refine(cnpjValido, "CNPJ inválido");
+
+export const emailDoCliente = z.union([
+  z.literal(""),
+  z
+    .string()
+    .trim()
+    .max(254, "Use até 254 caracteres")
+    .email("Informe um e-mail válido, como nome@empresa.com.br"),
+]);
+
 export const criarClienteSchema = z
   .object({
     empresa: z.string().min(1, "Empresa obrigatória"),
-    cnpj: z
-      .string({ error: "CNPJ obrigatório" })
-      .min(1, "CNPJ obrigatório")
-      .refine(cnpjValido, "CNPJ inválido"),
+    cnpj: cnpjDoCliente,
     regime: z.enum(REGIMES, "Regime obrigatório"),
-    email: z
-      .union([
-        z.literal(""),
-        z
-          .string()
-          .trim()
-          .max(254, "Use até 254 caracteres")
-          .email("Informe um e-mail válido, como nome@empresa.com.br"),
-      ])
-      .optional(),
+    email: emailDoCliente.optional(),
     contratoSocial: arquivoDocumento("Arquivo inválido").optional(),
     alteracoesContratuais: z
       .array(
