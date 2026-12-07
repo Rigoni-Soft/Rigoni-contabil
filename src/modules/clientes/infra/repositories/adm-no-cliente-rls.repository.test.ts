@@ -98,6 +98,19 @@ describe("o ADM no Cliente", () => {
     expect(gravados.data).toEqual([]);
   });
 
+  it("o Líder do Societário não atribui Responsável no próprio Setor", async () => {
+    const lider = await entrarComoAtor(casoDe("Líder do Societário"));
+    const funcionario = await entrarComoAtor(casoDe("Funcionário do Societário"));
+
+    const { error } = await lider.from("cliente_responsaveis").insert({
+      cliente_id: clienteId,
+      setor: "societario",
+      responsavel_id: await idDe(funcionario),
+    });
+
+    expect(error?.code).toBe(SEM_PERMISSAO);
+  });
+
   it("não define Destino de envio, pela RPC nem direto na tabela", async () => {
     for (const sessao of [liderDoAdm, funcionarioDoAdm]) {
       const porRpc = await sessao.rpc("definir_tipos_de_envio_do_contato", {

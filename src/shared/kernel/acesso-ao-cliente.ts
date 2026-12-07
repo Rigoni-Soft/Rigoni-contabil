@@ -1,5 +1,5 @@
 import type { Papel } from "./papeis";
-import { SETOR_ADM, SETOR_RH, SETOR_SN } from "./setores";
+import { SETOR_ADM, SETOR_RH, SETOR_SN, SETOR_SOCIETARIO } from "./setores";
 
 export type AtorDoAcesso = { papel: string; setor: string; setorEhRecepcao?: boolean };
 
@@ -21,6 +21,7 @@ const SN = [SETOR_SN];
 const RH = [SETOR_RH];
 const SN_E_RH = [SETOR_SN, SETOR_RH];
 const ADM = [SETOR_ADM];
+const SEM_RESPONSAVEL_POR_CLIENTE = [SETOR_ADM, SETOR_SOCIETARIO];
 const DO_ADMIN_E_DO_ADM = {
   admin: SEM_RESTRICAO,
   lider_setor: { setores: ADM },
@@ -34,7 +35,7 @@ const MATRIZ = {
     funcionario: {
       exigeResponsavel: "em_qualquer_setor",
       recepcao: "dispensa_responsavel",
-      liberados: ADM,
+      liberados: SEM_RESPONSAVEL_POR_CLIENTE,
     },
   },
   editar_cadastro_operacional: {
@@ -48,7 +49,7 @@ const MATRIZ = {
     funcionario: { setores: RH, exigeResponsavel: "no_proprio_setor", liberados: ADM },
   },
   atribuir_responsavel: {
-    lider_setor: { recepcao: "fica_de_fora", vedados: ADM },
+    lider_setor: { recepcao: "fica_de_fora", vedados: SEM_RESPONSAVEL_POR_CLIENTE },
   },
   gerir_parcelamento: {
     admin: SEM_RESTRICAO,

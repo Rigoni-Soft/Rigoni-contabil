@@ -149,4 +149,18 @@ export const CASOS_DE_ACESSO: CasoDeAcesso[] = [
     false,
     DO_ADM,
   ),
+  caso(
+    "Líder do Societário",
+    "teste-acesso-lider.societario",
+    atorDe("lider_setor", "societario"),
+    false,
+    ["ver"],
+  ),
+  caso(
+    "Funcionário do Societário",
+    "teste-acesso-func.societario",
+    atorDe("funcionario", "societario"),
+    false,
+    ["ver"],
+  ),
 ];

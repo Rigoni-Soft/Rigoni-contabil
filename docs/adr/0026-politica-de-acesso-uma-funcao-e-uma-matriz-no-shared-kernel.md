@@ -38,3 +38,7 @@ O Societário não tem Responsável por Cliente, então a regra "Funcionário s�
 O Líder e o Funcionário do ADM entram na matriz com o mesmo poder: veem todos os Clientes, editam os cadastros do SN e do RH, Contatos, Parcelamentos e observações, e veem e anexam documentos contratuais. Não criam Cliente, não atribuem Responsável (recusado também no banco, inclusive no próprio Setor) e não definem Destino de envio.
 
 O ADM não lê a tabela `clientes` direto (a leitura é por `clientes_basico`). O documento contratual segue o desenho do SN e do RH, por decisão do dono: o servidor obtém o caminho por `documentos_contratuais_do_cliente` e entrega só o link assinado; a mesma função e o Storage respondem à sessão do usuário, então o caminho não é segredo para quem chama a API com o próprio token.
+
+## Emenda (2026-12-07, #495): o Societário na etapa 2
+
+O Líder e o Funcionário do Societário veem todos os Clientes (na matriz e em `pode_ver_cliente`) e não ganham outra ação. Como o Setor não tem Responsável por Cliente, o Líder dele também não o atribui, no app e no banco, como o ADM.

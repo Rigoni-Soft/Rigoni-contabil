@@ -60,7 +60,7 @@ Cada ticket é uma fatia vertical; o rótulo `frente:` diz o que ele toca. Se um
   - [ ] #429 (frontend): Cadastro do Cliente no ADM: página pela política, cartão Dados do Cliente e documentos (bloqueado por #428)
 
 - [ ] **PR 10: Societário lê todos os Clientes** (spec #373; depende das PRs 3 e 9)
-  - [ ] #495 (backend): Societário lê todos os Clientes: matriz, pode_ver_cliente e paridade (ADR 0026) (bloqueado por #427 e #426)
+  - [x] #495 (backend): Societário lê todos os Clientes: matriz, pode_ver_cliente e paridade (ADR 0026) (bloqueado por #427 e #426)
 
 - [ ] **PR 11: Lista de pessoas e aba Funcionários e Líderes** (spec #335; depende das PRs 1, 5, 6 e 8)
   - [ ] #405 (backend): Lista de pessoas: consulta única, filtros e fonte de pessoas na busca (bloqueado por #387 e #404 e #403)

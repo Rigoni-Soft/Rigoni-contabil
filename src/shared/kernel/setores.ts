@@ -4,6 +4,7 @@ export const SLUG_DE_SETOR = /^[a-z][a-z0-9_]*$/;
 export const SETOR_ADM = "administrativo";
 export const SETOR_RH = "rh";
 export const SETOR_SN = "simples_nacional";
+export const SETOR_SOCIETARIO = "societario";
 export const ROTA_SN = "/simples-nacional";
 export const ROTA_RH = "/rh";
 export const ROTA_RH_FUNCIONARIOS = `${ROTA_RH}/funcionarios`;
