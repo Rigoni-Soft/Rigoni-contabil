@@ -124,11 +124,11 @@ const detalhamentoSchema = z.object({
     juros: z.number().optional(),
   }),
 });
+const listaDeUmPeriodoSo = z.array(detalhamentoSchema).length(1);
 const dasSchema = umOuLista(
   z.object({
     pdf: z.string(),
-    // Um período por pedido: com mais itens, valor e vencimento do primeiro enganariam.
-    detalhamento: umOuLista(detalhamentoSchema, z.array(detalhamentoSchema).length(1)),
+    detalhamento: umOuLista(detalhamentoSchema, listaDeUmPeriodoSo),
   }),
 );
 const envelopeSchema = z.object({ dados: z.string().optional() });
