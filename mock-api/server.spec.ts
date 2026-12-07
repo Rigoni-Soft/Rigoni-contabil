@@ -3,7 +3,7 @@ import type { AddressInfo } from "node:net";
 
 const CNPJ = "11444777000161";
 
-describe("mock fiscal: guias de parcelamento do CNPJ", () => {
+describe("mock fiscal: guias do CNPJ", () => {
   let base: string;
   let fechar: () => void;
 
@@ -38,6 +38,15 @@ describe("mock fiscal: guias de parcelamento do CNPJ", () => {
     await modo("normal");
 
     expect((await parcelas("?ignorar=202608")).guias).toEqual(["202609"]);
+  });
+
+  it("o DAS devolve a competência do período pedido, ou a padrão sem período", async () => {
+    await modo("normal");
+    const das = async (consulta = "") =>
+      (await fetch(`${base}/clientes/${CNPJ}/das${consulta}`)).json();
+
+    expect(await das("?regime=mei&periodo=2026-03")).toMatchObject({ competencia: "2026-03" });
+    expect(await das()).toMatchObject({ competencia: "2026-09" });
   });
 
   it("modo sem_parcelas não devolve guia nenhuma", async () => {
