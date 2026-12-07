@@ -377,6 +377,40 @@ describe("ObrigacoesFiscaisSerproGateway — DAS de um período", () => {
     }
   });
 
+  it('lista vazia em dados ("[]") com código mapeado também é recusa', async () => {
+    const { gw } = gateway(token, {
+      status: 200,
+      corpo: JSON.stringify({ mensagens: [{ codigo: "Aviso-PGMEI-MSG_23018" }], dados: "[]" }),
+    });
+
+    const r = await gw.buscarDas(CLIENTE, MEI);
+
+    expect(!r.ok && r.error).toMatchObject({ code: "RECUSA_FISCAL", recusa: "ja_pago" });
+  });
+
+  it.each([
+    ["dados vazio", { dados: "" }],
+    ["envelope sem dados", {}],
+  ])("%s sem código mapeado é falha do serviço", async (_caso, corpo) => {
+    const { gw } = gateway(token, { status: 200, corpo: JSON.stringify(corpo) });
+
+    const r = await gw.buscarDas(CLIENTE, MEI);
+
+    expect(!r.ok && r.error).toBeInstanceOf(ServicoExternoError);
+    expect(!r.ok && r.error.message).toBe("Serviço fiscal não devolveu dados.");
+  });
+
+  it("detalhamento com mais de um período falha, sem usar só o primeiro", async () => {
+    const { gw } = gateway(
+      token,
+      envelope([{ pdf: "JVBERg==", detalhamento: [detalhamento, detalhamento] }]),
+    );
+
+    const r = await gw.buscarDas(CLIENTE, MEI);
+
+    expect(!r.ok && r.error).toBeInstanceOf(ServicoExternoError);
+  });
+
   it("a recusa registra só o código, sem CNPJ nem texto do provedor", async () => {
     const { gw } = gateway(token, aviso("Aviso-PGMEI-MSG_23018"));
 

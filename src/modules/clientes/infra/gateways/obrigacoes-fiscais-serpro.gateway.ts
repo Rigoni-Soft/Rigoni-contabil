@@ -113,22 +113,22 @@ const tokenSchema = z.object({
   expires_in: z.number(),
 });
 
-const umOuLista = <S extends z.ZodType>(s: S) =>
-  z.union([s, z.array(s).min(1)]).transform((v) => (Array.isArray(v) ? v[0] : v));
+const umOuLista = <S extends z.ZodType>(s: S, lista = z.array(s).min(1)) =>
+  z.union([s, lista]).transform((v) => (Array.isArray(v) ? v[0] : v));
 
+const detalhamentoSchema = z.object({
+  dataVencimento: z.string().regex(/^\d{8}$/),
+  valores: z.object({
+    total: z.number(),
+    multa: z.number().optional(),
+    juros: z.number().optional(),
+  }),
+});
 const dasSchema = umOuLista(
   z.object({
     pdf: z.string(),
-    detalhamento: umOuLista(
-      z.object({
-        dataVencimento: z.string().regex(/^\d{8}$/),
-        valores: z.object({
-          total: z.number(),
-          multa: z.number().optional(),
-          juros: z.number().optional(),
-        }),
-      }),
-    ),
+    // Um período por pedido: com mais itens, valor e vencimento do primeiro enganariam.
+    detalhamento: umOuLista(detalhamentoSchema, z.array(detalhamentoSchema).length(1)),
   }),
 );
 const envelopeSchema = z.object({ dados: z.string().optional() });
@@ -173,9 +173,11 @@ export class ObrigacoesFiscaisSerproGateway implements ObrigacoesFiscaisPort {
         ...(valores.juros !== undefined && { jurosCentavos: emCentavos(valores.juros) }),
         vencimento: dataIso(dataVencimento),
       });
-    } catch (e) {
+    } catch (erro) {
       const exigeProcuracao = pedido !== undefined && regime === "simples_nacional";
-      return err(exigeProcuracao ? await this.falhaConferindoProcuracao(cnpj, e) : falhaFiscal(e));
+      return err(
+        exigeProcuracao ? await this.falhaConferindoProcuracao(cnpj, erro) : falhaFiscal(erro),
+      );
     }
   }
 
@@ -210,28 +212,28 @@ export class ObrigacoesFiscaisSerproGateway implements ObrigacoesFiscaisPort {
         });
       }
       return ok(guias);
-    } catch (e) {
+    } catch (erro) {
       if (guias.length > 0) return ok(guias);
-      return err(await this.falhaConferindoProcuracao(cnpj, e));
+      return err(await this.falhaConferindoProcuracao(cnpj, erro));
     }
   }
 
-  private async falhaConferindoProcuracao(cnpj: string, e: unknown): Promise<AppError> {
-    if (!recusaFiscalDe(e)) {
+  private async falhaConferindoProcuracao(cnpj: string, erro: unknown): Promise<AppError> {
+    if (!recusaFiscalDe(erro)) {
       const autorizacao = await this.consultarAutorizacao(cnpj);
       if (autorizacao.ok && !autorizacao.value.vigente) {
         return new ForbiddenError("Cliente sem autorização vigente para consulta fiscal.");
       }
     }
-    return falhaFiscal(e);
+    return falhaFiscal(erro);
   }
 
   private async comRecusa<T>(recusa: Recusa, quandoRecusa: T, fn: () => Promise<T>): Promise<T> {
     try {
       return await fn();
-    } catch (e) {
-      if (e instanceof ErroSerpro && e.recusa === recusa) return quandoRecusa;
-      throw e;
+    } catch (erro) {
+      if (erro instanceof ErroSerpro && erro.recusa === recusa) return quandoRecusa;
+      throw erro;
     }
   }
 
@@ -254,8 +256,8 @@ export class ObrigacoesFiscaisSerproGateway implements ObrigacoesFiscaisPort {
           ? { vigente: true, dataExpiracao: dataIso(vigentes[vigentes.length - 1]) }
           : { vigente: false },
       );
-    } catch (e) {
-      return err(falhaFiscal(e));
+    } catch (erro) {
+      return err(falhaFiscal(erro));
     }
   }
 
@@ -333,30 +335,30 @@ function recusaDaResposta(corpo: string): Recusa | undefined {
   return codigos.map((codigo) => RECUSA_POR_MENSAGEM[codigo]).find(Boolean);
 }
 
-function recusaFiscalDe(e: unknown): CodigoDeRecusaFiscal | undefined {
-  const recusa = e instanceof ErroSerpro ? e.recusa : undefined;
+function recusaFiscalDe(erro: unknown): CodigoDeRecusaFiscal | undefined {
+  const recusa = erro instanceof ErroSerpro ? erro.recusa : undefined;
   return CODIGOS_DE_RECUSA_FISCAL.find((codigo) => codigo === recusa);
 }
 
 // A causa vai ao log do servidor, nunca ao usuário. Sem valores: um ZodError carregaria o dado
 // recebido (CNPJ, PDF) na mensagem, então só caminho e código de cada problema.
-function causaParaLog(e: unknown): string {
-  if (e instanceof z.ZodError)
-    return e.issues.map((i) => `${i.path.join(".")}:${i.code}`).join(", ");
-  if (e instanceof ErroSerpro) return e.message;
-  const codigo = (e as NodeJS.ErrnoException | undefined)?.code;
-  return e instanceof Error ? `${e.name}${codigo ? ` ${codigo}` : ""}` : "erro desconhecido";
+function causaParaLog(erro: unknown): string {
+  if (erro instanceof z.ZodError)
+    return erro.issues.map((i) => `${i.path.join(".")}:${i.code}`).join(", ");
+  if (erro instanceof ErroSerpro) return erro.message;
+  const codigo = (erro as NodeJS.ErrnoException | undefined)?.code;
+  return erro instanceof Error ? `${erro.name}${codigo ? ` ${codigo}` : ""}` : "erro desconhecido";
 }
 
-function falhaFiscal(e: unknown): AppError {
-  const recusa = recusaFiscalDe(e);
+function falhaFiscal(erro: unknown): AppError {
+  const recusa = recusaFiscalDe(erro);
   if (recusa) {
     console.warn("[serpro] recusa:", recusa);
     return new RecusaFiscalError(recusa);
   }
-  console.error("[serpro] falha:", causaParaLog(e));
+  console.error("[serpro] falha:", causaParaLog(erro));
   return new ServicoExternoError(
-    e instanceof ErroSerpro ? e.message : "Serviço fiscal indisponível ou fora do contrato.",
+    erro instanceof ErroSerpro ? erro.message : "Serviço fiscal indisponível ou fora do contrato.",
   );
 }
 
