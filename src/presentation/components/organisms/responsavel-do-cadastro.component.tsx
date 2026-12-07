@@ -1,7 +1,7 @@
 import type { UseFormRegisterReturn } from "react-hook-form";
 
 import { CampoResponsavel } from "@/presentation/components/molecules/campo-responsavel.component";
-import { SEM_RESPONSAVEL_LABEL } from "@/shared/kernel/papeis";
+import { SEM_RESPONSAVEL_LABEL } from "@/shared/kernel/responsavel";
 
 export type ResponsavelCampo = {
   editavel: boolean;

@@ -4,7 +4,7 @@ import { FieldError } from "@/presentation/components/atoms/field-error.componen
 import { Texto } from "@/presentation/components/atoms/texto.component";
 import { CampoResponsavel } from "@/presentation/components/molecules/campo-responsavel.component";
 import { Button } from "@/presentation/components/ui/button";
-import { SEM_RESPONSAVEL_LABEL } from "@/shared/kernel/papeis";
+import { SEM_RESPONSAVEL_LABEL } from "@/shared/kernel/responsavel";
 
 type ResponsavelDoSetorProps = {
   setor: string;

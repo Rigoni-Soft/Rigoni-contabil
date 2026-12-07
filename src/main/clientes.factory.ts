@@ -13,6 +13,7 @@ import { createSupabaseServer } from "@/main/supabase-server.factory";
 import type { AnexarAlteracaoContratualPort } from "@/modules/clientes/application/ports/in/anexar-alteracao-contratual.provider";
 import type { AnexarGuiaParcelaPgfnPort } from "@/modules/clientes/application/ports/in/anexar-guia-parcela-pgfn.provider";
 import type { AtribuirResponsavelClientePort } from "@/modules/clientes/application/ports/in/atribuir-responsavel-cliente.provider";
+import type { CarteiraSemResponsavelPort } from "@/modules/clientes/application/ports/in/carteira-sem-responsavel.provider";
 import type { ConfirmarGuiaParcelaPgfnPort } from "@/modules/clientes/application/ports/in/confirmar-guia-parcela-pgfn.provider";
 import type { ConsultarDadosDoClientePort } from "@/modules/clientes/application/ports/in/consultar-dados-do-cliente.provider";
 import type { ContarAvisosNaoVistosPort } from "@/modules/clientes/application/ports/in/contar-avisos-nao-vistos.provider";
@@ -44,6 +45,7 @@ import { AnexarAlteracaoContratual } from "@/modules/clientes/application/use-ca
 import { AnexarGuiaParcelaPgfn } from "@/modules/clientes/application/use-cases/anexar-guia-parcela-pgfn.use-case";
 import { AtribuirResponsavelCliente } from "@/modules/clientes/application/use-cases/atribuir-responsavel-cliente.use-case";
 import { BuscarClientes } from "@/modules/clientes/application/use-cases/buscar-clientes.use-case";
+import { CarteiraSemResponsavel } from "@/modules/clientes/application/use-cases/carteira-sem-responsavel.use-case";
 import { ConfirmarGuiaParcelaPgfn } from "@/modules/clientes/application/use-cases/confirmar-guia-parcela-pgfn.use-case";
 import { ConsultarCadastroOperacionalCliente } from "@/modules/clientes/application/use-cases/consultar-cadastro-operacional-cliente.use-case";
 import { ConsultarCadastroRhCliente } from "@/modules/clientes/application/use-cases/consultar-cadastro-rh-cliente.use-case";
@@ -79,6 +81,7 @@ import { LeitorDeParcelamentoFalsoGateway } from "@/modules/clientes/infra/gatew
 import { LeitorDeParcelamentoTextoGateway } from "@/modules/clientes/infra/gateways/leitor-de-parcelamento-texto.gateway";
 import { RelogioSistemaGateway } from "@/modules/clientes/infra/gateways/relogio-sistema.gateway";
 import { SupabaseArquivoStorageGateway } from "@/modules/clientes/infra/gateways/supabase-arquivo-storage.gateway";
+import { SupabaseCarteiraSemResponsavelGateway } from "@/modules/clientes/infra/gateways/supabase-carteira-sem-responsavel.gateway";
 import { SupabaseCadastroRhRepository } from "@/modules/clientes/infra/repositories/cadastro-rh.repository";
 import { SupabaseClienteParcelamentoRepository } from "@/modules/clientes/infra/repositories/cliente-parcelamento.repository";
 import { SupabaseClienteRepository } from "@/modules/clientes/infra/repositories/cliente.repository";
@@ -87,6 +90,7 @@ import { SupabaseGuiaParcelaPgfnRepository } from "@/modules/clientes/infra/repo
 import { SupabaseResponsavelClienteRepository } from "@/modules/clientes/infra/repositories/responsavel-cliente.repository";
 import { SupabaseTiposDeEnvioDoContatoRepository } from "@/modules/clientes/infra/repositories/tipos-de-envio-do-contato.repository";
 import { ObterSessao } from "@/modules/usuarios/application/use-cases/obter-sessao.use-case";
+import { ResolverNomesDeAtores } from "@/modules/usuarios/application/use-cases/resolver-nomes-de-atores.use-case";
 import { SupabaseSessaoGateway } from "@/modules/usuarios/infra/gateways/supabase-sessao.gateway";
 import { SupabaseUsuarioRepository } from "@/modules/usuarios/infra/repositories/usuario.repository";
 
@@ -319,6 +323,15 @@ export async function makeListarResponsaveisElegiveis(): Promise<ListarResponsav
   return new ListarResponsaveisElegiveis(
     sessaoViaUsuarios(supabase),
     new SupabaseClienteQueryGateway(supabase),
+  );
+}
+
+export async function makeCarteiraSemResponsavel(): Promise<CarteiraSemResponsavelPort> {
+  const supabase = await createSupabaseServer();
+  return new CarteiraSemResponsavel(
+    sessaoViaUsuarios(supabase),
+    new SupabaseCarteiraSemResponsavelGateway(supabase),
+    new ResolverNomesDeAtores(new SupabaseUsuarioRepository(supabase)),
   );
 }
 

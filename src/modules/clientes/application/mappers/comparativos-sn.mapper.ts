@@ -4,7 +4,7 @@ import type {
   FatiaComparativoDto,
 } from "@/modules/clientes/application/ports/in/resumo-setor.provider";
 import type { ResumoOperacionalRow } from "@/modules/clientes/application/ports/out/cliente-query.provider";
-import { rotuloResponsavel, SEM_RESPONSAVEL_ID } from "@/shared/kernel/papeis";
+import { rotuloResponsavel, SEM_RESPONSAVEL_ID } from "@/shared/kernel/responsavel";
 
 function contar(
   definicao: readonly (readonly [string, string, CorStatusResumo])[],

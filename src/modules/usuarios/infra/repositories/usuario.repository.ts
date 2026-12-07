@@ -66,10 +66,7 @@ export class SupabaseUsuarioRepository implements UsuarioRepository, NomesDeAtor
 
   async listarNomesPorIds(ids: readonly string[]): Promise<Result<Map<string, string>, AppError>> {
     if (ids.length === 0) return ok(new Map());
-    const { data, error } = await this.supabase
-      .from("perfis")
-      .select("id, nome")
-      .in("id", [...ids]);
+    const { data, error } = await this.supabase.rpc("nomes_de_atores", { p_ids: [...ids] });
     if (error) {
       this.erros.registrar(`Falha ao ler nomes de perfis: ${error.message}`);
       return err(new PersistenciaError("Falha ao ler o nome dos usuários."));

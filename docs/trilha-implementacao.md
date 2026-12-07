@@ -67,7 +67,7 @@ Cada ticket é uma fatia vertical; o rótulo `frente:` diz o que ele toca. Se um
   - [x] #406 (frontend): Aba Funcionários e Líderes e tela da pessoa com promover, rebaixar e desativar (bloqueado por #390 e #403 e #405)
 
 - [ ] **PR 12: Carteira sem Responsável e card** (spec #342; depende da PR 2)
-  - [ ] #416 (backend): Carteira sem Responsável por Setor: contar e listar uma página (bloqueado por #415)
+  - [x] #416 (backend): Carteira sem Responsável por Setor: contar e listar uma página (bloqueado por #415)
   - [ ] #417 (frontend): Card "Sem responsável" no SN e no RH e a lista com desde e retirado por (bloqueado por #416)
   - [ ] #418 (frontend): Faixa "Cliente sem Responsável neste Setor" no cadastro do Cliente (bloqueado por #416)
 
