@@ -18,7 +18,7 @@ describe("corpo da WhatsApp Cloud API", () => {
           telefone: "5511",
           nome: "lembrete",
           idioma: "pt_BR",
-          variaveis: ["a", "b"],
+          variaveis: ["a", " b\n c\t    d "],
         }),
       ).toEqual({
         to: "5511",
@@ -31,7 +31,7 @@ describe("corpo da WhatsApp Cloud API", () => {
               type: "body",
               parameters: [
                 { type: "text", text: "a" },
-                { type: "text", text: "b" },
+                { type: "text", text: "b c d" },
               ],
             },
           ],

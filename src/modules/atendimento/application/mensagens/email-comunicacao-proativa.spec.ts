@@ -10,6 +10,7 @@ describe("montarEmailHtml", () => {
   it("lembrete de documento: saudação, empresa e sem aviso de anexo", () => {
     const html = montarEmailHtml({
       tipo: "lembrete_documento_obrigatorio",
+      setor: "simples_nacional",
       contato: "Ângela",
       empresa: "3A Construções LTDA",
     });
@@ -23,6 +24,7 @@ describe("montarEmailHtml", () => {
   it("guia do DAS: competência, vencimento e aviso de anexo", () => {
     const html = montarEmailHtml({
       tipo: "envio_guia_das",
+      setor: "simples_nacional",
       contato: "Ângela",
       empresa: "3A Construções LTDA",
       competencia: "09/2026",
@@ -39,6 +41,7 @@ describe("montarEmailHtml", () => {
   it("guia de parcelamento: parcela e aviso de anexo", () => {
     const html = montarEmailHtml({
       tipo: "envio_guia_parcelamento",
+      setor: "simples_nacional",
       contato: "Ângela",
       empresa: "3A Construções LTDA",
       parcela: "parcela 4/12 — 09/2026",
@@ -53,6 +56,7 @@ describe("montarEmailHtml", () => {
   it("escapa HTML vindo de nome de contato e empresa", () => {
     const comunicacao: ComunicacaoProativa = {
       tipo: "lembrete_documento_obrigatorio",
+      setor: "simples_nacional",
       contato: "<script>x</script>",
       empresa: 'A & "B"',
     };

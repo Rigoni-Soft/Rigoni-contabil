@@ -5,6 +5,8 @@
 
 Estes são os 4 templates que precisam de aprovação prévia da Meta, porque disparam **fora da janela de 24h** (seção 9 da spec original: lembrete de documento, envio de DAS, envio de guia de parcelamento, envio de guia de parcelamento interno ao financeiro). Dentro de uma conversa ativa (seção 12), a URA responde livremente com o template próprio do sistema — isso não precisa de aprovação.
 
+O setor é variável e é sempre a **última** do corpo (rodapé da Meta não aceita variável). A quantidade e a ordem têm de bater com o que o código envia (`comunicacao-proativa.ts` e `enviar-guias-parcelamento.use-case.ts`).
+
 Cada template segue o formato de submissão da Meta: nome (snake_case, imutável após aprovação), categoria, idioma, cabeçalho opcional, corpo com variáveis `{{n}}`, rodapé opcional, botões opcionais.
 
 ---
@@ -17,10 +19,11 @@ Disparado pelo job da seção 9 (dias 01/05/10/15) para clientes com documento o
 - **Idioma**: pt_BR
 - **Cabeçalho**: nenhum
 - **Corpo**:
-  > Olá, {{1}}! Aqui é da Rigoni Contábil. Ainda não recebemos os documentos fiscais de {{2}} referentes a este mês. Poderia nos enviar assim que possível, para não atrasarmos a apuração do Simples Nacional?
+  > Olá, {{1}}! Ainda não recebemos os documentos fiscais de {{2}} referentes a este mês. Poderia nos enviar assim que possível, para não atrasarmos a apuração? Atenciosamente, setor {{3}} da Rigoni Contabilidade.
   - `{{1}}` — nome do contato padrão (ex.: "Ângela")
   - `{{2}}` — nome da empresa (ex.: "3A Construções e Reformas LTDA")
-- **Rodapé**: `Rigoni Contábil · Simples Nacional`
+  - `{{3}}` — nome do setor (ex.: "Simples Nacional")
+- **Rodapé**: `Rigoni Contabilidade`
 - **Botões** (quick reply, respondem dentro da janela de 24h aberta pela resposta do cliente):
   - `Já enviei` — sinaliza ao setor que o cliente diz ter enviado (não muda o campo sozinho; abre a conversa para um Funcionário confirmar)
   - `Falar com atendente` — aciona o mesmo fallback de transferência já definido na seção 6
@@ -35,12 +38,13 @@ Disparado pelo job da seção 9 (dias 01/05/10/15) quando DAS = pronto, respeita
 - **Idioma**: pt_BR
 - **Cabeçalho**: Documento (PDF, dinâmico — o próprio arquivo da guia)
 - **Corpo**:
-  > Olá, {{1}}! Segue em anexo a guia do DAS de {{2}}, referente à competência {{3}}. O vencimento é dia {{4}}.
+  > Olá, {{1}}! Segue em anexo a guia do DAS de {{2}}, referente à competência {{3}}. O vencimento é dia {{4}}. Atenciosamente, setor {{5}} da Rigoni Contabilidade.
   - `{{1}}` — nome do contato
   - `{{2}}` — nome da empresa
   - `{{3}}` — competência (ex.: "09/2026")
   - `{{4}}` — data de vencimento (ex.: "20/10/2026")
-- **Rodapé**: `Rigoni Contábil · Simples Nacional`
+  - `{{5}}` — nome do setor (ex.: "Simples Nacional")
+- **Rodapé**: `Rigoni Contabilidade`
 - **Botões**: `Falar com atendente`
 
 ---
@@ -53,11 +57,12 @@ Disparado pelo job da seção 9 (dias 20/22/24/26/28) quando parcelamento = pend
 - **Idioma**: pt_BR
 - **Cabeçalho**: Documento (PDF, dinâmico)
 - **Corpo**:
-  > Olá, {{1}}! Segue em anexo a guia de parcelamento de {{2}}, referente à parcela de {{3}}.
+  > Olá, {{1}}! Segue em anexo a guia de parcelamento de {{2}}, referente à parcela de {{3}}. Atenciosamente, setor {{4}} da Rigoni Contabilidade.
   - `{{1}}` — nome do contato
   - `{{2}}` — nome da empresa
   - `{{3}}` — competência/parcela (ex.: "parcela 4/12 — 09/2026")
-- **Rodapé**: `Rigoni Contábil · Simples Nacional`
+  - `{{4}}` — nome do setor (ex.: "Simples Nacional")
+- **Rodapé**: `Rigoni Contabilidade`
 - **Botões**: `Falar com atendente`
 
 ---
@@ -70,13 +75,14 @@ Disparado pelo mesmo job da seção 9 quando o Parcelamento está marcado "é in
 - **Idioma**: pt_BR
 - **Cabeçalho**: Documento (PDF, dinâmico)
 - **Corpo**:
-  > Guia de parcelamento interno de {{1}} (CNPJ {{2}}), código {{3}}, parcela {{4}}. Parcelas restantes: {{5}}.
+  > Guia de parcelamento interno de {{1}} (CNPJ {{2}}), código {{3}}, parcela {{4}}. Parcelas restantes: {{5}}. Setor {{6}} da Rigoni Contabilidade.
   - `{{1}}` — nome da empresa
   - `{{2}}` — CNPJ do Cliente
   - `{{3}}` — código do parcelamento
   - `{{4}}` — parcela (ex.: "10/2026")
   - `{{5}}` — parcelas restantes depois desta guia, já descontada (ex.: "6")
-- **Rodapé**: `Rigoni Contábil · Simples Nacional`
+  - `{{6}}` — nome do setor (ex.: "Simples Nacional")
+- **Rodapé**: `Rigoni Contabilidade`
 - **Botões**: nenhum
 
 ---

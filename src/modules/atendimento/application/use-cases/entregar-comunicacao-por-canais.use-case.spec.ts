@@ -13,11 +13,13 @@ const cliente = { empresa: "Cliente Exemplo Ltda" };
 
 const lembrete: ComunicacaoProativa = {
   tipo: "lembrete_documento_obrigatorio",
+  setor: "simples_nacional",
   contato: "Cliente Exemplo Ltda",
   empresa: "Cliente Exemplo Ltda",
 };
 const guia: ComunicacaoProativa = {
   tipo: "envio_guia_parcelamento",
+  setor: "simples_nacional",
   contato: "Cliente Exemplo Ltda",
   empresa: "Cliente Exemplo Ltda",
   parcela: "10/2026",
@@ -67,7 +69,7 @@ describe("EntregarComunicacaoPorCanais", () => {
       {
         nome: "lembrete_documento_obrigatorio",
         telefone: "5511912345678",
-        variaveis: ["Ana Exemplo", "Cliente Exemplo Ltda"],
+        variaveis: ["Ana Exemplo", "Cliente Exemplo Ltda", "Simples Nacional"],
       },
     ]);
   });
@@ -140,7 +142,10 @@ describe("EntregarComunicacaoPorCanais", () => {
     expect(resultado.ok && resultado.value.entregues).toBe(2);
     expect(envio.enviadas).toHaveLength(1);
     expect(envio.templatesEnviados).toMatchObject([
-      { telefone: "5511987654321", variaveis: ["Bia Exemplo", "Cliente Exemplo Ltda"] },
+      {
+        telefone: "5511987654321",
+        variaveis: ["Bia Exemplo", "Cliente Exemplo Ltda", "Simples Nacional"],
+      },
     ]);
   });
 

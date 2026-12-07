@@ -1,7 +1,27 @@
 # Job de lembrete de documento e envio de DAS (#52): ativação e operação
 
-Rota: `GET|POST /api/jobs/lembretes`, agendada em `vercel.json` (`0 11 1,5,10,15 * *`, 08h em São
-Paulo). O próprio job confere o dia no fuso de São Paulo e não faz nada fora de 01/05/10/15.
+Rota: `GET|POST /api/jobs/lembretes`, agendada em `vercel.json` dez vezes nos dias 01/05/10/15, de
+hora em hora das 08h às 17h em São Paulo (`0 11..20 1,5,10,15 * *`). O próprio job confere o dia no
+fuso de São Paulo e não faz nada fora desses dias.
+
+## Rodada em lotes
+
+A carteira não cabe numa execução (a função morre aos 300 s no Hobby). Cada execução atende por até
+240 s e a seguinte continua de onde parou:
+
+- Quem tem DAS = `pronto` é atendido primeiro.
+- Antes de enviar, o Cliente é registrado em `lembretes_atendidos`, por dia e por tarefa (`rodada`:
+  aviso e alertas; `das`: a guia). Tarefa já registrada é pulada, o que vale também para disparo
+  duplicado ou sobreposto do cron.
+- A resposta traz `restantes`. Se for maior que zero depois da execução das 17h, quem sobrou fica
+  para o próximo dia de rodada.
+- DAS marcado como `pronto` depois de o Cliente ser atendido sai na execução seguinte do mesmo dia,
+  sem repetir o aviso. Essa execução parcial não encerra alertas: eles são revistos na próxima
+  rodada.
+- Quem foi registrado e teve a execução interrompida antes do envio também espera a próxima rodada
+  (preferimos não enviar a enviar duas vezes).
+- Para reprocessar um dia (por exemplo, depois de corrigir um template), apague as linhas daquele
+  `dia` em `lembretes_atendidos` **somente** dos Clientes que não receberam nada.
 
 ## Gate de ativação
 
@@ -78,8 +98,8 @@ Antes de ligar em produção:
   expira e a rodada seguinte reenvia a guia (o provedor não garante exatamente-uma-vez). Sem
   reconciliação automática nem painel de reservas vencidas: observar `envios_automaticos` com
   `concluido_em is null` antes de operar em produção.
-- Os clientes são processados em sequência dentro de uma invocação (a leitura é paginada, mas o
-  processamento não tem orçamento de duração): com volume alto, medir a duração e declarar
-  `maxDuration` (depende do plano Vercel) ou processar em lotes com progresso durável.
-  O mesmo vale para o job de [parcelamento](./parcelamento-cron.md), que roda nos dias 20 a 28.
+- Dez execuções de 240 s somam 40 min por dia de rodada. Com envios falhando (cada um repete por
+  cerca de 5 s) a carteira pode não caber: acompanhe `restantes` e os alertas.
+- O job de [parcelamento](./parcelamento-cron.md), que roda nos dias 20 a 28, ainda processa tudo
+  numa execução só.
 - A guia de parcelamento (dias 20/22/24/26/28) é outro job: [parcelamento-cron.md](./parcelamento-cron.md).

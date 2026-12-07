@@ -191,7 +191,7 @@ describe("ExecutarEnvioGuiaParcelamento", () => {
       {
         nome: "envio_guia_parcelamento",
         telefone,
-        variaveis: ["Ângela", "3A Construções", "10/2026"],
+        variaveis: ["Ângela", "3A Construções", "10/2026", "Simples Nacional"],
         documento: {
           url: "https://storage.test/parcelamento.pdf",
           nomeArquivo: "parcelamento.pdf",
