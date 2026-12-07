@@ -46,7 +46,7 @@ Cada ticket é uma fatia vertical; o rótulo `frente:` diz o que ele toca. Se um
   - [x] #432 (backend): Filtros de ação e alvo da auditoria passam ao módulo busca (bloqueado por #404)
 
 - [ ] **PR 7: Regra de atraso e gateway fiscal do DAS** (spec #384; sem dependência)
-  - [ ] #503 (backend): Regra de atraso no domínio: janela de 12 meses, vencimento e próximo dia útil (sem bloqueio)
+  - [x] #503 (backend): Regra de atraso no domínio: janela de 12 meses e mês do vencimento; sem próximo dia útil, ADR 0028 revisto (sem bloqueio)
   - [x] #504 (backend): Gateway fiscal: DAS do Simples com período e consolidação, DAS do MEI, recusas esperadas e procuração única (sem bloqueio)
 
 ### Quarta-feira, 02/12 (6 PRs, 13 tickets)
