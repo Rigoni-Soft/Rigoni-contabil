@@ -51,7 +51,7 @@ Contratos neutros: nunca rejeitam, falha vira `{ lido: false }`; dado ausente é
 Onde vive: ports/out/leitor-de-guia-de-parcela.provider, leitor-de-parcelamento.provider.
 
 ## Obrigações fiscais (docs/contratos/obrigacoes-fiscais.md)
-Contrato neutro, sem provedor. Formatos: competência AAAA-MM, vencimento/validade/expiração AAAA-MM-DD, parcela AAAAMM. A CND tem fonte própria (autenticação e ritmo distintos). Autorização é estado refletido, nunca concedido. Guias de parcelamento: só origem receita_federal, sem guias é lista vazia, indisponibilidade é ServicoExternoError, sem autorização ForbiddenError; o regime escolhe PARCSN ou PARCMEI; parcelas em `ignorar` não são emitidas de novo (cobrança por emissão); atribuição ao parcelamento é de quem chama.
+Contrato neutro, sem provedor. Formatos: competência AAAA-MM, vencimento/validade/expiração AAAA-MM-DD, parcela AAAAMM. A CND tem fonte própria (autenticação e ritmo distintos). Autorização é estado refletido, nunca concedido. Guias de parcelamento: só origem receita_federal, sem guias é lista vazia, indisponibilidade é ServicoExternoError, sem autorização ForbiddenError, recusa do provedor (ex.: limite de parcelas) é RecusaFiscalError; o regime escolhe PARCSN ou PARCMEI; parcelas em `ignorar` não são emitidas de novo (cobrança por emissão); atribuição ao parcelamento é de quem chama.
 Onde vive: ports/out/obrigacoes-fiscais.provider, certidao-cnd.provider.
 
 ## Contatos e envio

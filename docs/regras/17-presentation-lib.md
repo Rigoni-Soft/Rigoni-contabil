@@ -39,7 +39,7 @@ Só volta no histórico quando o referrer é da mesma origem; favorito/link exte
 Onde vive: src/presentation/view-models/shell/voltar-ao-historico.container.tsx
 
 ## Erros compartilhados
-EstadoInconsistenteError: falha da compensação (rollback) precisa ser distinguível; `referenciaId` aponta o recurso a reconciliar. ResultadoIncertoError: falha de transporte, a transação pode ter confirmado: reconciliar antes de compensar. ServicoExternoError: falha esperada de terceiro (ex.: Serpro), não derruba o sistema. GeracaoDeDocumentoError: falha esperada ao montar PDF, vira mensagem.
+EstadoInconsistenteError: falha da compensação (rollback) precisa ser distinguível; `referenciaId` aponta o recurso a reconciliar. ResultadoIncertoError: falha de transporte, a transação pode ter confirmado: reconciliar antes de compensar. ServicoExternoError: falha esperada de terceiro (ex.: Serpro), não derruba o sistema. RecusaFiscalError: o provedor não emite por motivo do Cliente ou do período, sem nova tentativa. GeracaoDeDocumentoError: falha esperada ao montar PDF, vira mensagem.
 Onde vive: src/shared/errors/*.error.ts
 
 ## Anexo (WhatsApp)

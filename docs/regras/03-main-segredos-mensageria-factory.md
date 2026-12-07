@@ -47,7 +47,7 @@ O PDF publicado devolve endereço temporário e o caminho do objeto; o caminho �
 Onde vive: ports/out/guia-publicada.provider.ts, jobs/obter-guia-publicada.ts
 
 ## Guias fiscais
-O CNPJ vem do cadastro, nunca do contato. Sem autorização vigente do Cliente: ForbiddenError; falha do provedor: ServicoExternoError. Parcelamento entrega só a guia mais atrasada. PDF em base64; competência AAAA-MM, parcela AAAAMM, vencimento AAAA-MM-DD.
+O CNPJ vem do cadastro, nunca do contato. Sem autorização vigente do Cliente: ForbiddenError; falha do provedor: ServicoExternoError; recusa do Cliente ou do período: RecusaFiscalError. Parcelamento entrega só a guia mais atrasada. PDF em base64; competência AAAA-MM, parcela AAAAMM, vencimento AAAA-MM-DD.
 Onde vive: ports/out/guias-fiscais.provider.ts
 
 ## Janela de 24h e templates

@@ -197,7 +197,7 @@ A tela `/atendimento`, ao lado do Dashboard em todo Setor (#162), com duas abas 
 _Avoid_: Fila de espera (como tela), Chat do funcionário, Painel do Funcionário, Dock.
 
 **Serviços do cliente**:
-Os mesmos serviços do menu da URA (contrato social, alterações contratuais, cartão CNPJ, guia de imposto, guia de parcelamento, CND) disparados pelo Funcionário com um clique, usando o Cliente já vinculado ao Atendimento, sem perguntar o CNPJ de novo. Cada serviço tem um botão no painel: o contrato social, a alteração (escolhida num seletor, por nº decrescente, identificada pelo nº) e as guias e a CND, buscadas no provedor fiscal como na URA (#42, #66). Guia sem autorização fiscal do Cliente ou provedor fora do ar devolvem o erro ao Funcionário, sem deixar Mensagem no Atendimento (a falha é auditada).
+Os mesmos serviços do menu da URA (contrato social, alterações contratuais, cartão CNPJ, guia de imposto, guia de parcelamento, CND) disparados pelo Funcionário com um clique, usando o Cliente já vinculado ao Atendimento, sem perguntar o CNPJ de novo. Cada serviço tem um botão no painel: o contrato social, a alteração (escolhida num seletor, por nº decrescente, identificada pelo nº) e as guias e a CND, buscadas no provedor fiscal como na URA (#42, #66). Guia sem autorização fiscal do Cliente, com recusa fiscal ou com o provedor fora do ar devolvem o erro ao Funcionário, sem deixar Mensagem no Atendimento (a falha é auditada).
 
 ### Jobs e alertas
 
