@@ -1,4 +1,4 @@
-import { BadgeCheck, CalendarClock, FileText, Receipt } from "lucide-react";
+import { BadgeCheck, CalendarClock, FileText, Receipt, type LucideIcon } from "lucide-react";
 
 import { AvisoDeStatus } from "@/presentation/components/atoms/aviso-de-status.component";
 import { Grade, Pilha } from "@/presentation/components/atoms/caixa.component";
@@ -7,18 +7,20 @@ import { Texto } from "@/presentation/components/atoms/texto.component";
 import { TituloDoGrupo } from "@/presentation/components/atoms/titulo-de-grupo.component";
 import { CampoSelect } from "@/presentation/components/molecules/campo-select.component";
 import { Button } from "@/presentation/components/ui/button";
+import type { IdDeServico } from "@/shared/kernel/servicos-do-cliente";
 
-const GUIAS = [
-  { valor: "das", rotulo: "Guia de imposto", Icone: Receipt },
-  { valor: "parcelamento", rotulo: "Guia de parcelamento", Icone: CalendarClock },
-  { valor: "cnd", rotulo: "CND", Icone: BadgeCheck },
-];
+const ICONE_DA_GUIA: Record<IdDeServico, LucideIcon> = {
+  das: Receipt,
+  parcelamento: CalendarClock,
+  cnd: BadgeCheck,
+};
 
 const CLASSE_SERVICO =
   "h-auto min-h-10 justify-start py-1.5 text-left leading-tight whitespace-normal pointer-coarse:min-h-11";
 
 type PainelDeServicosProps = {
   semCliente: boolean;
+  guias: readonly { id: IdDeServico; rotulo: string }[];
   servicos: { valor: string; rotulo: string; grupo: "contrato" | "alteracao" }[];
   onEnviarServico: (valor: string) => void;
   enviando: boolean;
@@ -27,6 +29,7 @@ type PainelDeServicosProps = {
 
 export function PainelDeServicos({
   semCliente,
+  guias,
   servicos,
   onEnviarServico,
   enviando,
@@ -68,20 +71,23 @@ export function PainelDeServicos({
               <FileText aria-hidden="true" />
               Contrato social
             </Button>
-            {GUIAS.map(({ valor, rotulo, Icone }) => (
-              <Button
-                key={valor}
-                type="button"
-                variant="outline"
-                size="sm"
-                className={CLASSE_SERVICO}
-                disabled={enviando || valor === "cnd"}
-                onClick={() => onEnviarServico(valor)}
-              >
-                <Icone aria-hidden="true" />
-                {rotulo}
-              </Button>
-            ))}
+            {guias.map(({ id, rotulo }) => {
+              const Icone = ICONE_DA_GUIA[id];
+              return (
+                <Button
+                  key={id}
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className={CLASSE_SERVICO}
+                  disabled={enviando || id === "cnd"}
+                  onClick={() => onEnviarServico(id)}
+                >
+                  <Icone aria-hidden="true" />
+                  {rotulo}
+                </Button>
+              );
+            })}
           </Grade>
           {!contrato && <Texto variante="nota">Contrato social não cadastrado.</Texto>}
           {feedback}
