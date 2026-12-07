@@ -56,7 +56,7 @@ Cada ticket é uma fatia vertical; o rótulo `frente:` diz o que ele toca. Se um
 
 - [ ] **PR 9: ADM lê e edita o Cliente** (spec #352; depende das PRs 1 e 3)
   - [x] #427 (backend): ADM lê todos os Clientes e os documentos contratuais (política, etapa 2) (bloqueado por #386 e #426)
-  - [ ] #428 (backend): Editar dados do Cliente e evento de Mudança de cadastro (bloqueado por #427)
+  - [x] #428 (backend): Editar dados do Cliente e evento de Mudança de cadastro (bloqueado por #427)
   - [ ] #429 (frontend): Cadastro do Cliente no ADM: página pela política, cartão Dados do Cliente e documentos (bloqueado por #428)
 
 - [ ] **PR 10: Societário lê todos os Clientes** (spec #373; depende das PRs 3 e 9)

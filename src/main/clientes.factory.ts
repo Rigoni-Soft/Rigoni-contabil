@@ -23,6 +23,7 @@ import type {
 } from "@/modules/clientes/application/ports/in/documentos-contratuais-cliente.provider";
 import type { EditarCadastroOperacionalClientePort } from "@/modules/clientes/application/ports/in/editar-cadastro-operacional-cliente.provider";
 import type { EditarCadastroRhClientePort } from "@/modules/clientes/application/ports/in/editar-cadastro-rh-cliente.provider";
+import type { EditarDadosDoClientePort } from "@/modules/clientes/application/ports/in/editar-dados-do-cliente.provider";
 import type { LerPdfDeParcelamentoPort } from "@/modules/clientes/application/ports/in/ler-pdf-de-parcelamento.provider";
 import type { ListarAvisosCadastroPort } from "@/modules/clientes/application/ports/in/listar-avisos-cadastro.provider";
 import type { ListarGuiasParcelaPgfnPort } from "@/modules/clientes/application/ports/in/listar-guias-parcela-pgfn.provider";
@@ -51,6 +52,7 @@ import { CriarCliente } from "@/modules/clientes/application/use-cases/criar-cli
 import { DefinirTiposDeEnvioDoContato } from "@/modules/clientes/application/use-cases/definir-tipos-de-envio-do-contato.use-case";
 import { EditarCadastroOperacionalCliente } from "@/modules/clientes/application/use-cases/editar-cadastro-operacional-cliente.use-case";
 import { EditarCadastroRhCliente } from "@/modules/clientes/application/use-cases/editar-cadastro-rh-cliente.use-case";
+import { EditarDadosDoCliente } from "@/modules/clientes/application/use-cases/editar-dados-do-cliente.use-case";
 import { LerPdfDeParcelamento } from "@/modules/clientes/application/use-cases/ler-pdf-de-parcelamento.use-case";
 import { ListarAvisosCadastro } from "@/modules/clientes/application/use-cases/listar-avisos-cadastro.use-case";
 import { ListarDocumentosContratuaisCliente } from "@/modules/clientes/application/use-cases/listar-documentos-contratuais-cliente.use-case";
@@ -79,6 +81,7 @@ import { SupabaseCadastroRhRepository } from "@/modules/clientes/infra/repositor
 import { SupabaseClienteParcelamentoRepository } from "@/modules/clientes/infra/repositories/cliente-parcelamento.repository";
 import { SupabaseClienteRepository } from "@/modules/clientes/infra/repositories/cliente.repository";
 import { SupabaseContatoDoClienteRepository } from "@/modules/clientes/infra/repositories/contato-do-cliente.repository";
+import { SupabaseDadosDoClienteRepository } from "@/modules/clientes/infra/repositories/dados-do-cliente.repository";
 import { SupabaseGuiaParcelaPgfnRepository } from "@/modules/clientes/infra/repositories/guia-parcela-pgfn.repository";
 import { SupabaseResponsavelClienteRepository } from "@/modules/clientes/infra/repositories/responsavel-cliente.repository";
 import { SupabaseTiposDeEnvioDoContatoRepository } from "@/modules/clientes/infra/repositories/tipos-de-envio-do-contato.repository";
@@ -128,6 +131,14 @@ export async function makeAnexarAlteracaoContratual(): Promise<AnexarAlteracaoCo
     new SupabaseClienteRepository(supabase),
     new SupabaseArquivoStorageGateway(supabase),
     errosClientes,
+  );
+}
+
+export async function makeEditarDadosDoCliente(): Promise<EditarDadosDoClientePort> {
+  const supabase = await createSupabaseServer();
+  return new EditarDadosDoCliente(
+    sessaoViaUsuarios(supabase),
+    new SupabaseDadosDoClienteRepository(supabase),
   );
 }
 

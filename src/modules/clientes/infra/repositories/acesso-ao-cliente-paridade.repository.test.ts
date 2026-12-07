@@ -119,6 +119,16 @@ async function anexaAlteracao(supabase: SupabaseClient) {
   return true;
 }
 
+async function editaDadosDoCliente(supabase: SupabaseClient) {
+  const { error } = await supabase.rpc("editar_dados_do_cliente", {
+    p_cliente_id: clienteId,
+    p_empresa: "Cliente de Teste Ltda",
+    p_cnpj: CNPJ_DO_CLIENTE,
+    p_email: null,
+  });
+  return permitiu(error);
+}
+
 type AcaoNoBanco = Exclude<ChaveDeAcesso, "atribuir_responsavel">;
 
 async function oQueOBancoPermite(caso: CasoDeAcesso): Promise<AcaoNoBanco[]> {
@@ -137,6 +147,7 @@ async function oQueOBancoPermite(caso: CasoDeAcesso): Promise<AcaoNoBanco[]> {
       (await chamarRpcDoCliente(supabase, "pode_gerir_parcelamento", "rh")) === true,
     ver_documentos_contratuais: documentos.length > 0,
     anexar_alteracao_contratual: await anexaAlteracao(supabase),
+    editar_dados_do_cliente: await editaDadosDoCliente(supabase),
     criar_cliente: await criaCliente(supabase),
   };
   return (Object.keys(permitido) as AcaoNoBanco[]).filter((acao) => permitido[acao]);

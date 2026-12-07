@@ -41,6 +41,7 @@ const DO_ADM: ChaveDeAcesso[] = [
   "gerir_parcelamento_sn",
   "gerir_parcelamento_rh",
   "anexar_alteracao_contratual",
+  "editar_dados_do_cliente",
   "ver_documentos_contratuais",
 ];
 
@@ -52,6 +53,7 @@ export const CASOS_DE_ACESSO: CasoDeAcesso[] = [
     "gerir_parcelamento_sn",
     "gerir_parcelamento_rh",
     "anexar_alteracao_contratual",
+    "editar_dados_do_cliente",
     "ver_documentos_contratuais",
     "criar_cliente",
   ]),

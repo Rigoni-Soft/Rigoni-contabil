@@ -21,6 +21,11 @@ const SN = [SETOR_SN];
 const RH = [SETOR_RH];
 const SN_E_RH = [SETOR_SN, SETOR_RH];
 const ADM = [SETOR_ADM];
+const DO_ADMIN_E_DO_ADM = {
+  admin: SEM_RESTRICAO,
+  lider_setor: { setores: ADM },
+  funcionario: { setores: ADM },
+};
 
 const MATRIZ = {
   ver: {
@@ -54,11 +59,8 @@ const MATRIZ = {
       liberados: ADM,
     },
   },
-  anexar_alteracao_contratual: {
-    admin: SEM_RESTRICAO,
-    lider_setor: { setores: ADM },
-    funcionario: { setores: ADM },
-  },
+  anexar_alteracao_contratual: DO_ADMIN_E_DO_ADM,
+  editar_dados_do_cliente: DO_ADMIN_E_DO_ADM,
   ver_documentos_contratuais: {
     admin: SEM_RESTRICAO,
     lider_setor: { setores: SN_E_RH, liberados: ADM },
