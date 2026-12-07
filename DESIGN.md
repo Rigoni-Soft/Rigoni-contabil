@@ -1490,6 +1490,20 @@ fixos, campo travado em cor plena, diálogo e lista das alterações); onde há 
   `aria-current="page"`; em "/" nenhuma está selecionada, e a única com tela (Simples Nacional)
   é um link comum, não parece escolhida.
 
+### Administrativo: abas e lista de Setores (#390)
+
+A home do ADM (`/administrativo`, que abre em `/administrativo/setores`) usa o `ShellNav` com o chip do
+Administrativo ativo, largura `conteudo` e o título "Administrativo".
+
+- **Abas** (`AbasDoAdministrativo`): "Setores" e "Funcionários e Líderes" são rotas, então são links num
+  `nav` com `aria-current="page"` (não `role="tab"`), no desenho das `AbasDeAtendimento`.
+- **Ordem da aba Setores**: a busca de Cliente (enquanto a busca única do ADM não chega), o botão
+  "Criar setor" (`default`, ação positiva) e a lista.
+- **Lista** (`SetoresLista` + `LinhaDeSetor`): `ListaComDivisores cartao`, sem cartões decorativos. A linha
+  inteira é o link da tela do Setor: nome em destaque, "Líder: …" ou "Sem Líder" e a contagem de pessoas
+  ativas em apoio; à direita, os selos de texto "Recepção" (contorno `primary`) e "Ativo"/"Inativo"
+  (inativo em `muted`, com o nome atenuado).
+
 ## O que ainda não existe
 
 - ~~Selo dourado "em dia" (`success`) definido como token mas sem uso visual

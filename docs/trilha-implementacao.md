@@ -52,7 +52,7 @@ Cada ticket é uma fatia vertical; o rótulo `frente:` diz o que ele toca. Se um
 ### Quarta-feira, 02/12 (6 PRs, 13 tickets)
 
 - [ ] **PR 8: Home do ADM com a aba Setores** (spec #329; depende das PRs 1 e 5)
-  - [ ] #390 (frontend): `/administrativo` como home do ADM, com a aba Setores (bloqueado por #388 e #389)
+  - [x] #390 (frontend): `/administrativo` como home do ADM, com a aba Setores (bloqueado por #388 e #389)
 
 - [ ] **PR 9: ADM lê e edita o Cliente** (spec #352; depende das PRs 1 e 3)
   - [x] #427 (backend): ADM lê todos os Clientes e os documentos contratuais (política, etapa 2) (bloqueado por #386 e #426)
