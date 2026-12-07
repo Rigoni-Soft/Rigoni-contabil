@@ -2,13 +2,14 @@ import type {
   DocumentoEnviado,
   TemplateEnviado,
 } from "@/modules/atendimento/application/ports/out/envio-mensagem.provider";
+import { SETOR_LABEL, type SetorSlug } from "@/shared/kernel/setores";
 
 const JANELA_MS = 24 * 60 * 60 * 1000;
 
 export type Guia = { url: string; nomeArquivo: string };
 
 export type ComunicacaoProativa =
-  | { tipo: "lembrete_documento_obrigatorio"; contato: string; empresa: string }
+  | { tipo: "lembrete_documento_obrigatorio"; contato: string; empresa: string; setor: SetorSlug }
   | {
       tipo: "envio_guia_das";
       contato: string;
@@ -16,6 +17,7 @@ export type ComunicacaoProativa =
       competencia: string;
       vencimento: string;
       guia: Guia;
+      setor: SetorSlug;
     }
   | {
       tipo: "envio_guia_parcelamento";
@@ -23,6 +25,7 @@ export type ComunicacaoProativa =
       empresa: string;
       parcela: string;
       guia: Guia;
+      setor: SetorSlug;
     };
 
 export type ComunicacaoSemContato = ComunicacaoProativa extends infer C
@@ -43,9 +46,11 @@ export function montarTemplate(
   telefone: string,
 ): TemplateEnviado {
   const base = { telefone, nome: comunicacao.tipo, idioma: "pt_BR" } as const;
+  // o setor é sempre a última variável do corpo aprovado na Meta
+  const setor = SETOR_LABEL[comunicacao.setor];
   switch (comunicacao.tipo) {
     case "lembrete_documento_obrigatorio":
-      return { ...base, variaveis: [comunicacao.contato, comunicacao.empresa] };
+      return { ...base, variaveis: [comunicacao.contato, comunicacao.empresa, setor] };
     case "envio_guia_das":
       return {
         ...base,
@@ -54,13 +59,14 @@ export function montarTemplate(
           comunicacao.empresa,
           comunicacao.competencia,
           comunicacao.vencimento,
+          setor,
         ],
         documento: comunicacao.guia,
       };
     case "envio_guia_parcelamento":
       return {
         ...base,
-        variaveis: [comunicacao.contato, comunicacao.empresa, comunicacao.parcela],
+        variaveis: [comunicacao.contato, comunicacao.empresa, comunicacao.parcela, setor],
         documento: comunicacao.guia,
       };
   }

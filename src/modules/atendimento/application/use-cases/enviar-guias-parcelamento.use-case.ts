@@ -49,7 +49,7 @@ import { comTentativas, ESPERA_MS, TENTATIVAS } from "@/shared/kernel/com-tentat
 import { formatarParcela } from "@/shared/kernel/data-iso";
 import { mesAtual } from "@/shared/kernel/mes-atual";
 import { ok, type Result } from "@/shared/kernel/result";
-import type { SetorSlug } from "@/shared/kernel/setores";
+import { SETOR_LABEL, type SetorSlug } from "@/shared/kernel/setores";
 
 type FinanceiroDoEscritorio = {
   envio: EnvioMensagemPort;
@@ -430,6 +430,7 @@ export class EnviarGuiasParcelamento implements EnviarGuiasParcelamentoPort {
         destinos: doSetor.value,
         comunicacao: {
           tipo: "envio_guia_parcelamento",
+          setor: parcelamento.setor,
           empresa: cliente.empresa,
           parcela: formatarParcela(parcela),
           guia: documento,
@@ -462,6 +463,7 @@ export class EnviarGuiasParcelamento implements EnviarGuiasParcelamentoPort {
         parcelamento.codigo,
         formatarParcela(parcela),
         String(restantesDepois),
+        SETOR_LABEL[parcelamento.setor],
       ],
       documento,
     };

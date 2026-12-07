@@ -202,7 +202,7 @@ describe("EnviarGuiasParcelamento", () => {
       {
         nome: "envio_guia_parcelamento",
         telefone,
-        variaveis: ["Ângela", "3A Construções", "10/2026"],
+        variaveis: ["Ângela", "3A Construções", "10/2026", "Simples Nacional"],
         documento: { url: "https://storage.test/p1/202610.pdf", nomeArquivo: "202610.pdf" },
       },
     ]);
@@ -590,7 +590,14 @@ describe("EnviarGuiasParcelamento", () => {
         nome: "envio_guia_parcelamento_interno",
         telefone: telefoneFinanceiro,
         idioma: "pt_BR",
-        variaveis: ["3A Construções", "12345678000190", "COD-interno", "10/2026", "6"],
+        variaveis: [
+          "3A Construções",
+          "12345678000190",
+          "COD-interno",
+          "10/2026",
+          "6",
+          "Simples Nacional",
+        ],
         documento: { url: "https://storage.test/interno/202610.pdf", nomeArquivo: "202610.pdf" },
       },
     ]);

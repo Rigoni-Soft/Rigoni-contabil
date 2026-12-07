@@ -146,17 +146,25 @@ async function resolverNaoRenovadosContandoFalha(
   return resolvidos.ok ? 0 : 1;
 }
 
+export type Vez = "atender" | "pular" | "parar";
+
 export async function executarRodada<C extends { clienteId: string }>(
   alertas: AlertaSetorPort,
   agora: Date,
   clientes: C[],
   processar: (cliente: C) => Promise<Andamento[]>,
+  vezDe: (cliente: C) => Promise<Vez> = async () => "atender",
 ): Promise<{ andamentos: Andamento[][]; alertas: number; falhas: number }> {
   const andamentos: Andamento[][] = [];
+  const atendidos: C[] = [];
   let gravadosTotal = 0;
   let naoGravadosTotal = 0;
   let falhas = 0;
   for (const cliente of clientes) {
+    const vez = await vezDe(cliente);
+    if (vez === "parar") break;
+    if (vez === "pular") continue;
+    atendidos.push(cliente);
     const feito = await processar(cliente).catch(() => [
       falha(`Cliente ${cliente.clienteId}: erro inesperado ao processar a rodada.`),
     ]);
@@ -171,7 +179,7 @@ export async function executarRodada<C extends { clienteId: string }>(
     gravadosTotal += gravados;
     naoGravadosTotal += naoGravados;
   }
-  const avaliados = clientes
+  const avaliados = atendidos
     .filter((_, i) => !andamentos[i].some((andamento) => andamento.naoReavaliado))
     .map((cliente) => cliente.clienteId);
   falhas +=

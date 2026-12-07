@@ -6,6 +6,7 @@ import {
   SEM_ANDAMENTO,
   semDestinatario,
   type Andamento,
+  type Vez,
 } from "@/modules/atendimento/application/jobs/alertas-da-rodada";
 import type { ComunicacaoSemContato } from "@/modules/atendimento/application/mensagens/comunicacao-proativa";
 import type {
@@ -27,6 +28,10 @@ import {
   type DestinoDeEnvio,
   type DestinosDeEnvioPort,
 } from "@/modules/atendimento/application/ports/out/destinos-de-envio.provider";
+import type {
+  RegistroDaRodadaPort,
+  TarefaDaRodada,
+} from "@/modules/atendimento/application/ports/out/registro-da-rodada.provider";
 import type { RelogioPort } from "@/modules/atendimento/application/ports/out/relogio.provider";
 import type { AppError } from "@/shared/errors/app.error";
 import { ServicoExternoError } from "@/shared/errors/servico-externo.error";
@@ -36,6 +41,13 @@ import { SETOR_SN } from "@/shared/kernel/setores";
 import type { TipoDeEnvio } from "@/shared/kernel/tipo-de-envio";
 
 const DIAS_DO_JOB = [1, 5, 10, 15];
+// A função morre aos 300 s (`maxDuration` da rota): a folga cobre o Cliente em andamento.
+const ORCAMENTO_DA_EXECUCAO_MS = 240_000;
+
+type Reivindicadas = Record<TarefaDaRodada, boolean>;
+
+const dasProntoPrimeiro = (a: ClienteParaLembrete, b: ClienteParaLembrete) =>
+  Number(b.dasStatus === "pronto") - Number(a.dasStatus === "pronto");
 
 export class ExecutarLembretesDocumentoEDas implements ExecutarLembretesDocumentoEDasPort {
   constructor(
@@ -45,6 +57,7 @@ export class ExecutarLembretesDocumentoEDas implements ExecutarLembretesDocument
     private readonly entrega: EntregarComunicacaoPorCanaisPort,
     private readonly alertas: AlertaSetorPort,
     private readonly relogio: RelogioPort,
+    private readonly registro: RegistroDaRodadaPort,
   ) {}
 
   async execute(): Promise<Result<LembretesExecutados, AppError>> {
@@ -55,34 +68,79 @@ export class ExecutarLembretesDocumentoEDas implements ExecutarLembretesDocument
       dasEnviados: 0,
       alertas: 0,
       falhas: 0,
+      restantes: 0,
     };
     if (!resumo.executado) return ok(resumo);
 
     const clientes = await this.clientes.listar();
     if (!clientes.ok) return clientes;
 
-    const rodada = await executarRodada(this.alertas, agora, clientes.value, (cliente) =>
-      this.processar(cliente, agora),
+    const dia = hojeIso(agora);
+    const avaliados = await this.registro.atendidos(dia, "rodada");
+    if (!avaliados.ok) return avaliados;
+    const comDas = await this.registro.atendidos(dia, "das");
+    if (!comDas.ok) return comDas;
+    const faltam = (cliente: ClienteParaLembrete): Reivindicadas => ({
+      rodada: !avaliados.value.has(cliente.clienteId),
+      das: cliente.dasStatus === "pronto" && !comDas.value.has(cliente.clienteId),
+    });
+    const pendentes = clientes.value
+      .filter((cliente) => faltam(cliente).rodada || faltam(cliente).das)
+      .sort(dasProntoPrimeiro);
+
+    const prazo = agora.getTime() + ORCAMENTO_DA_EXECUCAO_MS;
+    const reivindicadas = new Map<string, Reivindicadas>();
+    let vistos = 0;
+    let naoRegistrados = 0;
+    const reivindicar = async (clienteId: string, tarefa: TarefaDaRodada) => {
+      const resultado = await this.registro.reivindicar(dia, clienteId, tarefa);
+      if (!resultado.ok) naoRegistrados += 1;
+      return resultado.ok && resultado.value;
+    };
+    const vezDe = async (cliente: ClienteParaLembrete): Promise<Vez> => {
+      if (this.relogio.agora().getTime() >= prazo) return "parar";
+      vistos += 1;
+      const falta = faltam(cliente);
+      const minhas = {
+        das: falta.das && (await reivindicar(cliente.clienteId, "das")),
+        rodada: falta.rodada && (await reivindicar(cliente.clienteId, "rodada")),
+      };
+      reivindicadas.set(cliente.clienteId, minhas);
+      return minhas.rodada || minhas.das ? "atender" : "pular";
+    };
+
+    const rodada = await executarRodada(
+      this.alertas,
+      agora,
+      pendentes,
+      (cliente) => this.processar(cliente, agora, reivindicadas.get(cliente.clienteId)!),
+      vezDe,
     );
     return ok({
       ...resumo,
       lembretes: rodada.andamentos.filter(([lembrete]) => lembrete.enviado).length,
       dasEnviados: rodada.andamentos.filter(([, das]) => das?.enviado).length,
       alertas: rodada.alertas,
-      falhas: rodada.falhas,
+      falhas: rodada.falhas + naoRegistrados,
+      restantes: pendentes.length - vistos,
     });
   }
 
-  private async processar(cliente: ClienteParaLembrete, agora: Date): Promise<Andamento[]> {
+  private async processar(
+    cliente: ClienteParaLembrete,
+    agora: Date,
+    minhas: Reivindicadas,
+  ): Promise<Andamento[]> {
     const lembrete =
-      cliente.documentoObrigatorio === "negativo"
+      minhas.rodada && cliente.documentoObrigatorio === "negativo"
         ? await this.lembrar(cliente, agora)
         : SEM_ANDAMENTO;
-    const das =
-      cliente.dasStatus === "pronto"
-        ? await this.enviarDas(cliente, agora)
-        : { enviado: false, ocorrencias: this.dasPendente(cliente) };
-    return [lembrete, das];
+    const das = minhas.das
+      ? await this.enviarDas(cliente, agora)
+      : { enviado: false, ocorrencias: minhas.rodada ? this.dasPendente(cliente) : [] };
+    // Atendimento pela metade não encerra os alertas que a outra metade abriu.
+    const completo = minhas.rodada && (minhas.das || cliente.dasStatus !== "pronto");
+    return [lembrete, completo ? das : { ...das, naoReavaliado: true }];
   }
 
   private dasPendente(cliente: ClienteParaLembrete): OcorrenciaDeEntrega[] {
@@ -109,6 +167,7 @@ export class ExecutarLembretesDocumentoEDas implements ExecutarLembretesDocument
   private lembrar(cliente: ClienteParaLembrete, agora: Date): Promise<Andamento> {
     const comunicacao: ComunicacaoSemContato = {
       tipo: "lembrete_documento_obrigatorio",
+      setor: SETOR_SN,
       empresa: cliente.empresa,
     };
     return this.comDestinos(cliente, "lembrete_documento", (destinos) =>
@@ -152,6 +211,7 @@ export class ExecutarLembretesDocumentoEDas implements ExecutarLembretesDocument
     publicado.caminho = caminho;
     const comunicacao: ComunicacaoSemContato = {
       tipo: "envio_guia_das",
+      setor: SETOR_SN,
       empresa: cliente.empresa,
       ...conteudo,
     };

@@ -134,6 +134,7 @@ import { SupabaseGuiaPublicadaGateway } from "@/modules/atendimento/infra/gatewa
 import { SupabaseGuiasPgfnGateway } from "@/modules/atendimento/infra/gateways/supabase-guias-pgfn.gateway";
 import { SupabaseIdentificacaoContatoGateway } from "@/modules/atendimento/infra/gateways/supabase-identificacao-contato.gateway";
 import { SupabaseParcelamentosDoClienteGateway } from "@/modules/atendimento/infra/gateways/supabase-parcelamentos-do-cliente.gateway";
+import { SupabaseRegistroDaRodadaGateway } from "@/modules/atendimento/infra/gateways/supabase-registro-da-rodada.gateway";
 import { SupabaseSessaoAtendimentoGateway } from "@/modules/atendimento/infra/gateways/supabase-sessao-atendimento.gateway";
 import { SupabaseAtendimentoRepository } from "@/modules/atendimento/infra/repositories/atendimento.repository";
 import { SupabaseFeriadoRepository } from "@/modules/atendimento/infra/repositories/feriado.repository";
@@ -370,6 +371,7 @@ export function makeExecutarLembretesDocumentoEDas(): ExecutarLembretesDocumento
     ),
     new SupabaseAlertaSetorGateway(supabaseAdmin, "lembretes"),
     new RelogioSistemaGateway(),
+    new SupabaseRegistroDaRodadaGateway(supabaseAdmin),
   );
 }
 
