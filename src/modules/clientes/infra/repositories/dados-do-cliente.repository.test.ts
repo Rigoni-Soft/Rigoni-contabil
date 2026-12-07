@@ -42,12 +42,24 @@ afterAll(async () => {
 async function mudancas() {
   const { data, error } = await adminDoBanco()
     .from("mudancas_de_cadastro")
-    .select("campo, valor_anterior, valor_novo, alterado_por")
+    .select("id, campo, valor_anterior, valor_novo, alterado_por")
     .eq("cliente_id", clienteId)
     .order("criado_em")
     .order("campo");
   if (error) throw new Error(error.message);
   return data;
+}
+
+async function mudancasDesde(antes: { id: string }[]) {
+  const conhecidas = new Set(antes.map(({ id }) => id));
+  return (await mudancas())
+    .filter(({ id }) => !conhecidas.has(id))
+    .map(({ campo, valor_anterior, valor_novo, alterado_por }) => ({
+      campo,
+      valor_anterior,
+      valor_novo,
+      alterado_por,
+    }));
 }
 
 const editar = (cnpj: string, empresa: string, email: string | null) =>
@@ -59,7 +71,7 @@ const editar = (cnpj: string, empresa: string, email: string | null) =>
 
 describe("edição dos dados do Cliente e Mudança de cadastro", () => {
   it("o cadastro do Cliente já deixa o evento do contrato social, sem o caminho", async () => {
-    expect(await mudancas()).toEqual([
+    expect(await mudancasDesde([])).toEqual([
       { campo: "contrato_social", valor_anterior: null, valor_novo: "anexado", alterado_por: null },
     ]);
   });
@@ -77,13 +89,13 @@ describe("edição dos dados do Cliente e Mudança de cadastro", () => {
   });
 
   it("grava um evento por campo alterado, com o antes, o depois e quem, e audita", async () => {
-    const antes = (await mudancas()).length;
+    const antes = await mudancas();
 
     const r = await editar(CNPJ_NOVO, "Razão Corrigida Ltda", "novo@cliente.local");
 
     expect(r.ok).toBe(true);
     const por = { alterado_por: idDoFuncionario };
-    expect((await mudancas()).slice(antes)).toEqual([
+    expect(await mudancasDesde(antes)).toEqual([
       { campo: "cnpj", valor_anterior: CNPJ, valor_novo: CNPJ_NOVO, ...por },
       { campo: "email", valor_anterior: null, valor_novo: "novo@cliente.local", ...por },
       {
@@ -104,7 +116,7 @@ describe("edição dos dados do Cliente e Mudança de cadastro", () => {
   });
 
   it("anexar e remover alteração contratual deixam evento com o número", async () => {
-    const antes = (await mudancas()).length;
+    const antes = await mudancas();
     const id = crypto.randomUUID();
     const anexo = await funcionarioDoAdm.rpc("anexar_alteracao_contratual", {
       p_cliente_id: clienteId,
@@ -120,7 +132,7 @@ describe("edição dos dados do Cliente e Mudança de cadastro", () => {
       .eq("id", id);
     expect(remocao.error).toBeNull();
 
-    expect((await mudancas()).slice(antes)).toEqual([
+    expect(await mudancasDesde(antes)).toEqual([
       {
         campo: "alteracao_contratual",
         valor_anterior: null,

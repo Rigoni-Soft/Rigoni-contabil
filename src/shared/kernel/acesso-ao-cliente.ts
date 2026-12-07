@@ -60,6 +60,10 @@ const MATRIZ = {
       liberados: ADM,
     },
   },
+  definir_destino_de_envio: {
+    lider_setor: { vedados: ADM },
+    funcionario: { exigeResponsavel: "no_proprio_setor", vedados: ADM },
+  },
   anexar_alteracao_contratual: DO_ADMIN_E_DO_ADM,
   editar_dados_do_cliente: DO_ADMIN_E_DO_ADM,
   ver_documentos_contratuais: {

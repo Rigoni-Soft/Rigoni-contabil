@@ -3,8 +3,8 @@ import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useFieldArray, useForm } from "react-hook-form";
 
-import { useHidratado } from "@/presentation/hooks/use-hidratado.hook";
 import { mensagemDaFalha } from "@/presentation/lib/mensagem-da-falha";
+import { useHidratado } from "@/presentation/view-models/hidratacao/use-hidratado.hook";
 import type { CadastroRhClienteDto } from "@/modules/clientes/application/ports/out/cliente-query.provider";
 import { SETOR_RH } from "@/shared/kernel/setores";
 

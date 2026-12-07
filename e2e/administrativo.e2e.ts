@@ -15,8 +15,8 @@ async function criarCliente(empresa: string): Promise<void> {
   if (error) throw new Error(`Falha ao criar o Cliente: ${error.message}`);
 }
 
-test.describe("Home do ADM (#390)", { tag: "@smoke" }, () => {
-  test("o ADM cai em Setores e troca de aba", async ({ page }) => {
+test.describe("Home do ADM (#390)", () => {
+  test("o ADM cai em Setores e troca de aba", { tag: "@smoke" }, async ({ page }) => {
     await login(page, "funcionario.adm@rigonicontabil.local", "func123");
 
     await expect(page).toHaveURL("/administrativo/setores");

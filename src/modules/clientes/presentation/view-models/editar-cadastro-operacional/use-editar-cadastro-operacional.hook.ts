@@ -2,7 +2,7 @@ import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useFieldArray, useForm } from "react-hook-form";
 
-import { useHidratado } from "@/presentation/hooks/use-hidratado.hook";
+import { useHidratado } from "@/presentation/view-models/hidratacao/use-hidratado.hook";
 import type { CadastroOperacionalClienteDto } from "@/modules/clientes/application/ports/out/cliente-query.provider";
 import { regimeTemCadastroOperacionalSn } from "@/shared/kernel/regimes";
 import { SETOR_SN } from "@/shared/kernel/setores";

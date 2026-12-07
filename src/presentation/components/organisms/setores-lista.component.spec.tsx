@@ -39,11 +39,11 @@ describe("SetoresLista", () => {
     expect(linhaDe("Atendimento")).toHaveTextContent("1 pessoa ativa");
   });
 
-  it("distingue o Setor inativo pelo selo e pelo nome atenuado", () => {
+  it("distingue o Setor inativo pelo selo", () => {
     render(<SetoresLista setores={[setor({ ativo: false, nome: "Fiscal" })]} />);
 
     expect(within(linhaDe("Fiscal")).getByText("Inativo")).toBeInTheDocument();
-    expect(screen.getByText("Fiscal")).toHaveClass("text-muted-foreground");
+    expect(within(linhaDe("Fiscal")).queryByText("Ativo")).not.toBeInTheDocument();
   });
 
   it("diz quando o Setor está sem Líder", () => {

@@ -1,9 +1,8 @@
 import { redirect } from "next/navigation";
 
-import { Texto } from "@/presentation/components/atoms/texto.component";
 import { CampoResponsavel } from "@/presentation/components/molecules/campo-responsavel.component";
-import { CartaoDaTela } from "@/presentation/components/molecules/cartao-da-tela.component";
 import { FalhaDeCarga } from "@/presentation/components/molecules/falha-de-carga.component";
+import { DocumentosDoCadastro } from "@/presentation/components/organisms/documentos-do-cadastro.component";
 import { EditarCadastroOperacionalPage } from "@/presentation/components/pages/editar-cadastro-operacional.page";
 import { exigirSessao } from "@/presentation/view-models/shell/shell.server";
 import { AnexarAlteracaoContratualContainer } from "@/modules/clientes/presentation/view-models/anexar-alteracao-contratual/anexar-alteracao-contratual.container";
@@ -152,17 +151,14 @@ async function cadastroDoAdm(
       }
       formulario={
         <>
-          <CartaoDaTela>
-            <Texto variante="subtitulo" como="h2">
-              Documentos
-            </Texto>
+          <DocumentosDoCadastro>
             <DocumentoContratualDoClienteContainer
               clienteId={id}
               documentosIniciais={iniciais}
               podeAnexar
               alteracaoEmFoco={alteracaoEmFocoDaUrl(alteracao)}
             />
-          </CartaoDaTela>
+          </DocumentosDoCadastro>
           {dados.ok && dados.value && (
             <ContatosDoAdmContainer clienteId={id} contatos={dados.value.contatos} />
           )}

@@ -59,6 +59,7 @@ export const CASOS_DE_ACESSO: CasoDeAcesso[] = [
   ]),
   caso("Líder do SN", "lider.sn", atorDe("lider_setor", "simples_nacional"), false, [
     "ver",
+    "definir_destino_de_envio",
     "editar_cadastro_operacional",
     "gerir_parcelamento_sn",
     "atribuir_responsavel",
@@ -69,7 +70,13 @@ export const CASOS_DE_ACESSO: CasoDeAcesso[] = [
     "funcionario.sn",
     atorDe("funcionario", "simples_nacional"),
     true,
-    ["ver", "editar_cadastro_operacional", "gerir_parcelamento_sn", "ver_documentos_contratuais"],
+    [
+      "ver",
+      "definir_destino_de_envio",
+      "editar_cadastro_operacional",
+      "gerir_parcelamento_sn",
+      "ver_documentos_contratuais",
+    ],
   ),
   caso(
     "Funcionário do SN não Responsável",
@@ -80,6 +87,7 @@ export const CASOS_DE_ACESSO: CasoDeAcesso[] = [
   ),
   caso("Líder do RH", "lider.rh", atorDe("lider_setor", "rh"), false, [
     "ver",
+    "definir_destino_de_envio",
     "editar_cadastro_rh",
     "gerir_parcelamento_rh",
     "atribuir_responsavel",
@@ -87,6 +95,7 @@ export const CASOS_DE_ACESSO: CasoDeAcesso[] = [
   ]),
   caso("Funcionário do RH Responsável", "funcionario.rh", atorDe("funcionario", "rh"), true, [
     "ver",
+    "definir_destino_de_envio",
     "editar_cadastro_rh",
     "gerir_parcelamento_rh",
     "ver_documentos_contratuais",
@@ -103,14 +112,14 @@ export const CASOS_DE_ACESSO: CasoDeAcesso[] = [
     "teste-acesso-lider.recepcao",
     atorDe("lider_setor", "recepcao"),
     false,
-    ["ver"],
+    ["ver", "definir_destino_de_envio"],
   ),
   caso(
     "Funcionário da Recepção Responsável",
     "funcionario.recepcao",
     atorDe("funcionario", "recepcao"),
     true,
-    ["ver"],
+    ["ver", "definir_destino_de_envio"],
   ),
   caso(
     "Funcionário da Recepção não Responsável",
@@ -154,7 +163,7 @@ export const CASOS_DE_ACESSO: CasoDeAcesso[] = [
     "teste-acesso-lider.societario",
     atorDe("lider_setor", "societario"),
     false,
-    ["ver"],
+    ["ver", "definir_destino_de_envio"],
   ),
   caso(
     "Funcionário do Societário",

@@ -1,6 +1,5 @@
 import { redirect } from "next/navigation";
 
-import { LinkDeAcao } from "@/presentation/components/atoms/link-de-acao.component";
 import { FalhaDeCarga } from "@/presentation/components/molecules/falha-de-carga.component";
 import { SetoresLista } from "@/presentation/components/organisms/setores-lista.component";
 import { AdministrativoPage } from "@/presentation/components/pages/administrativo.page";
@@ -29,25 +28,23 @@ export default async function Page() {
       header={<CabecalhoDoShellContainer sessao={sessao} />}
       nav={<ShellNavContainer setores={navegacao} rotaAtual={ROTA_ADM} />}
       rotaAtual={ROTA_ADM_SETORES}
+      busca={
+        <BuscarClienteContainer
+          papel={sessao.papel}
+          setor={sessao.setor}
+          setorEhRecepcao={sessao.setorEhRecepcao}
+        />
+      }
+      acao={{ href: `${ROTA_ADM_SETORES}/novo`, rotulo: "Criar setor" }}
       conteudo={
-        <>
-          <BuscarClienteContainer
-            papel={sessao.papel}
-            setor={sessao.setor}
-            setorEhRecepcao={sessao.setorEhRecepcao}
+        setores.ok ? (
+          <SetoresLista setores={setores.value} />
+        ) : (
+          <FalhaDeCarga
+            texto="Não foi possível carregar os Setores. Tente novamente."
+            tentarNovamenteHref={ROTA_ADM_SETORES}
           />
-          <LinkDeAcao href={`${ROTA_ADM_SETORES}/novo`} variant="default" className="my-4">
-            Criar setor
-          </LinkDeAcao>
-          {setores.ok ? (
-            <SetoresLista setores={setores.value} />
-          ) : (
-            <FalhaDeCarga
-              texto="Não foi possível carregar os Setores. Tente novamente."
-              tentarNovamenteHref={ROTA_ADM_SETORES}
-            />
-          )}
-        </>
+        )
       }
     />
   );
