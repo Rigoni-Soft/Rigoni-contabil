@@ -189,10 +189,9 @@ export class ReceberMensagem implements ReceberMensagemPort {
     numero: number,
   ): Promise<Result<void, AppError>> {
     const { linhas, pagina, total } = this.menu.pagina(numero);
-    if (total > 1) {
-      const salva = await this.sessoes.salvar(chave, { etapa: "menu", pagina });
-      if (!salva.ok) return salva;
-    }
+    const salva =
+      total > 1 ? await this.sessoes.salvar(chave, { etapa: "menu", pagina }) : ok(undefined);
+    if (!salva.ok) return salva;
     return this.canal.enviar(
       telefone,
       `Olá, ${contato.nome} (${contato.empresa})! Como podemos ajudar?\n${linhas}`,
