@@ -51,9 +51,8 @@ export function ehUltimoDoAdm(
   return doAdm.length === 1 && doAdm[0].id === alvoId;
 }
 
-// A lista de `/admin/usuarios` segue só do Admin. TODO(#405): a leitura do ADM chega com a tela dele.
 export function podeListarPessoas(ator: AtorDaMatriz): boolean {
-  return ator.papel === PAPEL_ADMIN;
+  return motivoDeAtorSemAlcance(ator) === null;
 }
 
 export type PessoaDaMatriz = AlvoDaMatriz & {

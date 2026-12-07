@@ -3,11 +3,13 @@ import type {
   GrupoDaBusca,
 } from "@/modules/busca/application/ports/in/buscar.provider";
 import type { AppError } from "@/shared/errors/app.error";
+import { ValidationError } from "@/shared/errors/validation.error";
 import { padroesDaBusca, type FonteDeBuscaPort, type ItemDaBusca } from "@/shared/kernel/busca";
 import { err, ok, type Result } from "@/shared/kernel/result";
 import {
   contarCaracteres,
   semAcento,
+  TAMANHO_MAXIMO_DO_TERMO_DE_BUSCA,
   TAMANHO_MINIMO_DO_TERMO_DE_BUSCA,
 } from "@/shared/kernel/texto";
 
@@ -31,6 +33,9 @@ export class Buscar implements BuscarPort {
   constructor(private readonly fontes: readonly FonteDeBuscaPort[]) {}
 
   async execute(termo: string): Promise<Result<GrupoDaBusca[], AppError>> {
+    if (contarCaracteres(termo) > TAMANHO_MAXIMO_DO_TERMO_DE_BUSCA) {
+      return err(new ValidationError("Termo longo demais."));
+    }
     const caracteres = contarCaracteres(semAcento(termo).trim());
     if (caracteres < TAMANHO_MINIMO_DO_TERMO_DE_BUSCA) return ok([]);
 

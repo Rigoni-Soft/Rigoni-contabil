@@ -10,7 +10,7 @@ import type { CriarUsuarioPort } from "@/modules/usuarios/application/ports/in/c
 import type { DesativarUsuarioPort } from "@/modules/usuarios/application/ports/in/desativar-usuario.provider";
 import type { EnviarAvatarPort } from "@/modules/usuarios/application/ports/in/enviar-avatar.provider";
 import type { ListarAcoesSobrePessoaPort } from "@/modules/usuarios/application/ports/in/listar-acoes-sobre-pessoa.provider";
-import type { ListarUsuariosPort } from "@/modules/usuarios/application/ports/in/listar-usuarios.provider";
+import type { ListarPessoasPort } from "@/modules/usuarios/application/ports/in/listar-pessoas.provider";
 import type { LoginPort } from "@/modules/usuarios/application/ports/in/login.provider";
 import type { LogoutPort } from "@/modules/usuarios/application/ports/in/logout.provider";
 import type { ObterAvatarPort } from "@/modules/usuarios/application/ports/in/obter-avatar.provider";
@@ -24,7 +24,7 @@ import { CriarUsuario } from "@/modules/usuarios/application/use-cases/criar-usu
 import { DesativarUsuario } from "@/modules/usuarios/application/use-cases/desativar-usuario.use-case";
 import { EnviarAvatar } from "@/modules/usuarios/application/use-cases/enviar-avatar.use-case";
 import { ListarAcoesSobrePessoa } from "@/modules/usuarios/application/use-cases/listar-acoes-sobre-pessoa.use-case";
-import { ListarUsuarios } from "@/modules/usuarios/application/use-cases/listar-usuarios.use-case";
+import { ListarPessoas } from "@/modules/usuarios/application/use-cases/listar-pessoas.use-case";
 import { Login } from "@/modules/usuarios/application/use-cases/login.use-case";
 import { Logout } from "@/modules/usuarios/application/use-cases/logout.use-case";
 import { ObterAvatar } from "@/modules/usuarios/application/use-cases/obter-avatar.use-case";
@@ -100,9 +100,9 @@ export async function makeTrocarSenha(): Promise<TrocarSenhaPort> {
   );
 }
 
-export async function makeListarUsuarios(): Promise<ListarUsuariosPort> {
+export async function makeListarPessoas(): Promise<ListarPessoasPort> {
   const supabase = await createSupabaseServer();
-  return new ListarUsuarios(
+  return new ListarPessoas(
     new SupabaseSessaoGateway(supabase),
     new SupabaseUsuarioRepository(supabase),
   );

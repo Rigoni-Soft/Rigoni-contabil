@@ -3,7 +3,7 @@
 import { z } from "zod";
 
 import { makeBuscarAtores, makeListarRegistros } from "@/main/auditoria.factory";
-import type { AtorEncontradoDto } from "@/modules/auditoria/application/dtos/ator-encontrado.dto";
+import type { AtoresEncontradosDto } from "@/modules/auditoria/application/dtos/ator-encontrado.dto";
 import type { RegistroDoFeedDto } from "@/modules/auditoria/application/dtos/registro-acao.dto";
 import {
   buscarAtoresSchema,
@@ -14,7 +14,7 @@ import { toActionResult } from "@/shared/kernel/to-action-result";
 
 export async function buscarAtoresAction(
   input: unknown,
-): Promise<ActionResult<AtorEncontradoDto[]>> {
+): Promise<ActionResult<AtoresEncontradosDto>> {
   const parsed = buscarAtoresSchema.safeParse(input);
   if (!parsed.success) {
     return {

@@ -13,6 +13,7 @@ import {
 } from "@/shared/kernel/texto";
 
 const ID_DO_ERRO = "ator-erro";
+const AVISO_DE_CORTE = "Há mais resultados. Digite o nome completo.";
 
 type OpcaoDeAtor = { id: string; nome: string; detalhe: string };
 
@@ -26,6 +27,7 @@ export type CampoDeAtorProps = {
   buscando: boolean;
   orientacao: string;
   opcoes: OpcaoDeAtor[];
+  temMais: boolean;
   indiceAtivo: number | null;
   onDestacar: (indice: number) => void;
   onEscolher: (id: string) => void;
@@ -38,8 +40,9 @@ export type CampoDeAtorProps = {
   erroDeBusca?: string;
 };
 
-function anuncio(buscando: boolean, quantidade: number, orientacao: string) {
+function anuncio(buscando: boolean, quantidade: number, orientacao: string, corte: string) {
   if (buscando) return "Buscando…";
+  if (quantidade > 0 && corte) return corte;
   if (quantidade > 0)
     return `${quantidade} usuário${quantidade > 1 ? "s" : ""} encontrado${quantidade > 1 ? "s" : ""}.`;
   return orientacao;
@@ -55,6 +58,7 @@ export function CampoDeAtor({
   buscando,
   orientacao,
   opcoes,
+  temMais,
   indiceAtivo,
   onDestacar,
   onEscolher,
@@ -67,6 +71,7 @@ export function CampoDeAtor({
   erroDeBusca,
 }: CampoDeAtorProps) {
   const listaAberta = !escolhido && aberta && opcoes.length > 0;
+  const corte = temMais && !escolhido && !buscando ? AVISO_DE_CORTE : "";
 
   return (
     <Pilha espaco="campo" className="relative">
@@ -112,12 +117,17 @@ export function CampoDeAtor({
       <Texto variante="somenteLeitor" role="status" aria-live="polite">
         {escolhido
           ? `${escolhido.nome} selecionado.`
-          : anuncio(buscando, opcoes.length, orientacao)}
+          : anuncio(buscando, opcoes.length, orientacao, corte)}
       </Texto>
       {!escolhido && !buscando && opcoes.length === 0 && orientacao && (
         <Texto variante="apoio">{orientacao}</Texto>
       )}
       {!escolhido && buscando && <Texto variante="apoio">Buscando…</Texto>}
+      {corte && (
+        <Texto variante="apoio" aria-hidden="true">
+          {corte}
+        </Texto>
+      )}
       {!escolhido && !buscando && erroDeBusca && <FieldError>{erroDeBusca}</FieldError>}
 
       {erro && <FieldError id={ID_DO_ERRO}>{erro}</FieldError>}

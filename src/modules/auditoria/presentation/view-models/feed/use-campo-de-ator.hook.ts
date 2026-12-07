@@ -35,7 +35,7 @@ export function useCampoDeAtor({ definirAtor, limparAviso, rotulosDeSetor }: Use
   const consultavel = contarCaracteres(termo.trim()) >= TAMANHO_MINIMO_DO_TERMO_DE_BUSCA;
   const estavel = termoDebounced === termo.trim();
   const atual = consultavel && estavel;
-  const opcoes = (atual ? (query.data ?? []) : []).map((ator) =>
+  const opcoes = (atual ? (query.data?.atores ?? []) : []).map((ator) =>
     atorParaOpcao(ator, rotulosDeSetor),
   );
   const indiceValido =
@@ -110,6 +110,7 @@ export function useCampoDeAtor({ definirAtor, limparAviso, rotulosDeSetor }: Use
     orientacao: erroDeBusca ? "" : orientacaoDoTermo(termo, atual && query.isSuccess, !!opcoes[0]),
     erroDeBusca,
     opcoes,
+    temMais: atual && !!query.data?.temMais,
     indiceAtivo: indiceValido,
     onDestacar: setIndiceAtivo,
     onEscolher: escolher,

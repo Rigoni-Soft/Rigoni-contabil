@@ -16,12 +16,14 @@ import type { SessaoPort } from "@/modules/auditoria/application/ports/out/sessa
 import { BuscarAtores } from "@/modules/auditoria/application/use-cases/buscar-atores.use-case";
 import { ListarRegistros } from "@/modules/auditoria/application/use-cases/listar-registros.use-case";
 import { RegistrarAcao } from "@/modules/auditoria/application/use-cases/registrar-acao.use-case";
-import { BuscaDeAtoresProvisoriaGateway } from "@/modules/auditoria/infra/gateways/busca-de-atores-provisoria.gateway";
+import { BuscaDeAtoresViaBuscaGateway } from "@/modules/auditoria/infra/gateways/busca-de-atores-via-busca.gateway";
 import { NomesDeAtoresViaUsuariosGateway } from "@/modules/auditoria/infra/gateways/nomes-de-atores-via-usuarios.gateway";
 import { SupabaseRegistroAcaoRepository } from "@/modules/auditoria/infra/repositories/registro-acao.repository";
+import { Buscar } from "@/modules/busca/application/use-cases/buscar.use-case";
 import type { RegistroDeErrosPort } from "@/modules/usuarios/application/ports/out/registro-de-erros.provider";
 import { ObterSessao } from "@/modules/usuarios/application/use-cases/obter-sessao.use-case";
 import { ResolverNomesDeAtores } from "@/modules/usuarios/application/use-cases/resolver-nomes-de-atores.use-case";
+import { SupabasePessoasFonteDeBusca } from "@/modules/usuarios/infra/gateways/supabase-pessoas-fonte-de-busca.gateway";
 import { SupabaseSessaoGateway } from "@/modules/usuarios/infra/gateways/supabase-sessao.gateway";
 import { SupabaseUsuarioRepository } from "@/modules/usuarios/infra/repositories/usuario.repository";
 
@@ -54,7 +56,7 @@ export async function makeListarRegistros(): Promise<ListarRegistrosPort> {
 export async function makeBuscarAtores(): Promise<BuscarAtoresPort> {
   const supabase = await createSupabaseServer();
   return new BuscarAtores(
-    new BuscaDeAtoresProvisoriaGateway(supabase),
+    new BuscaDeAtoresViaBuscaGateway(new Buscar([new SupabasePessoasFonteDeBusca(supabase)])),
     sessaoViaUsuarios(supabase),
   );
 }

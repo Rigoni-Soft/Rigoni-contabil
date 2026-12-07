@@ -12,16 +12,17 @@ import { CabecalhoDoShellContainer } from "@/modules/clientes/presentation/view-
 import { AlterarPapelContainer } from "@/modules/usuarios/presentation/view-models/alterar-papel/alterar-papel.container";
 import { AnuncioDaListaContainer } from "@/modules/usuarios/presentation/view-models/anuncio-da-lista/anuncio-da-lista.container";
 import { DesativarUsuarioContainer } from "@/modules/usuarios/presentation/view-models/desativar-usuario/desativar-usuario.container";
-import { carregarUsuarios } from "@/modules/usuarios/presentation/view-models/listar-usuarios/listar-usuarios.server";
+import { carregarPessoas } from "@/modules/usuarios/presentation/view-models/listar-pessoas/listar-pessoas.server";
+import { PAPEL_ADMIN } from "@/shared/kernel/papeis";
 
 export default async function Page() {
   const [sessaoOuNula, usuarios, rotulos] = await Promise.all([
     carregarSessao(),
-    carregarUsuarios(),
+    carregarPessoas(),
     carregarRotulosDeSetor(),
   ]);
   const sessao = validarSessao(sessaoOuNula);
-  if (!usuarios.ok && usuarios.error.code === "FORBIDDEN") redirect("/");
+  if (sessao.papel !== PAPEL_ADMIN) redirect("/");
 
   return (
     <UsuariosListaPage
@@ -31,7 +32,7 @@ export default async function Page() {
         usuarios.ok && (
           <AnuncioDaListaContainer>
             <UsuariosLista
-              usuarios={usuarios.value}
+              usuarios={usuarios.value.filter((u) => !u.desativado || u.desativacaoPendente)}
               rotulosDeSetor={rotulos}
               acoes={({ acoes, ...usuario }) => (
                 <GrupoDeAcoes>
