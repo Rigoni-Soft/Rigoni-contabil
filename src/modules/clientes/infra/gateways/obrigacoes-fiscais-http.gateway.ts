@@ -73,7 +73,7 @@ export class ObrigacoesFiscaisHttpGateway implements ObrigacoesFiscaisPort {
         signal: AbortSignal.timeout(TIMEOUT_MS),
       });
       if (resposta.status === 422) {
-        const recusada = recusaSchema.safeParse(await resposta.json());
+        const recusada = recusaSchema.safeParse(await resposta.json().catch(() => null));
         if (recusada.success) return err(new RecusaFiscalError(recusada.data.recusa));
       }
       if (!resposta.ok) {

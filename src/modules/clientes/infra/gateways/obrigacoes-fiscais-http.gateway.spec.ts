@@ -53,6 +53,20 @@ describe("ObrigacoesFiscaisHttpGateway", () => {
     expect(!r.ok && r.error).toMatchObject({ code: "RECUSA_FISCAL", recusa: "ja_pago" });
   });
 
+  it("422 sem corpo JSON mantém o status na mensagem", async () => {
+    const http = jest.fn().mockResolvedValue({
+      ok: false,
+      status: 422,
+      json: async () => {
+        throw new SyntaxError("Unexpected token <");
+      },
+    });
+
+    const r = await new ObrigacoesFiscaisHttpGateway(URL_BASE, http).buscarDas("1");
+
+    expect(!r.ok && r.error.message).toBe("Serviço fiscal respondeu 422.");
+  });
+
   it("status não-2xx vira ServicoExternoError", async () => {
     const http = jest.fn().mockResolvedValue(json({}, 503));
 
