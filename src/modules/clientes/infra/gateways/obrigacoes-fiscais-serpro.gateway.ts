@@ -325,8 +325,7 @@ export class ObrigacoesFiscaisSerproGateway implements ObrigacoesFiscaisPort {
     if (r.status !== 200) {
       throw new ErroSerpro(`Serviço fiscal respondeu ${r.status}.`, recusaDaResposta(r.corpo));
     }
-    const corpo: unknown = JSON.parse(r.corpo);
-    const { dados: emitido } = envelopeSchema.parse(corpo);
+    const { dados: emitido } = envelopeSchema.parse(JSON.parse(r.corpo));
     if (!emitido || emitido === "[]") {
       const recusa = recusaDaResposta(r.corpo);
       if (recusa || !emitido) throw new ErroSerpro("Serviço fiscal não devolveu dados.", recusa);

@@ -13,24 +13,11 @@ const MESES_DA_COMPETENCIA_AO_VENCIMENTO: Record<TipoDeGuiaEmAtraso, number> = {
   darf: 1,
 };
 
-const NOMES_CURTOS_DOS_MESES = [
-  "jan",
-  "fev",
-  "mar",
-  "abr",
-  "mai",
-  "jun",
-  "jul",
-  "ago",
-  "set",
-  "out",
-  "nov",
-  "dez",
-];
+const NOME_CURTO_DO_MES = new Intl.DateTimeFormat("pt-BR", { month: "short", timeZone: "UTC" });
 
 function mesPorExtenso(anoMes: string): string {
-  const [ano, mes] = anoMes.split("-");
-  return `${NOMES_CURTOS_DOS_MESES[Number(mes) - 1]}/${ano}`;
+  const [ano, mes] = anoMes.split("-").map(Number);
+  return `${NOME_CURTO_DO_MES.format(Date.UTC(ano, mes - 1)).replace(".", "")}/${ano}`;
 }
 
 export function mesesDaJanelaDeAtraso(tipo: TipoDeGuiaEmAtraso, agora: Date): MesEmAtraso[] {
