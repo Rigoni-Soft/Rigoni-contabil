@@ -2,7 +2,7 @@ import type { PessoaListadaDto } from "@/modules/usuarios/application/dtos/usuar
 import type { AppError } from "@/shared/errors/app.error";
 import type { Result } from "@/shared/kernel/result";
 
-export type SituacaoDaPessoa = "ativo" | "desativado";
+type SituacaoDaPessoa = "ativo" | "desativado";
 
 export type ListarPessoasInput = {
   setor?: string;

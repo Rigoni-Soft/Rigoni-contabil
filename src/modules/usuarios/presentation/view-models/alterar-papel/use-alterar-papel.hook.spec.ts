@@ -25,22 +25,26 @@ describe("useAlterarPapel", () => {
     actionMock.mockResolvedValue({ ok: true, data: null });
     const { result } = renderHook(() => useAlterarPapel("u1", "lider_setor", "Jéssica"));
 
-    await act(() => result.current.aoAlterar());
+    await act(() => result.current.aoConfirmar());
 
     expect(actionMock).toHaveBeenCalledWith({ usuarioId: "u1", papel: "lider_setor" });
     expect(refreshMock).toHaveBeenCalled();
     expect(result.current.erro).toBeUndefined();
-    expect(anunciarMock).toHaveBeenCalledWith("Jéssica agora é Líder de setor.");
+    expect(anunciarMock).toHaveBeenCalledWith("Jéssica agora é Líder de setor.", {
+      focarLista: true,
+    });
   });
 
   it("Líder é rebaixado a Funcionário", async () => {
     actionMock.mockResolvedValue({ ok: true, data: null });
     const { result } = renderHook(() => useAlterarPapel("u1", "funcionario", "Jéssica"));
 
-    await act(() => result.current.aoAlterar());
+    await act(() => result.current.aoConfirmar());
 
     expect(actionMock).toHaveBeenCalledWith({ usuarioId: "u1", papel: "funcionario" });
-    expect(anunciarMock).toHaveBeenCalledWith("Jéssica agora é Funcionário.");
+    expect(anunciarMock).toHaveBeenCalledWith("Jéssica agora é Funcionário.", {
+      focarLista: true,
+    });
   });
 
   it("erro da action vira mensagem e não recarrega", async () => {
@@ -50,7 +54,7 @@ describe("useAlterarPapel", () => {
     });
     const { result } = renderHook(() => useAlterarPapel("u1", "lider_setor", "Jéssica"));
 
-    await act(() => result.current.aoAlterar());
+    await act(() => result.current.aoConfirmar());
 
     expect(result.current.erro).toBe("O setor já tem Líder ativo.");
     expect(refreshMock).not.toHaveBeenCalled();
@@ -63,9 +67,9 @@ describe("useAlterarPapel", () => {
 
     let primeira: Promise<void> = Promise.resolve();
     act(() => {
-      primeira = result.current.aoAlterar();
+      primeira = result.current.aoConfirmar();
     });
-    await act(() => result.current.aoAlterar());
+    await act(() => result.current.aoConfirmar());
     await act(async () => {
       concluir({ ok: true, data: null });
       await primeira;
@@ -78,7 +82,7 @@ describe("useAlterarPapel", () => {
     actionMock.mockRejectedValue(new Error("rede"));
     const { result } = renderHook(() => useAlterarPapel("u1", "lider_setor", "Jéssica"));
 
-    await act(() => result.current.aoAlterar());
+    await act(() => result.current.aoConfirmar());
 
     expect(result.current.erro).toMatch(/Não foi possível alterar/);
     expect(result.current.pendente).toBe(false);

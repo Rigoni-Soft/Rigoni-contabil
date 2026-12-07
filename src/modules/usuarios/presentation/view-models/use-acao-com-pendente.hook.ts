@@ -27,5 +27,7 @@ export function useAcaoComPendente(mensagemFalha: string) {
     }
   };
 
-  return { pendente, erro, executar };
+  const limparErro = () => setErro(undefined);
+
+  return { pendente, erro, executar, limparErro };
 }

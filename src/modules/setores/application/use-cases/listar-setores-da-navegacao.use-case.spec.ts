@@ -25,13 +25,14 @@ const sessaoDe = (ator: AtorDaSessaoDto | null): SessaoPort => ({
 });
 
 describe("ListarSetoresDaNavegacao", () => {
-  it("Admin vê os Setores ativos, menos o ADM", async () => {
+  it("Admin vê todos os Setores ativos, inclusive o ADM", async () => {
     const setores = await new ListarSetoresDaNavegacao(
       listagem,
       sessaoDe({ papel: "admin", setor: "rh" }),
     ).execute();
 
     expect(setores).toEqual([
+      { slug: "administrativo", nome: "Administrativo" },
       { slug: "rh", nome: "RH" },
       { slug: "simples_nacional", nome: "Simples Nacional" },
     ]);

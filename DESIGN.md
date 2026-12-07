@@ -1102,41 +1102,30 @@ acompanhamento, campos, ações, erro e sucesso); só os campos do meio mudam. U
 novamente" para a própria rota. O `<h1>` da tela de falha diz o que houve
 ("Não foi possível carregar o cliente"), não só o nome da tela.
 
-### Lista de usuários e desativação inline (#58)
+### Lista de usuários do Admin (#58)
 
-`/admin/usuarios` (só Admin) lista usuários ativos num `<ul>` de linhas sobre
-`card` com `divide-border`. A ação "Desativar" é um `BotaoDaGuia` `outline`; ao
-clicar, troca no próprio lugar pela `ConfirmacaoEmLinha` (pergunta, "Confirmar"
-`destructive` e "Cancelar" `outline`, foco em "Cancelar"; ao cancelar, o foco volta a
-"Desativar"), sem modal. Erro aparece abaixo com
-`AlertTriangle` + `text-destructive` (`role="alert"`). A linha do Admin não tem
-ação. `ShellHeader` ganhou o link "Usuários" (ícone `Users`, rótulo oculto
-abaixo de `sm`, mesmo padrão dos demais links de ação).
+`/admin/usuarios` (só Admin) lista usuários ativos e as desativações pendentes (`UsuariosLista` +
+`LinhaDeUsuario`, `<ul>` sobre `card` com `divide-border`), sem ação nas linhas: a descrição do cabeçalho
+aponta a aba Funcionários e Líderes. `ShellHeader` tem o link "Usuários" (ícone `Users`, rótulo oculto
+abaixo de `sm`). Falha ao ler a lista mostra `FalhaDeCarga`, com o título dizendo o que houve.
 
-Falha ao ler a lista mostra `FalhaDeCarga`, com o título dizendo o que houve.
-Enquanto a tela do ADM não existe, a descrição do cabeçalho explica por que há linhas
-sem ação: o Admin só age no Setor Administrativo, e o último usuário ativo dele não
-pode ser desativado. Em andamento, o botão da ação em curso fica ocupado (`aria-disabled`,
-sem perder o foco; clique, Enter e Espaço não fazem nada, também no "Cancelar" da
-`ConfirmacaoEmLinha`), o nome acessível passa a ser o rótulo visível ("Desativando…") e o erro
-descreve o botão. A outra ação da linha segue disponível. O sucesso é anunciado numa região
-`role="status"` só para leitor de tela; como a linha desativada some, o foco vai para a lista.
-Na falha parcial a lista recarrega e o foco vai para "Concluir desativação".
-A região é o organismo `ListaComAnuncio`: envolve a lista num grupo focável pelo código ("Lista de usuários",
-anel só com teclado) e guarda a mensagem. Usar quando uma ação faz sumir a linha em que se clicou.
+### Funcionários e Líderes e tela da pessoa (#406)
 
-### Troca de papel inline (#57)
-
-Na mesma linha, ao lado de "Desativar", um `BotaoDaGuia` `outline`: "Promover"
-(Funcionário → Líder de setor) ou "Rebaixar" (Líder → Funcionário), com
-`aria-label` completo ("Promover Fulana a Líder de setor"). Sem confirmação (a
-troca é reversível e auditada). Em andamento, o botão fica ocupado com o rótulo
-"Promovendo…" ou "Rebaixando…". Se o Setor já tem Líder ativo, o erro explícito
-aparece abaixo do botão (`AlertTriangle` + `text-destructive`, `role="alert"`,
-`max-w-64`), descreve o botão e pede para rebaixar o atual antes — nunca há troca
-automática. As ações da linha ficam no `GrupoDeAcoes` (`flex-wrap justify-end
-gap-2`) e só aparecem as que a matriz permite: a linha pode ter as duas, uma ou
-nenhuma. Nenhum token novo.
+- **Aba** (`/administrativo/funcionarios`, `PessoasLista`): irmã da aba Setores. Numa grade `1>2>4`, a busca
+  "Buscar por nome" (duas colunas) e os filtros "Setor" e "Situação" (`CampoSelect`); abaixo, a contagem em
+  apoio (`role="status"`, "Nenhuma pessoa encontrada." quando vazia) e a lista. A linha inteira é o link da
+  tela da pessoa; desativado tem o nome atenuado e o selo "Desativado". O Admin não vê a aba Setores.
+- **Tela da pessoa** (`/administrativo/funcionarios/[id]`, `TelaDaPessoa`, largura `lista`): voltar, nome no
+  título, `<dl>` com E-mail, Papel, Setor e Situação, e a área de ações. Não tem Salvar. Só aparecem as ações
+  que a matriz permite; sem nenhuma, "Você não tem ações sobre esta pessoa."
+- **Ações** (`ConfirmacaoEmModal` sobre o `PainelModal`): "Promover" `default` (verde), "Rebaixar" `outline`,
+  "Desativar" `destructive`, e o confirmar repete a variante ("Confirmar: promover"). O erro aparece dentro do
+  modal, que continua aberto. Desativar mostra as contagens (`ContagensDoBloqueio`, só números, sem nomes) e,
+  para Líder, "O Setor ficará sem Líder ativo."; sem as contagens, o confirmar fica `aria-disabled`.
+  Desativação pendente troca o rótulo por "Concluir desativação".
+- **Foco e anúncio**: cancelar devolve o foco ao botão que abriu (`<dialog>` nativo); no sucesso o modal fecha,
+  a mensagem vai para a região `role="status"` e o foco para o grupo "Ações sobre a pessoa"
+  (`ListaComAnuncio` com `rotulo`), porque o botão clicado pode sumir.
 
 ### Conversa do Atendimento (#49)
 

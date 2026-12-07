@@ -1,45 +1,52 @@
 import { useState } from "react";
 
+import { abrirModal, fecharModal } from "@/presentation/lib/modal-por-id";
+import type { TrabalhoDaPessoa } from "@/modules/usuarios/application/ports/out/desativacao.provider";
+
 import { useAnuncioDaLista } from "../anuncio-da-lista/anuncio-da-lista.context";
 import { useAcaoComPendente } from "../use-acao-com-pendente.hook";
-import { desativarUsuarioAction } from "./desativar-usuario.actions";
+import { contarTrabalhoDaPessoaAction, desativarUsuarioAction } from "./desativar-usuario.actions";
+
+const FALHA_NAS_CONTAGENS = "Não foi possível contar agora. Feche e tente novamente.";
 
 export function useDesativarUsuario(usuarioId: string, nome: string) {
+  const painelId = `desativar-${usuarioId}`;
   const anunciar = useAnuncioDaLista();
-  const [confirmando, setConfirmando] = useState(false);
-  const [devolverFoco, setDevolverFoco] = useState(false);
-  const { pendente, erro, executar } = useAcaoComPendente(
+  const [contagens, setContagens] = useState<TrabalhoDaPessoa>();
+  const [falhaNasContagens, setFalhaNasContagens] = useState<string>();
+  const { pendente, erro, executar, limparErro } = useAcaoComPendente(
     "Não foi possível desativar agora. Tente novamente.",
   );
 
-  const fecharConfirmacao = () => {
-    setConfirmando(false);
-    setDevolverFoco(true);
-  };
-
-  const aoConfirmar = async () => {
-    if (pendente) return;
-    const desativou = await executar(() => desativarUsuarioAction({ usuarioId }));
-    if (!desativou) {
-      if (confirmando) fecharConfirmacao();
-      return;
+  const contar = async () => {
+    try {
+      const resultado = await contarTrabalhoDaPessoaAction({ usuarioId });
+      if (resultado.ok) return setContagens(resultado.data);
+      setFalhaNasContagens(resultado.error.message);
+    } catch {
+      setFalhaNasContagens(FALHA_NAS_CONTAGENS);
     }
-    setConfirmando(false);
-    anunciar(`Desativação de ${nome} concluída.`, { focarLista: true });
   };
 
   return {
-    confirmando,
-    devolverFoco,
+    painelId,
     pendente,
     erro,
-    aoPedirConfirmacao: () => {
-      setDevolverFoco(false);
-      setConfirmando(true);
+    contagens,
+    falhaNasContagens,
+    aoAbrir: () => {
+      limparErro();
+      setContagens(undefined);
+      setFalhaNasContagens(undefined);
+      abrirModal(painelId);
+      return contar();
     },
-    aoCancelar: () => {
-      if (!pendente) fecharConfirmacao();
+    aoFechar: () => fecharModal(painelId),
+    aoConfirmar: async () => {
+      if (pendente) return;
+      if (!(await executar(() => desativarUsuarioAction({ usuarioId })))) return;
+      fecharModal(painelId);
+      anunciar(`Desativação de ${nome} concluída.`, { focarLista: true });
     },
-    aoConfirmar,
   };
 }

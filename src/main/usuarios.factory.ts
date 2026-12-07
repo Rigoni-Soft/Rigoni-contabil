@@ -6,6 +6,7 @@ import { makeRegistrarAcao } from "@/main/auditoria.factory";
 import { createSupabaseAdmin } from "@/main/supabase-admin.factory";
 import { createSupabaseServer } from "@/main/supabase-server.factory";
 import type { AlterarPapelUsuarioPort } from "@/modules/usuarios/application/ports/in/alterar-papel-usuario.provider";
+import type { ContarTrabalhoDaPessoaPort } from "@/modules/usuarios/application/ports/in/contar-trabalho-da-pessoa.provider";
 import type { CriarUsuarioPort } from "@/modules/usuarios/application/ports/in/criar-usuario.provider";
 import type { DesativarUsuarioPort } from "@/modules/usuarios/application/ports/in/desativar-usuario.provider";
 import type { EnviarAvatarPort } from "@/modules/usuarios/application/ports/in/enviar-avatar.provider";
@@ -20,6 +21,7 @@ import type { ResolverNomesDeAtoresPort } from "@/modules/usuarios/application/p
 import type { TrocarSenhaPort } from "@/modules/usuarios/application/ports/in/trocar-senha.provider";
 import type { AuditoriaPort } from "@/modules/usuarios/application/ports/out/auditoria.provider";
 import { AlterarPapelUsuario } from "@/modules/usuarios/application/use-cases/alterar-papel-usuario.use-case";
+import { ContarTrabalhoDaPessoa } from "@/modules/usuarios/application/use-cases/contar-trabalho-da-pessoa.use-case";
 import { CriarUsuario } from "@/modules/usuarios/application/use-cases/criar-usuario.use-case";
 import { DesativarUsuario } from "@/modules/usuarios/application/use-cases/desativar-usuario.use-case";
 import { EnviarAvatar } from "@/modules/usuarios/application/use-cases/enviar-avatar.use-case";
@@ -119,6 +121,15 @@ export async function makeListarAcoesSobrePessoa(): Promise<ListarAcoesSobrePess
 export async function makeResolverNomesDeAtores(): Promise<ResolverNomesDeAtoresPort> {
   const supabase = await createSupabaseServer();
   return new ResolverNomesDeAtores(new SupabaseUsuarioRepository(supabase));
+}
+
+export async function makeContarTrabalhoDaPessoa(): Promise<ContarTrabalhoDaPessoaPort> {
+  const supabase = await createSupabaseServer();
+  return new ContarTrabalhoDaPessoa(
+    new SupabaseSessaoGateway(supabase),
+    new SupabaseUsuarioRepository(supabase),
+    new SupabaseDesativacaoGateway(createSupabaseAdmin()),
+  );
 }
 
 export async function makeDesativarUsuario(): Promise<DesativarUsuarioPort> {

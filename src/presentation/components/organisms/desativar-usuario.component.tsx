@@ -1,83 +1,60 @@
-import { AlertTriangle } from "lucide-react";
-
-import { BotaoDaGuia } from "@/presentation/components/atoms/botao-da-guia.component";
-import { Caixa, Linha } from "@/presentation/components/atoms/caixa.component";
+import { AvisoDeStatus } from "@/presentation/components/atoms/aviso-de-status.component";
 import { Texto } from "@/presentation/components/atoms/texto.component";
-import { ConfirmacaoEmLinha } from "@/presentation/components/molecules/confirmacao-em-linha.component";
+import {
+  ConfirmacaoEmModal,
+  type ConfirmacaoEmModalProps,
+} from "@/presentation/components/molecules/confirmacao-em-modal.component";
+import { ContagensDoBloqueio } from "@/presentation/components/molecules/contagens-do-bloqueio.component";
 
-type DesativarUsuarioProps = {
+type DesativarUsuarioProps = Pick<
+  ConfirmacaoEmModalProps,
+  "painelId" | "pendente" | "erro" | "aoAbrir" | "aoFechar" | "aoConfirmar"
+> & {
   nome: string;
-  idDaLinha: string;
-  desativacaoPendente?: boolean;
-  confirmando: boolean;
-  devolverFoco?: boolean;
-  pendente: boolean;
-  erro?: string;
-  aoPedirConfirmacao: () => void;
-  aoCancelar: () => void;
-  aoConfirmar: () => void;
+  ehLider: boolean;
+  desativacaoPendente: boolean;
+  contagens?: { clientesSoltos: number; atendimentosDevolvidos: number };
+  falhaNasContagens?: string;
 };
 
 export function DesativarUsuario({
   nome,
-  idDaLinha,
-  desativacaoPendente = false,
-  confirmando,
-  devolverFoco = false,
-  pendente,
-  erro,
-  aoPedirConfirmacao,
-  aoCancelar,
-  aoConfirmar,
+  ehLider,
+  desativacaoPendente,
+  contagens,
+  falhaNasContagens,
+  ...modal
 }: DesativarUsuarioProps) {
-  const idDoErro = erro ? `${idDaLinha}-erro` : undefined;
   return (
-    <Caixa className="flex max-w-64 shrink-0 flex-col items-end gap-1">
-      {desativacaoPendente ? (
-        <BotaoDaGuia
-          variant="outline"
-          ocupado={pendente}
-          aria-busy={pendente || undefined}
-          autoFocus={devolverFoco || confirmando}
-          aria-label={pendente ? undefined : `Concluir desativação de ${nome}`}
-          aria-describedby={idDoErro}
-          onClick={aoConfirmar}
-        >
-          {pendente ? "Desativando…" : "Concluir desativação"}
-        </BotaoDaGuia>
-      ) : confirmando ? (
-        <Linha quebra espaco={2} justificar="fim">
-          <ConfirmacaoEmLinha
-            idDoTexto={`${idDaLinha}-pergunta`}
-            texto={`Desativar ${nome}? A pessoa deixa de acessar o sistema.`}
-            rotuloDoConfirmar="Confirmar"
-            rotuloEmCurso="Desativando…"
-            nomeDoConfirmar={`Confirmar desativação de ${nome}`}
-            nomeDoCancelar={`Cancelar desativação de ${nome}`}
-            destrutiva
-            emCurso={pendente}
-            ocupado={pendente}
-            onConfirmar={aoConfirmar}
-            onCancelar={aoCancelar}
-          />
-        </Linha>
-      ) : (
-        <BotaoDaGuia
-          variant="outline"
-          autoFocus={devolverFoco}
-          aria-label={`Desativar ${nome}`}
-          aria-describedby={idDoErro}
-          onClick={aoPedirConfirmacao}
-        >
-          Desativar
-        </BotaoDaGuia>
+    <ConfirmacaoEmModal
+      {...modal}
+      titulo={desativacaoPendente ? "Concluir desativação" : "Desativar pessoa"}
+      rotulo={desativacaoPendente ? "Concluir desativação" : "Desativar"}
+      rotuloEmCurso="Desativando…"
+      variante="destructive"
+      impedido={!contagens}
+    >
+      <Texto variante="corpo">{nome} deixa de acessar o sistema. O histórico é preservado.</Texto>
+      {contagens && (
+        <ContagensDoBloqueio
+          contagens={[
+            { rotulo: "Clientes que ficam sem responsável", quantidade: contagens.clientesSoltos },
+            {
+              rotulo: "Atendimentos devolvidos à espera",
+              quantidade: contagens.atendimentosDevolvidos,
+            },
+          ]}
+        />
       )}
-      {erro && (
-        <Texto id={idDoErro} variante="alerta" role="alert" className="flex items-start gap-1">
-          <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-          {erro}
+      {!contagens && !falhaNasContagens && (
+        <Texto variante="apoio" role="status">
+          Carregando contagens…
         </Texto>
       )}
-    </Caixa>
+      {falhaNasContagens && <AvisoDeStatus tipo="erro" legivel texto={falhaNasContagens} />}
+      {ehLider && !desativacaoPendente && (
+        <AvisoDeStatus tipo="atencao" legivel texto="O Setor ficará sem Líder ativo." />
+      )}
+    </ConfirmacaoEmModal>
   );
 }

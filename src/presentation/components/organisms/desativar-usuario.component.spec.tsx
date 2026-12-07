@@ -3,101 +3,68 @@ import userEvent from "@testing-library/user-event";
 
 import { DesativarUsuario } from "./desativar-usuario.component";
 
-function renderizar(props: Partial<React.ComponentProps<typeof DesativarUsuario>> = {}) {
-  const callbacks = {
-    aoPedirConfirmacao: jest.fn(),
-    aoCancelar: jest.fn(),
+function montar(sobrescritas: Partial<React.ComponentProps<typeof DesativarUsuario>> = {}) {
+  const props: React.ComponentProps<typeof DesativarUsuario> = {
+    painelId: "p",
+    pendente: false,
+    aoAbrir: jest.fn(),
+    aoFechar: jest.fn(),
     aoConfirmar: jest.fn(),
+    nome: "Jéssica",
+    ehLider: false,
+    desativacaoPendente: false,
+    contagens: { clientesSoltos: 3, atendimentosDevolvidos: 1 },
+    ...sobrescritas,
   };
-  render(
-    <DesativarUsuario
-      nome="Jéssica"
-      idDaLinha="linha"
-      confirmando={false}
-      pendente={false}
-      {...callbacks}
-      {...props}
-    />,
-  );
-  return callbacks;
+  render(<DesativarUsuario {...props} />);
+  return props;
 }
 
+const noModal = (name: string) => screen.getByRole("button", { name, hidden: true });
+
 describe("DesativarUsuario", () => {
-  it("Desativar só pede confirmação, não desativa", async () => {
-    const { aoPedirConfirmacao, aoConfirmar } = renderizar();
+  it("mostra as contagens, sem aviso de Líder para Funcionário", () => {
+    montar();
 
-    await userEvent.click(screen.getByRole("button", { name: "Desativar Jéssica" }));
-
-    expect(aoPedirConfirmacao).toHaveBeenCalled();
-    expect(aoConfirmar).not.toHaveBeenCalled();
-  });
-
-  it("em confirmação, mostra Confirmar e Cancelar", async () => {
-    const { aoConfirmar, aoCancelar } = renderizar({ confirmando: true });
-
-    await userEvent.click(screen.getByRole("button", { name: "Confirmar desativação de Jéssica" }));
-    await userEvent.click(screen.getByRole("button", { name: "Cancelar desativação de Jéssica" }));
-
-    expect(aoConfirmar).toHaveBeenCalled();
-    expect(aoCancelar).toHaveBeenCalled();
-  });
-
-  it("ao pedir confirmação, pergunta e põe o foco em Cancelar", () => {
-    renderizar({ confirmando: true });
-
-    expect(screen.getByRole("alert")).toHaveTextContent("Desativar Jéssica?");
-    expect(screen.getByRole("button", { name: "Cancelar desativação de Jéssica" })).toHaveFocus();
-  });
-
-  it("a pergunta descreve Confirmar e Cancelar; em curso, os dois ficam ocupados", () => {
-    renderizar({ confirmando: true, pendente: true });
-
-    for (const nome of ["Desativando…", "Cancelar desativação de Jéssica"]) {
-      const botao = screen.getByRole("button", { name: nome });
-      expect(botao).toHaveAccessibleDescription(/Desativar Jéssica\?/);
-      expect(botao).toHaveAttribute("aria-disabled", "true");
-    }
-  });
-
-  it("Concluir desativação que toma o lugar da confirmação recebe o foco", () => {
-    const props = {
-      nome: "Jéssica",
-      idDaLinha: "linha",
-      confirmando: true,
-      pendente: false,
-      aoPedirConfirmacao: jest.fn(),
-      aoCancelar: jest.fn(),
-      aoConfirmar: jest.fn(),
-    };
-    const { rerender } = render(<DesativarUsuario {...props} />);
-
-    rerender(<DesativarUsuario {...props} desativacaoPendente />);
-
-    expect(screen.getByRole("button", { name: "Concluir desativação de Jéssica" })).toHaveFocus();
-  });
-
-  it("depois de cancelar, o foco volta a Desativar", () => {
-    renderizar({ devolverFoco: true });
-
-    expect(screen.getByRole("button", { name: "Desativar Jéssica" })).toHaveFocus();
-  });
-
-  it("mostra o erro recebido num alerta, ligado ao botão", () => {
-    renderizar({ erro: "Falhou." });
-
-    expect(screen.getByRole("alert")).toHaveTextContent("Falhou.");
-    expect(screen.getByRole("button", { name: "Desativar Jéssica" })).toHaveAccessibleDescription(
-      "Falhou.",
+    expect(screen.getByText("Clientes que ficam sem responsável").nextSibling).toHaveTextContent(
+      "3",
     );
+    expect(screen.getByText("Atendimentos devolvidos à espera").nextSibling).toHaveTextContent("1");
+    expect(screen.queryByText(/sem Líder ativo/)).not.toBeInTheDocument();
   });
 
-  it("desativação pendente: Concluir desativação repete a ação direto, sem pedir confirmação", async () => {
-    const { aoConfirmar, aoPedirConfirmacao } = renderizar({ desativacaoPendente: true });
+  it("para Líder, avisa que o Setor ficará sem Líder ativo", () => {
+    montar({ ehLider: true });
 
-    expect(screen.queryByRole("button", { name: "Desativar Jéssica" })).toBeNull();
-    await userEvent.click(screen.getByRole("button", { name: "Concluir desativação de Jéssica" }));
+    expect(screen.getByText("O Setor ficará sem Líder ativo.")).toBeInTheDocument();
+  });
 
-    expect(aoConfirmar).toHaveBeenCalled();
-    expect(aoPedirConfirmacao).not.toHaveBeenCalled();
+  it("sem as contagens, não deixa confirmar", async () => {
+    const props = montar({ contagens: undefined });
+
+    expect(screen.getByText("Carregando contagens…")).toBeInTheDocument();
+    await userEvent.click(noModal("Confirmar: desativar"), { pointerEventsCheck: 0 });
+    expect(props.aoConfirmar).not.toHaveBeenCalled();
+  });
+
+  it("falha nas contagens aparece no lugar delas", () => {
+    montar({ contagens: undefined, falhaNasContagens: "Não foi possível contar agora." });
+
+    expect(screen.getByText("Não foi possível contar agora.")).toBeInTheDocument();
+    expect(screen.queryByText("Carregando contagens…")).not.toBeInTheDocument();
+  });
+
+  it("com as contagens, confirma", async () => {
+    const props = montar();
+
+    await userEvent.click(noModal("Confirmar: desativar"));
+
+    expect(props.aoConfirmar).toHaveBeenCalled();
+  });
+
+  it("desativação pendente oferece concluir", () => {
+    montar({ desativacaoPendente: true });
+
+    expect(screen.getByRole("button", { name: "Concluir desativação" })).toBeInTheDocument();
   });
 });
