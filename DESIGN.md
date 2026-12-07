@@ -1109,6 +1109,15 @@ novamente" para a própria rota. O `<h1>` da tela de falha diz o que houve
 aponta a aba Funcionários e Líderes. `ShellHeader` tem o link "Usuários" (ícone `Users`, rótulo oculto
 abaixo de `sm`). Falha ao ler a lista mostra `FalhaDeCarga`, com o título dizendo o que houve.
 
+### Sem responsável: card e lista (#417)
+
+- **Card** no resumo do Simples Nacional e do RH (Líder do Setor e Admin), no grupo "Responsáveis", com o mesmo
+  `CartaoDeResumo`: anel em tom de atenção só quando a contagem é maior que zero. Falha na contagem vira uma
+  linha `role="alert"` e o resumo segue.
+- **Lista** (`…/resumo/sem-responsavel`, `ResumoSetorLista`): empresa, CNPJ e, sob cada linha, "Sem responsável
+  desde" e "Retirado por" (`<dl>`, data curta, "—" para quem nunca teve). A linha abre o cadastro. Acima de uma
+  página, "Anterior", "Página x de y" e "Próxima".
+
 ### Funcionários e Líderes e tela da pessoa (#406)
 
 - **Aba** (`/administrativo/funcionarios`, `PessoasLista`): irmã da aba Setores. Numa grade `1>2>4`, a busca

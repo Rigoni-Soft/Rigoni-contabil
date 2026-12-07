@@ -82,3 +82,51 @@ describe("ResumoSetorLista", () => {
     expect(screen.getByText("Nenhum cliente neste status.")).toBeInTheDocument();
   });
 });
+
+describe("ResumoSetorLista sem Responsável", () => {
+  const cliente = {
+    clienteId: "c1",
+    empresa: "Alfa Ltda",
+    cnpj: "11444777000161",
+    retirada: { desde: "01/11/2026", por: "Bia Lima" },
+  };
+
+  const montar = (pagina: number, totalDePaginas: number) =>
+    render(
+      <ResumoSetorLista
+        clientes={[cliente, { ...cliente, clienteId: "c2", retirada: { desde: "—", por: "—" } }]}
+        bucket="sem-responsavel"
+        rotaBase="/rh/resumo"
+        paginacao={{ pagina, totalDePaginas }}
+      />,
+    );
+
+  it("mostra empresa, CNPJ, desde quando e quem retirou, com link para o cadastro", () => {
+    montar(1, 1);
+
+    expect(screen.getAllByText("Alfa Ltda")).toHaveLength(2);
+    expect(screen.getAllByText("11.444.777/0001-61")).toHaveLength(2);
+    expect(screen.getByText("01/11/2026")).toBeInTheDocument();
+    expect(screen.getByText("Bia Lima")).toBeInTheDocument();
+    expect(screen.getAllByText("—")).toHaveLength(2);
+    expect(screen.getAllByRole("link")[0]).toHaveAttribute(
+      "href",
+      "/clientes/c1?voltarPara=%2Frh%2Fresumo%2Fsem-responsavel",
+    );
+    expect(screen.queryByRole("navigation", { name: "Páginas" })).not.toBeInTheDocument();
+  });
+
+  it("pagina com links de anterior e próxima", () => {
+    montar(2, 3);
+
+    expect(screen.getByText("Página 2 de 3")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Anterior" })).toHaveAttribute(
+      "href",
+      "/rh/resumo/sem-responsavel?pagina=1",
+    );
+    expect(screen.getByRole("link", { name: "Próxima" })).toHaveAttribute(
+      "href",
+      "/rh/resumo/sem-responsavel?pagina=3",
+    );
+  });
+});

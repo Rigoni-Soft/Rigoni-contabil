@@ -6,19 +6,60 @@ import { ERRO_CARREGAR_RESUMO_SETOR } from "@/presentation/lib/erro-resumo-setor
 import { juntarResumoRh } from "@/presentation/lib/juntar-resumo-rh";
 import { exigirSessao } from "@/presentation/view-models/shell/shell.server";
 import { CabecalhoDoShellContainer } from "@/modules/clientes/presentation/view-models/avisos-cadastro/cabecalho-do-shell.container";
+import {
+  BUCKET_SEM_RESPONSAVEL,
+  linhasSemResponsavel,
+} from "@/modules/clientes/presentation/view-models/carteira-sem-responsavel/carteira-sem-responsavel.presenter";
+import { carregarPaginaSemResponsavel } from "@/modules/clientes/presentation/view-models/carteira-sem-responsavel/carteira-sem-responsavel.server";
 import { carregarResumoSetorRh } from "@/modules/clientes/presentation/view-models/resumo-setor-rh/resumo-setor-rh.server";
 import { carregarAcompanhamentoMensal } from "@/modules/rh/presentation/view-models/acompanhamento-mensal/acompanhamento-mensal.server";
 import { cardsDoAcompanhamento } from "@/modules/rh/presentation/view-models/resumo-rh/resumo-rh.presenter";
 import { podeVerDashboardDoSetor } from "@/shared/kernel/papeis";
+import { SEM_RESPONSAVEL_LABEL } from "@/shared/kernel/responsavel";
 import { ROTA_RH, SETOR_RH } from "@/shared/kernel/setores";
 
-type Props = { params: Promise<{ bucket: string }> };
+type Props = {
+  params: Promise<{ bucket: string }>;
+  searchParams: Promise<{ pagina?: string }>;
+};
 
-export default async function Page({ params }: Props) {
+async function listaSemResponsavel(
+  sessao: Awaited<ReturnType<typeof exigirSessao>>,
+  pagina: number,
+) {
+  const carga = await carregarPaginaSemResponsavel(sessao, SETOR_RH, pagina);
+  if (!carga) notFound();
+
+  return (
+    <ResumoSetorListaPage
+      header={<CabecalhoDoShellContainer sessao={sessao} />}
+      titulo={SEM_RESPONSAVEL_LABEL}
+      voltarHref={ROTA_RH}
+      erro={carga.ok ? undefined : ERRO_CARREGAR_RESUMO_SETOR}
+      tentarNovamenteHref={`${`${ROTA_RH}/resumo`}/${BUCKET_SEM_RESPONSAVEL}`}
+      lista={
+        carga.ok && (
+          <ResumoSetorLista
+            clientes={linhasSemResponsavel(carga.value.linhas)}
+            bucket={BUCKET_SEM_RESPONSAVEL}
+            vazio="Nenhum Cliente sem responsável."
+            rotaBase={`${ROTA_RH}/resumo`}
+            paginacao={carga.value}
+          />
+        )
+      }
+    />
+  );
+}
+
+export default async function Page({ params, searchParams }: Props) {
   const { bucket } = await params;
   const sessao = await exigirSessao();
 
   if (!podeVerDashboardDoSetor(sessao.papel, sessao.setor, SETOR_RH)) redirect("/");
+  if (bucket === BUCKET_SEM_RESPONSAVEL) {
+    return listaSemResponsavel(sessao, Number((await searchParams).pagina ?? 1));
+  }
 
   const [base, mensal] = await Promise.all([
     carregarResumoSetorRh(),
