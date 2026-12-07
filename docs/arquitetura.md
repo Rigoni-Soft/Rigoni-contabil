@@ -4,7 +4,7 @@ Fonte da verdade das decisões de arquitetura do projeto: backend (núcleo), fro
 
 - Regras marcadas com **[lint]** são verificadas automaticamente (Anexos A, B e E) e falham o CI.
 - Itens marcados com **[pendente]** esperam decisão (seção 8). No momento não há nenhum.
-- Fora do escopo deste documento: estratégia de testes (`testes.md`, fonte única das regras de teste), segurança (`seguranca.md`), módulo de busca inteligente (`busca.md`), ferramental de IA e fluxo de trabalho (`constitution.md` / `CLAUDE.md`).
+- Fora do escopo deste documento: estratégia de testes (`testes.md`, fonte única das regras de teste), segurança (`seguranca.md`), a Busca (`contratos/busca.md`), ferramental de IA e fluxo de trabalho (`constitution.md` / `CLAUDE.md`).
 
 ---
 
@@ -362,7 +362,7 @@ export type ActionResult<T> = { ok: true; data: T } | { ok: false; error: ErrorD
 - Storage e sessão são portas OUT (`ArquivoStoragePort`, `SessaoPort`), como qualquer outra dependência.
 - **Realtime também passa pela `infra`.** Um caso de uso `ObservarXxx` (porta IN, devolve uma função de cancelamento) usa uma porta OUT `XxxMudancasPort`, implementada em `infra/realtime/` sobre o canal do Supabase. A composição roda em `main/client/`, e o ViewModel a consome em `<tela>.realtime.ts`, que alimenta o React Query com `setQueryData`. `infra/realtime/` e `main/client/` não importam nada `server-only`; a assinatura roda com a sessão do usuário, então a RLS continua valendo. O que sai da porta são Output DTOs, nunca linhas cruas do banco.
 - **Exceção: autenticação.** O cliente Supabase do navegador (`createBrowserClient`) existe só em `presentation/auth/`, para o que apenas o navegador consegue fazer (fluxos OAuth, magic link, escuta de mudança de sessão). Login e logout por e-mail e senha, e todo o resto, acontecem por Server Action + `SessaoPort`. Nenhuma consulta de dados passa por esse cliente.
-- Consultas de busca são um módulo à parte (`busca.md`).
+- Consultas de busca são um módulo à parte (`docs/contratos/busca.md`).
 - **Redefinir uma função `SECURITY DEFINER` usada por RLS de vários módulos** (ex.: `meu_setor()`, `meu_papel()`) exige `DROP FUNCTION` antes de recriar com assinatura diferente — e o Postgres recusa o drop se qualquer policy já criada até aquele ponto da sequência de migrations ainda a referencia. Timestampe a migration para rodar **antes** de qualquer migration futura que passe a depender dela, em vez de a migration tentar prever e recriar RLS de módulos que ainda não existem.
 
 ### 3.10 `main` (injeção de dependências)

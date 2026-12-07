@@ -1,0 +1,60 @@
+# Contrato: Busca
+
+Há uma só busca no sistema (`docs/adr/0017`). Toda procura por texto digitado usa este contrato; o filtro de uma lista
+por Setor, Papel ou situação não é busca.
+
+## Peças
+
+| Peça | Onde | Papel |
+|---|---|---|
+| `padroesDaBusca(termo)` | `shared/kernel/busca.ts` | Termo digitado vira um padrão por palavra: sem acento, em minúsculas e com os curingas escapados. |
+| `FonteDeBusca` | `shared/kernel/busca.ts` | Porta que o módulo dono do dado implementa. |
+| `Buscar` (`BuscarPort`) | `modules/busca` | Motor: termo mínimo, consulta às fontes, limite e agrupamento por tipo. |
+| `makeBuscar()` | `main/busca.factory.ts` | Registro das fontes. |
+| `public.sem_acento(text)` | migration | Tira o acento do lado do banco (extensão `unaccent`). |
+
+O contrato fica em `shared` porque módulos não se importam (`arquitetura.md` §3.11): o módulo `busca` não lê tabela nem
+importa outro módulo.
+
+## Motor
+
+`execute(termo)` devolve `Result<GrupoDaBusca[]>`.
+
+- Termo com menos de 3 caracteres (sem os espaços das pontas) devolve lista vazia, sem consultar fonte alguma.
+- Cada grupo é `{ tipo, itens, temMais }`, na ordem de registro das fontes; tipo sem resultado não aparece.
+- Até 20 itens por tipo. `temMais: true` quando houve corte: a tela avisa para refinar o termo (ex.: "Há mais resultados.
+  Digite o nome completo.").
+- Falha de uma fonte é falha da busca: não há resultado parcial.
+
+## Fonte
+
+```ts
+interface FonteDeBusca {
+  readonly tipo: string;
+  buscar(consulta: { padroes: readonly string[]; limite: number }): Promise<Result<ItemDaBusca[]>>;
+}
+```
+
+- Implementada na `infra` do módulo dono do dado e registrada em `makeBuscar()`.
+- **Sempre com a sessão do usuário** (RLS), nunca service role.
+- Respeita `limite` (o motor pede um a mais para saber se houve corte) e ordena o que devolve.
+- Cada padrão precisa casar: um filtro `imatch` por padrão, encadeados. `imatch` e não `ilike`, porque o PostgREST troca
+  `*` por `%` no `like` e o escape não teria como valer.
+- A coluna comparada é um campo calculado que junta, separados por espaço, os campos pesquisáveis já passados por
+  `sem_acento`. Assim cada palavra casa com algum campo, sem montar `or` à mão:
+
+```sql
+CREATE FUNCTION public.busca_texto(public.tabela) RETURNS text
+    LANGUAGE sql STABLE
+    SET search_path TO ''
+    AS $$ select public.sem_acento(concat_ws(' ', $1.campo_a, $1.campo_b)) $$;
+```
+
+```ts
+for (const padrao of padroes) consulta = consulta.filter("busca_texto", "imatch", padrao);
+```
+
+## Filtro de uma lista
+
+Quem só filtra a própria lista por um texto (sem agrupar por tipo) não passa pelo `Buscar`: usa `padroesDaBusca` no
+repositório do módulo, com o mesmo `imatch` sobre um campo calculado. Não há termo mínimo nesse caso.

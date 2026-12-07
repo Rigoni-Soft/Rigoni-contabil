@@ -42,7 +42,7 @@ Cada ticket é uma fatia vertical; o rótulo `frente:` diz o que ele toca. Se um
   - [x] #403 (backend): Matriz única de autorização de pessoas (ADM), com espelho no banco (bloqueado por #389)
 
 - [ ] **PR 6: Módulo busca e filtros da auditoria** (spec #335, spec #352; sem dependência)
-  - [ ] #404 (backend): Módulo busca: motor, unaccent e contrato (sem bloqueio)
+  - [x] #404 (backend): Módulo busca: motor, unaccent e contrato (sem bloqueio)
   - [ ] #432 (backend): Filtros de ação e alvo da auditoria passam ao módulo busca (bloqueado por #404)
 
 - [ ] **PR 7: Regra de atraso e gateway fiscal do DAS** (spec #384; sem dependência)
