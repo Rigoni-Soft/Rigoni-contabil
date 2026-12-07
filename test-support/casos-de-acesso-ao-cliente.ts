@@ -34,6 +34,16 @@ const caso = (
   setorAnterior,
 });
 
+const DO_ADM: ChaveDeAcesso[] = [
+  "ver",
+  "editar_cadastro_operacional",
+  "editar_cadastro_rh",
+  "gerir_parcelamento_sn",
+  "gerir_parcelamento_rh",
+  "anexar_alteracao_contratual",
+  "ver_documentos_contratuais",
+];
+
 export const CASOS_DE_ACESSO: CasoDeAcesso[] = [
   caso("Admin", "admin", atorDe("admin", "administrativo"), false, [
     "ver",
@@ -122,5 +132,19 @@ export const CASOS_DE_ACESSO: CasoDeAcesso[] = [
     true,
     ["ver", "ver_documentos_contratuais"],
     "tributario",
+  ),
+  caso(
+    "Líder do ADM",
+    "teste-acesso-lider.adm",
+    atorDe("lider_setor", "administrativo"),
+    false,
+    DO_ADM,
+  ),
+  caso(
+    "Funcionário do ADM",
+    "funcionario.adm",
+    atorDe("funcionario", "administrativo"),
+    false,
+    DO_ADM,
   ),
 ];

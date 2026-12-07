@@ -48,4 +48,27 @@ describe("paridade da matriz de acesso ao Cliente com o Storage de documentos", 
     if (!enviado.error) enviados.push(caminho);
     expect(enviado.error === null).toBe(caso.pode.includes("anexar_alteracao_contratual"));
   });
+
+  it("o ADM só apaga o arquivo órfão de alteração: contrato e alteração gravada ficam", async () => {
+    const caso = CASOS_DE_ACESSO.find(({ nome }) => nome === "Funcionário do ADM")!;
+    const bucket = (await entrarComoAtor(caso)).storage.from("documentos-clientes");
+    const gravada = `${clienteId}/alteracoes-contratuais/9-gravada.pdf`;
+    const orfa = `${clienteId}/alteracoes-contratuais/10-orfa.pdf`;
+    for (const caminho of [gravada, orfa]) {
+      expect((await documentos().upload(caminho, pdf())).error).toBeNull();
+      enviados.push(caminho);
+    }
+    const linha = await adminDoBanco().from("cliente_alteracoes_contratuais").insert({
+      id: crypto.randomUUID(),
+      cliente_id: clienteId,
+      numero: 9,
+      data: "2026-03-10",
+      arquivo_caminho: gravada,
+    });
+    expect(linha.error).toBeNull();
+
+    const { data } = await bucket.remove([enviados[0], gravada, orfa]);
+
+    expect(data?.map((arquivo) => arquivo.name)).toEqual([orfa]);
+  });
 });

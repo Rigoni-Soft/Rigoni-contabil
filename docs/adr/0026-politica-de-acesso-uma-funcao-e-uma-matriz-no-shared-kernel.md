@@ -32,3 +32,9 @@ A matriz nega `atribuir_responsavel` a quem lidera o Setor Recepção, mas o ban
 ## Emenda (spec do sócio PJ, tarefa 7 da frente da Ficha)
 
 O Societário não tem Responsável por Cliente, então a regra "Funcionário só enxerga os Clientes de que é Responsável" não se aplica a ele: o Líder e o Funcionário do Societário **leem todos os Clientes**, como a Recepção. A matriz ganha a linha "ver Cliente" para o Societário, com o caso de teste correspondente, e o `pode_ver_cliente` do banco a espelha na etapa 2. A leitura continua limitada aos campos que o Societário já vê (os valores seguem só do Admin e do ADM).
+
+## Emenda (2026-12-07, #427): a linha do ADM
+
+O Líder e o Funcionário do ADM entram na matriz com o mesmo poder: veem todos os Clientes, editam os cadastros do SN e do RH, Contatos, Parcelamentos e observações, e veem e anexam documentos contratuais. Não criam Cliente, não atribuem Responsável (recusado também no banco, inclusive no próprio Setor) e não definem Destino de envio.
+
+O ADM não lê a tabela `clientes` direto (a leitura é por `clientes_basico`). O documento contratual segue o desenho do SN e do RH, por decisão do dono: o servidor obtém o caminho por `documentos_contratuais_do_cliente` e entrega só o link assinado; a mesma função e o Storage respondem à sessão do usuário, então o caminho não é segredo para quem chama a API com o próprio token.

@@ -39,6 +39,15 @@ describe("ConsultarCadastroRhCliente", () => {
     expect(r.ok).toBe(false);
   });
 
+  it.each(["lider_setor", "funcionario"])("%s do ADM lê o cadastro do RH", async (papel) => {
+    const r = await new ConsultarCadastroRhCliente(
+      sessaoCom(true, papel, "administrativo"),
+      queryCom(DTO),
+    ).execute(DTO.id);
+
+    expect(r.ok).toBe(true);
+  });
+
   it("o Admin lê o cadastro do RH, para ver as observações do RH na tela dele", async () => {
     const r = await new ConsultarCadastroRhCliente(
       sessaoCom(true, "admin", "administrativo"),

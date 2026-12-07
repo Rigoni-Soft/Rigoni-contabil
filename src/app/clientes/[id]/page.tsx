@@ -69,10 +69,11 @@ function montarFormulario(
       ator={{ papel: sessao.papel, setor: sessao.setor }}
       readOnly={opcoes.readOnly}
       documentosContratuais={documentos?.ok ? documentos.value : undefined}
-      podeAnexar={podeAnexarAlteracaoContratual(sessao.papel)}
+      podeAnexar={podeAnexarAlteracaoContratual(sessao.papel, sessao.setor)}
       alteracaoEmFoco={alteracaoEmFocoDaUrl(opcoes.alteracao)}
       podeAtribuirResponsavel={
-        opcoes.atribuiNoCadastro && podeAtribuirResponsavel(sessao.papel, sessao.setorEhRecepcao)
+        opcoes.atribuiNoCadastro &&
+        podeAtribuirResponsavel(sessao.papel, sessao.setor, sessao.setorEhRecepcao)
       }
       aoSalvar={{ tipo: "voltar", href: hrefSeguro(opcoes.voltarPara) }}
     />
@@ -171,7 +172,7 @@ export default async function Page({ params, searchParams }: Props) {
       titulo={tituloDaPagina(readOnly)}
       voltarHref={hrefSeguro(voltarPara)}
       alteracoesContratuais={
-        podeAnexarAlteracaoContratual(sessao.papel) ? (
+        podeAnexarAlteracaoContratual(sessao.papel, sessao.setor) ? (
           <AnexarAlteracaoContratualContainer
             clienteId={id}
             documentosIniciais={documentos?.ok ? documentos.value : undefined}

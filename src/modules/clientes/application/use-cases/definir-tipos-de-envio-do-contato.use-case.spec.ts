@@ -52,8 +52,13 @@ describe("DefinirTiposDeEnvioDoContato", () => {
     expect(chamadas).toEqual([[CLIENTE, CONTATO, [], undefined]]);
   });
 
-  it("recusa sem sessão e o Admin (sem Setor), sem gravar", async () => {
-    for (const ator of [null, { papel: "admin", setor: "administrativo" }]) {
+  it("recusa sem sessão, o Admin e o ADM, sem gravar", async () => {
+    for (const ator of [
+      null,
+      { papel: "admin", setor: "administrativo" },
+      { papel: "lider_setor", setor: "administrativo" },
+      { papel: "funcionario", setor: "administrativo" },
+    ]) {
       const { caso, chamadas } = montar(ator);
 
       const r = await caso.execute({ clienteId: CLIENTE, contatoId: CONTATO, tipos: ["das"] });
