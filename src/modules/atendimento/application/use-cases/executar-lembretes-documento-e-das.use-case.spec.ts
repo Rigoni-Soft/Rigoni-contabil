@@ -66,8 +66,13 @@ function montar(
     destinos?: Record<string, DestinoDeEnvio[]>;
     destinosPorTipo?: Partial<Record<TipoDeEnvio, DestinoDeEnvio[]>>;
     erroDosDestinos?: AppError;
+    atendidos?: string[];
+    comDas?: string[];
+    relogio?: () => Date;
+    reivindicacao?: Result<boolean, AppError>;
   } = {},
 ) {
+  const reivindicados: string[] = [];
   const consultas: { clienteId: string; setor: string; tipo: string }[] = [];
   const envio = new EnvioMensagemFalsoGateway(opcoes.falhas);
   const emails: EmailParaEnvio[] = [];
@@ -130,7 +135,15 @@ function montar(
         return opcoes.resolver ?? ok(undefined);
       },
     },
-    { agora: () => opcoes.agora ?? diaDoJob },
+    { agora: opcoes.relogio ?? (() => opcoes.agora ?? diaDoJob) },
+    {
+      atendidos: async (_dia, tarefa) =>
+        ok(new Set(tarefa === "das" ? opcoes.comDas : opcoes.atendidos)),
+      reivindicar: async (_dia, clienteId, tarefa) => {
+        reivindicados.push(`${clienteId}:${tarefa}`);
+        return opcoes.reivindicacao ?? ok(true);
+      },
+    },
   );
   return {
     job,
@@ -144,6 +157,7 @@ function montar(
     entregasAoConcluir,
     resolvidos,
     buscar,
+    reivindicados,
   };
 }
 
@@ -587,6 +601,7 @@ describe("ExecutarLembretesDocumentoEDas", () => {
       { execute: async () => err(new ServicoExternoError("x")) },
       { alertar: async () => ok(undefined), resolverNaoRenovados: resolver },
       { agora: () => diaDoJob },
+      { atendidos: async () => ok(new Set<string>()), reivindicar: async () => ok(true) },
     );
     expect((await job.execute()).ok).toBe(false);
     expect(resolver).not.toHaveBeenCalled();
@@ -651,5 +666,74 @@ describe("ExecutarLembretesDocumentoEDas", () => {
     const resultado = await job.execute();
     expect(resolvidos).toHaveLength(0);
     expect(resultado.ok && resultado.value.falhas).toBe(1);
+  });
+});
+
+describe("ExecutarLembretesDocumentoEDas em lotes", () => {
+  const carteira = [
+    cliente({ clienteId: "c1" }),
+    cliente({ clienteId: "c2" }),
+    cliente({ clienteId: "c3", dasStatus: "pronto" }),
+  ];
+
+  it("atende primeiro quem tem DAS pronto", async () => {
+    const { job, reivindicados } = montar(carteira);
+    await job.execute();
+    expect(reivindicados).toEqual(["c3:das", "c3:rodada", "c1:rodada", "c2:rodada"]);
+  });
+
+  it("pula quem já foi atendido no dia", async () => {
+    const { job, reivindicados, resolvidos } = montar(carteira, {
+      atendidos: ["c3", "c1"],
+      comDas: ["c3"],
+    });
+    await job.execute();
+    expect(reivindicados).toEqual(["c2:rodada"]);
+    expect(resolvidos[0].ids).toEqual(["c2"]);
+  });
+
+  it("DAS pronto depois do atendimento sai no mesmo dia, sem repetir o aviso", async () => {
+    const { job, envio, marcados, resolvidos } = montar(
+      [cliente({ documentoObrigatorio: "negativo", dasStatus: "pronto" })],
+      { atendidos: ["c1"] },
+    );
+    const resultado = await job.execute();
+    expect(envio.templatesEnviados.map((t) => t.nome)).toEqual(["envio_guia_das"]);
+    expect(marcados).toHaveLength(1);
+    expect(resultado.ok && resultado.value.lembretes).toBe(0);
+    // os alertas abertos pelo aviso da manhã continuam abertos
+    expect(resolvidos).toHaveLength(0);
+  });
+
+  it("cliente reivindicado por outra execução não recebe nada", async () => {
+    const { job, envio, buscar, resolvidos } = montar(
+      [cliente({ documentoObrigatorio: "negativo", dasStatus: "pronto" })],
+      { reivindicacao: ok(false) },
+    );
+    await job.execute();
+    expect(envio.requisicoes).toHaveLength(0);
+    expect(buscar).not.toHaveBeenCalled();
+    expect(resolvidos).toHaveLength(0);
+  });
+
+  it("sem registrar a reivindicação não envia e conta falha", async () => {
+    const { job, envio } = montar([cliente({ documentoObrigatorio: "negativo" })], {
+      // um Cliente sem DAS pronto faz uma única reivindicação
+      reivindicacao: err(new ServicoExternoError("banco")),
+    });
+    const resultado = await job.execute();
+    expect(envio.requisicoes).toHaveLength(0);
+    expect(resultado.ok && resultado.value.falhas).toBe(1);
+  });
+
+  it("para ao estourar o tempo e informa quantos restaram", async () => {
+    let leituras = 0;
+    // o início da rodada e o 1º Cliente cabem no prazo; dali em diante passaram 4 minutos
+    const relogio = () => new Date(diaDoJob.getTime() + (leituras++ < 2 ? 0 : 240_000));
+    const { job, reivindicados, resolvidos } = montar(carteira, { relogio });
+    const resultado = await job.execute();
+    expect(reivindicados).toEqual(["c3:das", "c3:rodada"]);
+    expect(resultado.ok && resultado.value.restantes).toBe(2);
+    expect(resolvidos[0].ids).toEqual(["c3"]);
   });
 });

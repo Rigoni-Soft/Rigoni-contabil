@@ -16,6 +16,11 @@ import { SupabaseDestinosDeEnvioGateway } from "./supabase-destinos-de-envio.gat
 import { SupabaseGuiaPublicadaGateway } from "./supabase-guia-publicada.gateway";
 
 const erros: RegistroDeErrosPort = { registrar: jest.fn() };
+// estas suítes repetem a rodada no mesmo dia; o registro em lotes tem teste próprio
+const semRegistro = {
+  atendidos: async () => sucesso(new Set<string>()),
+  reivindicar: async () => sucesso(true),
+};
 
 const SERVICE_KEY =
   process.env.SUPABASE_SERVICE_ROLE_KEY ??
@@ -478,6 +483,7 @@ describe("rodada real com a reserva ocupada", () => {
         ),
         alertasNoRelogioDaRodada,
         { agora: () => agora },
+        semRegistro,
       );
     };
     const abertos = async () =>
@@ -644,6 +650,7 @@ describe("DAS pedido pela URA (#124)", () => {
       ),
       alertas,
       { agora: () => AGORA },
+      semRegistro,
     ).execute();
 
     expect(rodada.ok && rodada.value.dasEnviados).toBe(0);

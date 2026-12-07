@@ -7,6 +7,8 @@ export type LembretesExecutados = {
   dasEnviados: number;
   alertas: number;
   falhas: number;
+  /** Clientes que ficaram para a próxima execução do mesmo dia. */
+  restantes: number;
 };
 
 export interface ExecutarLembretesDocumentoEDasPort {
