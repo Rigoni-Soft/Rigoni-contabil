@@ -11,6 +11,13 @@ describe("padroesDaBusca", () => {
     expect(padroesDaBusca("a—b c–d e’f “g”")).toEqual(["a-b", "c-d", "e'f", '"g"']);
   });
 
+  it.each(["\u2010", "\u2011", "\u2012", "\u2013", "\u2014", "\u2015", "\u2212"])(
+    "troca o traço %s pelo hífen",
+    (traco) => {
+      expect(padroesDaBusca(`a${traco}b`)).toEqual(["a-b"]);
+    },
+  );
+
   it("não devolve padrão para termo em branco", () => {
     expect(padroesDaBusca("   ")).toEqual([]);
   });

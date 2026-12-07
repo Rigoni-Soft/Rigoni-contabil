@@ -13,7 +13,7 @@ export interface FonteDeBuscaPort {
 
 const METACARACTERES_DA_EXPRESSAO = /[.*+?^${}()|[\]\\]/g;
 
-const TRACOS_TIPOGRAFICOS = /[‐–—−]/g;
+const TRACOS_TIPOGRAFICOS = /[\u2010-\u2015\u2212]/g;
 const APOSTROFOS_TIPOGRAFICOS = /[‘’]/g;
 const ASPAS_TIPOGRAFICAS = /[“”]/g;
 
