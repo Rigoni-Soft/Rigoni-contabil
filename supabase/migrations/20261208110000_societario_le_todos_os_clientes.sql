@@ -1,11 +1,9 @@
 BEGIN;
 
--- O Societário não tem Responsável por Cliente: lê todos e ninguém dele atribui.
 CREATE OR REPLACE FUNCTION public.pode_ver_cliente(p_cliente_id uuid) RETURNS boolean
     LANGUAGE sql STABLE SECURITY DEFINER
     SET search_path TO 'public'
     AS $$
-  -- acesso_liberado(): primeiro acesso finalizado (ADR 0002).
   select public.acesso_liberado() and case
     when public.meu_papel() is null then false
     when public.meu_papel() = 'funcionario'
