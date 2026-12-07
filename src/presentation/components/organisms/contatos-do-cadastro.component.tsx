@@ -52,7 +52,6 @@ type ContatosDoCadastroProps = {
   contatos: { id: string }[];
   onAdicionar: () => void;
   linhas: AcoesDasLinhasDeContato;
-  /** Onde a linha só se cadastra e edita, sem o Salvar do cadastro que gravaria a remoção. */
   semRemocao?: boolean;
 };
 

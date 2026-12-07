@@ -63,7 +63,6 @@ export function useDadosDoCliente(dados: DadosIniciaisDoCliente) {
         if (campos.length === 0) setErroServidor(resultado.error.message);
         return;
       }
-      // O que foi salvo vira o ponto de volta do Cancelar.
       reset(valores);
       setSucesso(true);
       router.refresh();

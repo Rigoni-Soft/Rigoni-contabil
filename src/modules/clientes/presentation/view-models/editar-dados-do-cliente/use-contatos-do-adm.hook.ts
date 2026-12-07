@@ -29,7 +29,6 @@ export function useContatosDoAdm(clienteId: string, contatos: ContatoProps[]) {
     destinos: [],
     tiposDeEnvio: [],
     setorDoCadastro: SETOR_ADM,
-    // O ADM edita qualquer Contato como o Admin e não tem Destinos de envio.
     admin: true,
     verTodos: true,
   });

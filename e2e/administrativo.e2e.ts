@@ -3,7 +3,6 @@ import { expect, test } from "@playwright/test";
 import { adminLocal } from "./support/admin-local";
 import { cnpjUnico, empresaUnica, login } from "./support/criar-cliente";
 
-/** Direto no banco: a tela de Cadastrar Cliente sobe o contrato social, que não é o assunto aqui. */
 async function criarCliente(empresa: string): Promise<void> {
   const { error } = await adminLocal().rpc("criar_cliente", {
     p_id: crypto.randomUUID(),
