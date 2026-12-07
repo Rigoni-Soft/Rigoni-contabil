@@ -7,7 +7,6 @@ import type {
   DadosDoClienteRepository,
 } from "@/modules/clientes/application/ports/out/dados-do-cliente.repository";
 import type { RegistroDeErrosPort } from "@/modules/clientes/application/ports/out/registro-de-erros.provider";
-import { ConsoleRegistroDeErrosGateway } from "@/modules/clientes/infra/gateways/console-registro-de-erros.gateway";
 import {
   contatoDoRow,
   contatoRowSchema,
@@ -36,7 +35,7 @@ const dadosRowSchema = z.object({
 export class SupabaseDadosDoClienteRepository implements DadosDoClienteRepository {
   constructor(
     private readonly supabase: SupabaseClient,
-    private readonly erros: RegistroDeErrosPort = new ConsoleRegistroDeErrosGateway(),
+    private readonly erros: RegistroDeErrosPort,
   ) {}
 
   async buscar(clienteId: string): Promise<Result<DadosDoClienteDto | null, AppError>> {

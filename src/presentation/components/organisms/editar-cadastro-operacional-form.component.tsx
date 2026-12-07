@@ -48,7 +48,7 @@ export type EditarCadastroOperacionalFormValues = {
 type Opcao = { valor: string; rotulo: string };
 
 type EditarCadastroOperacionalFormProps = ParcelamentosProps & {
-  cabecalho: CabecalhoCliente;
+  cabecalho?: CabecalhoCliente;
   register: UseFormRegister<EditarCadastroOperacionalFormValues>;
   control: Control<EditarCadastroOperacionalFormValues>;
   errors: FieldErrors<EditarCadastroOperacionalFormValues>;

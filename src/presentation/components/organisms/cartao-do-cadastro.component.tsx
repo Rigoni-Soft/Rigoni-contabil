@@ -7,7 +7,7 @@ import { cn } from "@/presentation/lib/utils";
 import { CabecalhoDoCadastro, type CabecalhoCliente } from "./cabecalho-do-cadastro.component";
 
 type CartaoDoCadastroProps = {
-  cabecalho: CabecalhoCliente;
+  cabecalho?: CabecalhoCliente;
   onSubmit: React.FormEventHandler<HTMLFormElement>;
   pendente: boolean;
   readOnly: boolean;
@@ -46,7 +46,9 @@ export function CartaoDoCadastro({
       {!readOnly && <NotaDeObrigatorio />}
 
       <CabecalhoDoCadastro cabecalho={cabecalho} documentoContratual={documentoContratual}>
-        {responsavel && <Caixa className="lg:col-start-4">{responsavel}</Caixa>}
+        {responsavel && (
+          <Caixa className={cabecalho ? "lg:col-start-4" : undefined}>{responsavel}</Caixa>
+        )}
       </CabecalhoDoCadastro>
 
       {acompanhamento}

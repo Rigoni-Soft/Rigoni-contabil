@@ -197,7 +197,7 @@ test.describe("Editar cadastro operacional do Cliente (#34)", () => {
     await page.route("**/_next/static/**/*.js", (rota) => rota.abort());
     await page.goto(`/clientes/${clienteId}`);
 
-    await expect(page.getByLabel("Empresa", { exact: true })).toBeVisible({ timeout: 8_000 });
+    await expect(page.getByLabel(/Nome da empresa/)).toBeVisible({ timeout: 8_000 });
   });
 
   test("Funcionário de outro Setor só visualiza: campos desabilitados e sem botão Salvar", async ({

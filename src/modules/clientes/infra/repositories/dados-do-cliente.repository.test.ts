@@ -11,12 +11,15 @@ import {
   criarClienteDeTeste,
   removerClientesDeTeste,
 } from "../../../../../test-support/clientes-de-teste";
+import { ConsultarDadosDoCliente } from "../../application/use-cases/consultar-dados-do-cliente.use-case";
+import { EditarDadosDoCliente } from "../../application/use-cases/editar-dados-do-cliente.use-case";
 import { SupabaseDadosDoClienteRepository } from "./dados-do-cliente.repository";
 
 const CNPJ = "42800001000174";
 const CNPJ_NOVO = "42800002000119";
 const CNPJ_DO_VIZINHO = "42800003000163";
-const CNPJS = [CNPJ, CNPJ_NOVO, CNPJ_DO_VIZINHO];
+const CNPJ_VALIDO = "42800002000105";
+const CNPJS = [CNPJ, CNPJ_NOVO, CNPJ_DO_VIZINHO, CNPJ_VALIDO];
 const SEM_PERMISSAO = "42501";
 
 let clienteId: string;
@@ -62,8 +65,19 @@ async function mudancasDesde(antes: { id: string }[]) {
     }));
 }
 
+const repositorio = () =>
+  new SupabaseDadosDoClienteRepository(funcionarioDoAdm, { registrar: () => undefined });
+
+const sessaoDoAdm = {
+  usuarioAtual: async () => ({
+    id: idDoFuncionario,
+    papel: "funcionario",
+    setor: "administrativo",
+  }),
+};
+
 const editar = (cnpj: string, empresa: string, email: string | null) =>
-  new SupabaseDadosDoClienteRepository(funcionarioDoAdm).editar(clienteId, {
+  repositorio().editar(clienteId, {
     empresa,
     cnpj,
     email,
@@ -144,7 +158,7 @@ describe("edição dos dados do Cliente e Mudança de cadastro", () => {
   });
 
   it("lê os dados com os Contatos, sem o caminho do contrato social", async () => {
-    const r = await new SupabaseDadosDoClienteRepository(funcionarioDoAdm).buscar(clienteId);
+    const r = await repositorio().buscar(clienteId);
 
     expect(r.ok && r.value).toEqual({
       id: clienteId,
@@ -153,6 +167,23 @@ describe("edição dos dados do Cliente e Mudança de cadastro", () => {
       regime: "simples_nacional",
       email: "novo@cliente.local",
       contatos: [],
+    });
+  });
+
+  it("os casos de uso editam e consultam pelo repositório real", async () => {
+    const editado = await new EditarDadosDoCliente(sessaoDoAdm, repositorio()).execute({
+      clienteId,
+      empresa: "  Pelo Caso de Uso Ltda ",
+      cnpj: CNPJ_VALIDO,
+      email: "",
+    });
+
+    expect(editado.ok).toBe(true);
+    const lido = await new ConsultarDadosDoCliente(sessaoDoAdm, repositorio()).execute(clienteId);
+    expect(lido.ok && lido.value).toMatchObject({
+      empresa: "Pelo Caso de Uso Ltda",
+      cnpj: CNPJ_VALIDO,
+      email: null,
     });
   });
 

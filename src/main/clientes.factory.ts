@@ -140,7 +140,7 @@ export async function makeConsultarDadosDoCliente(): Promise<ConsultarDadosDoCli
   const supabase = await createSupabaseServer();
   return new ConsultarDadosDoCliente(
     sessaoViaUsuarios(supabase),
-    new SupabaseDadosDoClienteRepository(supabase),
+    new SupabaseDadosDoClienteRepository(supabase, errosClientes),
   );
 }
 
@@ -148,7 +148,7 @@ export async function makeEditarDadosDoCliente(): Promise<EditarDadosDoClientePo
   const supabase = await createSupabaseServer();
   return new EditarDadosDoCliente(
     sessaoViaUsuarios(supabase),
-    new SupabaseDadosDoClienteRepository(supabase),
+    new SupabaseDadosDoClienteRepository(supabase, errosClientes),
   );
 }
 

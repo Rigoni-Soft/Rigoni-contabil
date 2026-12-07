@@ -446,6 +446,22 @@ describe("EditarCadastroOperacionalContainer", () => {
     }
   });
 
+  it("sem a identificação, não repete Empresa, CNPJ e Regime, e o Responsável fica", () => {
+    render(
+      <EditarCadastroOperacionalContainer
+        dados={dados}
+        ator={ADMIN}
+        readOnly={false}
+        semIdentificacao
+      />,
+    );
+
+    for (const rotulo of ["Empresa", "CNPJ", "Regime"]) {
+      expect(screen.queryByLabelText(rotulo, { selector: "input" })).not.toBeInTheDocument();
+    }
+    expect(screen.getByLabelText("Responsável", { selector: "input" })).toBeInTheDocument();
+  });
+
   it("explica por que a data de envio e o DAS enviado estão travados", () => {
     const { unmount } = render(
       <EditarCadastroOperacionalContainer dados={dados} ator={ADMIN} readOnly={false} />,

@@ -18,12 +18,14 @@ type Props = Omit<EntradaDoCadastroOperacional, "podeAtribuirResponsavel"> & {
   documentosContratuais?: DocumentoContratualVisivelDto[];
   podeAnexar?: boolean;
   alteracaoEmFoco?: number;
+  semIdentificacao?: boolean;
 };
 
 export function EditarCadastroOperacionalContainer({
   documentosContratuais,
   podeAnexar,
   alteracaoEmFoco,
+  semIdentificacao,
   podeAtribuirResponsavel = false,
   ...entrada
 }: Props) {
@@ -58,6 +60,7 @@ export function EditarCadastroOperacionalContainer({
   return (
     <EditarCadastroOperacionalForm
       {...view}
+      cabecalho={semIdentificacao ? undefined : view.cabecalho}
       guiasDaParcela={guiasDaParcela}
       documentoContratual={documento}
     />

@@ -1,13 +1,42 @@
+import type { DadosDoClienteRepository } from "@/modules/clientes/application/ports/out/dados-do-cliente.repository";
 import { ValidationError } from "@/shared/errors/validation.error";
-import { err, ok } from "@/shared/kernel/result";
+import { err, ok, type Result } from "@/shared/kernel/result";
 
 import { editarDadosDoClienteAction } from "./editar-dados-do-cliente.actions";
 
-const executeMock = jest.fn();
+type Ator = { id: string; papel: string; setor: string } | null;
 
-jest.mock("@/main/clientes.factory", () => ({
-  makeEditarDadosDoCliente: () => ({ execute: executeMock }),
-}));
+const ADM: Ator = { id: "u1", papel: "funcionario", setor: "administrativo" };
+
+let ator: Ator = ADM;
+let resposta: Result<void, ValidationError> = ok(undefined);
+const editar = jest.fn();
+
+const repositorio: DadosDoClienteRepository = {
+  buscar: async (id) =>
+    ok({
+      id,
+      empresa: "Padaria Ltda",
+      cnpj: "11222333000181",
+      regime: "simples_nacional",
+      email: null,
+      contatos: [],
+    }),
+  editar: async (...args) => {
+    editar(...args);
+    return resposta;
+  },
+};
+
+jest.mock("@/main/clientes.factory", () => {
+  const { EditarDadosDoCliente } = jest.requireActual(
+    "@/modules/clientes/application/use-cases/editar-dados-do-cliente.use-case",
+  );
+  return {
+    makeEditarDadosDoCliente: async () =>
+      new EditarDadosDoCliente({ usuarioAtual: async () => ator }, repositorio),
+  };
+});
 
 const ENTRADA = {
   clienteId: "c1c1c1c1-c1c1-4c1c-8c1c-c1c1c1c1c1c1",
@@ -17,33 +46,46 @@ const ENTRADA = {
 };
 
 describe("editarDadosDoClienteAction (integração)", () => {
-  beforeEach(() => executeMock.mockReset());
+  beforeEach(() => {
+    ator = ADM;
+    resposta = ok(undefined);
+    editar.mockReset();
+  });
 
   it.each([
     [{ empresa: "  " }, "empresa"],
     [{ cnpj: "11.222.333/0001-00" }, "cnpj"],
     [{ email: "sem-arroba" }, "email"],
     [{ clienteId: "1" }, "clienteId"],
-  ])("%j: VALIDATION_ERROR no campo, sem chamar o caso de uso", async (invalido, campo) => {
+  ])("%j: VALIDATION_ERROR no campo, sem gravar", async (invalido, campo) => {
     const r = await editarDadosDoClienteAction({ ...ENTRADA, ...invalido });
 
     expect(!r.ok && r.error.code).toBe("VALIDATION_ERROR");
     expect(!r.ok && Object.keys(r.error.fields ?? {})).toContain(campo);
-    expect(executeMock).not.toHaveBeenCalled();
+    expect(editar).not.toHaveBeenCalled();
   });
 
-  it("repassa a entrada válida e devolve sucesso", async () => {
-    executeMock.mockResolvedValue(ok(undefined));
-
+  it("grava a entrada válida e devolve sucesso", async () => {
     expect((await editarDadosDoClienteAction(ENTRADA)).ok).toBe(true);
-    expect(executeMock).toHaveBeenCalledWith(ENTRADA);
+    expect(editar).toHaveBeenCalledWith(ENTRADA.clienteId, {
+      empresa: "Padaria Nova Ltda",
+      cnpj: "11222333000181",
+      email: null,
+    });
+  });
+
+  it("sem sessão devolve FORBIDDEN, sem gravar", async () => {
+    ator = null;
+
+    const r = await editarDadosDoClienteAction(ENTRADA);
+
+    expect(!r.ok && r.error.code).toBe("FORBIDDEN");
+    expect(editar).not.toHaveBeenCalled();
   });
 
   it("devolve o motivo no campo quando o CNPJ já é de outro Cliente", async () => {
-    executeMock.mockResolvedValue(
-      err(
-        new ValidationError("CNPJ já cadastrado para outro Cliente.", { cnpj: ["já cadastrado"] }),
-      ),
+    resposta = err(
+      new ValidationError("CNPJ já cadastrado para outro Cliente.", { cnpj: ["já cadastrado"] }),
     );
 
     const r = await editarDadosDoClienteAction(ENTRADA);

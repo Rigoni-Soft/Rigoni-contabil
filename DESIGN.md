@@ -1464,16 +1464,16 @@ fixos, campo travado em cor plena, diálogo e lista das alterações); onde há 
   vale quando o nº existe entre os documentos: nº ausente, inválido (só inteiro positivo conta) ou
   inexistente abre a de maior nº, sem foco nem anel. O aviso de novo Cliente leva ao formulário sem
   parâmetro, logo sem destaque.
-- **Anexar alteração (#141)**: botão `outline` "Anexar alteração" (só Admin) no mesmo cartão, ao
+- **Anexar alteração (#141)**: botão `outline` "Anexar alteração" (só Admin e ADM) no mesmo cartão, ao
   lado de "Abrir em nova aba"; sem documento algum, aparece sozinho. **Não existe mais a seção
   "Alterações contratuais" abaixo do formulário** (revisa o #141); ficam só o diálogo de anexar
   (fora do `<form>`, para não aninhar formulários, ligado ao botão pelo id do painel) e a
   confirmação depois de anexar ("Alteração nº N anexada."), que aparece **acima do formulário**, colada
   ao cartão do documento que fica no topo dele (antes ficava abaixo, fora da vista). O contêiner do
   diálogo é `display: contents`, para o diálogo fechado não abrir vão acima do formulário.
-- **Busca de Cliente por papel**: o Admin, ao escolher um resultado, vai à tela própria
-  `/clientes/[id]` (a única com "Anexar alteração"); Líder e Funcionário continuam no painel
-  embutido na busca.
+- **Busca de Cliente por papel**: o Admin e o ADM, ao escolher um resultado, vão à tela própria
+  `/clientes/[id]` (a única com "Anexar alteração"); os demais Líderes e Funcionários continuam no
+  painel embutido na busca.
 - **Rótulo em campo desativado (harden, axe)**: Empresa, CNPJ e Regime da edição têm `id` e o
   `Label` com `htmlFor` (`cabecalho-empresa`, `cabecalho-cnpj`, `cabecalho-regime`). Campo desativado
   sem rótulo associado é lido como "campo de edição" sem nome; o `title` não substitui o rótulo. Medido com
@@ -1510,8 +1510,10 @@ Administrativo ativo, largura `conteudo` e o título "Administrativo".
   política deixa editar os dados (Admin e ADM), no topo da tela. `MOLDURA_DO_CARTAO`, `NotaDeObrigatorio`,
   malha `1>2>4` (empresa e e-mail em duas colunas; CNPJ; Regime em leitura) e rodapé próprio: "Salvar dados"
   (verde) e "Cancelar" (vermelho, volta ao que está salvo). Erro de CNPJ no campo; sucesso em `AvisoDeStatus`.
-  Os rótulos dizem "do Cliente" porque o Admin vê o cartão junto do formulário operacional.
-- **Tela do ADM** ("Editar cadastro do cliente"): Dados do Cliente, cartão "Documentos" (abrir, e anexar
+  Os rótulos dizem "do Cliente" porque o Admin vê o cartão junto do formulário operacional. Com o
+  cartão na tela, o formulário operacional não repete Empresa, CNPJ e Regime (o Responsável fica); se a
+  carga dos dados falha, o cabeçalho volta.
+- **Tela do ADM** ("Editar cadastro do cliente"): Dados do Cliente, cartão "Documentos" (`DocumentosDoCadastro`: título e o cartão do documento; abrir, e anexar
   alteração) e cartão de Contatos (`ContatosDoCadastro` com `semRemocao`): cada linha se salva sozinha, sem
   envios nem lixeira. Sem os formulários do SN e do RH e sem Responsável.
 

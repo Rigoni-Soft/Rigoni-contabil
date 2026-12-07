@@ -43,6 +43,7 @@ function montarFormulario(
   opcoes: {
     readOnly: boolean;
     atribuiNoCadastro: boolean;
+    semIdentificacao: boolean;
     voltarPara?: string;
     alteracao?: string | string[];
     podeAnexar: boolean;
@@ -71,6 +72,7 @@ function montarFormulario(
       readOnly={opcoes.readOnly}
       documentosContratuais={documentos?.ok ? documentos.value : undefined}
       podeAnexar={opcoes.podeAnexar}
+      semIdentificacao={opcoes.semIdentificacao}
       alteracaoEmFoco={alteracaoEmFocoDaUrl(opcoes.alteracao)}
       podeAtribuirResponsavel={
         opcoes.atribuiNoCadastro &&
@@ -231,6 +233,7 @@ export default async function Page({ params, searchParams }: Props) {
   const formulario = montarFormulario(carga, sessao, {
     readOnly,
     atribuiNoCadastro,
+    semIdentificacao: Boolean(dados?.ok && dados.value),
     voltarPara,
     alteracao,
     podeAnexar: composicao.anexarAlteracao,
