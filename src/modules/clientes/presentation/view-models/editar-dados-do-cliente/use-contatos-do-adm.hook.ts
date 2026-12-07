@@ -1,6 +1,6 @@
 import { useFieldArray, useForm } from "react-hook-form";
 
-import type { ContatoProps } from "@/modules/clientes/domain/value-objects/contato.vo";
+import type { DadosDoClienteDto } from "@/modules/clientes/application/ports/out/dados-do-cliente.repository";
 import { SETOR_ADM } from "@/shared/kernel/setores";
 
 import {
@@ -10,7 +10,7 @@ import {
 import { contatosIniciais } from "../editar-cadastro-operacional/tipos-de-envio.presenter";
 import { useContatosDoCadastro } from "../editar-cadastro-operacional/use-contatos-do-cadastro.hook";
 
-export function useContatosDoAdm(clienteId: string, contatos: ContatoProps[]) {
+export function useContatosDoAdm(clienteId: string, contatos: DadosDoClienteDto["contatos"]) {
   const form = useForm<EditarCadastroOperacionalFormValues>({
     defaultValues: {
       contatos: contatosIniciais(contatos, [], {

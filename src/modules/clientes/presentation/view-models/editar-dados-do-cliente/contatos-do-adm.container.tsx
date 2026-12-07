@@ -2,11 +2,11 @@
 
 import { CartaoDaTela } from "@/presentation/components/molecules/cartao-da-tela.component";
 import { ContatosDoCadastro } from "@/presentation/components/organisms/contatos-do-cadastro.component";
-import type { ContatoProps } from "@/modules/clientes/domain/value-objects/contato.vo";
+import type { DadosDoClienteDto } from "@/modules/clientes/application/ports/out/dados-do-cliente.repository";
 
 import { useContatosDoAdm } from "./use-contatos-do-adm.hook";
 
-type Props = { clienteId: string; contatos: ContatoProps[] };
+type Props = { clienteId: string; contatos: DadosDoClienteDto["contatos"] };
 
 export function ContatosDoAdmContainer({ clienteId, contatos }: Props) {
   const view = useContatosDoAdm(clienteId, contatos);
