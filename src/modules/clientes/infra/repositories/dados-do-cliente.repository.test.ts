@@ -69,7 +69,10 @@ describe("edição dos dados do Cliente e Mudança de cadastro", () => {
 
     const r = await editar(CNPJ_DO_VIZINHO, "Outra Razão Ltda", null);
 
-    expect(r).toMatchObject({ ok: false, error: { fields: { cnpj: ["já cadastrado"] } } });
+    expect(r).toMatchObject({
+      ok: false,
+      error: { fields: { cnpj: ["CNPJ já cadastrado para outro Cliente."] } },
+    });
     expect(await mudancas()).toEqual(antes);
   });
 
@@ -126,6 +129,19 @@ describe("edição dos dados do Cliente e Mudança de cadastro", () => {
       },
       { campo: "alteracao_contratual", valor_anterior: "3", valor_novo: null, alterado_por: null },
     ]);
+  });
+
+  it("lê os dados com os Contatos, sem o caminho do contrato social", async () => {
+    const r = await new SupabaseDadosDoClienteRepository(funcionarioDoAdm).buscar(clienteId);
+
+    expect(r.ok && r.value).toEqual({
+      id: clienteId,
+      empresa: "Razão Corrigida Ltda",
+      cnpj: CNPJ_NOVO,
+      regime: "simples_nacional",
+      email: "novo@cliente.local",
+      contatos: [],
+    });
   });
 
   it("ninguém além do banco escreve nos eventos, e só o servidor os lê", async () => {

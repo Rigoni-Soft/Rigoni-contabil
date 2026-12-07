@@ -52,6 +52,8 @@ type ContatosDoCadastroProps = {
   contatos: { id: string }[];
   onAdicionar: () => void;
   linhas: AcoesDasLinhasDeContato;
+  /** Onde a linha só se cadastra e edita, sem o Salvar do cadastro que gravaria a remoção. */
+  semRemocao?: boolean;
 };
 
 export function ContatosDoCadastro({
@@ -62,6 +64,7 @@ export function ContatosDoCadastro({
   contatos,
   onAdicionar,
   linhas,
+  semRemocao,
 }: ContatosDoCadastroProps) {
   return (
     <Pilha espaco={3} className="sm:col-span-2 lg:col-span-4">
@@ -116,7 +119,7 @@ export function ContatosDoCadastro({
                 onEditar={() => linhas.onEditar(indice)}
                 onSalvar={() => linhas.onSalvar(indice)}
                 onCancelar={() => linhas.onCancelar(indice)}
-                onRemover={readOnly ? undefined : () => linhas.onRemover(indice)}
+                onRemover={readOnly || semRemocao ? undefined : () => linhas.onRemover(indice)}
               />
             )}
           />

@@ -46,6 +46,7 @@ import { BuscarClientes } from "@/modules/clientes/application/use-cases/buscar-
 import { ConfirmarGuiaParcelaPgfn } from "@/modules/clientes/application/use-cases/confirmar-guia-parcela-pgfn.use-case";
 import { ConsultarCadastroOperacionalCliente } from "@/modules/clientes/application/use-cases/consultar-cadastro-operacional-cliente.use-case";
 import { ConsultarCadastroRhCliente } from "@/modules/clientes/application/use-cases/consultar-cadastro-rh-cliente.use-case";
+import { ConsultarDadosDoCliente } from "@/modules/clientes/application/use-cases/consultar-dados-do-cliente.use-case";
 import { ConsultarResponsavelDoSetor } from "@/modules/clientes/application/use-cases/consultar-responsavel-do-setor.use-case";
 import { ContarAvisosNaoVistos } from "@/modules/clientes/application/use-cases/contar-avisos-nao-vistos.use-case";
 import { CriarCliente } from "@/modules/clientes/application/use-cases/criar-cliente.use-case";
@@ -131,6 +132,14 @@ export async function makeAnexarAlteracaoContratual(): Promise<AnexarAlteracaoCo
     new SupabaseClienteRepository(supabase),
     new SupabaseArquivoStorageGateway(supabase),
     errosClientes,
+  );
+}
+
+export async function makeConsultarDadosDoCliente(): Promise<ConsultarDadosDoCliente> {
+  const supabase = await createSupabaseServer();
+  return new ConsultarDadosDoCliente(
+    sessaoViaUsuarios(supabase),
+    new SupabaseDadosDoClienteRepository(supabase),
   );
 }
 

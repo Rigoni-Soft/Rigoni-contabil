@@ -22,6 +22,7 @@ function montar(
   const gravados: unknown[][] = [];
   const sessao: SessaoPort = { usuarioAtual: async () => (ator ? { id: "u1", ...ator } : null) };
   const repositorio: DadosDoClienteRepository = {
+    buscar: async () => ok(null),
     editar: async (...args) => {
       gravados.push(args);
       return resposta;

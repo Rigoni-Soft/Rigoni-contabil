@@ -1504,6 +1504,17 @@ Administrativo ativo, largura `conteudo` e o título "Administrativo".
   ativas em apoio; à direita, os selos de texto "Recepção" (contorno `primary`) e "Ativo"/"Inativo"
   (inativo em `muted`, com o nome atenuado).
 
+### Cadastro do Cliente: Dados do Cliente e a tela do ADM (#429)
+
+- **Cartão Dados do Cliente** (`DadosDoClienteForm`, `organisms/dados-do-cliente-form`): só para quem a
+  política deixa editar os dados (Admin e ADM), no topo da tela. `MOLDURA_DO_CARTAO`, `NotaDeObrigatorio`,
+  malha `1>2>4` (empresa e e-mail em duas colunas; CNPJ; Regime em leitura) e rodapé próprio: "Salvar dados"
+  (verde) e "Cancelar" (vermelho, volta ao que está salvo). Erro de CNPJ no campo; sucesso em `AvisoDeStatus`.
+  Os rótulos dizem "do Cliente" porque o Admin vê o cartão junto do formulário operacional.
+- **Tela do ADM** ("Editar cadastro do cliente"): Dados do Cliente, cartão "Documentos" (abrir, e anexar
+  alteração) e cartão de Contatos (`ContatosDoCadastro` com `semRemocao`): cada linha se salva sozinha, sem
+  envios nem lixeira. Sem os formulários do SN e do RH e sem Responsável.
+
 ## O que ainda não existe
 
 - ~~Selo dourado "em dia" (`success`) definido como token mas sem uso visual
