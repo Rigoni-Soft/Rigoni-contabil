@@ -3,8 +3,7 @@ BEGIN;
 CREATE EXTENSION IF NOT EXISTS unaccent WITH SCHEMA extensions;
 
 CREATE FUNCTION public.sem_acento(texto text) RETURNS text
-    LANGUAGE sql IMMUTABLE STRICT PARALLEL SAFE
-    SET search_path TO ''
+    LANGUAGE sql STABLE STRICT PARALLEL SAFE
     AS $$
   select extensions.unaccent('extensions.unaccent'::regdictionary, texto);
 $$;
