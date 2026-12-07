@@ -103,14 +103,24 @@ async function acompanhamentoRhDoCliente(
 
 type Sessao = Awaited<ReturnType<typeof exigirSessao>>;
 
-function dadosDoCliente(carga: Awaited<ReturnType<typeof carregarDadosDoCliente>>) {
+function hrefDaPagina(id: string, voltarPara?: string) {
+  const consulta = voltarPara ? `?voltarPara=${encodeURIComponent(voltarPara)}` : "";
+  return `/clientes/${encodeURIComponent(id)}${consulta}`;
+}
+
+function dadosDoCliente(
+  carga: Awaited<ReturnType<typeof carregarDadosDoCliente>>,
+  tentarNovamenteHref: string,
+  oQueFalhou = "os dados do Cliente",
+) {
   if (carga.ok && carga.value) {
     return <DadosDoClienteContainer key={carga.value.id} dados={carga.value} />;
   }
   return (
-    <Texto variante="alerta" role="alert">
-      Não foi possível carregar os dados do Cliente. Recarregue a página.
-    </Texto>
+    <FalhaDeCarga
+      texto={`Não foi possível carregar ${oQueFalhou}.`}
+      tentarNovamenteHref={tentarNovamenteHref}
+    />
   );
 }
 
@@ -132,7 +142,11 @@ async function cadastroDoAdm(
       header={<CabecalhoDoShellContainer sessao={sessao} />}
       titulo="Editar cadastro do cliente"
       voltarHref={hrefSeguro(voltarPara)}
-      dadosDoCliente={dadosDoCliente(dados)}
+      dadosDoCliente={dadosDoCliente(
+        dados,
+        hrefDaPagina(id, voltarPara),
+        "os dados e os contatos do Cliente",
+      )}
       alteracoesContratuais={
         <AnexarAlteracaoContratualContainer clienteId={id} documentosIniciais={iniciais} />
       }
@@ -186,9 +200,7 @@ export default async function Page({ params, searchParams }: Props) {
         formulario={
           <FalhaDeCarga
             texto="Houve um erro ao ler os dados. Tente novamente."
-            tentarNovamenteHref={`/clientes/${encodeURIComponent(id)}${
-              voltarPara ? `?voltarPara=${encodeURIComponent(voltarPara)}` : ""
-            }`}
+            tentarNovamenteHref={hrefDaPagina(id, voltarPara)}
           />
         }
       />
@@ -235,7 +247,7 @@ export default async function Page({ params, searchParams }: Props) {
       header={<CabecalhoDoShellContainer sessao={sessao} />}
       titulo={tituloDaPagina(readOnly)}
       voltarHref={hrefSeguro(voltarPara)}
-      dadosDoCliente={dados ? dadosDoCliente(dados) : undefined}
+      dadosDoCliente={dados ? dadosDoCliente(dados, hrefDaPagina(id, voltarPara)) : undefined}
       alteracoesContratuais={
         composicao.anexarAlteracao ? (
           <AnexarAlteracaoContratualContainer
