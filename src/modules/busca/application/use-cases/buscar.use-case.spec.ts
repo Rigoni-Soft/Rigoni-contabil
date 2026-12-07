@@ -35,7 +35,7 @@ describe("Buscar", () => {
     expect(await titulosDe(new Buscar([fonte]), "CONCEICAO joao")).toEqual(["João da Conceição"]);
   });
 
-  it.each(["", "  ", "ab", "  ab  "])(
+  it.each(["", "  ", "ab", "  ab  ", "\u0301\u0301\u0301", "Jo\u0303"])(
     "não consulta fonte alguma com o termo curto %p",
     async (termo) => {
       const { fonte, consultas } = fonteEmMemoria("pessoa", ["abacate"]);
