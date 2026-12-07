@@ -10,6 +10,7 @@ import { registroAcaoRowSchema } from "@/modules/auditoria/infra/dtos/registro-a
 import { registroAcaoRowParaDto } from "@/modules/auditoria/infra/mappers/registro-acao-row-para-dto.mapper";
 import type { AppError } from "@/shared/errors/app.error";
 import { PersistenciaError } from "@/shared/errors/persistencia.error";
+import { padroesDaBusca } from "@/shared/kernel/busca";
 import { err, ok, type Result } from "@/shared/kernel/result";
 
 export class SupabaseRegistroAcaoRepository implements RegistroAcaoRepository {
@@ -39,8 +40,12 @@ export class SupabaseRegistroAcaoRepository implements RegistroAcaoRepository {
     if (filtro.ator) query = query.eq("ator", filtro.ator);
     if (filtro.setor) query = query.eq("setor", filtro.setor);
     if (filtro.resultado) query = query.eq("resultado", filtro.resultado);
-    if (filtro.acao) query = query.ilike("acao", `%${filtro.acao}%`);
-    if (filtro.alvo) query = query.ilike("alvo", `%${filtro.alvo}%`);
+    for (const padrao of padroesDaBusca(filtro.acao ?? "")) {
+      query = query.filter("busca_acao", "imatch", padrao);
+    }
+    for (const padrao of padroesDaBusca(filtro.alvo ?? "")) {
+      query = query.filter("busca_alvo", "imatch", padrao);
+    }
     if (filtro.dataInicio) query = query.gte("criado_em", filtro.dataInicio);
     if (filtro.dataFim) query = query.lte("criado_em", filtro.dataFim);
 

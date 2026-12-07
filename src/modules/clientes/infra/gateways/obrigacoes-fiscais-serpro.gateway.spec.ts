@@ -20,7 +20,14 @@ const CRED = {
   },
 };
 beforeEach(() => {
-  jest.spyOn(console, "error").mockImplementation(() => undefined);
+  jest
+    .spyOn(console, "error")
+    .mockImplementation(() => undefined)
+    .mockClear();
+  jest
+    .spyOn(console, "warn")
+    .mockImplementation(() => undefined)
+    .mockClear();
 });
 
 const CLIENTE = "11444777000161";
@@ -295,18 +302,174 @@ describe("ObrigacoesFiscaisSerproGateway", () => {
   });
 });
 
+describe("ObrigacoesFiscaisSerproGateway — DAS de um período", () => {
+  const detalhamento = {
+    periodoApuracao: "202509",
+    numeroDocumento: "1",
+    dataVencimento: "20251020",
+    valores: { principal: 40, multa: 8, juros: 10.15, total: 58.15 },
+  };
+  const das = envelope([{ pdf: "JVBERg==", detalhamento }]);
+  const SIMPLES = { regime: "simples_nacional" as const, periodo: "2025-09" };
+  const MEI = { ...SIMPLES, regime: "mei" as const };
+  const pedidoEnviado = (http: jest.Mock, n = 1) => {
+    const { pedidoDados } = JSON.parse(http.mock.calls[n][0].corpo);
+    return { ...pedidoDados, dados: JSON.parse(pedidoDados.dados) };
+  };
+  const aviso = (codigo: string, status = 200) => ({
+    status,
+    corpo: JSON.stringify({ mensagens: [{ codigo, texto: "TEXTO-DO-PROVEDOR" }], dados: "" }),
+  });
+
+  it.each([
+    [SIMPLES, "PGDASD", "GERARDAS12"],
+    [MEI, "PGMEI", "GERARDASPDF21"],
+  ])(
+    "$regime: envia só o período, sem data de consolidação, e lê multa e juros",
+    async (pedido, sistema, servico) => {
+      const { http, gw } = gateway(token, das);
+
+      const r = await gw.buscarDas(CLIENTE, pedido);
+
+      expect(r).toEqual({
+        ok: true,
+        value: {
+          nomeArquivo: `das-${CLIENTE}-202509.pdf`,
+          pdfBase64: "JVBERg==",
+          competencia: "2025-09",
+          valorCentavos: 5815,
+          multaCentavos: 800,
+          jurosCentavos: 1015,
+          vencimento: "2025-10-20",
+        },
+      });
+      expect(pedidoEnviado(http)).toMatchObject({ idSistema: sistema, idServico: servico });
+      expect(pedidoEnviado(http).dados).toEqual({ periodoApuracao: "202509" });
+    },
+  );
+
+  it("lê o detalhamento em lista, como no exemplo do MEI", async () => {
+    const { gw } = gateway(token, envelope([{ pdf: "JVBERg==", detalhamento: [detalhamento] }]));
+
+    const r = await gw.buscarDas(CLIENTE, MEI);
+
+    expect(r.ok && r.value.vencimento).toBe("2025-10-20");
+  });
+
+  it.each([
+    ["Aviso-PGMEI-MSG_23018", "ja_pago", MEI],
+    ["Aviso-PGMEI-MSG_23019", "sem_debito", MEI],
+    ["Aviso-PGMEI-MSG_23017", "abaixo_do_minimo", MEI],
+    ["Aviso-PGMEI-MSG_A0009", "abaixo_do_minimo", MEI],
+    ["EntradaIncorreta-PGMEI-MSG_23015", "declaracao_nao_transmitida", MEI],
+    ["[EntradaIncorreta-PGDASD-MSG_ISN_070]", "sem_debito", SIMPLES],
+    ["[EntradaIncorreta-PGDASD-MSG_ISN_066]", "abaixo_do_minimo", SIMPLES],
+    ["[EntradaIncorreta-PGDASD-MSG_ISN_005]", "declaracao_nao_transmitida", SIMPLES],
+    ["[EntradaIncorreta-PGDASD-MSG_ISN_027]", "declaracao_nao_transmitida", SIMPLES],
+  ])("%s vira a recusa %s, sem consultar a procuração", async (codigo, recusa, pedido) => {
+    for (const status of [200, 400]) {
+      const { http, gw } = gateway(token, aviso(codigo, status));
+
+      const r = await gw.buscarDas(CLIENTE, pedido);
+
+      expect(!r.ok && r.error).toMatchObject({ code: "RECUSA_FISCAL", recusa });
+      expect(http).toHaveBeenCalledTimes(2);
+    }
+  });
+
+  it('lista vazia em dados ("[]") com código mapeado também é recusa', async () => {
+    const { gw } = gateway(token, {
+      status: 200,
+      corpo: JSON.stringify({ mensagens: [{ codigo: "Aviso-PGMEI-MSG_23018" }], dados: "[]" }),
+    });
+
+    const r = await gw.buscarDas(CLIENTE, MEI);
+
+    expect(!r.ok && r.error).toMatchObject({ code: "RECUSA_FISCAL", recusa: "ja_pago" });
+  });
+
+  it.each([
+    ["dados vazio", { dados: "" }],
+    ["envelope sem dados", {}],
+  ])("%s sem código mapeado é falha do serviço", async (_caso, corpo) => {
+    const { gw } = gateway(token, { status: 200, corpo: JSON.stringify(corpo) });
+
+    const r = await gw.buscarDas(CLIENTE, MEI);
+
+    expect(!r.ok && r.error).toBeInstanceOf(ServicoExternoError);
+    expect(!r.ok && r.error.message).toBe("Serviço fiscal não devolveu dados.");
+  });
+
+  it("detalhamento com mais de um período falha, sem usar só o primeiro", async () => {
+    const { gw } = gateway(
+      token,
+      envelope([{ pdf: "JVBERg==", detalhamento: [detalhamento, detalhamento] }]),
+    );
+
+    const r = await gw.buscarDas(CLIENTE, MEI);
+
+    expect(!r.ok && r.error).toBeInstanceOf(ServicoExternoError);
+  });
+
+  it("a recusa registra só o código, sem CNPJ nem texto do provedor", async () => {
+    const { gw } = gateway(token, aviso("Aviso-PGMEI-MSG_23018"));
+
+    await gw.buscarDas(CLIENTE, MEI);
+
+    expect(jest.mocked(console.warn).mock.calls).toEqual([["[serpro] recusa:", "ja_pago"]]);
+    expect(console.error).not.toHaveBeenCalled();
+  });
+
+  it("aviso que acompanha um DAS não é recusa", async () => {
+    const { gw } = gateway(token, {
+      status: 200,
+      corpo: JSON.stringify({
+        mensagens: [{ codigo: "Aviso-PGMEI-MSG_A0009" }],
+        dados: JSON.stringify([{ pdf: "JVBERg==", detalhamento }]),
+      }),
+    });
+
+    expect((await gw.buscarDas(CLIENTE, MEI)).ok).toBe(true);
+  });
+
+  it("Simples sem procuração é ForbiddenError", async () => {
+    const { http, gw } = gateway(token, { status: 403, corpo: "" }, envelope([]));
+
+    const r = await gw.buscarDas(CLIENTE, SIMPLES);
+
+    expect(!r.ok && r.error).toBeInstanceOf(ForbiddenError);
+    expect(pedidoEnviado(http, 2).idServico).toBe("OBTERPROCURACAO41");
+  });
+
+  it("MEI não consulta procuração: o PGMEI não a exige", async () => {
+    const { http, gw } = gateway(token, { status: 500, corpo: "" });
+
+    const r = await gw.buscarDas(CLIENTE, MEI);
+
+    expect(!r.ok && r.error).toBeInstanceOf(ServicoExternoError);
+    expect(http).toHaveBeenCalledTimes(2);
+  });
+
+  it("limite de parcelas (ER_N015) é recusa, sem consultar a procuração", async () => {
+    const { http, gw } = gateway(token, aviso("[EntradaIncorreta-PARCSN-ER_N015]", 400));
+
+    const r = await gw.buscarGuiasParcelamento(CLIENTE, PEDIDO);
+
+    expect(!r.ok && r.error).toMatchObject({ recusa: "limite_de_parcelas" });
+    expect(http).toHaveBeenCalledTimes(2);
+  });
+});
+
 describe("ObrigacoesFiscaisSerproGateway — causa da falha no log", () => {
   it("resposta fora do contrato loga só caminho e código, sem o dado recebido", async () => {
-    const log = jest.spyOn(console, "error").mockImplementation(() => undefined);
     const { gw } = gateway(token, envelope([{ pdf: "SEGREDO-PDF", detalhamento: {} }]));
 
     const r = await gw.buscarDas(CLIENTE);
 
     expect(!r.ok && r.error).toBeInstanceOf(ServicoExternoError);
-    const registrado = log.mock.calls.flat().join(" ");
+    const registrado = jest.mocked(console.error).mock.calls.flat().join(" ");
     expect(registrado).toContain("[serpro] falha:");
     expect(registrado).toContain("invalid_union");
     expect(registrado).not.toContain("SEGREDO-PDF");
-    log.mockRestore();
   });
 });

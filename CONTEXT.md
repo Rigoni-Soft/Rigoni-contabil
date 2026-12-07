@@ -197,7 +197,7 @@ A tela `/atendimento`, ao lado do Dashboard em todo Setor (#162), com duas abas 
 _Avoid_: Fila de espera (como tela), Chat do funcionário, Painel do Funcionário, Dock.
 
 **Serviços do cliente**:
-Os mesmos serviços do menu da URA (contrato social, alterações contratuais, cartão CNPJ, guia de imposto, guia de parcelamento, CND) disparados pelo Funcionário com um clique, usando o Cliente já vinculado ao Atendimento, sem perguntar o CNPJ de novo. Cada serviço tem um botão no painel: o contrato social, a alteração (escolhida num seletor, por nº decrescente, identificada pelo nº) e as guias e a CND, buscadas no provedor fiscal como na URA (#42, #66). Guia sem autorização fiscal do Cliente ou provedor fora do ar devolvem o erro ao Funcionário, sem deixar Mensagem no Atendimento (a falha é auditada).
+Os mesmos serviços do menu da URA (contrato social, alterações contratuais, cartão CNPJ, guia de imposto, guia de parcelamento, CND) disparados pelo Funcionário com um clique, usando o Cliente já vinculado ao Atendimento, sem perguntar o CNPJ de novo. Cada serviço tem um botão no painel: o contrato social, a alteração (escolhida num seletor, por nº decrescente, identificada pelo nº) e as guias e a CND, buscadas no provedor fiscal como na URA (#42, #66). Guia sem autorização fiscal do Cliente, com recusa fiscal ou com o provedor fora do ar devolvem o erro ao Funcionário, sem deixar Mensagem no Atendimento (a falha é auditada).
 
 ### Jobs e alertas
 
@@ -214,7 +214,7 @@ Nos dias 20, 22, 24, 26 e 28, a entrega das guias de parcelamento aos Clientes c
 _Avoid_: Disparo.
 
 **Guia em atraso**:
-A guia de imposto (DAS do Simples Nacional ou do MEI), de parcelamento (PARCSN ou PARCMEI) ou de DARF cujo vencimento já passou, pedida já com multa e juros atualizados pelo provedor fiscal. É um serviço à parte da emissão do mês corrente: na URA é a opção "Guias em atraso" (o cliente escolhe o tipo e depois o mês, numa lista paginada) e em Serviços do cliente é um seletor de tipo e mês. O valor atualizado vale para pagamento até uma **data de validade** (o próximo dia útil, enviada ao provedor como data de consolidação, a confirmar na homologação): o cliente é avisado dela e o PDF guardado só é reenviado até essa data; depois, nova emissão. O texto ao cliente nunca mostra o valor (o valor fica no PDF). O sistema não sabe se a guia já foi paga no banco: pode entregar uma guia já quitada.
+A guia de imposto (DAS do Simples Nacional ou do MEI), de parcelamento (PARCSN ou PARCMEI) ou de DARF cujo vencimento já passou, pedida já com multa e juros atualizados pelo provedor fiscal. É um serviço à parte da emissão do mês corrente: na URA é a opção "Guias em atraso" (o cliente escolhe o tipo e depois o mês, numa lista paginada) e em Serviços do cliente é um seletor de tipo e mês. O sistema não determina datas: não envia data de pagamento ao provedor, e a guia sai com o valor e o vencimento que a Receita põe no documento, para o dia do pedido. Essa é a **data de validade**: o cliente é avisado dela e o PDF guardado só é reenviado no mesmo dia; depois, nova emissão. O texto ao cliente nunca mostra o valor (o valor fica no PDF). O sistema não sabe se a guia já foi paga no banco: pode entregar uma guia já quitada.
 _Avoid_: Guia vencida, segunda via.
 
 **Janela de atraso**:

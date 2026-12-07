@@ -4,7 +4,7 @@ Fonte da verdade das decisões de arquitetura do projeto: backend (núcleo), fro
 
 - Regras marcadas com **[lint]** são verificadas automaticamente (Anexos A, B e E) e falham o CI.
 - Itens marcados com **[pendente]** esperam decisão (seção 8). No momento não há nenhum.
-- Fora do escopo deste documento: estratégia de testes (`testes.md`, fonte única das regras de teste), segurança (`seguranca.md`), módulo de busca inteligente (`busca.md`), ferramental de IA e fluxo de trabalho (`constitution.md` / `CLAUDE.md`).
+- Fora do escopo deste documento: estratégia de testes (`testes.md`, fonte única das regras de teste), segurança (`seguranca.md`), a Busca (`contratos/busca.md`), ferramental de IA e fluxo de trabalho (`constitution.md` / `CLAUDE.md`).
 
 ---
 
@@ -172,7 +172,7 @@ src/
 │  ├─ kernel/    result.ts · preconditions.ts · id.types.ts (Brand, Id) · setores.ts (formato do slug, SETOR_ADM/SETOR_RH/SETOR_SN, rotas, rotuloDoSetor;
 │  │             a lista de Setores é do módulo `setores`, ADR 0014; Views recebem o rótulo por props) ·
 │  │             papeis.ts · acesso-ao-cliente.ts (matriz de acesso ao Cliente, ADR 0026)
-│  ├─ errors/    app.error.ts · domain.error.ts · validation.error.ts · forbidden.error.ts · not-found.error.ts · estado-inconsistente.error.ts · servico-externo.error.ts · geracao-de-documento.error.ts
+│  ├─ errors/    app.error.ts · domain.error.ts · validation.error.ts · forbidden.error.ts · not-found.error.ts · estado-inconsistente.error.ts · servico-externo.error.ts · geracao-de-documento.error.ts · recusa-fiscal.error.ts
 │  └─ dtos/      action-result.dto.ts · error.dto.ts · paginated.dto.ts
 ├─ modules/
 │  └─ <modulo>/
@@ -340,7 +340,7 @@ DTOs são objetos simples (sem classes): a serialização do React Server Compon
 ### 3.8 Erros e `Result`
 
 - `Result<T, E>` (em `shared`) representa falha esperada: validação, não encontrado, conflito, proibido.
-- Hierarquia base em `shared/errors`: `AppError` → `DomainError`, `ValidationError`, `ForbiddenError`, `NotFoundError`, `EstadoInconsistenteError`, `ServicoExternoError` (falha esperada de serviço de terceiros, como o Serpro), `ConsultaError` (falha ao ler do banco numa consulta, nos gateways de leitura), `GeracaoDeDocumentoError` (falha ao montar um documento, como o PDF do cartão de ponto, no servidor).
+- Hierarquia base em `shared/errors`: `AppError` → `DomainError`, `ValidationError`, `ForbiddenError`, `NotFoundError`, `EstadoInconsistenteError`, `ServicoExternoError` (falha esperada de serviço de terceiros, como o Serpro), `ConsultaError` (falha ao ler do banco numa consulta, nos gateways de leitura), `GeracaoDeDocumentoError` (falha ao montar um documento, como o PDF do cartão de ponto, no servidor), `RecusaFiscalError` (o provedor fiscal não emite a guia por um motivo do Cliente ou do período: falha esperada, sem nova tentativa).
 - A Server Action converte `Result`/`AppError` em `ActionResult` serializável; erros nunca atravessam a fronteira como exceção.
 - **Exceção inesperada e falha de transporte ainda rejeitam a Server Action** (bug no caso de uso, corpo acima de `bodySizeLimit`, arquivo que o navegador não lê, rede). A regra acima vale para o que é esperado; o Container que chama a action trata a rejeição com `try/catch/finally` (solta o botão pendente) e **diz a causa em vez de culpar sempre a conexão**: `TypeError` (o `fetch` não saiu) = sem conexão; qualquer outra = erro inesperado, com o erro completo em `console.error`. Exemplo: o `catch` de `criar-cliente.container.tsx`. O que o usuário pode corrigir antes do envio (ex.: soma de arquivos acima de 10 MB) é validado no schema, para nunca chegar ao transporte.
 
@@ -362,7 +362,7 @@ export type ActionResult<T> = { ok: true; data: T } | { ok: false; error: ErrorD
 - Storage e sessão são portas OUT (`ArquivoStoragePort`, `SessaoPort`), como qualquer outra dependência.
 - **Realtime também passa pela `infra`.** Um caso de uso `ObservarXxx` (porta IN, devolve uma função de cancelamento) usa uma porta OUT `XxxMudancasPort`, implementada em `infra/realtime/` sobre o canal do Supabase. A composição roda em `main/client/`, e o ViewModel a consome em `<tela>.realtime.ts`, que alimenta o React Query com `setQueryData`. `infra/realtime/` e `main/client/` não importam nada `server-only`; a assinatura roda com a sessão do usuário, então a RLS continua valendo. O que sai da porta são Output DTOs, nunca linhas cruas do banco.
 - **Exceção: autenticação.** O cliente Supabase do navegador (`createBrowserClient`) existe só em `presentation/auth/`, para o que apenas o navegador consegue fazer (fluxos OAuth, magic link, escuta de mudança de sessão). Login e logout por e-mail e senha, e todo o resto, acontecem por Server Action + `SessaoPort`. Nenhuma consulta de dados passa por esse cliente.
-- Consultas de busca são um módulo à parte (`busca.md`).
+- Consultas de busca são um módulo à parte (`docs/contratos/busca.md`).
 - **Redefinir uma função `SECURITY DEFINER` usada por RLS de vários módulos** (ex.: `meu_setor()`, `meu_papel()`) exige `DROP FUNCTION` antes de recriar com assinatura diferente — e o Postgres recusa o drop se qualquer policy já criada até aquele ponto da sequência de migrations ainda a referencia. Timestampe a migration para rodar **antes** de qualquer migration futura que passe a depender dela, em vez de a migration tentar prever e recriar RLS de módulos que ainda não existem.
 
 ### 3.10 `main` (injeção de dependências)
@@ -1075,6 +1075,7 @@ console.log(`módulo "${nome}" criado em ${base} + src/main/${nome}.factory.ts`)
 - [ ] Toda mutation invalida por prefixo (React Query) e por tag (`updateTag`) quando aplicável.
 - [ ] Nenhuma tela dispara várias Server Actions de leitura em paralelo no cliente; a carga inicial vem do loader.
 - [ ] Nenhuma cor crua do Tailwind; tema dark e light conferidos.
+- [ ] Procura por texto digitado usa a Busca (`contratos/busca.md`, `adr/0017`), sem `ilike` montado à mão.
 - [ ] A definição de pronto de `testes.md` (seção 1.2) foi cumprida.
 
 ## Anexo E — Verificador de nomenclatura (`scripts/check-naming.mjs`) **[testado]**

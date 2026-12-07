@@ -66,16 +66,18 @@ beforeEach(() => {
 const SEM_ACESSO: [string | null][] = [["funcionario"], ["lider_setor"], [null]];
 
 describe("listarRegistrosAction (integração)", () => {
-  it.each([[{ dataInicio: "não-é-data" }], [{ ator: "joão" }]])(
-    "devolve VALIDATION_ERROR sem consultar o repositório (%j)",
-    async (input) => {
-      const resultado = await listarRegistrosAction(input);
+  it.each([
+    [{ dataInicio: "não-é-data" }],
+    [{ ator: "joão" }],
+    [{ acao: "a".repeat(81) }],
+    [{ alvo: "a".repeat(81) }],
+  ])("devolve VALIDATION_ERROR sem consultar o repositório (%j)", async (input) => {
+    const resultado = await listarRegistrosAction(input);
 
-      expect(resultado.ok).toBe(false);
-      if (!resultado.ok) expect(resultado.error.code).toBe("VALIDATION_ERROR");
-      expect(filtros).toEqual([]);
-    },
-  );
+    expect(resultado.ok).toBe(false);
+    if (!resultado.ok) expect(resultado.error.code).toBe("VALIDATION_ERROR");
+    expect(filtros).toEqual([]);
+  });
 
   it("Admin recebe os registros com o nome do ator, filtrados pelo id", async () => {
     const resultado = await listarRegistrosAction({ ator: ANA.id, setor: "contabil" });

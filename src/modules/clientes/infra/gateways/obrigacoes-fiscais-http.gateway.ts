@@ -5,9 +5,11 @@ import type {
   GuiaDasDto,
   GuiaParcelamentoDto,
   ObrigacoesFiscaisPort,
+  PedidoDas,
   PedidoGuiasParcelamento,
 } from "@/modules/clientes/application/ports/out/obrigacoes-fiscais.provider";
 import type { AppError } from "@/shared/errors/app.error";
+import { CODIGOS_DE_RECUSA_FISCAL, RecusaFiscalError } from "@/shared/errors/recusa-fiscal.error";
 import { ServicoExternoError } from "@/shared/errors/servico-externo.error";
 import { err, ok, type Result } from "@/shared/kernel/result";
 
@@ -20,8 +22,11 @@ const dasSchema = z.object({
   ...documento,
   competencia: z.string().regex(/^\d{4}-\d{2}$/),
   valorCentavos: z.number().int(),
+  multaCentavos: z.number().int().optional(),
+  jurosCentavos: z.number().int().optional(),
   vencimento: dataIso,
 });
+const recusaSchema = z.object({ recusa: z.enum(CODIGOS_DE_RECUSA_FISCAL) });
 const parcelamentoSchema = z.object({
   ...documento,
   parcela: z.string().regex(/^\d{6}$/),
@@ -40,8 +45,9 @@ export class ObrigacoesFiscaisHttpGateway implements ObrigacoesFiscaisPort {
     private readonly http: typeof fetch = fetch,
   ) {}
 
-  buscarDas(cnpj: string): Promise<Result<GuiaDasDto, AppError>> {
-    return this.obter(cnpj, "das", dasSchema);
+  buscarDas(cnpj: string, pedido?: PedidoDas): Promise<Result<GuiaDasDto, AppError>> {
+    const consulta = pedido ? `?${new URLSearchParams(pedido)}` : "";
+    return this.obter(cnpj, `das${consulta}`, dasSchema);
   }
 
   async buscarGuiasParcelamento(
@@ -66,6 +72,10 @@ export class ObrigacoesFiscaisHttpGateway implements ObrigacoesFiscaisPort {
       const resposta = await this.http(`${this.baseUrl}/clientes/${cnpj}/${recurso}`, {
         signal: AbortSignal.timeout(TIMEOUT_MS),
       });
+      if (resposta.status === 422) {
+        const recusada = recusaSchema.safeParse(await resposta.json().catch(() => null));
+        if (recusada.success) return err(new RecusaFiscalError(recusada.data.recusa));
+      }
       if (!resposta.ok) {
         return err(new ServicoExternoError(`Serviço fiscal respondeu ${resposta.status}.`));
       }

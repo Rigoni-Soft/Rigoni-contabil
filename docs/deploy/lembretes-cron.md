@@ -34,8 +34,8 @@ Antes de ligar em produção:
 
 - **Retentativa:** falha do Serpro, do armazenamento ou do envio (`ServicoExternoError`) é repetida
   até 3 vezes (2 s entre elas) antes de virar alerta `falha_envio`. Cada envio repete sozinho: o
-  texto que já chegou não sai de novo quando só o documento falhou. Sem autorização vigente ou
-  destinatário inválido não repete.
+  texto que já chegou não sai de novo quando só o documento falhou. Sem autorização vigente, recusa
+  fiscal (`RecusaFiscalError`) ou destinatário inválido não repete.
 - **Reserva do envio do DAS:** antes de buscar e enviar, o job reserva a entrega
   (`reservar_envio_automatico`, tabela `envios_automaticos`: um token por Cliente e tipo, validade
   de 15 min). A reserva **não muda o DAS**: ele só vira `enviado` (com a data, auditado com a URA)

@@ -5,13 +5,14 @@ import { TAMANHO_MAXIMO_DO_TERMO_DE_BUSCA } from "@/shared/kernel/texto";
 const dataOuVazio = z.iso.date().or(z.literal(""));
 const resultadoOuVazio = z.enum(["sucesso", "falha", "falha_compensacao"]).or(z.literal(""));
 const atorOuVazio = z.guid("Identificador de ator inválido.").or(z.literal(""));
+const termoDeBusca = z.string().max(TAMANHO_MAXIMO_DO_TERMO_DE_BUSCA, "Termo longo demais.");
 
 export const filtroFeedSchema = z
   .object({
     setor: z.string().optional(),
     ator: atorOuVazio.optional(),
-    acao: z.string().optional(),
-    alvo: z.string().optional(),
+    acao: termoDeBusca.optional(),
+    alvo: termoDeBusca.optional(),
     resultado: resultadoOuVazio.optional(),
     dataInicio: dataOuVazio.optional(),
     dataFim: dataOuVazio.optional(),
@@ -41,7 +42,7 @@ export const filtroFeedSchema = z
   });
 
 export const buscarAtoresSchema = z.object({
-  termo: z.string().max(TAMANHO_MAXIMO_DO_TERMO_DE_BUSCA, "Termo longo demais."),
+  termo: termoDeBusca,
 });
 
 export type FiltroFeedValues = z.infer<typeof filtroFeedSchema>;
