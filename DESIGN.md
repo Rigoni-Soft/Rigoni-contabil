@@ -1118,6 +1118,12 @@ abaixo de `sm`). Falha ao ler a lista mostra `FalhaDeCarga`, com o título dizen
   desde" e "Retirado por" (`<dl>`, data curta, "—" para quem nunca teve). A linha abre o cadastro. Acima de uma
   página, "Anterior", "Página x de y" e "Próxima".
 
+### Faixa "Cliente sem Responsável" no cadastro (#418)
+
+`FaixaSemResponsavel`: uma linha de atenção (`AvisoDeStatus` `atencao` sobre `muted`) logo acima do seletor de
+Responsável. O Líder vê "Cliente sem Responsável neste Setor", e ela some quando o Responsável é salvo. O Admin,
+que não atribui, vê uma por Setor em que falta ("… no Setor Contábil", `FaixasSemResponsavel`).
+
 ### Funcionários e Líderes e tela da pessoa (#406)
 
 - **Aba** (`/administrativo/funcionarios`, `PessoasLista`): irmã da aba Setores. Numa grade `1>2>4`, a busca

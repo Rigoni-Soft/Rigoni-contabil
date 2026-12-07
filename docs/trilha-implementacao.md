@@ -69,7 +69,7 @@ Cada ticket é uma fatia vertical; o rótulo `frente:` diz o que ele toca. Se um
 - [ ] **PR 12: Carteira sem Responsável e card** (spec #342; depende da PR 2)
   - [x] #416 (backend): Carteira sem Responsável por Setor: contar e listar uma página (bloqueado por #415)
   - [x] #417 (frontend): Card "Sem responsável" no SN e no RH e a lista com desde e retirado por (bloqueado por #416)
-  - [ ] #418 (frontend): Faixa "Cliente sem Responsável neste Setor" no cadastro do Cliente (bloqueado por #416)
+  - [x] #418 (frontend): Faixa "Cliente sem Responsável neste Setor" no cadastro do Cliente (bloqueado por #416)
 
 - [ ] **PR 13: Menu da URA por lista e catálogo de serviços** (spec #384; sem dependência)
   - [ ] #500 (backend): Menu da URA montado de uma lista, com numeração derivada e paginação (sem bloqueio)

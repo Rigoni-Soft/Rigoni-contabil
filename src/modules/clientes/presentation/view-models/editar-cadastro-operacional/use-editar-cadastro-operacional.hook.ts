@@ -160,6 +160,7 @@ export function useEditarCadastroOperacional({
             readOnly,
             responsavel: {
               editavel: podeAtribuirResponsavel,
+              semResponsavel: podeAtribuirResponsavel && !dados.responsavelId,
               nomeAtual: nomeResponsavelAtual(dados),
               opcoes: opcoesResponsavel(dados, elegiveis.data ?? []),
               onAbrir: () => setListaAberta(true),

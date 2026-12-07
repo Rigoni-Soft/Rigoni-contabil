@@ -3,6 +3,7 @@ import { Caixa, Pilha } from "@/presentation/components/atoms/caixa.component";
 import { FieldError } from "@/presentation/components/atoms/field-error.component";
 import { Texto } from "@/presentation/components/atoms/texto.component";
 import { CampoResponsavel } from "@/presentation/components/molecules/campo-responsavel.component";
+import { FaixaSemResponsavel } from "@/presentation/components/molecules/faixa-sem-responsavel.component";
 import { Button } from "@/presentation/components/ui/button";
 import { SEM_RESPONSAVEL_LABEL } from "@/shared/kernel/responsavel";
 
@@ -20,6 +21,7 @@ type ResponsavelDoSetorProps = {
   erro?: string;
   salvo?: boolean;
   embutido?: boolean;
+  semResponsavel?: boolean;
 };
 
 export function ResponsavelDoSetor({
@@ -36,6 +38,7 @@ export function ResponsavelDoSetor({
   erro,
   salvo,
   embutido = false,
+  semResponsavel = false,
 }: ResponsavelDoSetorProps) {
   return (
     <Pilha espaco={3}>
@@ -45,6 +48,7 @@ export function ResponsavelDoSetor({
           sem Responsável, vão ao Líder.
         </Texto>
       )}
+      {semResponsavel && <FaixaSemResponsavel />}
       <CampoResponsavel
         editavel
         nomeAtual=""
