@@ -1,3 +1,4 @@
+import type { ConsultarDadosDoClientePort } from "@/modules/clientes/application/ports/in/consultar-dados-do-cliente.provider";
 import type {
   DadosDoClienteDto,
   DadosDoClienteRepository,
@@ -8,7 +9,7 @@ import { ForbiddenError } from "@/shared/errors/forbidden.error";
 import { pode } from "@/shared/kernel/acesso-ao-cliente";
 import { err, type Result } from "@/shared/kernel/result";
 
-export class ConsultarDadosDoCliente {
+export class ConsultarDadosDoCliente implements ConsultarDadosDoClientePort {
   constructor(
     private readonly sessao: SessaoPort,
     private readonly dados: DadosDoClienteRepository,

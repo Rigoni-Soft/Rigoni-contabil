@@ -14,6 +14,7 @@ import type { AnexarAlteracaoContratualPort } from "@/modules/clientes/applicati
 import type { AnexarGuiaParcelaPgfnPort } from "@/modules/clientes/application/ports/in/anexar-guia-parcela-pgfn.provider";
 import type { AtribuirResponsavelClientePort } from "@/modules/clientes/application/ports/in/atribuir-responsavel-cliente.provider";
 import type { ConfirmarGuiaParcelaPgfnPort } from "@/modules/clientes/application/ports/in/confirmar-guia-parcela-pgfn.provider";
+import type { ConsultarDadosDoClientePort } from "@/modules/clientes/application/ports/in/consultar-dados-do-cliente.provider";
 import type { ContarAvisosNaoVistosPort } from "@/modules/clientes/application/ports/in/contar-avisos-nao-vistos.provider";
 import type { CriarClientePort } from "@/modules/clientes/application/ports/in/criar-cliente.provider";
 import type { DefinirTiposDeEnvioDoContatoPort } from "@/modules/clientes/application/ports/in/definir-tipos-de-envio-do-contato.provider";
@@ -135,7 +136,7 @@ export async function makeAnexarAlteracaoContratual(): Promise<AnexarAlteracaoCo
   );
 }
 
-export async function makeConsultarDadosDoCliente(): Promise<ConsultarDadosDoCliente> {
+export async function makeConsultarDadosDoCliente(): Promise<ConsultarDadosDoClientePort> {
   const supabase = await createSupabaseServer();
   return new ConsultarDadosDoCliente(
     sessaoViaUsuarios(supabase),

@@ -4,11 +4,10 @@ import type {
 } from "@/modules/clientes/application/ports/in/editar-dados-do-cliente.provider";
 import type { DadosDoClienteRepository } from "@/modules/clientes/application/ports/out/dados-do-cliente.repository";
 import type { SessaoPort } from "@/modules/clientes/application/ports/out/sessao.provider";
-import { Cnpj } from "@/modules/clientes/domain/value-objects/cnpj.vo";
-import { Email } from "@/modules/clientes/domain/value-objects/email.vo";
+import { Cliente } from "@/modules/clientes/domain/entities/cliente.entity";
 import type { AppError } from "@/shared/errors/app.error";
 import { ForbiddenError } from "@/shared/errors/forbidden.error";
-import { ValidationError } from "@/shared/errors/validation.error";
+import { NotFoundError } from "@/shared/errors/not-found.error";
 import { pode } from "@/shared/kernel/acesso-ao-cliente";
 import { err, type Result } from "@/shared/kernel/result";
 
@@ -24,22 +23,28 @@ export class EditarDadosDoCliente implements EditarDadosDoClientePort {
       return err(new ForbiddenError("Só o Admin e o ADM editam os dados do Cliente."));
     }
 
-    const empresa = input.empresa.trim();
-    const cnpj = Cnpj.criar(input.cnpj);
-    const email = input.email.trim() ? Email.criar(input.email) : null;
-    const invalidos: Record<string, string[]> = {
-      ...(!empresa && { empresa: ["obrigatório"] }),
-      ...(!cnpj.ok && { cnpj: [cnpj.error.message] }),
-      ...(email && !email.ok && { email: [email.error.message] }),
-    };
-    if (!cnpj.ok || (email && !email.ok) || !empresa) {
-      return err(new ValidationError("Dados de cliente inválidos", invalidos));
-    }
+    const atual = await this.dados.buscar(input.clienteId);
+    if (!atual.ok) return atual;
+    if (!atual.value) return err(new NotFoundError("Cliente não encontrado."));
 
+    const construido = Cliente.builder()
+      .restaurar({
+        id: atual.value.id,
+        empresa: input.empresa.trim(),
+        cnpj: input.cnpj,
+        regime: atual.value.regime,
+        email: input.email,
+        contratoSocialCaminho: null,
+        alteracoesContratuais: [],
+      })
+      .build();
+    if (!construido.ok) return construido;
+
+    const { empresa, cnpj, email } = construido.value;
     return this.dados.editar(input.clienteId, {
       empresa,
-      cnpj: cnpj.value.valor,
-      email: email ? email.value.valor : null,
+      cnpj: cnpj.valor,
+      email: email?.valor ?? null,
     });
   }
 }
