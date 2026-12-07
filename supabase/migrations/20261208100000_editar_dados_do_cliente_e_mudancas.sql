@@ -20,7 +20,6 @@ ALTER TABLE public.mudancas_de_cadastro ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON TABLE public.mudancas_de_cadastro FROM PUBLIC, anon, authenticated, service_role;
 GRANT SELECT ON TABLE public.mudancas_de_cadastro TO service_role;
 
--- O caminho do documento é dado crítico: o evento só diz que há arquivo.
 CREATE FUNCTION public.registrar_mudanca_do_cliente() RETURNS trigger
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO 'public'
@@ -61,7 +60,6 @@ CREATE FUNCTION public.registrar_mudanca_de_alteracao_contratual() RETURNS trigg
 declare
   v_cliente_id uuid := case when tg_op = 'DELETE' then old.cliente_id else new.cliente_id end;
 begin
-  -- Na exclusão do Cliente, o cascade chega aqui com ele já apagado.
   if not exists (select 1 from public.clientes where id = v_cliente_id) then
     return null;
   end if;
