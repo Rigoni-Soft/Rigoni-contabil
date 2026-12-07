@@ -1,17 +1,17 @@
 import type { DocumentoContratual } from "@/modules/atendimento/application/ports/out/documentos-contratuais.provider";
 import type { TipoGuia } from "@/modules/atendimento/application/ports/out/guias-fiscais.provider";
-import {
-  descreverDocumento,
-  ROTULO_GUIA,
-} from "@/modules/atendimento/domain/services/documento-contratual.service";
+import { descreverDocumento } from "@/modules/atendimento/domain/services/documento-contratual.service";
 import { montarMenu } from "@/modules/atendimento/domain/services/menu-da-ura.service";
 import { linhasNumeradas, paginar } from "@/modules/atendimento/domain/services/paginacao.service";
+import { SERVICOS_DO_CLIENTE } from "@/shared/kernel/servicos-do-cliente";
 import { semAcento } from "@/shared/kernel/texto";
 
 export const MENU_DA_URA = montarMenu<"documentos" | TipoGuia>([
   { rotulo: "Contrato social e alterações", acao: "documentos" },
-  { rotulo: ROTULO_GUIA.das, acao: "das" },
-  { rotulo: ROTULO_GUIA.parcelamento, acao: "parcelamento" },
+  ...SERVICOS_DO_CLIENTE.filter(({ id }) => id !== "cnd").map(({ id, rotulo }) => ({
+    rotulo,
+    acao: id,
+  })),
 ]);
 
 export type MenuDoCliente = typeof MENU_DA_URA;
