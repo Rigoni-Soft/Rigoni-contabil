@@ -20,7 +20,6 @@ export class ListarSetoresDaNavegacao implements ListarSetoresDaNavegacaoPort {
     if (!listados.ok) return [];
     return listados.value.ativos
       .filter((setor) =>
-        // A tela do ADM é só de quem é do ADM: o Admin não ganha o atalho.
         ator.papel === PAPEL_ADMIN ? setor.slug !== SETOR_ADM : setor.slug === ator.setor,
       )
       .map(({ slug, nome }) => ({ slug, nome }));
