@@ -2,6 +2,7 @@ import { createHmac } from "node:crypto";
 
 import type { APIRequestContext } from "@playwright/test";
 
+import { MENU_DA_URA } from "../src/modules/atendimento/application/mensagens/textos-da-ura";
 import { expect, test } from "./fixtures";
 import { adminLocal } from "./support/admin-local";
 
@@ -11,7 +12,7 @@ const admin = adminLocal();
 const TELEFONE = "61955573091";
 const CLIENTE = crypto.randomUUID();
 const CNPJ = `8${Date.now()}`.slice(0, 14);
-const OPCAO_ATENDENTE = "4";
+const OPCAO_ATENDENTE = MENU_DA_URA.numeroDe("atendente");
 
 let sequencia = 0;
 

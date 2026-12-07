@@ -72,7 +72,7 @@ Cada ticket é uma fatia vertical; o rótulo `frente:` diz o que ele toca. Se um
   - [x] #418 (frontend): Faixa "Cliente sem Responsável neste Setor" no cadastro do Cliente (bloqueado por #416)
 
 - [ ] **PR 13: Menu da URA por lista e catálogo de serviços** (spec #384; sem dependência)
-  - [ ] #500 (backend): Menu da URA montado de uma lista, com numeração derivada e paginação (sem bloqueio)
+  - [x] #500 (backend): Menu da URA montado de uma lista, com numeração derivada e paginação (sem bloqueio)
   - [ ] #501 (backend): Catálogo único de serviços do cliente (sem bloqueio)
   - [ ] #502 (frontend): Painel de Serviços do cliente lido do catálogo (bloqueado por #501)
 
