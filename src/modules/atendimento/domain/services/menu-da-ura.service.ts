@@ -1,4 +1,4 @@
-export const ITENS_POR_PAGINA_DO_MENU = 6;
+const ITENS_POR_PAGINA_DO_MENU = 6;
 
 const ACAO_ATENDENTE = "atendente";
 
