@@ -15,6 +15,13 @@ describe("buscarAtoresSchema", () => {
 });
 
 describe("filtroFeedSchema", () => {
+  it.each(["acao", "alvo"])("aceita 80 e recusa 81 caracteres em %s", (campo) => {
+    expect(filtroFeedSchema.safeParse({ [campo]: "a".repeat(80) }).success).toBe(true);
+    expect(filtroFeedSchema.safeParse({ [campo]: "a".repeat(81) }).error?.issues).toMatchObject([
+      { path: [campo], message: "Termo longo demais." },
+    ]);
+  });
+
   it('aceita "" nos campos de data e resultado (valor padrão de input/select vazios)', () => {
     const resultado = filtroFeedSchema.safeParse({
       dataInicio: "",

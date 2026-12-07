@@ -12,8 +12,12 @@ export function semAcento(texto: string): string {
   return texto.normalize("NFD").replace(MARCAS_DE_ACENTO, "");
 }
 
+export function palavrasDaBusca(termo: string): string[] {
+  return semAcento(termo).toLowerCase().split(/\s+/).filter(Boolean);
+}
+
 export function casaComTodasAsPalavras(texto: string, termo: string): boolean {
-  const palavras = semAcento(termo).toLowerCase().split(/\s+/).filter(Boolean);
+  const palavras = palavrasDaBusca(termo);
   if (palavras.length === 0) return false;
   const alvo = semAcento(texto).toLowerCase();
   return palavras.every((palavra) => alvo.includes(palavra));

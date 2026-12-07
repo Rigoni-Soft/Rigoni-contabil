@@ -107,6 +107,30 @@ test.describe("Feed de auditoria (Admin only)", () => {
     await expect(deOutroAtor).toBeVisible();
   });
 
+  test("Admin filtra por alvo sem acento, com as palavras em qualquer ordem", async ({ page }) => {
+    const marca = crypto.randomUUID();
+    const { error } = await admin.from("registros_auditoria").insert({
+      id: crypto.randomUUID(),
+      ator: "22222222-2222-2222-2222-222222222222",
+      setor: "simples_nacional",
+      acao: "teste.filtro_alvo",
+      alvo: `Padaria Conceição ${marca}`,
+      resultado: "sucesso",
+    });
+    if (error) throw error;
+
+    await login(page, "admin@rigonicontabil.local", "admin123");
+    await expect(page).toHaveURL("/");
+    await page.goto("/admin/auditoria");
+    await expect(linhaFalhaSeed(page)).toBeVisible();
+
+    await page.getByLabel("Alvo").fill(`${marca} CONCEICAO`);
+    await page.getByRole("button", { name: "Filtrar" }).click();
+
+    await expect(page.getByRole("row").filter({ hasText: marca })).toBeVisible();
+    await expect(linhaFalhaSeed(page)).toHaveCount(0);
+  });
+
   test("preencher só uma ponta do período mostra aviso e não filtra", async ({ page }) => {
     await login(page, "admin@rigonicontabil.local", "admin123");
     await expect(page).toHaveURL("/");

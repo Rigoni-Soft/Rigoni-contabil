@@ -16,7 +16,7 @@ function falha(detalhe: string): Result<never, AppError> {
   return err(new ConsultaError("Falha ao buscar atores."));
 }
 
-// TODO(#404): trocar pela fonte de pessoas do módulo busca (ADR 0017) quando ele existir
+// TODO(#405): trocar pela fonte de pessoas do módulo busca (ADR 0017)
 export class BuscaDeAtoresProvisoriaGateway implements BuscaDeAtoresPort {
   constructor(private readonly supabase: SupabaseClient) {}
 

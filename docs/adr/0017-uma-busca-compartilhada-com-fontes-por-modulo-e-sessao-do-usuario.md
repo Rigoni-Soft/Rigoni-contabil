@@ -1,6 +1,6 @@
 # ADR 0017 — Uma busca compartilhada, com fontes por módulo e sempre com a sessão do usuário
 
-**Status:** aceita (2026-11-27) — mapa #343
+**Status:** aceita (2026-11-27) — mapa #343; atualizada em 2026-12-07 (ver Atualização)
 
 ## Contexto
 
@@ -28,3 +28,13 @@ Uma busca por feature, cada uma com o seu filtro: já gerou três implementaçõ
 - A busca de Cliente da home, do SN e do RH e os filtros da auditoria migram para o módulo; `BuscarClientes` deixa de
   existir como caso de uso raso quando a fonte de Clientes passar para o módulo.
 - `unaccent` entra numa migration; com o crescimento, a coluna normalizada com índice fica como saída.
+
+## Atualização (2026-12-07, #404)
+
+- O preparo do termo (sem acento nem caixa, divisão em palavras, escape dos curingas) fica em `shared/kernel`, porque
+  módulos não se importam e quem filtra a própria lista também precisa dele. O módulo `busca` fica com o tamanho mínimo,
+  o limite e o agrupamento por tipo.
+- O filtro de uma lista (os da auditoria) usa `padroesDaBusca` no repositório do módulo, sem passar pelo `Buscar` e sem
+  tamanho mínimo.
+- `sem_acento` e os campos de busca são `STABLE` e sem `SET search_path`, para o Postgres os expandir em linha. Assim
+  `sem_acento` não serve a índice: a coluna normalizada, quando vier, pede função própria.

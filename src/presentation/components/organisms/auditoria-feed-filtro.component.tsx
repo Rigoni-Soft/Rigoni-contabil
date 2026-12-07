@@ -11,6 +11,7 @@ import { Button } from "@/presentation/components/ui/button";
 import { Input } from "@/presentation/components/ui/input";
 import { Label } from "@/presentation/components/ui/label";
 import { Select } from "@/presentation/components/ui/select";
+import { TAMANHO_MAXIMO_DO_TERMO_DE_BUSCA } from "@/shared/kernel/texto";
 
 export type FiltroValues = {
   dataInicio?: string;
@@ -101,12 +102,22 @@ export function AuditoriaFeedFiltro({
 
         <Pilha espaco="campo">
           <Label htmlFor="acao">Ação</Label>
-          <Input id="acao" placeholder="ex.: usuario.criar" {...register("acao")} />
+          <Input
+            id="acao"
+            placeholder="ex.: usuario.criar"
+            maxLength={TAMANHO_MAXIMO_DO_TERMO_DE_BUSCA}
+            {...register("acao")}
+          />
         </Pilha>
 
         <Pilha espaco="campo">
           <Label htmlFor="alvo">Alvo</Label>
-          <Input id="alvo" placeholder="busca parcial" {...register("alvo")} />
+          <Input
+            id="alvo"
+            placeholder="busca parcial"
+            maxLength={TAMANHO_MAXIMO_DO_TERMO_DE_BUSCA}
+            {...register("alvo")}
+          />
         </Pilha>
       </Grade>
 

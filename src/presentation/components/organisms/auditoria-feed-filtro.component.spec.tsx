@@ -112,6 +112,12 @@ describe("AuditoriaFeedFiltro", () => {
     expect(screen.getByLabelText("Resultado")).toBeInTheDocument();
   });
 
+  it.each(["Ação", "Alvo"])("o campo %s não aceita mais de 80 caracteres", (rotulo) => {
+    render(<Wrapper onSubmit={jest.fn()} />);
+
+    expect(screen.getByLabelText(rotulo)).toHaveAttribute("maxlength", "80");
+  });
+
   it("o campo Ator pede o nome, não o id do usuário", () => {
     render(<Wrapper onSubmit={jest.fn()} />);
 

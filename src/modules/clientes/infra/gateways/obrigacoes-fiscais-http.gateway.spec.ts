@@ -34,6 +34,39 @@ describe("ObrigacoesFiscaisHttpGateway", () => {
     expect(r.ok && r.value.vigente).toBe(false);
   });
 
+  it("DAS de um período leva regime e período na consulta", async () => {
+    const http = jest.fn().mockResolvedValue(json({}, 503));
+
+    await new ObrigacoesFiscaisHttpGateway(URL_BASE, http).buscarDas("1", {
+      regime: "mei",
+      periodo: "2025-09",
+    });
+
+    expect(http.mock.calls[0][0]).toBe(`${URL_BASE}/clientes/1/das?regime=mei&periodo=2025-09`);
+  });
+
+  it("422 com código vira a recusa fiscal", async () => {
+    const http = jest.fn().mockResolvedValue(json({ recusa: "ja_pago" }, 422));
+
+    const r = await new ObrigacoesFiscaisHttpGateway(URL_BASE, http).buscarDas("1");
+
+    expect(!r.ok && r.error).toMatchObject({ code: "RECUSA_FISCAL", recusa: "ja_pago" });
+  });
+
+  it("422 sem corpo JSON mantém o status na mensagem", async () => {
+    const http = jest.fn().mockResolvedValue({
+      ok: false,
+      status: 422,
+      json: async () => {
+        throw new SyntaxError("Unexpected token <");
+      },
+    });
+
+    const r = await new ObrigacoesFiscaisHttpGateway(URL_BASE, http).buscarDas("1");
+
+    expect(!r.ok && r.error.message).toBe("Serviço fiscal respondeu 422.");
+  });
+
   it("status não-2xx vira ServicoExternoError", async () => {
     const http = jest.fn().mockResolvedValue(json({}, 503));
 

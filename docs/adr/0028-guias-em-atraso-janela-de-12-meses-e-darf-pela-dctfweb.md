@@ -1,6 +1,6 @@
-# ADR 0028 — Guias em atraso: janela de 12 meses, consolidação no próximo dia útil e DARF pela DCTFWeb
+# ADR 0028 — Guias em atraso: janela de 12 meses, sem data de consolidação e DARF pela DCTFWeb
 
-**Status:** aceita (2026-11-30) — mapa #374, spec #384
+**Status:** aceita (2026-11-30), datas revistas em 2026-12-07 — mapa #374, spec #384
 
 ## Contexto
 
@@ -15,8 +15,10 @@ entrada, mas só em PDF e sem listar competências.
 
 - **Janela de 12 meses de vencimento** terminando no mês anterior ao atual, em vez de "mesmo ano fiscal": o
   ano-calendário deixava janeiro vazio e fevereiro quase vazio.
-- **Data de consolidação = próximo dia útil**, enviada ao provedor; o cliente é avisado da validade e o PDF guardado só
-  é reenviado até essa data. A prova na homologação pode trocar por "hoje".
+- **O sistema não determina datas.** Nenhuma data de consolidação é enviada ao provedor: a guia sai com o valor e o
+  vencimento que a Receita põe no documento, para o dia do pedido. A validade é esse dia, então o PDF guardado só é
+  reenviado no mesmo dia. A lista de meses usa só o mês: DAS e DARF vencem no mês seguinte à competência, a parcela no
+  próprio mês. (Substitui "consolidação no próximo dia útil".)
 - **O DARF vem da DCTFWeb, não do SICALC.** O RH só marca o Serviço do acompanhamento DCTFWeb como concluído; o
   sistema busca a guia e a entrega no mesmo job e na mesma regra do DAS, pelos Destinos do Setor RH. Ninguém digita
   receita nem valor.

@@ -6,6 +6,10 @@
 - O e2e do diff: `yarn check:e2e-local` (confere servidor e Storage em segundos, roda `test:e2e:diff`, ~12 min). Verde (saída 0) só com o Playwright saindo em 0, sem erro global e sem teste vermelho; interrupção, falta de relatório ou vermelho dá saída 1. Com a sonda do Storage em `42P10`, o vermelho cuja pilha passa por `criar-cliente.ts` (sobe o contrato social) conta como Storage, e se só há desses o script sai com 2 (cobertura parcial: não anuncie o diff como verde). Com a rodada manual, `--reporter=list` num arquivo mostra o progresso; `| tail` deixa a saída vazia até o fim.
 - Os e2e de leitura (foto do cartão, atestado, convenção) esperam os leitores falsos: o `.env.local` do dev server reaproveitado leva `LEITURA_CARTAO_MODO=falso` e `EXTRACAO_CONVENCAO_MODO=falso`. Com `visao`, o leitor real recusa a foto falsa e o teste falha.
 
+# Worktree
+- Worktree nova (`git worktree add`) precisa de: copiar o `.env.local`, `yarn install --frozen-lockfile` e `npx next typegen` (sem ele o `tsc` acusa `LayoutProps`). O banco local é o mesmo da pasta principal, e o dev server na 8800 serve o código da pasta onde subiu: e2e contra ele não testa a worktree.
+- Dê à pasta um nome que não case com padrão de teste (`...-wt1`): o `--testPathPatterns` compara o caminho inteiro.
+
 # Edição de arquivos
 - O working tree está em LF na maior parte, mas alguns arquivos ficam em CRLF (`git ls-files --eol`, coluna `w/crlf`): edite com `Edit` ou `Write`; script de `replace` (node, sed) em arquivo CRLF não casa e falha em silêncio, então normalize `\r\n` para `\n` antes. O aviso "LF will be replaced by CRLF" do Git é esperado.
 - Crie arquivo com `Write`: heredoc (`<<'EOF'`) com texto em português quebra o `Bash`.
