@@ -310,11 +310,7 @@ describe("ObrigacoesFiscaisSerproGateway — DAS de um período", () => {
     valores: { principal: 40, multa: 8, juros: 10.15, total: 58.15 },
   };
   const das = envelope([{ pdf: "JVBERg==", detalhamento }]);
-  const SIMPLES = {
-    regime: "simples_nacional" as const,
-    periodo: "2025-09",
-    consolidacao: "2026-01-16",
-  };
+  const SIMPLES = { regime: "simples_nacional" as const, periodo: "2025-09" };
   const MEI = { ...SIMPLES, regime: "mei" as const };
   const pedidoEnviado = (http: jest.Mock, n = 1) => {
     const { pedidoDados } = JSON.parse(http.mock.calls[n][0].corpo);
@@ -329,7 +325,7 @@ describe("ObrigacoesFiscaisSerproGateway — DAS de um período", () => {
     [SIMPLES, "PGDASD", "GERARDAS12"],
     [MEI, "PGMEI", "GERARDASPDF21"],
   ])(
-    "$regime: envia período e consolidação e lê multa e juros",
+    "$regime: envia só o período, sem data de consolidação, e lê multa e juros",
     async (pedido, sistema, servico) => {
       const { http, gw } = gateway(token, das);
 
@@ -347,21 +343,10 @@ describe("ObrigacoesFiscaisSerproGateway — DAS de um período", () => {
           vencimento: "2025-10-20",
         },
       });
-      expect(pedidoEnviado(http)).toMatchObject({
-        idSistema: sistema,
-        idServico: servico,
-        dados: { periodoApuracao: "202509", dataConsolidacao: "20260116" },
-      });
+      expect(pedidoEnviado(http)).toMatchObject({ idSistema: sistema, idServico: servico });
+      expect(pedidoEnviado(http).dados).toEqual({ periodoApuracao: "202509" });
     },
   );
-
-  it("sem consolidação, o campo não vai ao provedor", async () => {
-    const { http, gw } = gateway(token, das);
-
-    await gw.buscarDas(CLIENTE, { regime: "simples_nacional", periodo: "2025-09" });
-
-    expect(pedidoEnviado(http).dados).toEqual({ periodoApuracao: "202509" });
-  });
 
   it("lê o detalhamento em lista, como no exemplo do MEI", async () => {
     const { gw } = gateway(token, envelope([{ pdf: "JVBERg==", detalhamento: [detalhamento] }]));

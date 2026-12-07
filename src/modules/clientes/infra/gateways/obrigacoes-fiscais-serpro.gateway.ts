@@ -142,7 +142,6 @@ const procuracoesSchema = z.array(z.object({ dtexpiracao: z.string().regex(/^\d{
 
 const dataIso = (aaaammdd: string) =>
   `${aaaammdd.slice(0, 4)}-${aaaammdd.slice(4, 6)}-${aaaammdd.slice(6)}`;
-const semHifens = (data: string) => data.replaceAll("-", "");
 const emCentavos = (reais: number) => Math.round(reais * 100);
 
 export class ObrigacoesFiscaisSerproGateway implements ObrigacoesFiscaisPort {
@@ -156,14 +155,12 @@ export class ObrigacoesFiscaisSerproGateway implements ObrigacoesFiscaisPort {
 
   async buscarDas(cnpj: string, pedido?: PedidoDas): Promise<Result<GuiaDasDto, AppError>> {
     const regime = pedido?.regime ?? "simples_nacional";
-    const periodo = pedido ? semHifens(pedido.periodo) : mesAnterior(this.agora());
-    const consolidacao = pedido?.consolidacao;
+    const periodo = pedido ? pedido.periodo.replace("-", "") : mesAnterior(this.agora());
     const { sistema, servico } = DAS_POR_REGIME[regime];
     try {
       const das = dasSchema.parse(
         await this.chamar("Emitir", cnpj, sistema, servico, "1.0", {
           periodoApuracao: periodo,
-          ...(consolidacao && { dataConsolidacao: semHifens(consolidacao) }),
         }),
       );
       const { valores, dataVencimento } = das.detalhamento;

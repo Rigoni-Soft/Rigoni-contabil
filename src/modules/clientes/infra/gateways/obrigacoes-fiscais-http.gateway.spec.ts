@@ -34,18 +34,15 @@ describe("ObrigacoesFiscaisHttpGateway", () => {
     expect(r.ok && r.value.vigente).toBe(false);
   });
 
-  it("DAS de um período leva regime, período e consolidação na consulta", async () => {
+  it("DAS de um período leva regime e período na consulta", async () => {
     const http = jest.fn().mockResolvedValue(json({}, 503));
 
     await new ObrigacoesFiscaisHttpGateway(URL_BASE, http).buscarDas("1", {
       regime: "mei",
       periodo: "2025-09",
-      consolidacao: "2026-01-16",
     });
 
-    expect(http.mock.calls[0][0]).toBe(
-      `${URL_BASE}/clientes/1/das?regime=mei&periodo=2025-09&consolidacao=2026-01-16`,
-    );
+    expect(http.mock.calls[0][0]).toBe(`${URL_BASE}/clientes/1/das?regime=mei&periodo=2025-09`);
   });
 
   it("422 com código vira a recusa fiscal", async () => {
