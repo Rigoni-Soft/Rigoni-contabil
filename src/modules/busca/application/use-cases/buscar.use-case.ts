@@ -18,19 +18,23 @@ export class Buscar implements BuscarPort {
 
     const consulta = { padroes: padroesDaBusca(aparado), limite: LIMITE_POR_TIPO + 1 };
     const respostas = await Promise.all(
-      this.fontes.map(async (fonte) => ({ fonte, resultado: await fonte.buscar(consulta) })),
+      this.fontes.map(async (fonte) => ({
+        tipo: fonte.tipo,
+        resultado: await fonte.buscar(consulta),
+      })),
     );
 
-    const grupos: GrupoDaBusca[] = [];
-    for (const { fonte, resultado } of respostas) {
-      if (!resultado.ok) return err(resultado.error);
-      if (resultado.value.length === 0) continue;
-      grupos.push({
-        tipo: fonte.tipo,
-        itens: resultado.value.slice(0, LIMITE_POR_TIPO),
-        temMais: resultado.value.length > LIMITE_POR_TIPO,
-      });
-    }
-    return ok(grupos);
+    const falha = respostas.map(({ resultado }) => resultado).find((resultado) => !resultado.ok);
+    if (falha && !falha.ok) return err(falha.error);
+
+    const grupos = respostas.map(({ tipo, resultado }) => {
+      const itens = resultado.ok ? resultado.value : [];
+      return {
+        tipo,
+        itens: itens.slice(0, LIMITE_POR_TIPO),
+        temMais: itens.length > LIMITE_POR_TIPO,
+      };
+    });
+    return ok(grupos.filter((grupo) => grupo.itens.length > 0));
   }
 }
