@@ -39,7 +39,7 @@ function clienteServiceRole(): SupabaseClient {
   });
 }
 
-type RegistroOverrides = { setor?: string; acao?: string; resultado?: string };
+type RegistroOverrides = { setor?: string; acao?: string; alvo?: string; resultado?: string };
 
 function registroValido(id: string, ator: string, overrides: RegistroOverrides = {}) {
   const resultado = RegistroAcao.builder()
@@ -47,7 +47,7 @@ function registroValido(id: string, ator: string, overrides: RegistroOverrides =
     .comAtor(ator)
     .comSetor(overrides.setor ?? "administrativo")
     .comAcao(overrides.acao ?? "usuario.criar")
-    .comAlvo("usuário de teste")
+    .comAlvo(overrides.alvo ?? "usuário de teste")
     .comResultado(overrides.resultado ?? "sucesso")
     .comDataHora(new Date())
     .build();
@@ -153,6 +153,56 @@ describe("SupabaseRegistroAcaoRepository (integração)", () => {
       expect(porResultado.value.every((r) => r.resultado === "falha")).toBe(true);
       expect(porResultado.value.length).toBeGreaterThan(0);
     }
+  });
+
+  describe("filtros de ação e alvo pela busca", () => {
+    const marca = crypto.randomUUID();
+    const comCuringa = crypto.randomUUID();
+    const semCuringa = crypto.randomUUID();
+
+    beforeAll(async () => {
+      const gravador = new SupabaseRegistroAcaoRepository(clienteServiceRole());
+      for (const [id, alvo] of [
+        [comCuringa, `${marca} Conceição 100% a_b c*d`],
+        [semCuringa, `${marca} Padaria 100 axb cxd`],
+      ]) {
+        const salvo = await gravador.salvar(
+          registroValido(id, ADMIN_ID, { acao: "cliente.alteração", alvo }),
+        );
+        if (!salvo.ok) throw new Error(salvo.error.message);
+      }
+    });
+
+    async function idsListados(filtro: { acao?: string; alvo?: string }) {
+      const repositorio = new SupabaseRegistroAcaoRepository(
+        await clienteAutenticadoComoAdminSeed(),
+      );
+      const registros = await repositorio.listar({ limite: 50, ...filtro });
+      if (!registros.ok) throw new Error(registros.error.message);
+      return registros.value
+        .map((registro) => registro.id)
+        .filter((id) => id === comCuringa || id === semCuringa)
+        .sort();
+    }
+
+    it.each(["100%", "a_b", "c*d"])("trata o curinga de %p como texto", async (termo) => {
+      expect(await idsListados({ alvo: `${marca} ${termo}` })).toEqual([comCuringa]);
+    });
+
+    it("não casa tudo com o curinga sozinho", async () => {
+      expect(await idsListados({ alvo: "%" })).toEqual([comCuringa]);
+    });
+
+    it("casa sem acento nem caixa, com as palavras em qualquer ordem", async () => {
+      expect(await idsListados({ alvo: `CONCEICAO ${marca}` })).toEqual([comCuringa]);
+    });
+
+    it("casa a ação acentuada com o termo sem acento, e o contrário", async () => {
+      const ambos = [comCuringa, semCuringa].sort();
+
+      expect(await idsListados({ acao: "ALTERACAO", alvo: marca })).toEqual(ambos);
+      expect(await idsListados({ acao: "alteração", alvo: marca })).toEqual(ambos);
+    });
   });
 
   it("filtra por período (dataInicio/dataFim), excluindo o que está fora da janela", async () => {

@@ -43,7 +43,7 @@ Cada ticket é uma fatia vertical; o rótulo `frente:` diz o que ele toca. Se um
 
 - [ ] **PR 6: Módulo busca e filtros da auditoria** (spec #335, spec #352; sem dependência)
   - [x] #404 (backend): Módulo busca: motor, unaccent e contrato (sem bloqueio)
-  - [ ] #432 (backend): Filtros de ação e alvo da auditoria passam ao módulo busca (bloqueado por #404)
+  - [x] #432 (backend): Filtros de ação e alvo da auditoria passam ao módulo busca (bloqueado por #404)
 
 - [ ] **PR 7: Regra de atraso e gateway fiscal do DAS** (spec #384; sem dependência)
   - [ ] #503 (backend): Regra de atraso no domínio: janela de 12 meses, vencimento e próximo dia útil (sem bloqueio)
