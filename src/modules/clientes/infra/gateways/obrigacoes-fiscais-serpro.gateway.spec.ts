@@ -378,15 +378,12 @@ describe("ObrigacoesFiscaisSerproGateway — DAS de um período", () => {
   });
 
   it("a recusa registra só o código, sem CNPJ nem texto do provedor", async () => {
-    const erro = jest.spyOn(console, "error").mockImplementation(() => undefined);
-    const avisos = jest.spyOn(console, "warn").mockImplementation(() => undefined);
     const { gw } = gateway(token, aviso("Aviso-PGMEI-MSG_23018"));
 
     await gw.buscarDas(CLIENTE, MEI);
 
-    expect(avisos.mock.calls).toEqual([["[serpro] recusa:", "ja_pago"]]);
-    expect(erro).not.toHaveBeenCalled();
-    avisos.mockRestore();
+    expect(jest.mocked(console.warn).mock.calls).toEqual([["[serpro] recusa:", "ja_pago"]]);
+    expect(console.error).not.toHaveBeenCalled();
   });
 
   it("aviso que acompanha um DAS não é recusa", async () => {
@@ -431,16 +428,14 @@ describe("ObrigacoesFiscaisSerproGateway — DAS de um período", () => {
 
 describe("ObrigacoesFiscaisSerproGateway — causa da falha no log", () => {
   it("resposta fora do contrato loga só caminho e código, sem o dado recebido", async () => {
-    const log = jest.spyOn(console, "error").mockImplementation(() => undefined);
     const { gw } = gateway(token, envelope([{ pdf: "SEGREDO-PDF", detalhamento: {} }]));
 
     const r = await gw.buscarDas(CLIENTE);
 
     expect(!r.ok && r.error).toBeInstanceOf(ServicoExternoError);
-    const registrado = log.mock.calls.flat().join(" ");
+    const registrado = jest.mocked(console.error).mock.calls.flat().join(" ");
     expect(registrado).toContain("[serpro] falha:");
     expect(registrado).toContain("invalid_union");
     expect(registrado).not.toContain("SEGREDO-PDF");
-    log.mockRestore();
   });
 });

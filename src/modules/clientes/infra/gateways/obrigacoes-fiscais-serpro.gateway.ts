@@ -236,7 +236,7 @@ export class ObrigacoesFiscaisSerproGateway implements ObrigacoesFiscaisPort {
   }
 
   async consultarAutorizacao(cnpj: string): Promise<Result<AutorizacaoDto, AppError>> {
-    return this.executar(async () => {
+    try {
       const dados = await this.chamar("Consultar", cnpj, "PROCURACOES", "OBTERPROCURACAO41", "1", {
         outorgante: cnpj,
         tipoOutorgante: String(TIPO_DE_IDENTIFICADOR_CNPJ_NO_SERPRO),
@@ -249,15 +249,11 @@ export class ObrigacoesFiscaisSerproGateway implements ObrigacoesFiscaisPort {
         .map((p) => p.dtexpiracao)
         .filter((d) => d >= hoje)
         .sort();
-      return vigentes.length
-        ? { vigente: true as const, dataExpiracao: dataIso(vigentes[vigentes.length - 1]) }
-        : { vigente: false as const };
-    });
-  }
-
-  private async executar<T>(fn: () => Promise<T>): Promise<Result<T, AppError>> {
-    try {
-      return ok(await fn());
+      return ok(
+        vigentes.length
+          ? { vigente: true, dataExpiracao: dataIso(vigentes[vigentes.length - 1]) }
+          : { vigente: false },
+      );
     } catch (e) {
       return err(falhaFiscal(e));
     }
@@ -326,10 +322,8 @@ export class ObrigacoesFiscaisSerproGateway implements ObrigacoesFiscaisPort {
       throw new ErroSerpro(`Serviço fiscal respondeu ${r.status}.`, recusaDaResposta(r.corpo));
     }
     const { dados: emitido } = envelopeSchema.parse(JSON.parse(r.corpo));
-    if (!emitido || emitido === "[]") {
-      const recusa = recusaDaResposta(r.corpo);
-      if (recusa || !emitido) throw new ErroSerpro("Serviço fiscal não devolveu dados.", recusa);
-    }
+    const recusa = !emitido || emitido === "[]" ? recusaDaResposta(r.corpo) : undefined;
+    if (recusa || !emitido) throw new ErroSerpro("Serviço fiscal não devolveu dados.", recusa);
     return JSON.parse(emitido);
   }
 }
