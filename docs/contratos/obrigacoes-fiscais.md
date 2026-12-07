@@ -16,12 +16,12 @@ Configuração: `OBRIGACOES_FISCAIS_URL` (padrão `http://127.0.0.1:4010`). Port
 | `GET /clientes/{cnpj}/parcelamentos?ignorar=AAAAMM,...` | `{ "guias": [{ nomeArquivo, pdfBase64, parcela "AAAAMM", valorCentavos?, vencimento? }] }`: 0, 1 ou várias, uma por parcela (ver abaixo) |
 | `GET /clientes/{cnpj}/cnd` | `{ nomeArquivo, pdfBase64, validade }` |
 
-Qualquer resposta não-2xx, timeout (10 s) ou corpo fora deste formato vira `ServicoExternoError`
-no sistema — falha esperada, nunca derruba o restante.
+Salvo o `422 { "recusa" }` com código conhecido (ver Recusas esperadas), qualquer resposta não-2xx, timeout (10 s) ou
+corpo fora deste formato vira `ServicoExternoError` no sistema — falha esperada, nunca derruba o restante.
 
 ## DAS de um período
 
-Sem parâmetros, `GET /clientes/{cnpj}/das` é o DAS do mês corrente. Com
+Sem parâmetros, `GET /clientes/{cnpj}/das` é o DAS que vence no mês corrente (período de apuração do mês anterior). Com
 `?regime=simples_nacional|mei&periodo=AAAA-MM` é o DAS daquele período de apuração, com o valor atualizado para o dia
 do pedido: o sistema não envia data de pagamento (`docs/adr/0028`). `multaCentavos` e `jurosCentavos` vêm quando o
 provedor os devolve.

@@ -7,7 +7,7 @@ por Setor, Papel ou situação não é busca.
 
 | Peça | Onde | Papel |
 |---|---|---|
-| `padroesDaBusca(termo)` | `shared/kernel/busca.ts` | Termo digitado vira um padrão por palavra: sem acento, em minúsculas, com traço, apóstrofo e aspas tipográficos trocados pelos simples (como o `unaccent`) e com os curingas escapados. |
+| `padroesDaBusca(termo)` | `shared/kernel/busca.ts` | Termo digitado vira um padrão por palavra: sem acento, em minúsculas, com traço, apóstrofo e aspas tipográficos trocados pelos simples (como o `unaccent`) e com os curingas escapados. A equivalência com o `unaccent` é parcial (ver Limite). |
 | `FonteDeBuscaPort` | `shared/kernel/busca.ts` | Porta que o módulo dono do dado implementa. |
 | `Buscar` (`BuscarPort`) | `modules/busca` | Motor: termo mínimo, consulta às fontes, limite e agrupamento por tipo. |
 | `makeBuscar()` | `main/busca.factory.ts` | Registro das fontes. |
@@ -16,11 +16,18 @@ por Setor, Papel ou situação não é busca.
 O contrato fica em `shared` porque módulos não se importam (`arquitetura.md` §3.11): o módulo `busca` não lê tabela nem
 importa outro módulo.
 
+## Limite
+
+O banco passa o alvo pelo `unaccent`; o termo digitado só perde os acentos e troca traços, apóstrofos e aspas curvos.
+Outros caracteres que o `unaccent` converte (como `ø`, `ß`, `æ`, `…`, `«»`, `×`, `½`, `©`, `„`, `″`) não casam quando
+digitados como estão no alvo.
+
 ## Motor
 
 `execute(termo)` devolve `Result<GrupoDaBusca[]>`.
 
-- Termo com menos de 3 caracteres (sem os espaços das pontas) devolve lista vazia, sem consultar fonte alguma.
+- Termo com menos de 3 caracteres (contados sem os acentos e sem os espaços das pontas) devolve lista vazia, sem
+  consultar fonte alguma.
 - Cada grupo é `{ tipo, itens, temMais }`, na ordem de registro das fontes; tipo sem resultado não aparece.
 - Até 20 itens por tipo. `temMais: true` quando houve corte: a tela avisa para refinar o termo (ex.: "Há mais resultados.
   Digite o nome completo.").
@@ -46,9 +53,12 @@ interface FonteDeBuscaPort {
 ```sql
 CREATE FUNCTION public.busca_texto(public.tabela) RETURNS text
     LANGUAGE sql STABLE
-    SET search_path TO ''
     AS $$ select public.sem_acento(concat_ws(' ', $1.campo_a, $1.campo_b)) $$;
 ```
+
+Sem `SET search_path`: com ele o Postgres não expande a função em linha e a chama a cada linha lida (na auditoria, com
+100 mil linhas no banco local, o filtro levava mais que o dobro). Por isso o corpo qualifica o esquema de tudo que usa e a função
+não é `SECURITY DEFINER`.
 
 ```ts
 for (const padrao of padroes) consulta = consulta.filter("busca_texto", "imatch", padrao);
