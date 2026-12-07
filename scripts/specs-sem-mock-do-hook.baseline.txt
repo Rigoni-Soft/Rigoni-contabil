@@ -1,0 +1,17 @@
+src/modules/atendimento/presentation/view-models/feriados/feriados.container.tsx
+src/modules/clientes/presentation/view-models/anexar-alteracao-contratual/anexar-alteracao-contratual.container.tsx
+src/modules/clientes/presentation/view-models/anexar-guia-parcela-pgfn/anexar-guia-parcela-pgfn.container.tsx
+src/modules/clientes/presentation/view-models/buscar-cliente/buscar-cliente.container.tsx
+src/modules/clientes/presentation/view-models/editar-cadastro-rh/observacoes-do-rh.container.tsx
+src/modules/clientes/presentation/view-models/responsavel-do-setor/responsavel-do-setor.container.tsx
+src/modules/rh/presentation/view-models/acompanhamento-mensal/acompanhamento-do-cliente.container.tsx
+src/modules/rh/presentation/view-models/acompanhamento-mensal/servicos-do-acompanhamento.container.tsx
+src/modules/rh/presentation/view-models/convencao/ajustes-do-cliente-na-convencao.container.tsx
+src/modules/rh/presentation/view-models/convencao/envio-de-convencao.container.tsx
+src/modules/rh/presentation/view-models/folha-de-ponto/cartao-de-ponto.container.tsx
+src/modules/rh/presentation/view-models/folha-de-ponto/leitura-de-atestado.container.tsx
+src/modules/rh/presentation/view-models/folha-de-ponto/leitura-de-cartao.container.tsx
+src/modules/rh/presentation/view-models/folha-de-ponto/quadro-de-funcionarios.container.tsx
+src/modules/usuarios/presentation/view-models/criar-usuario/criar-usuario.container.tsx
+src/modules/usuarios/presentation/view-models/login/login.container.tsx
+src/modules/usuarios/presentation/view-models/trocar-senha/trocar-senha.container.tsx

@@ -964,6 +964,8 @@ module.exports = {
       from: { path: `${MOD}/` }, to: { path: "^src/modules/[^/]+/", pathNot: "^src/modules/$1/" } },
     { name: "app-so-presentation", severity: "error",
       from: { path: "^src/app/" }, to: { path: "^src/modules/[^/]+/(domain|application|infra)/" } },
+    { name: "hooks-so-para-ui", severity: "error",
+      from: { pathNot: "^src/presentation/(components/ui|hooks)/" }, to: { path: "^src/presentation/hooks/" } },
     { name: "presentation-global-sem-modulos", severity: "error",
       from: { path: "^src/presentation/" }, to: { path: "^src/modules/" } },
 
