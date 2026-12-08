@@ -3,6 +3,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useFieldArray, useForm } from "react-hook-form";
 
 import { mensagemDaFalha } from "@/presentation/lib/mensagem-da-falha";
+import { recusarNoFormulario } from "@/presentation/lib/recusar-no-formulario";
 import { normalizarCnpj } from "@/shared/kernel/cnpj";
 import { outrosNumeros, sugerirNumero } from "@/shared/kernel/numero-alteracao";
 
@@ -122,14 +123,6 @@ export function useCriarCliente() {
   const aoAlterarRegime = () => setAvisoRegime(undefined);
   const aoAlterarEmpresa = () => setAvisoCnpj(undefined);
 
-  const recusar = (mensagem: string, campos: Record<string, string[] | undefined> = {}) => {
-    const recusados = CAMPOS_COM_ERRO_NA_TELA.filter((campo) => campos[campo]?.[0]);
-    if (recusados.length === 0) return setErroServidor(mensagem);
-    recusados.forEach((campo, ordem) =>
-      setError(campo, { message: campos[campo]?.[0] }, { shouldFocus: ordem === 0 }),
-    );
-  };
-
   const aoSubmeter = handleSubmit(async (valores) => {
     setConfirmandoLimpar(false);
     setPendente(true);
@@ -138,7 +131,7 @@ export function useCriarCliente() {
     try {
       const resultado = await criarClienteAction(valores);
       if (!resultado.ok) {
-        recusar(resultado.error.message, resultado.error.fields);
+        recusarNoFormulario(resultado.error, CAMPOS_COM_ERRO_NA_TELA, setError, setErroServidor);
         return;
       }
       setCriado({ empresa: resultado.data.cliente.empresa, cnpj: resultado.data.cliente.cnpj });

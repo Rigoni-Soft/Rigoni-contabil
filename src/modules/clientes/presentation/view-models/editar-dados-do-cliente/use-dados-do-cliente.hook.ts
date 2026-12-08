@@ -6,6 +6,7 @@ import { useForm } from "react-hook-form";
 
 import { formatarCnpj } from "@/presentation/lib/cnpj-mask";
 import { mensagemDaFalha } from "@/presentation/lib/mensagem-da-falha";
+import { recusarNoFormulario } from "@/presentation/lib/recusar-no-formulario";
 import { useHidratado } from "@/presentation/view-models/hidratacao/use-hidratado.hook";
 import type { DadosDoClienteDto } from "@/modules/clientes/application/dtos/dados-do-cliente.dto";
 import { REGIME_LABEL } from "@/shared/kernel/regimes";
@@ -16,6 +17,8 @@ import {
   dadosDoClienteSchema,
   type DadosDoClienteFormValues,
 } from "./editar-dados-do-cliente.schema";
+
+const CAMPOS_COM_ERRO_NA_TELA = ["empresa", "cnpj", "email"] as const;
 
 export type DadosIniciaisDoCliente = Omit<DadosDoClienteDto, "contatos">;
 
@@ -70,21 +73,16 @@ export function useDadosDoCliente(
     setSucesso(false);
   };
 
-  const recusar = (erro: { message: string; fields?: Record<string, string[]> }) => {
-    const campos = Object.entries(erro.fields ?? {});
-    if (campos.length === 0) return setErroServidor(erro.message);
-    campos.forEach(([campo, mensagens], indice) =>
-      setError(
-        campo as keyof DadosDoClienteFormValues,
-        { message: mensagens[0] },
-        { shouldFocus: indice === 0 },
-      ),
-    );
-  };
-
   const enviar = async (valores: DadosDoClienteFormValues) => {
     const resultado = await edicao.mutateAsync({ clienteId: dados.id, lido, ...valores });
-    if (!resultado.ok) return recusar(resultado.error);
+    if (!resultado.ok) {
+      return recusarNoFormulario(
+        resultado.error,
+        CAMPOS_COM_ERRO_NA_TELA,
+        setError,
+        setErroServidor,
+      );
+    }
     setLido(resultado.data);
     reset(valoresDoFormulario(resultado.data));
     setSucesso(true);

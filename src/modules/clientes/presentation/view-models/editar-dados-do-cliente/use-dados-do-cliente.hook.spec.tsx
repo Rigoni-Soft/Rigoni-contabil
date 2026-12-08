@@ -125,6 +125,22 @@ describe("useDadosDoCliente", () => {
     expect(cnpj()).toHaveFocus();
   });
 
+  it("recusa só em campo que a tela não desenha mostra a mensagem geral", async () => {
+    action.mockResolvedValue({
+      ok: false,
+      error: {
+        code: "VALIDATION_ERROR",
+        message: "Dados inválidos.",
+        fields: { clienteId: ["Cliente inválido"] },
+      },
+    });
+    abrir();
+
+    await salvar();
+
+    expect(await screen.findByText("Dados inválidos.")).toBeInTheDocument();
+  });
+
   it("caractere que a máscara descarta não deixa edição pendente", async () => {
     const aoMudarPendencia = jest.fn();
     render(
