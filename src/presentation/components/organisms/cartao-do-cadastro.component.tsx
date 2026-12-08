@@ -43,7 +43,7 @@ export function CartaoDoCadastro({
       className={cn(MOLDURA_DO_CARTAO, oculto && "rc-oculto-ate-hidratar")}
     >
       {!readOnly && <NotaDeObrigatorio />}
-      {identificacao}
+      {identificacao && <Caixa className="border-b border-border pb-4">{identificacao}</Caixa>}
 
       <Pilha espaco="formulario" como="form" onSubmit={onSubmit} noValidate>
         <CabecalhoDoCadastro cabecalho={cabecalho} documentoContratual={documentoContratual}>

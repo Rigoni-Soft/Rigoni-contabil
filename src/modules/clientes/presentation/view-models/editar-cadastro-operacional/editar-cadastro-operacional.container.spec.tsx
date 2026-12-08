@@ -1,6 +1,6 @@
 import { renderToString } from "react-dom/server";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render as renderRtl, screen, waitFor } from "@testing-library/react";
+import { render as renderRtl, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import type { CadastroOperacionalClienteDto } from "@/modules/clientes/application/ports/out/cliente-query.provider";
@@ -25,6 +25,10 @@ jest.mock("./editar-cadastro-operacional.actions", () => {
     editarCadastroOperacionalAction: jest.fn(real.editarCadastroOperacionalAction),
   };
 });
+
+jest.mock("../editar-dados-do-cliente/editar-dados-do-cliente.actions", () => ({
+  editarDadosDoClienteAction: jest.fn(),
+}));
 
 const routerPush = jest.fn();
 jest.mock("next/navigation", () => ({
@@ -58,6 +62,14 @@ const dados: CadastroOperacionalClienteDto = cadastroOperacionalDeTeste({
   observacoesGerais: "Cliente pontual.",
   atividadeMes: { industria: false, comercio: true, servico: false },
 });
+
+const DADOS_DO_CLIENTE = {
+  id: dados.id,
+  empresa: dados.empresa,
+  cnpj: dados.cnpj,
+  regime: dados.regime,
+  email: null,
+};
 
 function render(ui: React.ReactElement) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -446,20 +458,49 @@ describe("EditarCadastroOperacionalContainer", () => {
     }
   });
 
-  it("sem a identificação, não repete Empresa, CNPJ e Regime, e o Responsável fica", () => {
+  it("com os dados do Cliente, não repete Empresa, CNPJ e Regime, e o Responsável fica", () => {
     render(
       <EditarCadastroOperacionalContainer
         dados={dados}
         ator={ADMIN}
         readOnly={false}
-        semIdentificacao
+        dadosDoCliente={DADOS_DO_CLIENTE}
       />,
     );
 
-    for (const rotulo of ["Empresa", "CNPJ", "Regime"]) {
-      expect(screen.queryByLabelText(rotulo, { selector: "input" })).not.toBeInTheDocument();
+    for (const rotulo of [/^Empresa/, /^CNPJ/, /^Regime/]) {
+      expect(screen.getAllByLabelText(rotulo, { selector: "input" })).toHaveLength(1);
     }
     expect(screen.getByLabelText("Responsável", { selector: "input" })).toBeInTheDocument();
+  });
+
+  it("edição pendente nos dados do Cliente bloqueia o Salvar do cadastro até cancelar", async () => {
+    render(
+      <EditarCadastroOperacionalContainer
+        dados={dados}
+        ator={ADMIN}
+        readOnly={false}
+        dadosDoCliente={DADOS_DO_CLIENTE}
+      />,
+    );
+    const salvarCadastro = screen.getByRole("button", { name: "Salvar" });
+    const motivo = "Salve ou cancele os dados do Cliente para salvar o cadastro.";
+
+    await userEvent.type(screen.getByLabelText(/^E-mail do Cliente/), "a@b.com");
+
+    await userEvent.click(salvarCadastro);
+    expect(executeMock).not.toHaveBeenCalled();
+    expect(salvarCadastro).toHaveAttribute("aria-disabled", "true");
+    expect(salvarCadastro).toHaveAccessibleDescription(motivo);
+
+    await userEvent.click(
+      within(screen.getByRole("form", { name: "Dados do Cliente" })).getByRole("button", {
+        name: "Cancelar",
+      }),
+    );
+
+    expect(salvarCadastro).not.toHaveAttribute("aria-disabled");
+    expect(screen.queryByText(motivo)).not.toBeInTheDocument();
   });
 
   it("explica por que a data de envio e o DAS enviado estão travados", () => {

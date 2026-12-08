@@ -8,6 +8,8 @@ import type { DocumentoContratualVisivelDto } from "@/modules/clientes/applicati
 import { REGIME_LABEL } from "@/shared/kernel/regimes";
 
 import { guiasDaParcela } from "../anexar-guia-parcela-pgfn/anexar-guia-parcela-pgfn.container";
+import { DadosDoClienteContainer } from "../editar-dados-do-cliente/dados-do-cliente.container";
+import type { DadosIniciaisDoCliente } from "../editar-dados-do-cliente/use-dados-do-cliente.hook";
 import { DocumentoContratualDoClienteContainer } from "../visualizar-documento-contratual/documento-contratual-do-cliente.container";
 import {
   useEditarCadastroOperacional,
@@ -19,7 +21,7 @@ type Props = Omit<EntradaDoCadastroOperacional, "podeAtribuirResponsavel"> & {
   documentosContratuais?: DocumentoContratualVisivelDto[];
   podeAnexar?: boolean;
   alteracaoEmFoco?: number;
-  semIdentificacao?: boolean;
+  dadosDoCliente?: DadosIniciaisDoCliente;
   identificacao?: React.ReactNode;
 };
 
@@ -27,12 +29,15 @@ export function EditarCadastroOperacionalContainer({
   documentosContratuais,
   podeAnexar,
   alteracaoEmFoco,
-  semIdentificacao,
+  dadosDoCliente,
   identificacao,
   podeAtribuirResponsavel = false,
   ...entrada
 }: Props) {
-  const { aplicavel, view } = useEditarCadastroOperacional({ ...entrada, podeAtribuirResponsavel });
+  const { aplicavel, view, aoMudarPendenciaDosDados } = useEditarCadastroOperacional({
+    ...entrada,
+    podeAtribuirResponsavel,
+  });
   const { dados } = entrada;
 
   if (!dados) {
@@ -48,10 +53,20 @@ export function EditarCadastroOperacionalContainer({
     />
   );
 
+  const secaoDosDados = dadosDoCliente ? (
+    <DadosDoClienteContainer
+      key={dadosDoCliente.id}
+      dados={dadosDoCliente}
+      aoMudarPendencia={aoMudarPendenciaDosDados}
+    />
+  ) : (
+    identificacao
+  );
+
   if (!aplicavel || !view) {
     return (
       <Pilha espaco={6}>
-        {identificacao && <CartaoDosDadosDoCliente>{identificacao}</CartaoDosDadosDoCliente>}
+        {secaoDosDados && <CartaoDosDadosDoCliente>{secaoDosDados}</CartaoDosDadosDoCliente>}
         <Texto variante="apoio" role="status">
           O Cadastro operacional do Simples Nacional não se aplica ao Regime{" "}
           {REGIME_LABEL[dados.regime] ?? dados.regime}.
@@ -64,10 +79,10 @@ export function EditarCadastroOperacionalContainer({
   return (
     <EditarCadastroOperacionalForm
       {...view}
-      cabecalho={semIdentificacao ? undefined : view.cabecalho}
+      cabecalho={dadosDoCliente ? undefined : view.cabecalho}
       guiasDaParcela={guiasDaParcela}
       documentoContratual={documento}
-      identificacao={identificacao}
+      identificacao={secaoDosDados}
     />
   );
 }

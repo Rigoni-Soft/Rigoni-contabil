@@ -68,6 +68,7 @@ type EditarCadastroOperacionalFormProps = ParcelamentosProps & {
   onCancelar?: () => void;
   documentoContratual?: React.ReactNode;
   identificacao?: React.ReactNode;
+  motivoDosDados?: string;
 };
 
 export function EditarCadastroOperacionalForm({
@@ -97,6 +98,7 @@ export function EditarCadastroOperacionalForm({
   onCancelar,
   documentoContratual,
   identificacao,
+  motivoDosDados,
   guiasDaParcela,
 }: EditarCadastroOperacionalFormProps) {
   return (
@@ -119,7 +121,9 @@ export function EditarCadastroOperacionalForm({
         <AcoesDoFormulario
           pendente={pendente}
           motivoDoBloqueio={
-            motivoDeLeituraEmAndamento(leituras) ?? linhasDeContato.motivoDoBloqueio
+            motivoDeLeituraEmAndamento(leituras) ??
+            motivoDosDados ??
+            linhasDeContato.motivoDoBloqueio
           }
           onLimpar={onLimpar}
           onCancelar={onCancelar}

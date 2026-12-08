@@ -58,7 +58,7 @@ export function DadosDoClienteForm({
           erro={errors.cnpj?.message}
           {...campos.cnpj}
         />
-        <CampoDeTexto id="dados-regime" rotulo="Regime" value={regime} readOnly />
+        <CampoDeTexto id="dados-regime" rotulo="Regime" value={regime} readOnly visualizacao />
         <CampoDeTexto
           id="dados-email"
           rotulo="E-mail do Cliente"

@@ -43,7 +43,9 @@ function montarFormulario(
   opcoes: {
     readOnly: boolean;
     atribuiNoCadastro: boolean;
-    semIdentificacao: boolean;
+    dadosDoCliente?: React.ComponentProps<
+      typeof EditarCadastroOperacionalContainer
+    >["dadosDoCliente"];
     identificacao?: React.ReactNode;
     voltarPara?: string;
     alteracao?: string | string[];
@@ -73,7 +75,7 @@ function montarFormulario(
       readOnly={opcoes.readOnly}
       documentosContratuais={documentos?.ok ? documentos.value : undefined}
       podeAnexar={opcoes.podeAnexar}
-      semIdentificacao={opcoes.semIdentificacao}
+      dadosDoCliente={opcoes.dadosDoCliente}
       identificacao={opcoes.identificacao}
       alteracaoEmFoco={alteracaoEmFocoDaUrl(opcoes.alteracao)}
       podeAtribuirResponsavel={
@@ -226,11 +228,14 @@ export default async function Page({ params, searchParams }: Props) {
     ? undefined
     : (campoResponsavel ?? <CampoResponsavel editavel={false} nomeAtual={sessao.nome} />);
 
+  const dadosCarregados = dados?.ok ? (dados.value ?? undefined) : undefined;
+
   const formulario = montarFormulario(carga, sessao, {
     readOnly,
     atribuiNoCadastro,
-    semIdentificacao: Boolean(dados?.ok && dados.value),
-    identificacao: dados ? dadosDoCliente(dados, hrefDaPagina(id, voltarPara)) : undefined,
+    dadosDoCliente: dadosCarregados,
+    identificacao:
+      dados && !dadosCarregados ? dadosDoCliente(dados, hrefDaPagina(id, voltarPara)) : undefined,
     voltarPara,
     alteracao,
     podeAnexar: composicao.anexarAlteracao,

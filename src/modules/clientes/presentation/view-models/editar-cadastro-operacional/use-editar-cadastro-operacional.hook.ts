@@ -103,6 +103,7 @@ export function useEditarCadastroOperacional({
   } = form;
 
   const [listaAberta, setListaAberta] = useState(false);
+  const [dadosPendentes, setDadosPendentes] = useState(false);
   const elegiveis = useResponsaveisElegiveis(podeAtribuirResponsavel && listaAberta);
   const { fields, append, remove } = useFieldArray({ control, name: "contatos" });
   const linhasDeContato = useContatosDoCadastro({
@@ -146,6 +147,7 @@ export function useEditarCadastroOperacional({
 
   return {
     aplicavel,
+    aoMudarPendenciaDosDados: setDadosPendentes,
     view:
       dados && aplicavel
         ? {
@@ -187,6 +189,9 @@ export function useEditarCadastroOperacional({
             onArquivoEscolhido: parcelamentos.onArquivoEscolhido,
             onLimpar: aoLimpar,
             onCancelar,
+            motivoDosDados: dadosPendentes
+              ? "Salve ou cancele os dados do Cliente para salvar o cadastro."
+              : undefined,
           }
         : undefined,
   };

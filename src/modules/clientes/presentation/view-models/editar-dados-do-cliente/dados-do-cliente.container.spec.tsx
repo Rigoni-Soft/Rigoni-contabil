@@ -30,7 +30,7 @@ describe("DadosDoClienteContainer", () => {
     const dados = { id: "c1", empresa: "X", cnpj: "1", regime: "lucro_real", email: null };
     render(<DadosDoClienteContainer dados={dados} />);
 
-    expect(useDadosDoCliente).toHaveBeenCalledWith(dados);
+    expect(useDadosDoCliente).toHaveBeenCalledWith(dados, undefined);
     expect(screen.getByText("Falha vinda do hook")).toBeInTheDocument();
     expect(screen.getByLabelText("Regime")).toHaveValue("Lucro Real");
 
