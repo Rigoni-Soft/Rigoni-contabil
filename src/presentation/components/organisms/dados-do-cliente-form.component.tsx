@@ -12,12 +12,9 @@ import {
 } from "@/presentation/components/atoms/botoes-de-acao.component";
 import { Grade, Linha, Pilha } from "@/presentation/components/atoms/caixa.component";
 import { FieldError } from "@/presentation/components/atoms/field-error.component";
+import { CampoDeCnpj } from "@/presentation/components/molecules/campo-de-cnpj.component";
 import { CampoDeTexto } from "@/presentation/components/molecules/campo-de-texto.component";
-import { formatarCnpj } from "@/presentation/lib/cnpj-mask";
-import {
-  TAMANHO_DO_CNPJ_MASCARADO,
-  TAMANHO_MAXIMO_DE_EMAIL,
-} from "@/presentation/lib/limites-de-campo";
+import { TAMANHO_MAXIMO_DE_EMAIL } from "@/presentation/lib/limites-de-campo";
 
 type Campo = "empresa" | "cnpj" | "email";
 type Valores = Record<Campo, string>;
@@ -69,18 +66,15 @@ export function DadosDoClienteForm({
           control={control}
           name="cnpj"
           render={({ field: { onChange, onBlur, value, name, ref } }) => (
-            <CampoDeTexto
+            <CampoDeCnpj
               id="dados-cnpj"
-              rotulo="CNPJ"
               obrigatorio
               ref={ref}
               name={name}
-              placeholder="00.000.000/0000-00"
-              maxLength={TAMANHO_DO_CNPJ_MASCARADO}
               value={value}
               erro={errors.cnpj?.message}
               readOnly={pendente}
-              onChange={(evento) => onChange(formatarCnpj(evento.target.value))}
+              onChange={onChange}
               onBlur={onBlur}
             />
           )}

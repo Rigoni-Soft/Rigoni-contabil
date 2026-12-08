@@ -8,6 +8,7 @@ import { FileInput } from "@/presentation/components/atoms/file-input.component"
 import { NotaDeObrigatorio } from "@/presentation/components/atoms/nota-de-obrigatorio.component";
 import { Texto } from "@/presentation/components/atoms/texto.component";
 import { CampoDeArquivo } from "@/presentation/components/molecules/campo-de-arquivo.component";
+import { CampoDeCnpj } from "@/presentation/components/molecules/campo-de-cnpj.component";
 import { CampoDeOpcoes } from "@/presentation/components/molecules/campo-de-opcoes.component";
 import { CampoDeTexto } from "@/presentation/components/molecules/campo-de-texto.component";
 import { ConfirmacaoDeCadastro } from "@/presentation/components/molecules/confirmacao-de-cadastro.component";
@@ -18,11 +19,7 @@ import {
 import { Button } from "@/presentation/components/ui/button";
 import { Label } from "@/presentation/components/ui/label";
 import { ACCEPT_DOCUMENTO } from "@/presentation/lib/accept-documento";
-import { formatarCnpj } from "@/presentation/lib/cnpj-mask";
-import {
-  TAMANHO_DO_CNPJ_MASCARADO,
-  TAMANHO_MAXIMO_DE_EMAIL,
-} from "@/presentation/lib/limites-de-campo";
+import { TAMANHO_MAXIMO_DE_EMAIL } from "@/presentation/lib/limites-de-campo";
 import { REGIME_LABEL, REGIMES } from "@/shared/kernel/regimes";
 
 const OPCOES_REGIME = REGIMES.map((valor) => ({ valor, rotulo: REGIME_LABEL[valor] }));
@@ -112,17 +109,14 @@ export function CriarClienteForm({
           control={control}
           name="cnpj"
           render={({ field: { onChange, onBlur, value, name } }) => (
-            <CampoDeTexto
+            <CampoDeCnpj
               id="cnpj"
-              rotulo="CNPJ"
               obrigatorio
               name={name}
-              placeholder="00.000.000/0000-00"
-              maxLength={TAMANHO_DO_CNPJ_MASCARADO}
               value={value ?? ""}
               erro={errors.cnpj?.message}
               aviso={avisoCnpj}
-              onChange={(evento) => onChange(formatarCnpj(evento.target.value))}
+              onChange={onChange}
               onBlur={(evento) => {
                 onBlur();
                 onCnpjBlur(evento.target.value);
