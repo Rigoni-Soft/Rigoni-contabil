@@ -714,6 +714,11 @@ pro título do painel que abre (`ref` + `tabIndex={-1}` + `.focus()`
 num `useEffect`) — sem isso, navegação por teclado/leitor de tela perde o
 contexto da troca de tela.
 
+**`CampoDeCnpj`:** molécula sobre o `CampoDeTexto` para todo campo em que se
+digita um CNPJ (cadastro de Cliente e edição dos dados). Traz o rótulo "CNPJ", o
+placeholder `00.000.000/0000-00`, o tamanho máximo e a máscara; corrigir um
+caractere no meio mantém o cursor onde se está editando.
+
 **`CampoDeAtor` (filtro "Ator" do feed de auditoria):** molécula que reaproveita
 o padrão acima num campo de formulário. Digita-se o nome (mínimo 3 caracteres;
 abaixo disso o campo não consulta e diz "Digite ao menos 3 letras."), a lista
