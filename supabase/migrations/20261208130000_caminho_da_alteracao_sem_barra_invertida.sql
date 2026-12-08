@@ -1,6 +1,5 @@
 BEGIN;
 
--- O parser de URL trata "\" como "/": sem barrá-la, o link assinado sai da pasta do Cliente.
 CREATE OR REPLACE FUNCTION public.proteger_caminho_da_alteracao_contratual() RETURNS trigger
     LANGUAGE plpgsql
     SET search_path TO 'public'

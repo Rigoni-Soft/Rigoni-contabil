@@ -59,7 +59,6 @@ export class EditarDadosDoCliente implements EditarDadosDoClientePort {
     if (!construido.ok) return falhar(construido.error);
 
     const gravado = await this.clientes.atualizarDados(construido.value, input.lido);
-    // Sem desfecho conhecido a gravação pode ter valido, e a RPC já teria auditado o sucesso.
     if (!gravado.ok) {
       return gravado.error instanceof ResultadoIncertoError ? gravado : falhar(gravado.error);
     }

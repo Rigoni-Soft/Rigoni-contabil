@@ -354,7 +354,6 @@ describe("edição dos dados do Cliente e Mudança de cadastro", () => {
         "utf8",
       );
 
-      // O DELETE da migration não filtra por Cliente: ela só roda numa transação desfeita.
       await conexao.query("begin");
       await conexao.query(migration.replace(/^(BEGIN|COMMIT);\s*$/gm, ""));
       const linhas = async (sql: string, valores: string[]) =>
