@@ -1,6 +1,7 @@
 import { expect, test } from "./fixtures";
 import { adminLocal } from "./support/admin-local";
 import { cnpjUnico, empresaUnica, login } from "./support/criar-cliente";
+import { criarUsuario, SENHA_DE_TESTE } from "./support/criar-usuario";
 
 const admin = adminLocal();
 const EMAIL = `societario.${Date.now()}@rigonicontabil.local`;
@@ -10,22 +11,12 @@ let usuarioId = "";
 
 test.describe("Societário na busca de Clientes (#495)", () => {
   test.beforeAll(async () => {
-    const usuario = await admin.auth.admin.createUser({
-      email: EMAIL,
-      password: "func123",
-      email_confirm: true,
-    });
-    if (usuario.error) throw usuario.error;
-    usuarioId = usuario.data.user.id;
-    const perfil = await admin.from("perfis").insert({
-      id: usuarioId,
+    usuarioId = await criarUsuario(admin, {
       nome: "Funcionário do Societário E2E",
       email: EMAIL,
       papel: "funcionario",
       setor: "societario",
-      senha_trocada_em: new Date().toISOString(),
     });
-    if (perfil.error) throw perfil.error;
     const cliente = await admin.from("clientes").insert({
       id: clienteId,
       empresa: EMPRESA,
@@ -41,7 +32,7 @@ test.describe("Societário na busca de Clientes (#495)", () => {
   });
 
   test("o Funcionário acha e abre um Cliente de que não é Responsável", async ({ page }) => {
-    await login(page, EMAIL, "func123");
+    await login(page, EMAIL, SENHA_DE_TESTE);
     await expect(page).toHaveURL("/");
 
     await page.getByLabel(/empresa ou cnpj/i).fill(EMPRESA);
