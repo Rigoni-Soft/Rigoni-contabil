@@ -70,27 +70,32 @@ export function useDadosDoCliente(
     setSucesso(false);
   };
 
+  const recusar = (erro: { message: string; fields?: Record<string, string[]> }) => {
+    const campos = Object.entries(erro.fields ?? {});
+    if (campos.length === 0) return setErroServidor(erro.message);
+    campos.forEach(([campo, mensagens], indice) =>
+      setError(
+        campo as keyof DadosDoClienteFormValues,
+        { message: mensagens[0] },
+        { shouldFocus: indice === 0 },
+      ),
+    );
+  };
+
+  const enviar = async (valores: DadosDoClienteFormValues) => {
+    const resultado = await edicao.mutateAsync({ clienteId: dados.id, lido, ...valores });
+    if (!resultado.ok) return recusar(resultado.error);
+    setLido(resultado.data);
+    reset(valoresDoFormulario(resultado.data));
+    setSucesso(true);
+    router.refresh();
+    await queryClient.invalidateQueries({ queryKey: buscarClientesKeys.todas });
+  };
+
   const salvar = async (valores: DadosDoClienteFormValues) => {
     limparMensagens();
     try {
-      const resultado = await edicao.mutateAsync({ clienteId: dados.id, lido, ...valores });
-      if (!resultado.ok) {
-        const campos = Object.entries(resultado.error.fields ?? {});
-        campos.forEach(([campo, mensagens], indice) => {
-          setError(
-            campo as keyof DadosDoClienteFormValues,
-            { message: mensagens[0] },
-            { shouldFocus: indice === 0 },
-          );
-        });
-        if (campos.length === 0) setErroServidor(resultado.error.message);
-        return;
-      }
-      setLido(resultado.data);
-      reset(valoresDoFormulario(resultado.data));
-      setSucesso(true);
-      router.refresh();
-      await queryClient.invalidateQueries({ queryKey: buscarClientesKeys.todas });
+      await enviar(valores);
     } catch (erro) {
       console.error("Falha ao salvar os dados do Cliente", erro);
       setErroServidor(mensagemDaFalha(erro));
