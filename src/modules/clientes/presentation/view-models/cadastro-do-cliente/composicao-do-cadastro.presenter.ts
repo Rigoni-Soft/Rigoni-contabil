@@ -9,7 +9,7 @@ export function composicaoDoCadastro({ papel, setor }: { papel: string; setor: s
   const tela: TelaDoCadastro = ehDoAdm(papel, setor) ? "adm" : rh ? "rh" : "operacional";
   return {
     tela,
-    dadosDoCliente: pode(ator, "editar_dados_do_cliente"),
+    podeEditarDados: pode(ator, "editar_dados_do_cliente"),
     anexarAlteracao: pode(ator, "anexar_alteracao_contratual"),
     readOnly: !pode(ator, rh ? "editar_cadastro_rh" : "editar_cadastro_operacional"),
   };

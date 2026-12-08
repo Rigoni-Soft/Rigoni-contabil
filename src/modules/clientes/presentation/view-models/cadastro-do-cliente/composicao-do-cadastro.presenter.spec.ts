@@ -13,10 +13,10 @@ describe("composicaoDoCadastro", () => {
     ["lider_setor", "societario", "operacional", false, false, true],
   ])(
     "%s de %s: tela %s, dados %s, anexar %s, só leitura %s",
-    (papel, setor, tela, dadosDoCliente, anexarAlteracao, readOnly) => {
+    (papel, setor, tela, podeEditarDados, anexarAlteracao, readOnly) => {
       expect(composicaoDoCadastro({ papel, setor })).toEqual({
         tela,
-        dadosDoCliente,
+        podeEditarDados,
         anexarAlteracao,
         readOnly,
       });

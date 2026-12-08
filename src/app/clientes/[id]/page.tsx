@@ -113,7 +113,7 @@ function hrefDaPagina(id: string, voltarPara?: string) {
   return `/clientes/${encodeURIComponent(id)}${consulta}`;
 }
 
-function dadosDoCliente(
+function secaoDosDadosDoCliente(
   carga: Awaited<ReturnType<typeof carregarDadosDoCliente>>,
   tentarNovamenteHref: string,
   oQueFalhou = "os dados do Cliente",
@@ -155,7 +155,11 @@ async function cadastroDoAdm(
       }
       formulario={
         <CartaoDosDadosDoCliente>
-          {dadosDoCliente(dados, hrefDaPagina(id, voltarPara), "os dados e os contatos do Cliente")}
+          {secaoDosDadosDoCliente(
+            dados,
+            hrefDaPagina(id, voltarPara),
+            "os dados e os contatos do Cliente",
+          )}
           <DocumentoContratualDoClienteContainer
             clienteId={id}
             documentosIniciais={iniciais}
@@ -182,7 +186,7 @@ export default async function Page({ params, searchParams }: Props) {
   const composicao = composicaoDoCadastro(sessao);
   if (composicao.tela === "adm")
     return cadastroDoAdm(id, sessao, composicao.anexarAlteracao, voltarPara, alteracao);
-  const dadosEditaveis = composicao.dadosDoCliente
+  const dadosEditaveis = composicao.podeEditarDados
     ? carregarDadosDoCliente(id)
     : Promise.resolve(null);
   const cadastroRhDoAdmin =
@@ -239,7 +243,9 @@ export default async function Page({ params, searchParams }: Props) {
     atribuiNoCadastro,
     dadosDoCliente: dadosCarregados,
     identificacao:
-      dados && !dadosCarregados ? dadosDoCliente(dados, hrefDaPagina(id, voltarPara)) : undefined,
+      dados && !dadosCarregados
+        ? secaoDosDadosDoCliente(dados, hrefDaPagina(id, voltarPara))
+        : undefined,
     voltarPara,
     alteracao,
     podeAnexar: composicao.anexarAlteracao,
