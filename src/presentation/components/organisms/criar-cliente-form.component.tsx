@@ -108,8 +108,9 @@ export function CriarClienteForm({
         <Controller
           control={control}
           name="cnpj"
-          render={({ field: { onChange, onBlur, value, name } }) => (
+          render={({ field: { onChange, onBlur, value, name, ref } }) => (
             <CampoDeCnpj
+              ref={ref}
               id="cnpj"
               obrigatorio
               name={name}
@@ -171,8 +172,9 @@ export function CriarClienteForm({
           <Controller
             control={control}
             name="contratoSocial"
-            render={({ field: { onChange, onBlur, name, value } }) => (
+            render={({ field: { onChange, onBlur, name, value, ref } }) => (
               <CampoDeArquivo
+                ref={ref}
                 id="contratoSocial"
                 rotulo="Contrato social"
                 name={name}
@@ -212,8 +214,9 @@ export function CriarClienteForm({
                 <Controller
                   control={control}
                   name={`alteracoesContratuais.${indice}.arquivo` as const}
-                  render={({ field: { onChange, onBlur, name, value } }) => (
+                  render={({ field: { onChange, onBlur, name, value, ref } }) => (
                     <FileInput
+                      ref={ref}
                       id={`alteracoesContratuais.${indice}.arquivo`}
                       name={name}
                       accept={ACCEPT_DOCUMENTO}

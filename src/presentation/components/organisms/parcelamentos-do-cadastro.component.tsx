@@ -153,8 +153,9 @@ export function ParcelamentosDoCadastro({
                   <Controller
                     control={control}
                     name={`parcelamentos.${indice}.arquivo`}
-                    render={({ field: { onChange, onBlur, value, name } }) => (
+                    render={({ field: { onChange, onBlur, value, name, ref } }) => (
                       <CampoDeArquivo
+                        ref={ref}
                         id={`parcelamentos.${indice}.arquivo`}
                         rotulo="PDF do acordo"
                         name={name}
@@ -190,8 +191,9 @@ export function ParcelamentosDoCadastro({
                     <Controller
                       control={control}
                       name={`parcelamentos.${indice}.guia`}
-                      render={({ field: { onChange, onBlur, value, name } }) => (
+                      render={({ field: { onChange, onBlur, value, name, ref } }) => (
                         <CampoDeArquivo
+                          ref={ref}
                           id={`parcelamentos.${indice}.guia`}
                           rotulo="PDF da guia (opcional)"
                           name={name}

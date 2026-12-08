@@ -4,7 +4,6 @@ src/presentation/components/molecules/aviso-de-leitura.component.tsx
 src/presentation/components/molecules/barra-de-gravacao.component.tsx
 src/presentation/components/molecules/barras-de-fatias.component.tsx
 src/presentation/components/molecules/cabecalho-de-tela.component.tsx
-src/presentation/components/molecules/campo-de-arquivo.component.tsx
 src/presentation/components/molecules/campo-de-opcoes.component.tsx
 src/presentation/components/molecules/campo-de-texto.component.tsx
 src/presentation/components/molecules/campo-responsavel.component.tsx

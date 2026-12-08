@@ -138,6 +138,19 @@ describe("CriarClienteContainer", () => {
     expect(await screen.findByText("CNPJ já cadastrado")).toBeInTheDocument();
   });
 
+  it("leva o foco ao CNPJ quando o envio o recusa", async () => {
+    const usuario = userEvent.setup();
+    render(<CriarClienteContainer />);
+
+    await preencherCamposObrigatorios(usuario);
+    await usuario.clear(screen.getByLabelText(/^CNPJ/));
+    await usuario.type(screen.getByLabelText(/^CNPJ/), "01.010.101/0101-01");
+    await usuario.click(screen.getByRole("button", { name: "Cadastrar" }));
+
+    expect(await screen.findByText("CNPJ inválido")).toBeInTheDocument();
+    expect(screen.getByLabelText(/^CNPJ/)).toHaveFocus();
+  });
+
   it("preserva as letras do CNPJ alfanumérico ao digitar e consulta com a forma canônica", async () => {
     const usuario = userEvent.setup();
     render(<CriarClienteContainer />);
