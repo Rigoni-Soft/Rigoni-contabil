@@ -36,10 +36,14 @@ let idDoFuncionario: string;
 beforeAll(async () => {
   await removerClientesDeTeste(CNPJS);
   await prepararAtores();
-  clienteId = await criarClienteDeTeste(CNPJ, "simples_nacional");
   await criarClienteDeTeste(CNPJ_DO_VIZINHO, "simples_nacional");
   funcionarioDoAdm = await entrarComoAtor(casoDeAcesso("Funcionário do ADM"));
   idDoFuncionario = (await funcionarioDoAdm.auth.getUser()).data.user!.id;
+});
+
+beforeEach(async () => {
+  await removerClientesDeTeste([CNPJ, CNPJ_NOVO, CNPJ_VALIDO]);
+  clienteId = await criarClienteDeTeste(CNPJ, "simples_nacional");
 });
 
 afterAll(async () => {
@@ -215,15 +219,25 @@ describe("edição dos dados do Cliente e Mudança de cadastro", () => {
   });
 
   it("lê os dados com os Contatos, sem o caminho do contrato social", async () => {
+    const contato = {
+      id: crypto.randomUUID(),
+      nome: "Maria Exemplo",
+      telefone: "(11) 99999-0000",
+    };
+    const semeado = await adminDoBanco()
+      .from("cliente_contatos")
+      .insert({ ...contato, cliente_id: clienteId });
+    expect(semeado.error).toBeNull();
+
     const r = await consulta().buscarDadosDoCliente(clienteId);
 
     expect(r.ok && r.value).toEqual({
       id: clienteId,
-      empresa: "Razão Corrigida Ltda",
-      cnpj: CNPJ_NOVO,
+      empresa: "Cliente de Teste Ltda",
+      cnpj: CNPJ,
       regime: "simples_nacional",
-      email: "novo@cliente.local",
-      contatos: [],
+      email: null,
+      contatos: [expect.objectContaining(contato)],
     });
   });
 
