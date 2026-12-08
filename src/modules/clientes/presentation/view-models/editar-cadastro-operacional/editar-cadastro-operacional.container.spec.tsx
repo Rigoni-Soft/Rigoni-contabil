@@ -13,6 +13,7 @@ import { editarCadastroOperacionalAction } from "./editar-cadastro-operacional.a
 import { EditarCadastroOperacionalContainer } from "./editar-cadastro-operacional.container";
 import { useContatosDoCadastro } from "./use-contatos-do-cadastro.hook";
 import { useEditarCadastroOperacional } from "./use-editar-cadastro-operacional.hook";
+import type * as ModuloDoHookDoCadastro from "./use-editar-cadastro-operacional.hook";
 
 jest.mock("./use-contatos-do-cadastro.hook", () => {
   const real = jest.requireActual("./use-contatos-do-cadastro.hook");
@@ -24,9 +25,9 @@ jest.mock("./use-editar-cadastro-operacional.hook", () => {
   return { ...real, useEditarCadastroOperacional: jest.fn(real.useEditarCadastroOperacional) };
 });
 
-const hookDoCadastroReal = jest.requireActual<
-  typeof import("./use-editar-cadastro-operacional.hook")
->("./use-editar-cadastro-operacional.hook").useEditarCadastroOperacional;
+const hookDoCadastroReal = jest.requireActual<typeof ModuloDoHookDoCadastro>(
+  "./use-editar-cadastro-operacional.hook",
+).useEditarCadastroOperacional;
 
 jest.mock("./editar-cadastro-operacional.actions", () => {
   const real = jest.requireActual("./editar-cadastro-operacional.actions");
