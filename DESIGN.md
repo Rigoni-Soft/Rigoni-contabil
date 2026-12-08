@@ -1490,32 +1490,35 @@ fixos, campo travado em cor plena, diálogo e lista das alterações); onde há 
   `aria-current="page"`; em "/" nenhuma está selecionada, e a única com tela (Simples Nacional)
   é um link comum, não parece escolhida.
 
-### Administrativo: abas e lista de Setores (#390)
+### Administrativo: resumo, Setores e Funcionários (#390)
 
-A home do ADM (`/administrativo`, que abre em `/administrativo/setores`) usa o `ShellNav` com o chip do
-Administrativo ativo, largura `conteudo` e o título "Administrativo".
-
-- **Abas** (`AbasDoAdministrativo`): "Setores" e "Funcionários e Líderes" são rotas, então são links num
-  `nav` com `aria-current="page"` (não `role="tab"`), no desenho das `AbasDeAtendimento`.
-- **Ordem da aba Setores**: a busca de Cliente (enquanto a busca única do ADM não chega), o botão
-  "Criar setor" (`default`, ação positiva) e a lista.
-- **Lista** (`SetoresLista` + `LinhaDeSetor`): `ListaComDivisores cartao`, sem cartões decorativos. A linha
+- **Três telas**. A barra do topo é a navegação do sistema e não leva telas internas de um Setor.
+- **Resumo** (`/administrativo`, `ResumoDoAdmPage`): como a home do RH. Os botões "Setores" e "Funcionários e
+  Líderes" (`LinkDeAcao` com contorno, o desenho do "Folha de ponto"), o título "Resumo do setor" e a busca de
+  Cliente; o dashboard do ADM entra abaixo quando existir.
+- **Setores e Funcionários e Líderes** (`AdministrativoPage`): "Voltar" ao resumo e o título da própria tela.
+- **Ação de criar** ("Criar setor"): o desenho de "Adicionar contato" e "Nova busca", botão `ghost` `sm` à
+  direita da linha do título, com o ícone "+". Abaixo vem a lista.
+- **Lista** (`SetoresLista` + `LinhaDeSetor`): o desenho de `ListaDeClientes`, `ListaComDivisores` sem fundo de
+  cartão e "Ver setor →" à direita, depois dos selos. A linha
   inteira é o link da tela do Setor: nome em destaque, "Líder: …" ou "Sem Líder" e a contagem de pessoas
   ativas em apoio; à direita, os selos de texto "Recepção" (contorno `primary`) e "Ativo"/"Inativo"
   (inativo em `muted`, com o nome atenuado).
 
 ### Cadastro do Cliente: Dados do Cliente e a tela do ADM (#429)
 
-- **Cartão Dados do Cliente** (`DadosDoClienteForm`, `organisms/dados-do-cliente-form`): só para quem a
-  política deixa editar os dados (Admin e ADM), no topo da tela. `MOLDURA_DO_CARTAO`, `NotaDeObrigatorio`,
-  malha `1>2>4` (empresa e e-mail em duas colunas; CNPJ; Regime em leitura) e rodapé próprio: "Salvar dados"
-  (verde) e "Cancelar" (vermelho, volta ao que está salvo). Erro de CNPJ no campo; sucesso em `AvisoDeStatus`.
-  Os rótulos dizem "do Cliente" porque o Admin vê o cartão junto do formulário operacional. Com o
-  cartão na tela, o formulário operacional não repete Empresa, CNPJ e Regime (o Responsável fica); se a
-  carga dos dados falha, o cabeçalho volta.
-- **Tela do ADM** ("Editar cadastro do cliente"): Dados do Cliente, cartão "Documentos" (`DocumentosDoCadastro`: título e o cartão do documento; abrir, e anexar
-  alteração) e cartão de Contatos (`ContatosDoCadastro` com `semRemocao`): cada linha se salva sozinha, sem
-  envios nem lixeira. Sem os formulários do SN e do RH e sem Responsável.
+- **Dados do Cliente** (`DadosDoClienteForm`, `organisms/dados-do-cliente-form`): só para quem a política
+  deixa editar os dados (Admin e ADM). É uma seção sem moldura nem título visível (o nome acessível é
+  "Dados do Cliente"), com a mesma malha e os mesmos rótulos do cabeçalho do cadastro operacional:
+  Empresa, CNPJ, Regime (em leitura) e E-mail do Cliente. Rodapé próprio: "Salvar dados" (verde) e
+  "Cancelar" (vermelho, volta ao que está salvo). Erro de CNPJ no campo; sucesso em `AvisoDeStatus`.
+- **Um cartão só**: no Admin a seção entra no topo do cartão do formulário operacional
+  (`CartaoDoCadastro`, slot `identificacao`, fora da tag `form` para não aninhar formulários), no lugar
+  de Empresa, CNPJ e Regime em leitura (o Responsável fica); se a carga dos dados falha, o cabeçalho volta.
+  A nota de obrigatórios aparece uma vez.
+- **Tela do ADM** ("Editar cadastro operacional"): um `CartaoDosDadosDoCliente` com os dados, o documento
+  contratual (abrir e anexar alteração) e os Contatos (`ContatosDoCadastro` com `semRemocao`): cada linha se
+  salva sozinha, sem envios nem lixeira. Sem os formulários do SN e do RH e sem Responsável.
 
 ## O que ainda não existe
 

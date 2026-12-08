@@ -7,7 +7,6 @@ type EditarCadastroOperacionalPageProps = {
   header: React.ReactNode;
   titulo: string;
   formulario: React.ReactNode;
-  dadosDoCliente?: React.ReactNode;
   alteracoesContratuais?: React.ReactNode;
   responsavelDoSetor?: React.ReactNode;
   acompanhamentoRh?: React.ReactNode;
@@ -19,7 +18,6 @@ export function EditarCadastroOperacionalPage({
   header,
   titulo,
   formulario,
-  dadosDoCliente,
   alteracoesContratuais,
   responsavelDoSetor,
   acompanhamentoRh,
@@ -33,7 +31,6 @@ export function EditarCadastroOperacionalPage({
       cabecalho={<CabecalhoDeTela voltarHref={voltarHref} titulo={titulo} />}
       conteudo={
         <Pilha espaco={6}>
-          {dadosDoCliente}
           {alteracoesContratuais}
           {responsavelDoSetor}
           {formulario}

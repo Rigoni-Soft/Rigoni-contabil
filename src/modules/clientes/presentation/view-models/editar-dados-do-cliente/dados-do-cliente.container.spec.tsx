@@ -32,7 +32,7 @@ describe("DadosDoClienteContainer", () => {
 
     expect(useDadosDoCliente).toHaveBeenCalledWith(dados);
     expect(screen.getByText("Falha vinda do hook")).toBeInTheDocument();
-    expect(screen.getByLabelText("Regime do Cliente")).toHaveValue("Lucro Real");
+    expect(screen.getByLabelText("Regime")).toHaveValue("Lucro Real");
 
     await userEvent.click(screen.getByRole("button", { name: "Cancelar" }));
 

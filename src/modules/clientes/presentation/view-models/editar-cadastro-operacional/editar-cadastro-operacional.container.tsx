@@ -2,6 +2,7 @@
 
 import { Pilha } from "@/presentation/components/atoms/caixa.component";
 import { Texto } from "@/presentation/components/atoms/texto.component";
+import { CartaoDosDadosDoCliente } from "@/presentation/components/organisms/cartao-dos-dados-do-cliente.component";
 import { EditarCadastroOperacionalForm } from "@/presentation/components/organisms/editar-cadastro-operacional-form.component";
 import type { DocumentoContratualVisivelDto } from "@/modules/clientes/application/ports/in/documentos-contratuais-cliente.provider";
 import { REGIME_LABEL } from "@/shared/kernel/regimes";
@@ -19,6 +20,7 @@ type Props = Omit<EntradaDoCadastroOperacional, "podeAtribuirResponsavel"> & {
   podeAnexar?: boolean;
   alteracaoEmFoco?: number;
   semIdentificacao?: boolean;
+  identificacao?: React.ReactNode;
 };
 
 export function EditarCadastroOperacionalContainer({
@@ -26,6 +28,7 @@ export function EditarCadastroOperacionalContainer({
   podeAnexar,
   alteracaoEmFoco,
   semIdentificacao,
+  identificacao,
   podeAtribuirResponsavel = false,
   ...entrada
 }: Props) {
@@ -48,6 +51,7 @@ export function EditarCadastroOperacionalContainer({
   if (!aplicavel || !view) {
     return (
       <Pilha espaco={6}>
+        {identificacao && <CartaoDosDadosDoCliente>{identificacao}</CartaoDosDadosDoCliente>}
         <Texto variante="apoio" role="status">
           O Cadastro operacional do Simples Nacional não se aplica ao Regime{" "}
           {REGIME_LABEL[dados.regime] ?? dados.regime}.
@@ -63,6 +67,7 @@ export function EditarCadastroOperacionalContainer({
       cabecalho={semIdentificacao ? undefined : view.cabecalho}
       guiasDaParcela={guiasDaParcela}
       documentoContratual={documento}
+      identificacao={identificacao}
     />
   );
 }

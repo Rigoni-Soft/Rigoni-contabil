@@ -67,6 +67,7 @@ type EditarCadastroOperacionalFormProps = ParcelamentosProps & {
   onLimpar: () => void;
   onCancelar?: () => void;
   documentoContratual?: React.ReactNode;
+  identificacao?: React.ReactNode;
 };
 
 export function EditarCadastroOperacionalForm({
@@ -95,6 +96,7 @@ export function EditarCadastroOperacionalForm({
   onLimpar,
   onCancelar,
   documentoContratual,
+  identificacao,
   guiasDaParcela,
 }: EditarCadastroOperacionalFormProps) {
   return (
@@ -104,6 +106,7 @@ export function EditarCadastroOperacionalForm({
       pendente={pendente}
       readOnly={readOnly}
       oculto={oculto}
+      identificacao={identificacao}
       documentoContratual={documentoContratual}
       responsavel={
         <ResponsavelDoCadastro

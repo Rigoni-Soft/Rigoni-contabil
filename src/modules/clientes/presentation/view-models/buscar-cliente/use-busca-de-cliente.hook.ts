@@ -3,7 +3,7 @@ import { useRouter } from "next/navigation";
 
 import { formatarCnpj } from "@/presentation/lib/cnpj-mask";
 import { ehDoAdm, usaCadastroDoRh } from "@/shared/kernel/papeis";
-import { ROTA_ADM_SETORES, ROTA_RH } from "@/shared/kernel/setores";
+import { ROTA_ADM, ROTA_RH } from "@/shared/kernel/setores";
 
 import { useBuscarCliente, type EntradaDaBusca } from "./use-buscar-cliente.hook";
 
@@ -15,7 +15,7 @@ const idOpcao = (indice: number) => `buscar-cliente-opcao-${indice}`;
 function rotaDaTelaPropriaDoCliente(papel: string, setor: string, id: string): string | null {
   if (papel === "admin") return `/clientes/${id}`;
   if (usaCadastroDoRh(papel, setor)) return `/clientes/${id}?voltarPara=${ROTA_RH}`;
-  if (ehDoAdm(papel, setor)) return `/clientes/${id}?voltarPara=${ROTA_ADM_SETORES}`;
+  if (ehDoAdm(papel, setor)) return `/clientes/${id}?voltarPara=${ROTA_ADM}`;
   return null;
 }
 

@@ -28,8 +28,8 @@ const abrir = () =>
       <DadosDoClienteContainer dados={DADOS} />
     </QueryClientProvider>,
   );
-const empresa = () => screen.getByLabelText(/Nome da empresa/);
-const cnpj = () => screen.getByLabelText(/CNPJ do Cliente/);
+const empresa = () => screen.getByLabelText(/^Empresa/);
+const cnpj = () => screen.getByLabelText(/^CNPJ/);
 const salvar = () => userEvent.click(screen.getByRole("button", { name: "Salvar dados" }));
 
 describe("useDadosDoCliente", () => {
@@ -43,8 +43,8 @@ describe("useDadosDoCliente", () => {
 
     expect(empresa()).toHaveValue("Padaria Ltda");
     expect(cnpj()).toHaveValue("11.222.333/0001-81");
-    expect(screen.getByLabelText("Regime do Cliente")).toHaveValue("Simples Nacional");
-    expect(screen.getByLabelText("Regime do Cliente")).toHaveAttribute("readonly");
+    expect(screen.getByLabelText("Regime")).toHaveValue("Simples Nacional");
+    expect(screen.getByLabelText("Regime")).toHaveAttribute("readonly");
   });
 
   it("CNPJ inválido aparece no campo e nada é enviado", async () => {

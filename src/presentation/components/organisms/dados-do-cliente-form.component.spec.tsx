@@ -27,9 +27,9 @@ describe("DadosDoClienteForm", () => {
     renderizar();
 
     expect(screen.getByRole("form", { name: "Dados do Cliente" })).toBeInTheDocument();
-    expect(screen.getByLabelText(/Nome da empresa/)).toHaveAttribute("aria-required", "true");
-    expect(screen.getByLabelText(/CNPJ do Cliente/)).toHaveAttribute("aria-required", "true");
-    expect(screen.getByLabelText("Regime do Cliente")).toHaveAttribute("readonly");
+    expect(screen.getByLabelText(/^Empresa/)).toHaveAttribute("aria-required", "true");
+    expect(screen.getByLabelText(/^CNPJ/)).toHaveAttribute("aria-required", "true");
+    expect(screen.getByLabelText("Regime")).toHaveAttribute("readonly");
   });
 
   it("enquanto salva, os botões seguem focáveis e inativos", () => {

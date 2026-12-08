@@ -9,7 +9,6 @@ import {
 } from "@/presentation/view-models/shell/shell.server";
 import { ShellNavContainer } from "@/modules/atendimento/presentation/view-models/atendimento-central/shell-nav.container";
 import { CabecalhoDoShellContainer } from "@/modules/clientes/presentation/view-models/avisos-cadastro/cabecalho-do-shell.container";
-import { BuscarClienteContainer } from "@/modules/clientes/presentation/view-models/buscar-cliente/buscar-cliente.container";
 import { carregarSetoresDoAdm } from "@/modules/setores/presentation/view-models/lista-do-adm/lista-do-adm.server";
 import { ehDoAdm } from "@/shared/kernel/papeis";
 import { ROTA_ADM, ROTA_ADM_SETORES } from "@/shared/kernel/setores";
@@ -27,14 +26,7 @@ export default async function Page() {
     <AdministrativoPage
       header={<CabecalhoDoShellContainer sessao={sessao} />}
       nav={<ShellNavContainer setores={navegacao} rotaAtual={ROTA_ADM} />}
-      rotaAtual={ROTA_ADM_SETORES}
-      busca={
-        <BuscarClienteContainer
-          papel={sessao.papel}
-          setor={sessao.setor}
-          setorEhRecepcao={sessao.setorEhRecepcao}
-        />
-      }
+      titulo="Setores"
       acao={{ href: `${ROTA_ADM_SETORES}/novo`, rotulo: "Criar setor" }}
       conteudo={
         setores.ok ? (

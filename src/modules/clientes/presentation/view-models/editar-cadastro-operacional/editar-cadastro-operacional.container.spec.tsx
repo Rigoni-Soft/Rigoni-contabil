@@ -411,7 +411,7 @@ describe("EditarCadastroOperacionalContainer", () => {
     expect(screen.getByRole("button", { name: "Remover contato 1" })).toBeEnabled();
   });
 
-  it("no HTML do servidor o formulário vem oculto até hidratar (sem placeholders no lugar dos valores)", () => {
+  it("no HTML do servidor o cartão do formulário vem oculto até hidratar (sem placeholders no lugar dos valores)", () => {
     const client = new QueryClient();
     const html = renderToString(
       <QueryClientProvider client={client}>
@@ -419,7 +419,7 @@ describe("EditarCadastroOperacionalContainer", () => {
       </QueryClientProvider>,
     );
 
-    const abertura = html.match(/<form[^>]*>/)?.[0] ?? "";
+    const abertura = html.match(/<div[^>]*>/)?.[0] ?? "";
     expect(abertura).toContain("rc-oculto-ate-hidratar");
   });
 
@@ -428,7 +428,7 @@ describe("EditarCadastroOperacionalContainer", () => {
       <EditarCadastroOperacionalContainer dados={dados} ator={ADMIN} readOnly={false} />,
     );
 
-    expect(container.querySelector("form")).not.toHaveClass("rc-oculto-ate-hidratar");
+    expect(container.querySelector(".rc-oculto-ate-hidratar")).toBeNull();
   });
 
   it("Empresa, CNPJ, Regime e Responsável têm rótulo ligado ao campo e estão desativados", () => {

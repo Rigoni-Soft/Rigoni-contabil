@@ -9,7 +9,7 @@ type SetorListado = Omit<LinhaDeSetorProps, "href"> & { slug: string };
 
 export function SetoresLista({ setores }: { setores: SetorListado[] }) {
   return (
-    <ListaComDivisores cartao>
+    <ListaComDivisores>
       {setores.map(({ slug, ...setor }) => (
         <LinhaDeSetor key={slug} href={`${ROTA_ADM_SETORES}/${slug}`} {...setor} />
       ))}

@@ -7,11 +7,7 @@ import {
 } from "@/presentation/components/atoms/botoes-de-acao.component";
 import { Grade, Linha, Pilha } from "@/presentation/components/atoms/caixa.component";
 import { FieldError } from "@/presentation/components/atoms/field-error.component";
-import { NotaDeObrigatorio } from "@/presentation/components/atoms/nota-de-obrigatorio.component";
-import { Texto } from "@/presentation/components/atoms/texto.component";
 import { CampoDeTexto } from "@/presentation/components/molecules/campo-de-texto.component";
-import { MOLDURA_DO_CARTAO } from "@/presentation/lib/moldura-do-cartao";
-import { cn } from "@/presentation/lib/utils";
 
 type Campo = "empresa" | "cnpj" | "email";
 
@@ -42,38 +38,32 @@ export function DadosDoClienteForm({
     <Pilha
       espaco="formulario"
       como="form"
-      aria-labelledby="dados-do-cliente"
+      aria-label="Dados do Cliente"
       onSubmit={onSubmit}
       noValidate
-      className={cn(MOLDURA_DO_CARTAO, oculto && "rc-oculto-ate-hidratar")}
+      className={oculto ? "rc-oculto-ate-hidratar" : undefined}
     >
-      <NotaDeObrigatorio />
-      <Texto variante="subtitulo" como="h2" id="dados-do-cliente">
-        Dados do Cliente
-      </Texto>
-      <Grade colunas="1>2>4" className="gap-4">
+      <Grade colunas="1>2>cabecalho" espaco={4}>
         <CampoDeTexto
           id="dados-empresa"
-          rotulo="Nome da empresa"
+          rotulo="Empresa"
           obrigatorio
           erro={errors.empresa?.message}
-          className="sm:col-span-2"
           {...campos.empresa}
         />
         <CampoDeTexto
           id="dados-cnpj"
-          rotulo="CNPJ do Cliente"
+          rotulo="CNPJ"
           obrigatorio
           erro={errors.cnpj?.message}
           {...campos.cnpj}
         />
-        <CampoDeTexto id="dados-regime" rotulo="Regime do Cliente" value={regime} readOnly />
+        <CampoDeTexto id="dados-regime" rotulo="Regime" value={regime} readOnly />
         <CampoDeTexto
           id="dados-email"
           rotulo="E-mail do Cliente"
           type="email"
           erro={errors.email?.message}
-          className="sm:col-span-2"
           {...campos.email}
         />
       </Grade>

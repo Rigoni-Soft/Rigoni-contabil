@@ -16,20 +16,26 @@ async function criarCliente(empresa: string): Promise<void> {
 }
 
 test.describe("Home do ADM (#390)", () => {
-  test("o ADM cai em Setores e troca de aba", { tag: "@smoke" }, async ({ page }) => {
-    await login(page, "funcionario.adm@rigonicontabil.local", "func123");
+  test(
+    "o ADM cai na busca e vai às telas pelos botões do Administrativo",
+    { tag: "@smoke" },
+    async ({ page }) => {
+      await login(page, "funcionario.adm@rigonicontabil.local", "func123");
 
-    await expect(page).toHaveURL("/administrativo/setores");
-    await expect(page.getByRole("link", { name: "Setores", exact: true })).toHaveAttribute(
-      "aria-current",
-      "page",
-    );
-    await expect(page.getByRole("link", { name: /^Simples Nacional/ })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Criar setor" })).toBeVisible();
+      await expect(page).toHaveURL("/administrativo");
+      await expect(page.getByRole("heading", { name: "Resumo do setor" })).toBeVisible();
+      await expect(page.getByLabel("Empresa ou CNPJ")).toBeVisible();
 
-    await page.getByRole("link", { name: "Funcionários e Líderes" }).click();
-    await expect(page).toHaveURL("/administrativo/funcionarios");
-  });
+      await page.getByRole("link", { name: "Setores", exact: true }).click();
+      await expect(page.getByRole("heading", { name: "Setores", exact: true })).toBeVisible();
+      await expect(page.getByRole("link", { name: "Criar setor" })).toBeVisible();
+      await expect(page.getByRole("link", { name: /^Simples Nacional/ })).toBeVisible();
+
+      await page.getByRole("link", { name: "Voltar" }).click();
+      await page.getByRole("link", { name: "Funcionários e Líderes" }).click();
+      await expect(page).toHaveURL("/administrativo/funcionarios");
+    },
+  );
 
   test("o ADM abre o cadastro pela busca, corrige a empresa e vê o resultado (#429)", async ({
     page,
@@ -38,18 +44,18 @@ test.describe("Home do ADM (#390)", () => {
     const corrigida = `${empresa} Corrigida`;
     await criarCliente(empresa);
     await login(page, "funcionario.adm@rigonicontabil.local", "func123");
-    await expect(page).toHaveURL("/administrativo/setores");
+    await expect(page).toHaveURL("/administrativo");
 
     await page.getByLabel(/empresa ou cnpj/i).fill(empresa);
     await page.getByText(empresa).click();
-    await expect(page.getByRole("heading", { name: "Editar cadastro do cliente" })).toBeVisible();
-    await page.getByLabel(/Nome da empresa/).fill(corrigida);
+    await expect(page.getByRole("heading", { name: "Editar cadastro operacional" })).toBeVisible();
+    await page.getByLabel(/^Empresa/).fill(corrigida);
     await page.getByRole("button", { name: "Salvar dados" }).click();
 
     await expect(page.getByText("Dados do Cliente atualizados.")).toBeVisible();
     await page.reload();
-    await expect(page.getByLabel(/Nome da empresa/)).toHaveValue(corrigida);
-    await expect(page.getByLabel("Regime do Cliente")).toHaveValue("Lucro Presumido");
+    await expect(page.getByLabel(/^Empresa/)).toHaveValue(corrigida);
+    await expect(page.getByLabel("Regime", { exact: true })).toHaveValue("Lucro Presumido");
     await expect(page.getByRole("button", { name: "Salvar Responsável" })).toHaveCount(0);
   });
 

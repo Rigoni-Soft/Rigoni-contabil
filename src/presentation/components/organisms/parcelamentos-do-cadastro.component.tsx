@@ -95,7 +95,7 @@ export function ParcelamentosDoCadastro({
 }: ParcelamentosDoCadastroProps) {
   return (
     <Pilha espaco={3} className="sm:col-span-2 lg:col-span-4">
-      <Linha alinhar="centro" justificar="entre" espaco={4}>
+      <Linha alinhar="centro" justificar="entre" espaco={4} quebra>
         <Label className="block">Parcelamentos</Label>
         {!readOnly && (
           <Button type="button" variant="ghost" size="sm" onClick={onAdicionar}>

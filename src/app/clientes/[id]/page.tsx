@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 
 import { CampoResponsavel } from "@/presentation/components/molecules/campo-responsavel.component";
 import { FalhaDeCarga } from "@/presentation/components/molecules/falha-de-carga.component";
-import { DocumentosDoCadastro } from "@/presentation/components/organisms/documentos-do-cadastro.component";
+import { CartaoDosDadosDoCliente } from "@/presentation/components/organisms/cartao-dos-dados-do-cliente.component";
 import { EditarCadastroOperacionalPage } from "@/presentation/components/pages/editar-cadastro-operacional.page";
 import { exigirSessao } from "@/presentation/view-models/shell/shell.server";
 import { AnexarAlteracaoContratualContainer } from "@/modules/clientes/presentation/view-models/anexar-alteracao-contratual/anexar-alteracao-contratual.container";
@@ -44,6 +44,7 @@ function montarFormulario(
     readOnly: boolean;
     atribuiNoCadastro: boolean;
     semIdentificacao: boolean;
+    identificacao?: React.ReactNode;
     voltarPara?: string;
     alteracao?: string | string[];
     podeAnexar: boolean;
@@ -73,6 +74,7 @@ function montarFormulario(
       documentosContratuais={documentos?.ok ? documentos.value : undefined}
       podeAnexar={opcoes.podeAnexar}
       semIdentificacao={opcoes.semIdentificacao}
+      identificacao={opcoes.identificacao}
       alteracaoEmFoco={alteracaoEmFocoDaUrl(opcoes.alteracao)}
       podeAtribuirResponsavel={
         opcoes.atribuiNoCadastro &&
@@ -141,30 +143,24 @@ async function cadastroDoAdm(
   return (
     <EditarCadastroOperacionalPage
       header={<CabecalhoDoShellContainer sessao={sessao} />}
-      titulo="Editar cadastro do cliente"
+      titulo={tituloDaPagina(false)}
       voltarHref={hrefSeguro(voltarPara)}
-      dadosDoCliente={dadosDoCliente(
-        dados,
-        hrefDaPagina(id, voltarPara),
-        "os dados e os contatos do Cliente",
-      )}
       alteracoesContratuais={
         <AnexarAlteracaoContratualContainer clienteId={id} documentosIniciais={iniciais} />
       }
       formulario={
-        <>
-          <DocumentosDoCadastro>
-            <DocumentoContratualDoClienteContainer
-              clienteId={id}
-              documentosIniciais={iniciais}
-              podeAnexar
-              alteracaoEmFoco={alteracaoEmFocoDaUrl(alteracao)}
-            />
-          </DocumentosDoCadastro>
+        <CartaoDosDadosDoCliente>
+          {dadosDoCliente(dados, hrefDaPagina(id, voltarPara), "os dados e os contatos do Cliente")}
+          <DocumentoContratualDoClienteContainer
+            clienteId={id}
+            documentosIniciais={iniciais}
+            podeAnexar
+            alteracaoEmFoco={alteracaoEmFocoDaUrl(alteracao)}
+          />
           {dados.ok && dados.value && (
             <ContatosDoAdmContainer clienteId={id} contatos={dados.value.contatos} />
           )}
-        </>
+        </CartaoDosDadosDoCliente>
       }
     />
   );
@@ -234,6 +230,7 @@ export default async function Page({ params, searchParams }: Props) {
     readOnly,
     atribuiNoCadastro,
     semIdentificacao: Boolean(dados?.ok && dados.value),
+    identificacao: dados ? dadosDoCliente(dados, hrefDaPagina(id, voltarPara)) : undefined,
     voltarPara,
     alteracao,
     podeAnexar: composicao.anexarAlteracao,
@@ -246,7 +243,6 @@ export default async function Page({ params, searchParams }: Props) {
       header={<CabecalhoDoShellContainer sessao={sessao} />}
       titulo={tituloDaPagina(readOnly)}
       voltarHref={hrefSeguro(voltarPara)}
-      dadosDoCliente={dados ? dadosDoCliente(dados, hrefDaPagina(id, voltarPara)) : undefined}
       alteracoesContratuais={
         composicao.anexarAlteracao ? (
           <AnexarAlteracaoContratualContainer
