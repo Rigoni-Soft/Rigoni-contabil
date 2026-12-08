@@ -2,6 +2,8 @@ src/modules/atendimento/presentation/view-models/feriados/feriados.container.tsx
 src/modules/clientes/presentation/view-models/anexar-alteracao-contratual/anexar-alteracao-contratual.container.tsx
 src/modules/clientes/presentation/view-models/anexar-guia-parcela-pgfn/anexar-guia-parcela-pgfn.container.tsx
 src/modules/clientes/presentation/view-models/buscar-cliente/buscar-cliente.container.tsx
+src/modules/clientes/presentation/view-models/criar-cliente/criar-cliente.container.tsx
+src/modules/clientes/presentation/view-models/editar-cadastro-rh/editar-cadastro-rh.container.tsx
 src/modules/clientes/presentation/view-models/editar-cadastro-rh/observacoes-do-rh.container.tsx
 src/modules/clientes/presentation/view-models/responsavel-do-setor/responsavel-do-setor.container.tsx
 src/modules/rh/presentation/view-models/acompanhamento-mensal/acompanhamento-do-cliente.container.tsx

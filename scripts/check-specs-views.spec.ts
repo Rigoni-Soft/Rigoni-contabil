@@ -41,6 +41,29 @@ describe("check:specs: Container mocka o hook no spec", () => {
     expect(rodar().status).toBe(0);
   });
 
+  it("reprova spec que só mocka um hook que o Container não importa", () => {
+    criar(SPEC, 'jest.mock("./use-outro.hook");\n');
+
+    const r = rodar();
+
+    expect(r.status).toBe(1);
+    expect(r.stderr).toContain(CONTAINER);
+  });
+
+  it("reprova page sem spec e aceita com spec", () => {
+    const page = "src/presentation/components/pages/tela.page.tsx";
+    criar(SPEC, 'jest.mock("./use-tela.hook");\n');
+    criar(page);
+
+    const r = rodar();
+
+    expect(r.status).toBe(1);
+    expect(r.stderr).toContain(page);
+
+    criar(page.replace(".tsx", ".spec.tsx"));
+    expect(rodar().status).toBe(0);
+  });
+
   it("não exige mock de Container sem hook", () => {
     criar(CONTAINER, 'import { View } from "./view";\n');
     criar(SPEC);

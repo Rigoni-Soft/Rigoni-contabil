@@ -206,6 +206,12 @@ module.exports = {
       from: { path: "/templates/" },
       to: { path: "/pages/" },
     },
+    {
+      name: "ad-page",
+      severity: "error",
+      from: { path: "^src/presentation/components/pages/" },
+      to: { path: "^src/presentation/components/pages/" },
+    },
   ],
   options: {
     tsConfig: { fileName: "tsconfig.json" },

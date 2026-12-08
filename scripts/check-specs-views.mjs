@@ -3,10 +3,13 @@ import { join } from "node:path";
 
 const BASELINE = "scripts/specs-sem-teste.baseline.txt";
 const BASELINE_DO_MOCK = "scripts/specs-sem-mock-do-hook.baseline.txt";
-const IMPORTA_HOOK = /from\s+["'][^"']*\/use-[^"']*\.hook["']/;
-const MOCKA_HOOK = /jest\.mock\(\s*["'][^"']*\/use-[^"']*["']/;
-const ALVO = /\.(container|component)\.tsx$/;
-const PASTA_DE_VIEW = /src\/presentation\/components\/(molecules|organisms)\//;
+const HOOKS_IMPORTADOS = /from\s+["'][^"']*\/(use-[^"'/]*\.hook)["']/g;
+const HOOKS_MOCKADOS = /jest\.mock\(\s*["'][^"']*\/(use-[^"'/]*)["']/g;
+const ALVO = /\.(container|component|page)\.tsx$/;
+const PASTA_DE_VIEW = /src\/presentation\/components\/(molecules|organisms|pages)\//;
+
+const nomes = (caminho, padrao) =>
+  [...readFileSync(caminho, "utf8").matchAll(padrao)].map((achado) => achado[1]);
 
 function arquivos(dir, acumulado = []) {
   for (const entrada of readdirSync(dir, { withFileTypes: true })) {
@@ -28,8 +31,10 @@ const semMockDoHook = arquivos("src")
   .filter((caminho) => {
     const spec = caminho.replace(/\.tsx$/, ".spec.tsx");
     if (!caminho.endsWith(".container.tsx") || !existsSync(spec)) return false;
-    if (!IMPORTA_HOOK.test(readFileSync(caminho, "utf8"))) return false;
-    return !MOCKA_HOOK.test(readFileSync(spec, "utf8"));
+    const importados = nomes(caminho, HOOKS_IMPORTADOS);
+    if (importados.length === 0) return false;
+    const mockados = nomes(spec, HOOKS_MOCKADOS);
+    return !importados.some((hook) => mockados.includes(hook));
   })
   .sort();
 
@@ -43,7 +48,7 @@ const REGRAS = [
   {
     baseline: BASELINE_DO_MOCK,
     atuais: semMockDoHook,
-    falta: "o spec não substitui o hook com jest.mock",
+    falta: "o spec não substitui com jest.mock um hook que o Container importa",
     resolvido: "o spec já mocka o hook",
   },
 ];
