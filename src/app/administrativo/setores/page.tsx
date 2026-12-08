@@ -26,14 +26,14 @@ export default async function Page() {
     <AdministrativoPage
       header={<CabecalhoDoShellContainer sessao={sessao} />}
       nav={<ShellNavContainer setores={navegacao} rotaAtual={ROTA_ADM} />}
-      titulo="Setores"
+      titulo={setores.ok ? "Setores" : "Não foi possível carregar os Setores"}
       acao={{ href: `${ROTA_ADM_SETORES}/novo`, rotulo: "Criar setor" }}
       conteudo={
         setores.ok ? (
           <SetoresLista setores={setores.value} />
         ) : (
           <FalhaDeCarga
-            texto="Não foi possível carregar os Setores. Tente novamente."
+            texto="Houve um erro ao ler os dados. Tente novamente."
             tentarNovamenteHref={ROTA_ADM_SETORES}
           />
         )

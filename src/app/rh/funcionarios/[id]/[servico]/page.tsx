@@ -31,7 +31,7 @@ export default async function Page({ params, searchParams }: Props) {
   return (
     <ResumoSetorListaPage
       header={<CabecalhoDoShellContainer sessao={sessao} />}
-      titulo={titulo ?? "Acompanhamento do funcionário"}
+      titulo={titulo ?? "Não foi possível carregar o acompanhamento do funcionário"}
       voltarHref={ROTA_RH_FUNCIONARIOS}
       erro={dados.ok ? undefined : dados.error.message}
       tentarNovamenteHref={`${rotaDoFuncionario}/${encodeURIComponent(servicoId)}${query}`}

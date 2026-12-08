@@ -33,6 +33,7 @@ export default async function Page() {
         />
       }
       titulo="Serviços do acompanhamento"
+      tituloDaFalha="Não foi possível carregar os serviços do acompanhamento"
       voltarHref={ROTA_RH}
       erro={acompanhamento.ok ? undefined : acompanhamento.error.message}
       tentarNovamenteHref={ROTA_RH_SERVICOS}
