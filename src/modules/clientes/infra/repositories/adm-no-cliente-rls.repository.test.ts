@@ -130,6 +130,82 @@ describe("o ADM no Cliente", () => {
     }
   });
 
+  it.each([
+    ["Líder do ADM", "Funcionário do ADM", "administrativo"],
+    ["Líder do Societário", "Funcionário do Societário", "societario"],
+  ])(
+    "o %s não troca nem retira o Responsável do próprio Setor",
+    async (lider, funcionario, setor) => {
+      const sessao = await entrarComoAtor(casoDeAcesso(lider));
+      const responsavel = await idDe(await entrarComoAtor(casoDeAcesso(funcionario)));
+      const admin = adminDoBanco();
+      const linha = { cliente_id: clienteId, setor, responsavel_id: responsavel };
+      expect((await admin.from("cliente_responsaveis").insert(linha)).error).toBeNull();
+
+      try {
+        const troca = await sessao
+          .from("cliente_responsaveis")
+          .update({ responsavel_id: responsavel })
+          .eq("cliente_id", clienteId)
+          .eq("setor", setor)
+          .select("setor");
+        const retirada = await sessao
+          .from("cliente_responsaveis")
+          .delete()
+          .eq("cliente_id", clienteId)
+          .eq("setor", setor)
+          .select("setor");
+
+        expect(troca).toMatchObject({ error: null, data: [] });
+        expect(retirada).toMatchObject({ error: null, data: [] });
+        const gravados = await admin
+          .from("cliente_responsaveis")
+          .select("setor")
+          .eq("cliente_id", clienteId);
+        expect(gravados.data).toEqual([{ setor }]);
+      } finally {
+        await admin.from("cliente_responsaveis").delete().eq("cliente_id", clienteId);
+      }
+    },
+  );
+
+  it.each([
+    ["Líder", () => liderDoAdm],
+    ["Funcionário", () => funcionarioDoAdm],
+  ])("o %s do ADM não altera nem apaga Destino de envio", async (_papel, sessao) => {
+    const admin = adminDoBanco();
+    const destino = {
+      cliente_id: clienteId,
+      setor: "simples_nacional",
+      contato_id: contatoDoSn,
+      canal: "whatsapp",
+    };
+    expect((await admin.from("destinos_de_envio").insert(destino)).error).toBeNull();
+
+    try {
+      const alteracao = await sessao()
+        .from("destinos_de_envio")
+        .update({ canal: "whatsapp" })
+        .eq("cliente_id", clienteId)
+        .select("id");
+      const exclusao = await sessao()
+        .from("destinos_de_envio")
+        .delete()
+        .eq("cliente_id", clienteId)
+        .select("id");
+
+      expect(alteracao).toMatchObject({ error: null, data: [] });
+      expect(exclusao).toMatchObject({ error: null, data: [] });
+      const gravados = await admin
+        .from("destinos_de_envio")
+        .select("id")
+        .eq("cliente_id", clienteId);
+      expect(gravados.data).toHaveLength(1);
+    } finally {
+      await admin.from("destinos_de_envio").delete().eq("cliente_id", clienteId);
+    }
+  });
+
   it("cadastra Contato do próprio Setor e corrige o de outro, como o Admin", async () => {
     const novo = await funcionarioDoAdm.rpc("salvar_contato_do_cliente", {
       p_cliente_id: clienteId,

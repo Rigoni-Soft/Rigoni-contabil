@@ -70,8 +70,21 @@ describe("paridade da matriz de acesso ao Cliente com o Storage de documentos", 
     });
     expect(linha.error).toBeNull();
 
+    const doSn = await entrarComoAtor(casoDeAcesso("Funcionário do SN Responsável"));
+    const peloSn = await doSn.storage.from("documentos-clientes").remove([orfa]);
     const { data } = await bucket.remove([enviados[0], gravada, orfa]);
 
+    expect(peloSn.data).toEqual([]);
     expect(data?.map((arquivo) => arquivo.name)).toEqual([orfa]);
+  });
+
+  it("o ADM não sobe contrato social", async () => {
+    const adm = await entrarComoAtor(casoDeAcesso("Funcionário do ADM"));
+    const caminho = `${clienteId}/contrato-social/${crypto.randomUUID()}.pdf`;
+
+    const { error } = await adm.storage.from("documentos-clientes").upload(caminho, pdf());
+    if (!error) enviados.push(caminho);
+
+    expect(error).not.toBeNull();
   });
 });

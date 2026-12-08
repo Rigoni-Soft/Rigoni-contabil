@@ -398,22 +398,28 @@ describe("edição dos dados do Cliente e Mudança de cadastro", () => {
     }
   });
 
-  it("a sessão não escreve nem lê os eventos", async () => {
+  it.each<[string, () => Record<string, string>]>([
+    ["mudancas_de_cadastro", () => ({ cliente_id: clienteId, campo: "empresa", valor_novo: "x" })],
+    [
+      "cliente_responsaveis_removidos",
+      () => ({ cliente_id: clienteId, setor: "societario", responsavel_id: idDoFuncionario }),
+    ],
+  ])("a sessão não lê nem escreve em %s", async (tabela, linha) => {
     const anonimo = createClient(
       process.env.NEXT_PUBLIC_SUPABASE_URL ?? "http://127.0.0.1:54321",
       process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "",
       { auth: { persistSession: false } },
     );
-    const falso = { cliente_id: clienteId, campo: "empresa", valor_novo: "x" };
 
     for (const sessao of [anonimo, funcionarioDoAdm]) {
-      const escrita = await sessao.from("mudancas_de_cadastro").insert(falso);
-      expect(escrita.error?.code).toBe(SEM_PERMISSAO);
-      const leitura = await sessao
-        .from("mudancas_de_cadastro")
-        .select("id")
-        .eq("cliente_id", clienteId);
-      expect(leitura.error?.code).toBe(SEM_PERMISSAO);
+      const respostas = [
+        await sessao.from(tabela).select("cliente_id").eq("cliente_id", clienteId),
+        await sessao.from(tabela).insert(linha()),
+        await sessao.from(tabela).update(linha()).eq("cliente_id", clienteId),
+        await sessao.from(tabela).delete().eq("cliente_id", clienteId),
+      ];
+
+      expect(respostas.map(({ error }) => error?.code)).toEqual(Array(4).fill(SEM_PERMISSAO));
     }
   });
 });
