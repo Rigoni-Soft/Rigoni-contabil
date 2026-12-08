@@ -96,6 +96,7 @@ describe("EditarCadastroOperacionalContainer", () => {
       ok([{ id: "f1111111-1111-4111-8111-111111111111", nome: "Funcionário SN" }]),
     );
     routerPush.mockReset();
+    jest.mocked(useEditarCadastroOperacional).mockImplementation(hookDoCadastroReal);
   });
 
   it.each([
@@ -509,7 +510,6 @@ describe("EditarCadastroOperacionalContainer", () => {
     expect(screen.getByRole("button", { name: "Salvar" })).toHaveAccessibleDescription(
       "Motivo vindo do hook",
     );
-    jest.mocked(useEditarCadastroOperacional).mockImplementation(hookDoCadastroReal);
   });
 
   it("Regime sem cadastro operacional: dados, aviso e documento num cartão só", () => {
