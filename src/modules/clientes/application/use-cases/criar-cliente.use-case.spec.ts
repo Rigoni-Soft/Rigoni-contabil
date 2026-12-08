@@ -279,6 +279,21 @@ describe("CriarCliente", () => {
     expect(auditoria.registros).toEqual([expect.objectContaining({ resultado: "falha" })]);
   });
 
+  it("nome de arquivo com barra não cria pasta no caminho enviado", async () => {
+    const { storage } = await falhando({
+      input: {
+        empresa: "",
+        contratoSocial: arquivo("contrato\\2026.pdf"),
+        alteracoesContratuais: [{ ...ALTERACAO_VALIDA, arquivo: arquivo("ata\\2026.pdf") }],
+      },
+    });
+
+    expect(storage.enviados).toEqual([
+      expect.stringMatching(/^[^/]+\/contrato-social\/contrato_2026\.pdf$/),
+      expect.stringMatching(/^[^/]+\/alteracoes-contratuais\/1-ata_2026\.pdf$/),
+    ]);
+  });
+
   it("grava o arquivo da alteração com o nº no caminho", async () => {
     const { resultado, storage } = await falhando({ input: { empresa: "" } });
 
