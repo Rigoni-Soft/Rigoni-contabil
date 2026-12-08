@@ -41,14 +41,14 @@ Substituir o atendimento manual por WhatsApp (sem fila, sem histórico estrutura
 
 ## Gestão de pessoas (decisões confirmadas, spec #335, ADR 0015)
 
-- O ADM gere o ciclo de vida das pessoas: cadastra, promove e rebaixa Líder, desativa, reativa e move usuários, pela aba Funcionários e Líderes de `/administrativo`. O Papel Admin só age dentro do ADM (a confirmar). O Líder de cada Setor só cadastra Funcionário da própria equipe e atribui ou retira o Responsável, como hoje; ninguém mais cadastra Funcionário de outro Setor.
+- O ADM gere o ciclo de vida das pessoas: cadastra, promove e rebaixa Líder, desativa, reativa e move usuários, pela tela Funcionários e Líderes de `/administrativo`. O Papel Admin só age dentro do ADM (a confirmar). O Líder de cada Setor só cadastra Funcionário da própria equipe e atribui ou retira o Responsável, como hoje; ninguém mais cadastra Funcionário de outro Setor.
 - Um usuário tem um Setor e um Papel, sempre. Desativar bloqueia o login e preserva o histórico; reativar não devolve o Setor antigo (informa-se um Setor ativo, volta como Funcionário, com nova Senha provisória); mover e promover entre Setores soltam os Clientes e devolvem os Atendimentos à espera, com modal de contagens, sem nome de pessoa nem de Cliente. Nunca se desativa nem se move o último usuário ativo do ADM.
 - Todas as ações geram Registro de auditoria. Entra no deploy de 15/12/2026 (tarefa 2 de 7).
 
 ## Clientes sem responsável (decisões confirmadas, spec #342)
 
 - "Cliente sem Responsável" é um estado por Setor, derivado da ausência do vínculo (sem tabela nova), e o sistema nunca o preenche sozinho. Só o Líder do Setor reatribui; o Admin lê. Setor sem Líder ativo não tem quem reatribua até o ADM cadastrar um.
-- Onde aparece: card "Sem responsável" no resumo do Simples Nacional e do RH (Líder e Admin) com a lista (empresa, CNPJ, desde quando, retirado por), faixa no cadastro do Cliente, etiqueta no card da espera dirigida ao Líder e "Sem Líder" na aba Setores do ADM. No Simples Nacional contam só Clientes de Regime SN ou MEI; no RH, todos. Setores sem tela própria não ganham lista nesta entrega.
+- Onde aparece: card "Sem responsável" no resumo do Simples Nacional e do RH (Líder e Admin) com a lista (empresa, CNPJ, desde quando, retirado por), faixa no cadastro do Cliente, etiqueta no card da espera dirigida ao Líder e "Sem Líder" na tela Setores do ADM. No Simples Nacional contam só Clientes de Regime SN ou MEI; no RH, todos. Setores sem tela própria não ganham lista nesta entrega.
 - O Líder atribui vários Clientes de uma vez a um Funcionário ativo do Setor (no máximo uma página, só preenche, nunca troca, o que já tem Responsável é pulado e contado, modal só com contagem).
 - Regra do autor: toda tela que mostra um ator exibe o nome de identificação, nunca o id.
 - A Notificação de mudança de Responsável é da spec #359 (ADR 0019); este modelo só garante o motivo da mudança e os dados do vínculo anterior e do novo.
@@ -56,7 +56,7 @@ Substituir o atendimento manual por WhatsApp (sem fila, sem histórico estrutura
 
 ## Dashboard do ADM: buscar, selecionar e editar com rapidez (decisões confirmadas, spec #352, ADR 0016 a 0018)
 
-- `/administrativo` abre num dashboard de pendências da estrutura, no desenho do resumo do SN e do RH: cards de contagem (Setores ativos e Recepção, Setores sem Líder, pessoas ativas e desativadas, desativações pendentes, Clientes sem Responsável por Setor, Atendimentos sem destinatário, Senhas provisórias vencidas), cada um abrindo a lista filtrada; sem donut nem barras e sem nome de pessoa nem de Cliente. As abas Setores e Funcionários e Líderes ficam ao lado. Sem ações em massa.
+- `/administrativo` abre num dashboard de pendências da estrutura, no desenho do resumo do SN e do RH: cards de contagem (Setores ativos e Recepção, Setores sem Líder, pessoas ativas e desativadas, desativações pendentes, Clientes sem Responsável por Setor, Atendimentos sem destinatário, Senhas provisórias vencidas), cada um abrindo a lista filtrada; sem donut nem barras e sem nome de pessoa nem de Cliente. Os botões Setores e Funcionários e Líderes continuam na mesma tela. Sem ações em massa.
 - Uma busca única no topo acha Setores, pessoas e Clientes, com uma ou várias palavras, sem acento nem caixa; é um módulo compartilhado, usado em toda busca do sistema, existente e futura, sempre com a sessão do usuário.
 - A linha inteira da lista abre a tela do item; as ações ficam só nessa tela, no layout e no fluxo do "Editar cadastro operacional" (cartões, Voltar que preserva a busca e os filtros, Salvar só onde há campo, aviso de status com o resultado, modais de contagem). A pessoa não tem Salvar, e o botão que o ator não pode usar não aparece.
 - O ADM (Líder e Funcionário) lê todos os Clientes e edita a tabela `clientes`, os documentos contratuais e o Regime, salvo dado crítico de segurança; trocar o Regime nunca apaga dados; cadastrar Cliente novo segue com o Admin, e o autor consolidará esse processo depois. Cada mudança de cadastro grava um evento para a notificação ao Setor Societário (Líder), cujo texto e entrega são do Refino-6.
