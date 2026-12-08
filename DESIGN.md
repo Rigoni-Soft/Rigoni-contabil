@@ -714,10 +714,12 @@ pro título do painel que abre (`ref` + `tabIndex={-1}` + `.focus()`
 num `useEffect`) — sem isso, navegação por teclado/leitor de tela perde o
 contexto da troca de tela.
 
-**`CampoDeCnpj`:** molécula sobre o `CampoDeTexto` para todo campo em que se
-digita um CNPJ (cadastro de Cliente e edição dos dados). Traz o rótulo "CNPJ", o
-placeholder `00.000.000/0000-00`, o tamanho máximo e a máscara; corrigir um
-caractere no meio mantém o cursor onde se está editando.
+**`CampoDeCnpj`:** molécula sobre o `CampoDeTexto` para o CNPJ do cadastro de
+Cliente e da edição dos dados (o "CNPJ do Cliente" do painel da URA ainda é um
+`CampoDeTexto` sem máscara). Traz o rótulo "CNPJ", o placeholder
+`00.000.000/0000-00` e a máscara, que para em 14 caracteres; corrigir um
+caractere no meio mantém o cursor onde se está editando, Delete salta o
+separador e um CNPJ completo não aceita caractere a mais.
 
 **`CampoDeAtor` (filtro "Ator" do feed de auditoria):** molécula que reaproveita
 o padrão acima num campo de formulário. Digita-se o nome (mínimo 3 caracteres;

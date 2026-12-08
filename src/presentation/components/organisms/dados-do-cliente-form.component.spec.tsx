@@ -41,11 +41,10 @@ describe("DadosDoClienteForm", () => {
     expect(screen.getByLabelText("Regime")).toBeDisabled();
   });
 
-  it("CNPJ e e-mail limitam o tamanho, sem preenchimento automático nem teclado só numérico", () => {
+  it("CNPJ e e-mail sem preenchimento automático nem teclado só numérico", () => {
     renderizar();
 
     const cnpj = screen.getByLabelText(/^CNPJ/);
-    expect(cnpj).toHaveAttribute("maxlength", "18");
     expect(cnpj).toHaveAttribute("placeholder", "00.000.000/0000-00");
     expect(cnpj).not.toHaveAttribute("inputmode");
     expect(screen.getByLabelText(/^E-mail/)).toHaveAttribute("autocomplete", "off");

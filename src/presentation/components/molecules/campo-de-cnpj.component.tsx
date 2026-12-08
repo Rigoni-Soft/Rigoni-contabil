@@ -1,35 +1,44 @@
 import { CampoDeTexto } from "@/presentation/components/molecules/campo-de-texto.component";
 import { formatarCnpj } from "@/presentation/lib/cnpj-mask";
-import { TAMANHO_DO_CNPJ_MASCARADO } from "@/presentation/lib/limites-de-campo";
 import { normalizarCnpj } from "@/shared/kernel/cnpj";
+
+const CARACTERES_DO_CNPJ = 14;
+const SEPARADOR = /[./-]/;
 
 type CampoDeCnpjProps = Omit<
   React.ComponentProps<typeof CampoDeTexto>,
-  "rotulo" | "placeholder" | "maxLength" | "onChange"
-> & { onChange: (cnpjMascarado: string) => void };
+  "rotulo" | "placeholder" | "maxLength" | "value" | "onChange" | "onKeyDown"
+> & { value: string; onChange: (cnpjMascarado: string) => void };
 
-export function CampoDeCnpj({ onChange, ...props }: CampoDeCnpjProps) {
+export function CampoDeCnpj({ value, onChange, ...props }: CampoDeCnpjProps) {
   return (
     <CampoDeTexto
       {...props}
       rotulo="CNPJ"
       placeholder="00.000.000/0000-00"
-      maxLength={TAMANHO_DO_CNPJ_MASCARADO}
-      onChange={(evento) => onChange(mascararSemMoverOCursor(evento.target))}
+      value={value}
+      onKeyDown={pularSeparadorNoDelete}
+      onChange={(evento) => onChange(mascararSemMoverOCursor(evento.target, value))}
     />
   );
 }
 
-function mascararSemMoverOCursor(campo: HTMLInputElement): string {
-  const antes = campo.value.slice(0, campo.selectionStart ?? campo.value.length);
-  const uteisAntes = normalizarCnpj(antes).length;
-  const mascarado = formatarCnpj(campo.value);
-  let posicao = 0;
-  while (
-    posicao < mascarado.length &&
-    normalizarCnpj(mascarado.slice(0, posicao)).length < uteisAntes
-  )
-    posicao++;
+function pularSeparadorNoDelete(evento: React.KeyboardEvent<HTMLInputElement>): void {
+  const { value, selectionStart: inicio, selectionEnd: fim } = evento.currentTarget;
+  if (evento.key !== "Delete" || inicio === null || inicio !== fim) return;
+  if (!SEPARADOR.test(value.charAt(inicio))) return;
+  evento.currentTarget.setSelectionRange(inicio + 1, inicio + 1);
+}
+
+function mascararSemMoverOCursor(campo: HTMLInputElement, anterior: string): string {
+  const cursor = campo.selectionStart ?? campo.value.length;
+  const excedeu =
+    normalizarCnpj(anterior).length === CARACTERES_DO_CNPJ &&
+    normalizarCnpj(campo.value).length > CARACTERES_DO_CNPJ;
+  const mascarado = excedeu ? anterior : formatarCnpj(campo.value);
+  const posicao = excedeu
+    ? cursor - (campo.value.length - anterior.length)
+    : formatarCnpj(campo.value.slice(0, cursor)).length;
   campo.value = mascarado;
   campo.setSelectionRange(posicao, posicao);
   return mascarado;
