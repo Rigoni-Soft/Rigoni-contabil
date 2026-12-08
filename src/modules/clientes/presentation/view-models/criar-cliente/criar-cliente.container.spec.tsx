@@ -138,6 +138,34 @@ describe("CriarClienteContainer", () => {
     expect(await screen.findByText("CNPJ já cadastrado")).toBeInTheDocument();
   });
 
+  it("CNPJ repetido aparece uma vez só, no campo, que recebe o foco", async () => {
+    const repetido = "CNPJ já cadastrado para outro Cliente.";
+    executeMock.mockResolvedValue(
+      err(new ValidationError(repetido, { empresa: ["Revise a Empresa"], cnpj: [repetido] })),
+    );
+    const usuario = userEvent.setup();
+    render(<CriarClienteContainer />);
+
+    await preencherCamposObrigatorios(usuario);
+    await usuario.click(screen.getByRole("button", { name: "Cadastrar" }));
+
+    expect(await screen.findAllByText(repetido)).toHaveLength(1);
+    expect(screen.getByLabelText(/^CNPJ/)).toHaveFocus();
+  });
+
+  it("recusa do servidor em campo sem lugar na tela mostra a mensagem geral", async () => {
+    executeMock.mockResolvedValue(
+      err(new ValidationError("Dados de cliente inválidos", { id: ["id inválido"] })),
+    );
+    const usuario = userEvent.setup();
+    render(<CriarClienteContainer />);
+
+    await preencherCamposObrigatorios(usuario);
+    await usuario.click(screen.getByRole("button", { name: "Cadastrar" }));
+
+    expect(await screen.findByText("Dados de cliente inválidos")).toBeInTheDocument();
+  });
+
   it("leva o foco ao CNPJ quando o envio o recusa", async () => {
     const usuario = userEvent.setup();
     render(<CriarClienteContainer />);

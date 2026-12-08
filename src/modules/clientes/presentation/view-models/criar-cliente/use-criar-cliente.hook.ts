@@ -12,6 +12,15 @@ import { useConsultarCnpj } from "./use-consultar-cnpj.hook";
 
 type ClienteCriado = { empresa: string; cnpj: string };
 
+const CAMPOS_COM_ERRO_NA_TELA = [
+  "cnpj",
+  "empresa",
+  "regime",
+  "email",
+  "contratoSocial",
+  "root",
+] as const;
+
 const emOutroCicloDeRender = (aplicar: () => void) => setTimeout(aplicar, 0);
 
 export function useCriarCliente() {
@@ -113,6 +122,14 @@ export function useCriarCliente() {
   const aoAlterarRegime = () => setAvisoRegime(undefined);
   const aoAlterarEmpresa = () => setAvisoCnpj(undefined);
 
+  const recusar = (mensagem: string, campos: Record<string, string[] | undefined> = {}) => {
+    const recusados = CAMPOS_COM_ERRO_NA_TELA.filter((campo) => campos[campo]?.[0]);
+    if (recusados.length === 0) return setErroServidor(mensagem);
+    recusados.forEach((campo, ordem) =>
+      setError(campo, { message: campos[campo]?.[0] }, { shouldFocus: ordem === 0 }),
+    );
+  };
+
   const aoSubmeter = handleSubmit(async (valores) => {
     setConfirmandoLimpar(false);
     setPendente(true);
@@ -121,12 +138,7 @@ export function useCriarCliente() {
     try {
       const resultado = await criarClienteAction(valores);
       if (!resultado.ok) {
-        setErroServidor(resultado.error.message);
-        for (const [campo, mensagens] of Object.entries(resultado.error.fields ?? {})) {
-          if (mensagens[0]) {
-            setError(campo as keyof CriarClienteFormValues, { message: mensagens[0] });
-          }
-        }
+        recusar(resultado.error.message, resultado.error.fields);
         return;
       }
       setCriado({ empresa: resultado.data.cliente.empresa, cnpj: resultado.data.cliente.cnpj });
