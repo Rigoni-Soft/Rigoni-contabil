@@ -483,7 +483,7 @@ contato N cancelada." ou "Contato N descartado."; a falha do servidor aparece so
 `role="alert"`). Linha em edição com algo digitado segura o Salvar do cadastro: "Salve ou cancele a edição do
 contato N para salvar o cadastro."
 
-**Contato de outro Setor:** a linha fica só de leitura (`readOnly`, não `disabled`: o valor volta intacto no Salvar do cadastro) com a aparência padrão de campo travado, sem asterisco e sem nota. A lixeira dele é "Deixar de usar o contato N" (abaixo). Só o Setor dono e o Admin editam. Ele só aparece na lista do Setor que o cadastrou ou escolheu; os dos outros Setores ficam fora da lista e entram pelo select "Contato já cadastrado" da linha nova. Os checkboxes de envio da linha seguem editáveis: marcar é do Setor de quem abre o cadastro.
+**Contato de outro Setor:** a linha fica só de leitura (`readOnly`, não `disabled`: o valor volta intacto no Salvar do cadastro) com a aparência padrão de campo travado, sem asterisco e sem nota. A lixeira dele é "Deixar de usar o contato N" (abaixo). Editam o Setor dono, o Admin e o ADM (o ADM, pela tela dele). Ele só aparece na lista do Setor que o cadastrou ou escolheu; os dos outros Setores ficam fora da lista e entram pelo select "Contato já cadastrado" da linha nova. Os checkboxes de envio da linha seguem editáveis: marcar é do Setor de quem abre o cadastro.
 
 **Contato já cadastrado (`EscolhaDeContato`, molécula da linha nova):** na linha nova do Setor, quando outros Setores já cadastraram contatos neste Cliente, Nome, WhatsApp e E-mail são três seleções (`CampoDeOpcoes`, placeholder "Escolher contato"): cada uma lista o que esse campo tem nos contatos existentes e termina com "+ Cadastrar novo". Escolher um contato traz a linha dele para a lista, em edição, com os campos travados e os checkboxes para marcar; "Salvar" exige ao menos um envio (sem ele o contato não entra na lista do Setor) e "Cancelar" o devolve aos disponíveis. "+ Cadastrar novo" em qualquer um dos três troca os três por campos de texto, e o contato é cadastrado. Sem contatos de outros Setores, a linha nova já tem campos de texto.
 
@@ -719,7 +719,8 @@ Cliente e da edição dos dados (o "CNPJ do Cliente" do painel da URA ainda é u
 `CampoDeTexto` sem máscara). Traz o rótulo "CNPJ", o placeholder
 `00.000.000/0000-00` e a máscara, que para em 14 caracteres; corrigir um
 caractere no meio mantém o cursor onde se está editando, Delete salta o
-separador e um CNPJ completo não aceita caractere a mais.
+separador e um CNPJ completo não aceita caractere a mais sem texto selecionado (colar sobre a
+seleção troca o valor).
 
 **`CampoDeAtor` (filtro "Ator" do feed de auditoria):** molécula que reaproveita
 o padrão acima num campo de formulário. Digita-se o nome (mínimo 3 caracteres;

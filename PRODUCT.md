@@ -66,7 +66,7 @@ Substituir o atendimento manual por WhatsApp (sem fila, sem histórico estrutura
 
 ## Contatos por cliente e envio por setor (decisões confirmadas, spec #283)
 
-- O Contato do Cliente tem nome, WhatsApp e e-mail (nome obrigatório, ao menos um dos dois canais), pertence a um único Cliente e a um ou mais Setores; não existe "Contato padrão". "URA" é só rótulo em todo Contato. O Setor que cadastra é o dono e só ele (e o Admin) edita nome, WhatsApp e e-mail; os outros Setores escolhem o Contato e definem só o seu canal e tipo de envio.
+- O Contato do Cliente tem nome, WhatsApp e e-mail (nome obrigatório, ao menos um dos dois canais), pertence a um único Cliente e a um ou mais Setores; não existe "Contato padrão". "URA" é só rótulo em todo Contato. O Setor que cadastra é o dono e só ele, o Admin e o ADM editam nome, WhatsApp e e-mail; os outros Setores escolhem o Contato e definem só o seu canal e tipo de envio.
 - Cada Setor define, por Cliente, os seus Destinos de envio (Contato, tipo de envio, canal); os envios automáticos do SN e do RH leem esses Destinos. Sem Destino válido o job avisa, uma vez, o Líder e o Responsável do Setor (sino) e abre o alerta do Setor.
 - No "editar cadastro", o campo de contatos de cada Setor é uma tabela de Destinos com um select de contato já cadastrado (nome e e-mail se preenchem) e um botão "Novo contato" à direita do select; protótipo vencedor: variação A (ticket #282).
 - A Recepção cadastra o Contato do número não encontrado pela URA, no atendimento, depois de confirmar o Cliente; só cria Contato URA.
