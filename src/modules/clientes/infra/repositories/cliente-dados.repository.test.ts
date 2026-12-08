@@ -348,45 +348,54 @@ describe("edição dos dados do Cliente e Mudança de cadastro", () => {
       });
       expect(espera.error).toBeNull();
 
-      await conexao.query(
-        readFileSync(
-          "supabase/migrations/20261208120000_remove_responsaveis_do_adm_e_societario.sql",
-          "utf8",
-        ),
+      const { cnpj } = await gravado();
+      const migration = readFileSync(
+        "supabase/migrations/20261208120000_remove_responsaveis_do_adm_e_societario.sql",
+        "utf8",
       );
 
-      const restantes = await banco
-        .from("cliente_responsaveis")
-        .select("setor")
-        .eq("cliente_id", clienteId);
-      expect(restantes.data).toEqual([{ setor: "simples_nacional" }]);
-      const copia = await banco
-        .from("cliente_responsaveis_removidos")
-        .select("setor, responsavel_id")
-        .eq("cliente_id", clienteId)
-        .order("setor");
-      expect(copia.data).toEqual([
+      // O DELETE da migration não filtra por Cliente: ela só roda numa transação desfeita.
+      await conexao.query("begin");
+      await conexao.query(migration.replace(/^(BEGIN|COMMIT);\s*$/gm, ""));
+      const linhas = async (sql: string, valores: string[]) =>
+        (await conexao.query(sql, valores)).rows;
+
+      expect(
+        await linhas("select setor from public.cliente_responsaveis where cliente_id = $1", [
+          clienteId,
+        ]),
+      ).toEqual([{ setor: "simples_nacional" }]);
+      expect(
+        await linhas(
+          "select setor, responsavel_id from public.cliente_responsaveis_removidos where cliente_id = $1 order by setor",
+          [clienteId],
+        ),
+      ).toEqual([
         { setor: "administrativo", responsavel_id: idDoFuncionario },
         { setor: "societario", responsavel_id: doSocietario },
       ]);
-      const dirigida = await banco
-        .from("atendimentos")
-        .select("fila_funcionario_id")
-        .eq("id", atendimento)
-        .single();
-      expect(dirigida.data?.fila_funcionario_id).not.toBe(doSocietario);
-      const auditoria = await banco
-        .from("registros_auditoria")
+      const [dirigida] = await linhas(
+        "select fila_funcionario_id from public.atendimentos where id = $1",
+        [atendimento],
+      );
+      expect(dirigida.fila_funcionario_id).not.toBe(doSocietario);
+      expect(
+        await linhas(
+          "select setor from public.registros_auditoria where alvo = $1 and acao = 'cliente.remover-responsavel' order by setor",
+          [cnpj],
+        ),
+      ).toEqual([{ setor: "administrativo" }, { setor: "societario" }]);
+
+      await conexao.query("rollback");
+      const depois = await banco
+        .from("cliente_responsaveis")
         .select("setor")
-        .eq("alvo", (await gravado()).cnpj)
-        .eq("acao", "cliente.remover-responsavel")
-        .order("setor");
-      expect(auditoria.data).toEqual([{ setor: "administrativo" }, { setor: "societario" }]);
+        .eq("cliente_id", clienteId);
+      expect(depois.data).toHaveLength(3);
     } finally {
+      await conexao.end();
       await banco.from("atendimentos").delete().eq("id", atendimento);
       await banco.from("cliente_responsaveis").delete().eq("cliente_id", clienteId);
-      await banco.from("cliente_responsaveis_removidos").delete().eq("cliente_id", clienteId);
-      await conexao.end();
     }
   });
 
