@@ -11,19 +11,10 @@ export type LinhaDeSetorProps = {
   nome: string;
   ativo: boolean;
   recepcao: boolean;
-  lider: string | null;
-  pessoasAtivas: number;
+  apoio: string;
 };
 
-export function LinhaDeSetor({
-  href,
-  nome,
-  ativo,
-  recepcao,
-  lider,
-  pessoasAtivas,
-}: LinhaDeSetorProps) {
-  const pessoas = `${pessoasAtivas} ${pessoasAtivas === 1 ? "pessoa ativa" : "pessoas ativas"}`;
+export function LinhaDeSetor({ href, nome, ativo, recepcao, apoio }: LinhaDeSetorProps) {
   return (
     <Caixa como="li">
       <Linha
@@ -43,7 +34,7 @@ export function LinhaDeSetor({
             {nome}
           </Texto>
           <Texto variante="apoio" className="[overflow-wrap:anywhere]">
-            {lider ? `Líder: ${lider}` : "Sem Líder"} · {pessoas}
+            {apoio}
           </Texto>
         </Caixa>
         <Linha como="span" espaco={2} alinhar="centro" className="shrink-0">

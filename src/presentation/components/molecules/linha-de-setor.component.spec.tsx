@@ -11,8 +11,7 @@ describe("LinhaDeSetor", () => {
           nome="RH"
           ativo
           recepcao={false}
-          lider={null}
-          pessoasAtivas={2}
+          apoio="Sem Líder · 2 pessoas ativas"
         />
       </ul>,
     );
