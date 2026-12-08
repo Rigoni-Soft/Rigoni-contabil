@@ -173,3 +173,9 @@ export const CASOS_DE_ACESSO: CasoDeAcesso[] = [
     ["ver"],
   ),
 ];
+
+export function casoDeAcesso(nome: string): CasoDeAcesso {
+  const encontrado = CASOS_DE_ACESSO.find((item) => item.nome === nome);
+  if (!encontrado) throw new Error(`Caso de acesso desconhecido: ${nome}`);
+  return encontrado;
+}

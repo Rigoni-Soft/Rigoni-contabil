@@ -5,7 +5,10 @@ import {
   prepararAtores,
   removerAtores,
 } from "../../../../../test-support/atores-de-acesso";
-import { CASOS_DE_ACESSO } from "../../../../../test-support/casos-de-acesso-ao-cliente";
+import {
+  casoDeAcesso,
+  CASOS_DE_ACESSO,
+} from "../../../../../test-support/casos-de-acesso-ao-cliente";
 import {
   criarClienteDeTeste,
   removerClientesDeTeste,
@@ -50,7 +53,7 @@ describe("paridade da matriz de acesso ao Cliente com o Storage de documentos", 
   });
 
   it("o ADM só apaga o arquivo órfão de alteração: contrato e alteração gravada ficam", async () => {
-    const caso = CASOS_DE_ACESSO.find(({ nome }) => nome === "Funcionário do ADM")!;
+    const caso = casoDeAcesso("Funcionário do ADM");
     const bucket = (await entrarComoAtor(caso)).storage.from("documentos-clientes");
     const gravada = `${clienteId}/alteracoes-contratuais/9-gravada.pdf`;
     const orfa = `${clienteId}/alteracoes-contratuais/10-orfa.pdf`;

@@ -6,7 +6,7 @@ import {
   prepararAtores,
   removerAtores,
 } from "../../../../../test-support/atores-de-acesso";
-import { CASOS_DE_ACESSO } from "../../../../../test-support/casos-de-acesso-ao-cliente";
+import { casoDeAcesso } from "../../../../../test-support/casos-de-acesso-ao-cliente";
 import {
   criarClienteDeTeste,
   removerClientesDeTeste,
@@ -14,8 +14,6 @@ import {
 
 const CNPJS = ["42700001000150"];
 const SEM_PERMISSAO = "42501";
-
-const casoDe = (nome: string) => CASOS_DE_ACESSO.find((caso) => caso.nome === nome)!;
 
 let clienteId: string;
 let contatoDoSn: string;
@@ -36,9 +34,11 @@ beforeAll(async () => {
     dono_setor: "simples_nacional",
   });
   if (contato.error) throw new Error(`Falha ao criar o contato: ${contato.error.message}`);
-  liderDoAdm = await entrarComoAtor(casoDe("Líder do ADM"));
-  funcionarioDoAdm = await entrarComoAtor(casoDe("Funcionário do ADM"));
-  funcionarioDoSnSemCliente = await entrarComoAtor(casoDe("Funcionário do SN não Responsável"));
+  liderDoAdm = await entrarComoAtor(casoDeAcesso("Líder do ADM"));
+  funcionarioDoAdm = await entrarComoAtor(casoDeAcesso("Funcionário do ADM"));
+  funcionarioDoSnSemCliente = await entrarComoAtor(
+    casoDeAcesso("Funcionário do SN não Responsável"),
+  );
 });
 
 afterAll(async () => {
@@ -99,8 +99,8 @@ describe("o ADM no Cliente", () => {
   });
 
   it("o Líder do Societário não atribui Responsável no próprio Setor", async () => {
-    const lider = await entrarComoAtor(casoDe("Líder do Societário"));
-    const funcionario = await entrarComoAtor(casoDe("Funcionário do Societário"));
+    const lider = await entrarComoAtor(casoDeAcesso("Líder do Societário"));
+    const funcionario = await entrarComoAtor(casoDeAcesso("Funcionário do Societário"));
 
     const { error } = await lider.from("cliente_responsaveis").insert({
       cliente_id: clienteId,

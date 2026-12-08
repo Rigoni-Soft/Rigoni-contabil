@@ -132,6 +132,7 @@ function dadosDoCliente(
 async function cadastroDoAdm(
   id: string,
   sessao: Sessao,
+  podeAnexar: boolean,
   voltarPara?: string,
   alteracao?: string | string[],
 ) {
@@ -148,7 +149,9 @@ async function cadastroDoAdm(
       titulo={tituloDaPagina(false)}
       voltarHref={hrefSeguro(voltarPara)}
       alteracoesContratuais={
-        <AnexarAlteracaoContratualContainer clienteId={id} documentosIniciais={iniciais} />
+        podeAnexar ? (
+          <AnexarAlteracaoContratualContainer clienteId={id} documentosIniciais={iniciais} />
+        ) : undefined
       }
       formulario={
         <CartaoDosDadosDoCliente>
@@ -156,7 +159,7 @@ async function cadastroDoAdm(
           <DocumentoContratualDoClienteContainer
             clienteId={id}
             documentosIniciais={iniciais}
-            podeAnexar
+            podeAnexar={podeAnexar}
             alteracaoEmFoco={alteracaoEmFocoDaUrl(alteracao)}
           />
           {dados.ok && dados.value && (
@@ -177,7 +180,8 @@ export default async function Page({ params, searchParams }: Props) {
   const { voltarPara, alteracao } = await searchParams;
   const sessao = await exigirSessao();
   const composicao = composicaoDoCadastro(sessao);
-  if (composicao.tela === "adm") return cadastroDoAdm(id, sessao, voltarPara, alteracao);
+  if (composicao.tela === "adm")
+    return cadastroDoAdm(id, sessao, composicao.anexarAlteracao, voltarPara, alteracao);
   const dadosEditaveis = composicao.dadosDoCliente
     ? carregarDadosDoCliente(id)
     : Promise.resolve(null);
