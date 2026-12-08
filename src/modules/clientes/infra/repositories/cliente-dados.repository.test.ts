@@ -282,7 +282,7 @@ describe("edição dos dados do Cliente e Mudança de cadastro", () => {
     expect(pelaTabela.error?.code).toBe("23514");
   });
 
-  it("a limpeza tira o Responsável do ADM e do Societário, audita e redireciona a espera", async () => {
+  it("a limpeza guarda a cópia, tira o Responsável do ADM e do Societário, audita e redireciona", async () => {
     const banco = adminDoBanco();
     const conexao = new Client({ connectionString: DATABASE_URL });
     await conexao.connect();
@@ -321,6 +321,15 @@ describe("edição dos dados do Cliente e Mudança de cadastro", () => {
         .select("setor")
         .eq("cliente_id", clienteId);
       expect(restantes.data).toEqual([{ setor: "simples_nacional" }]);
+      const copia = await banco
+        .from("cliente_responsaveis_removidos")
+        .select("setor, responsavel_id")
+        .eq("cliente_id", clienteId)
+        .order("setor");
+      expect(copia.data).toEqual([
+        { setor: "administrativo", responsavel_id: idDoFuncionario },
+        { setor: "societario", responsavel_id: doSocietario },
+      ]);
       const dirigida = await banco
         .from("atendimentos")
         .select("fila_funcionario_id")
@@ -337,6 +346,7 @@ describe("edição dos dados do Cliente e Mudança de cadastro", () => {
     } finally {
       await banco.from("atendimentos").delete().eq("id", atendimento);
       await banco.from("cliente_responsaveis").delete().eq("cliente_id", clienteId);
+      await banco.from("cliente_responsaveis_removidos").delete().eq("cliente_id", clienteId);
       await conexao.end();
     }
   });

@@ -47,6 +47,6 @@ O Líder e o Funcionário do Societário veem todos os Clientes (na matriz e em 
 
 ## Emenda (2026-12-08, revisão da PR #526): legado, caminho do arquivo e edição concorrente
 
-- Os Responsáveis que o ADM e o Societário já tinham são removidos por migration, com um registro de auditoria cada e a espera dirigida a eles recalculada: sem isso ninguém os retiraria.
+- Os Responsáveis que o ADM e o Societário já tinham são removidos por migration, com um registro de auditoria cada e a espera dirigida a eles recalculada: sem isso ninguém os retiraria. Antes de apagar, a migration copia cada linha para `cliente_responsaveis_removidos` (só `service_role`), para a produção poder recuperá-las.
 - O banco só aceita alteração contratual cujo arquivo esteja em `<cliente_id>/alteracoes-contratuais/`, para qualquer papel: o link é assinado com `service_role`, e um caminho alheio entregaria o documento de outro Cliente.
 - A edição de Empresa, CNPJ e e-mail leva os valores que a tela leu; se o banco já mudou, a gravação é recusada e a pessoa atualiza a página.

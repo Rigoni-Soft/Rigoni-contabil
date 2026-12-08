@@ -1,9 +1,22 @@
 BEGIN;
 
+CREATE TABLE IF NOT EXISTS public.cliente_responsaveis_removidos (
+    cliente_id uuid NOT NULL,
+    setor text NOT NULL,
+    responsavel_id uuid NOT NULL,
+    removido_em timestamp with time zone DEFAULT now() NOT NULL
+);
+ALTER TABLE public.cliente_responsaveis_removidos ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON TABLE public.cliente_responsaveis_removidos FROM PUBLIC, anon, authenticated;
+GRANT ALL ON TABLE public.cliente_responsaveis_removidos TO service_role;
+
 CREATE TEMP TABLE responsaveis_removidos ON COMMIT DROP AS
 SELECT cliente_id, setor, responsavel_id
   FROM public.cliente_responsaveis
  WHERE setor IN ('administrativo', 'societario');
+
+INSERT INTO public.cliente_responsaveis_removidos (cliente_id, setor, responsavel_id)
+SELECT cliente_id, setor, responsavel_id FROM responsaveis_removidos;
 
 DELETE FROM public.cliente_responsaveis WHERE setor IN ('administrativo', 'societario');
 
