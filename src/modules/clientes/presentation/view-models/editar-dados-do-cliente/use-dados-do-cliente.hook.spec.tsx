@@ -93,6 +93,20 @@ describe("useDadosDoCliente", () => {
     expect(cnpj()).toHaveAttribute("aria-invalid", "true");
   });
 
+  it("caractere que a máscara descarta não deixa edição pendente", async () => {
+    const aoMudarPendencia = jest.fn();
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <DadosDoClienteContainer dados={DADOS} aoMudarPendencia={aoMudarPendencia} />
+      </QueryClientProvider>,
+    );
+
+    await userEvent.type(cnpj(), "a");
+
+    expect(cnpj()).toHaveValue("11.222.333/0001-81");
+    expect(aoMudarPendencia).not.toHaveBeenCalledWith(true);
+  });
+
   it("Cancelar volta ao que está salvo", async () => {
     abrir();
     await userEvent.clear(empresa());

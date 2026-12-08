@@ -84,6 +84,7 @@ export function useDadosDoCliente(
     campos: {
       empresa: register("empresa"),
       cnpj: register("cnpj", {
+        setValueAs: formatarCnpj,
         onChange: (evento) => setValue("cnpj", formatarCnpj(evento.target.value)),
       }),
       email: register("email"),
