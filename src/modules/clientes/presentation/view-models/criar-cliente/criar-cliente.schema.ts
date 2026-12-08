@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { cnpjValido } from "@/shared/kernel/cnpj";
+import { TAMANHO_MAXIMO_DE_EMAIL } from "@/shared/kernel/email";
 import { hojeIso } from "@/shared/kernel/mes-atual";
 import {
   ERRO_NUMERO_INVALIDO,
@@ -42,7 +43,7 @@ export const emailDoCliente = z.union([
   z
     .string()
     .trim()
-    .max(254, "Use até 254 caracteres")
+    .max(TAMANHO_MAXIMO_DE_EMAIL, `Use até ${TAMANHO_MAXIMO_DE_EMAIL} caracteres`)
     .email("Informe um e-mail válido, como nome@empresa.com.br"),
 ]);
 

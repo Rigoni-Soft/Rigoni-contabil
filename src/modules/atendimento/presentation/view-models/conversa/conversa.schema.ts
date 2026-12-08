@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { TAMANHO_MAXIMO_DE_EMAIL } from "@/shared/kernel/email";
 import { SLUG_DE_SETOR } from "@/shared/kernel/setores";
 import { contarCaracteres, emojiValido } from "@/shared/kernel/texto";
 
@@ -26,7 +27,6 @@ export const enviarDocumentoSchema = z
 const RESUMO_TAMANHO_MAXIMO = 1000;
 const CNPJ_COM_MASCARA_TAMANHO = 18;
 const NOME_DO_CONTATO_TAMANHO_MAXIMO = 120;
-const EMAIL_TAMANHO_MAXIMO = 254;
 const LINKS_POR_RENOVACAO_MAXIMO = 50;
 const CAMINHO_DE_ANEXO_ENVIADO = /^[0-9a-f-]{36}\/[0-9a-f-]{36}\/[\w.-]{1,120}$/i;
 
@@ -61,7 +61,7 @@ export const cadastrarContatoUraSchema = z.object({
   email: z
     .string()
     .trim()
-    .max(EMAIL_TAMANHO_MAXIMO, "E-mail inválido.")
+    .max(TAMANHO_MAXIMO_DE_EMAIL, "E-mail inválido.")
     .refine((valor) => valor === "" || z.email().safeParse(valor).success, {
       message: "Informe um e-mail válido.",
     })

@@ -19,7 +19,7 @@ import {
 import { Button } from "@/presentation/components/ui/button";
 import { Label } from "@/presentation/components/ui/label";
 import { ACCEPT_DOCUMENTO } from "@/presentation/lib/accept-documento";
-import { TAMANHO_MAXIMO_DE_EMAIL } from "@/presentation/lib/limites-de-campo";
+import { TAMANHO_MAXIMO_DE_EMAIL } from "@/shared/kernel/email";
 import { REGIME_LABEL, REGIMES } from "@/shared/kernel/regimes";
 
 const OPCOES_REGIME = REGIMES.map((valor) => ({ valor, rotulo: REGIME_LABEL[valor] }));

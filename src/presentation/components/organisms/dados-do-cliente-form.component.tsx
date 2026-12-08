@@ -14,7 +14,7 @@ import { Grade, Linha, Pilha } from "@/presentation/components/atoms/caixa.compo
 import { FieldError } from "@/presentation/components/atoms/field-error.component";
 import { CampoDeCnpj } from "@/presentation/components/molecules/campo-de-cnpj.component";
 import { CampoDeTexto } from "@/presentation/components/molecules/campo-de-texto.component";
-import { TAMANHO_MAXIMO_DE_EMAIL } from "@/presentation/lib/limites-de-campo";
+import { TAMANHO_MAXIMO_DE_EMAIL } from "@/shared/kernel/email";
 
 type Campo = "empresa" | "cnpj" | "email";
 type Valores = Record<Campo, string>;
