@@ -8,7 +8,10 @@ import { formatarCnpj } from "@/presentation/lib/cnpj-mask";
 import { mensagemDaFalha } from "@/presentation/lib/mensagem-da-falha";
 import { recusarNoFormulario } from "@/presentation/lib/recusar-no-formulario";
 import { useHidratado } from "@/presentation/view-models/hidratacao/use-hidratado.hook";
-import type { DadosDoClienteDto } from "@/modules/clientes/application/dtos/dados-do-cliente.dto";
+import type {
+  DadosDoCliente,
+  DadosDoClienteDto,
+} from "@/modules/clientes/application/dtos/dados-do-cliente.dto";
 import { REGIME_LABEL } from "@/shared/kernel/regimes";
 
 import { buscarClientesKeys } from "../buscar-cliente/buscar-cliente.queries";
@@ -26,7 +29,7 @@ const valoresDoFormulario = ({
   empresa,
   cnpj,
   email,
-}: Pick<DadosIniciaisDoCliente, "empresa" | "cnpj" | "email">): DadosDoClienteFormValues => ({
+}: DadosDoCliente): DadosDoClienteFormValues => ({
   empresa,
   cnpj: formatarCnpj(cnpj),
   email: email ?? "",
