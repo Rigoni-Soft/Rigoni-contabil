@@ -163,7 +163,7 @@ Arquivo guardado no bucket com o caminho no Cliente, de uma categoria fixa: da e
 _Avoid_: Anexo (é o do Atendimento), arquivo.
 
 **Mudança de cadastro**:
-O evento gravado pelo sistema, na mesma transação, a cada alteração da tabela `clientes` (empresa, CNPJ, Regime, e-mail) ou de documento contratual, com o Cliente, o campo, o valor anterior e o novo, quem alterou e quando. Alimenta a notificação ao Setor Societário (Líder), cujo texto e entrega são do Refino-6; sem Líder ativo, o evento espera. O Admin não é destinatário.
+O evento gravado pelo sistema, na mesma transação, a cada alteração da tabela `clientes` (empresa, CNPJ, Regime, e-mail) ou de documento contratual, com o Cliente, o campo, o valor anterior e o novo, quem alterou e quando. Empresa, CNPJ, Regime e e-mail são guardados como estão, mesmo quando identificam uma pessoa: o "sem dado pessoal" do ticket quer dizer que o evento não leva nenhum outro dado, e nenhuma sessão de usuário lê a tabela. Alimenta a notificação ao Setor Societário (Líder), cujo texto e entrega são do Refino-6; sem Líder ativo, o evento espera. O Admin não é destinatário.
 _Avoid_: Notificação, log.
 
 **Busca**:
