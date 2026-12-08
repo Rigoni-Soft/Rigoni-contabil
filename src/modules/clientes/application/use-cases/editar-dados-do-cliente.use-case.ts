@@ -11,6 +11,7 @@ import { Cliente } from "@/modules/clientes/domain/entities/cliente.entity";
 import type { AppError } from "@/shared/errors/app.error";
 import { ForbiddenError } from "@/shared/errors/forbidden.error";
 import { NotFoundError } from "@/shared/errors/not-found.error";
+import { ResultadoIncertoError } from "@/shared/errors/resultado-incerto.error";
 import { pode } from "@/shared/kernel/acesso-ao-cliente";
 import { err, ok, type Result } from "@/shared/kernel/result";
 
@@ -58,7 +59,10 @@ export class EditarDadosDoCliente implements EditarDadosDoClientePort {
     if (!construido.ok) return falhar(construido.error);
 
     const gravado = await this.clientes.atualizarDados(construido.value, input.lido);
-    if (!gravado.ok) return falhar(gravado.error);
+    // Sem desfecho conhecido a gravação pode ter valido, e a RPC já teria auditado o sucesso.
+    if (!gravado.ok) {
+      return gravado.error instanceof ResultadoIncertoError ? gravado : falhar(gravado.error);
+    }
 
     const { empresa, cnpj, email } = construido.value;
     return ok({ empresa, cnpj: cnpj.valor, email: email?.valor ?? null });

@@ -3,7 +3,9 @@ import type { ClienteQueryPort } from "@/modules/clientes/application/ports/out/
 import type { ClienteRepository } from "@/modules/clientes/application/ports/out/cliente.repository";
 import type { SessaoPort } from "@/modules/clientes/application/ports/out/sessao.provider";
 import type { Cliente } from "@/modules/clientes/domain/entities/cliente.entity";
+import type { AppError } from "@/shared/errors/app.error";
 import { ForbiddenError } from "@/shared/errors/forbidden.error";
+import { ResultadoIncertoError } from "@/shared/errors/resultado-incerto.error";
 import { ValidationError } from "@/shared/errors/validation.error";
 import { err, ok, type Result } from "@/shared/kernel/result";
 
@@ -29,7 +31,7 @@ const FALHA = {
 
 function montar(
   ator: { papel: string; setor: string } | null = ADM,
-  resposta: Result<void, ValidationError> = ok(undefined),
+  resposta: Result<void, AppError> = ok(undefined),
 ) {
   const gravados: unknown[][] = [];
   const auditados: RegistrarAcaoAuditoria[] = [];
@@ -113,6 +115,16 @@ describe("EditarDadosDoCliente", () => {
     expect(!r.ok && r.error).toBeInstanceOf(ValidationError);
     expect(!r.ok && Object.keys((r.error as ValidationError).fields ?? {})).toEqual([campo]);
     expect(gravados).toEqual([]);
+  });
+
+  it("resultado sem confirmação volta ao chamador, sem auditar falha", async () => {
+    const incerto = new ResultadoIncertoError("Não foi possível confirmar a gravação.");
+    const { caso, auditados } = montar(ADM, err(incerto));
+
+    const r = await caso.execute(ENTRADA);
+
+    expect(!r.ok && r.error).toBe(incerto);
+    expect(auditados).toEqual([]);
   });
 
   it("devolve a recusa do CNPJ já usado por outro Cliente", async () => {

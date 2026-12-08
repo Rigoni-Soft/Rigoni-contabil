@@ -43,6 +43,13 @@ const ERRO_DATA_FUTURA = "A data da alteração não pode ser futura.";
 const semDesfechoConhecido = (status: number) => status === 0 || status >= 502;
 const dataFutura = (error: { code?: string; message: string }) =>
   error.code === PG_VIOLACAO_DE_CHECK && error.message.includes("alteracao_contratual_data_futura");
+const cnpjRepetido = (error: { code?: string; message: string }) =>
+  error.code === PG_VIOLACAO_DE_UNICIDADE && error.message.includes("clientes_cnpj_key");
+
+function erroDeCnpjRepetido() {
+  const mensagem = "CNPJ já cadastrado para outro Cliente.";
+  return new ValidationError(mensagem, { cnpj: [mensagem] });
+}
 
 export class SupabaseClienteRepository implements ClienteRepository {
   constructor(
@@ -67,13 +74,7 @@ export class SupabaseClienteRepository implements ClienteRepository {
     });
 
     if (error) {
-      if (error.code === PG_VIOLACAO_DE_UNICIDADE && error.message.includes("clientes_cnpj_key")) {
-        return err(
-          new ValidationError("CNPJ já cadastrado para outro Cliente.", {
-            cnpj: ["já cadastrado"],
-          }),
-        );
-      }
+      if (cnpjRepetido(error)) return err(erroDeCnpjRepetido());
       if (dataFutura(error)) return err(new ValidationError(ERRO_DATA_FUTURA));
       this.erros.registrar("Falha ao salvar cliente:", error.message);
       if (semDesfechoConhecido(status)) {
@@ -148,7 +149,7 @@ export class SupabaseClienteRepository implements ClienteRepository {
   }
 
   async atualizarDados(cliente: Cliente, lido: DadosDoCliente): Promise<Result<void, AppError>> {
-    const { error } = await this.supabase.rpc("editar_dados_do_cliente", {
+    const { error, status } = await this.supabase.rpc("editar_dados_do_cliente", {
       p_cliente_id: cliente.id,
       p_empresa: cliente.empresa,
       p_cnpj: cliente.cnpj.valor,
@@ -167,14 +168,15 @@ export class SupabaseClienteRepository implements ClienteRepository {
         ),
       );
     }
-    if (error.code === PG_VIOLACAO_DE_UNICIDADE && error.message.includes("clientes_cnpj_key")) {
+    if (cnpjRepetido(error)) return err(erroDeCnpjRepetido());
+    this.erros.registrar("Falha ao editar os dados do Cliente:", error.message);
+    if (semDesfechoConhecido(status)) {
       return err(
-        new ValidationError("CNPJ já cadastrado para outro Cliente.", {
-          cnpj: ["CNPJ já cadastrado para outro Cliente."],
-        }),
+        new ResultadoIncertoError(
+          "Não foi possível confirmar a gravação. Atualize a página e confira os dados antes de salvar de novo.",
+        ),
       );
     }
-    this.erros.registrar("Falha ao editar os dados do Cliente:", error.message);
     return err(
       new PersistenciaError("Não foi possível salvar os dados do Cliente. Tente novamente."),
     );

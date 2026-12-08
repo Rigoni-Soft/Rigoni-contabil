@@ -151,6 +151,41 @@ describe("edição dos dados do Cliente e Mudança de cadastro", () => {
     ]);
   });
 
+  it("resposta perdida depois da gravação vira resultado incerto, sem auditar falha", async () => {
+    const { data } = await funcionarioDoAdm.auth.getSession();
+    const semResposta = createClient(
+      process.env.NEXT_PUBLIC_SUPABASE_URL ?? "http://127.0.0.1:54321",
+      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "",
+      {
+        auth: { persistSession: false },
+        global: {
+          fetch: async (entrada, opcoes) => {
+            const resposta = await fetch(entrada, opcoes);
+            if (String(entrada).includes("/rpc/editar_dados_do_cliente")) {
+              throw new TypeError("fetch failed");
+            }
+            return resposta;
+          },
+        },
+      },
+    );
+    await semResposta.auth.setSession(data.session!);
+    const auditados: unknown[] = [];
+    const lido = await gravado();
+
+    const r = await new EditarDadosDoCliente(
+      sessaoDoAdm,
+      consulta(),
+      new SupabaseClienteRepository(semResposta, { registrar: () => undefined }),
+      { registrar: async (registro) => void auditados.push(registro) },
+    ).execute({ clienteId, ...lido, email: "incerto@cliente.local", lido });
+
+    expect(r).toMatchObject({ ok: false, error: { code: "RESULTADO_INCERTO" } });
+    expect(auditados).toEqual([]);
+    expect((await gravado()).email).toBe("incerto@cliente.local");
+    expect((await editar(lido.cnpj, lido.empresa, lido.email)).ok).toBe(true);
+  });
+
   it("anexar e remover alteração contratual deixam evento com o número", async () => {
     const antes = await mudancas();
     const id = crypto.randomUUID();
