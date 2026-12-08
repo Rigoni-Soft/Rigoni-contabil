@@ -19,4 +19,20 @@ describe("CampoDeCnpj", () => {
     expect(campo).toHaveValue("11.222.333/0001-81");
     expect(campo).toHaveAttribute("placeholder", "00.000.000/0000-00");
   });
+
+  it("corrigir um dígito no meio mantém o cursor onde se está editando", async () => {
+    render(<Controlado />);
+    const campo = screen.getByLabelText<HTMLInputElement>("CNPJ");
+    await userEvent.type(campo, "11222333000181");
+
+    await userEvent.type(campo, "{Backspace}", {
+      initialSelectionStart: 4,
+      initialSelectionEnd: 4,
+    });
+    expect(campo.selectionStart).toBe(2);
+    await userEvent.keyboard("9");
+
+    expect(campo).toHaveValue("11.922.333/0001-81");
+    expect(campo.selectionStart).toBe(4);
+  });
 });
