@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
+import type { DadosDoCliente } from "@/modules/clientes/application/dtos/dados-do-cliente.dto";
 import type { ClienteRepository } from "@/modules/clientes/application/ports/out/cliente.repository";
 import type { RegistroDeErrosPort } from "@/modules/clientes/application/ports/out/registro-de-erros.provider";
 import type { Cliente } from "@/modules/clientes/domain/entities/cliente.entity";
@@ -11,6 +12,9 @@ import {
   EMBED_CONTATOS,
 } from "@/modules/clientes/infra/mappers/contato-row.mapper";
 import { AppError } from "@/shared/errors/app.error";
+import { ConflictError } from "@/shared/errors/conflict.error";
+import { ForbiddenError } from "@/shared/errors/forbidden.error";
+import { NotFoundError } from "@/shared/errors/not-found.error";
 import { ResultadoIncertoError } from "@/shared/errors/resultado-incerto.error";
 import { ValidationError } from "@/shared/errors/validation.error";
 import { primeiroDiaDoMesAtual } from "@/shared/kernel/mes-atual";
@@ -30,6 +34,9 @@ class PersistenciaError extends AppError {
 
 const PG_VIOLACAO_DE_CHECK = "23514";
 const PG_VIOLACAO_DE_UNICIDADE = "23505";
+const PG_SEM_PERMISSAO = "42501";
+const PG_NAO_ENCONTRADO = "P0002";
+const PG_MUDOU_DESDE_A_LEITURA = "PT409";
 
 const ERRO_DATA_FUTURA = "A data da alteração não pode ser futura.";
 
@@ -138,6 +145,39 @@ export class SupabaseClienteRepository implements ClienteRepository {
     }
     if (!data) return ok(null);
     return ok(clienteDoRow(data as unknown as ClienteRow));
+  }
+
+  async atualizarDados(cliente: Cliente, lido: DadosDoCliente): Promise<Result<void, AppError>> {
+    const { error } = await this.supabase.rpc("editar_dados_do_cliente", {
+      p_cliente_id: cliente.id,
+      p_empresa: cliente.empresa,
+      p_cnpj: cliente.cnpj.valor,
+      p_email: cliente.email?.valor ?? null,
+      p_lido_empresa: lido.empresa,
+      p_lido_cnpj: lido.cnpj,
+      p_lido_email: lido.email,
+    });
+    if (!error) return ok(undefined);
+    if (error.code === PG_SEM_PERMISSAO) return err(new ForbiddenError(error.message));
+    if (error.code === PG_NAO_ENCONTRADO) return err(new NotFoundError("Cliente não encontrado."));
+    if (error.code === PG_MUDOU_DESDE_A_LEITURA) {
+      return err(
+        new ConflictError(
+          "Os dados do Cliente mudaram desde que a tela foi aberta. Atualize a página e refaça a alteração.",
+        ),
+      );
+    }
+    if (error.code === PG_VIOLACAO_DE_UNICIDADE && error.message.includes("clientes_cnpj_key")) {
+      return err(
+        new ValidationError("CNPJ já cadastrado para outro Cliente.", {
+          cnpj: ["CNPJ já cadastrado para outro Cliente."],
+        }),
+      );
+    }
+    this.erros.registrar("Falha ao editar os dados do Cliente:", error.message);
+    return err(
+      new PersistenciaError("Não foi possível salvar os dados do Cliente. Tente novamente."),
+    );
   }
 
   async atualizarOperacional(cliente: Cliente): Promise<Result<void, AppError>> {

@@ -8,6 +8,9 @@ export const dadosDoClienteSchema = z.object({
   email: emailDoCliente,
 });
 
-export const editarDadosDoClienteSchema = dadosDoClienteSchema.extend({ clienteId: z.guid() });
+export const editarDadosDoClienteSchema = dadosDoClienteSchema.extend({
+  clienteId: z.guid(),
+  lido: z.object({ empresa: z.string(), cnpj: z.string(), email: z.string().nullable() }),
+});
 
 export type DadosDoClienteFormValues = z.infer<typeof dadosDoClienteSchema>;

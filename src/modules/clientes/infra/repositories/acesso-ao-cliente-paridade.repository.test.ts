@@ -125,6 +125,9 @@ async function editaDadosDoCliente(supabase: SupabaseClient) {
     p_empresa: "Cliente de Teste Ltda",
     p_cnpj: CNPJ_DO_CLIENTE,
     p_email: null,
+    p_lido_empresa: "Cliente de Teste Ltda",
+    p_lido_cnpj: CNPJ_DO_CLIENTE,
+    p_lido_email: null,
   });
   return permitiu(error);
 }

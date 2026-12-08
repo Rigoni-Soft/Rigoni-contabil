@@ -1,6 +1,6 @@
 import { useFieldArray, useForm } from "react-hook-form";
 
-import type { DadosDoClienteDto } from "@/modules/clientes/application/ports/out/dados-do-cliente.repository";
+import type { DadosDoClienteDto } from "@/modules/clientes/application/dtos/dados-do-cliente.dto";
 import { SETOR_ADM } from "@/shared/kernel/setores";
 
 import {

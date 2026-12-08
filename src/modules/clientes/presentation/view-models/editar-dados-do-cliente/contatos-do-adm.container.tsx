@@ -1,7 +1,7 @@
 "use client";
 
 import { ContatosDoCadastro } from "@/presentation/components/organisms/contatos-do-cadastro.component";
-import type { DadosDoClienteDto } from "@/modules/clientes/application/ports/out/dados-do-cliente.repository";
+import type { DadosDoClienteDto } from "@/modules/clientes/application/dtos/dados-do-cliente.dto";
 
 import { useContatosDoAdm } from "./use-contatos-do-adm.hook";
 

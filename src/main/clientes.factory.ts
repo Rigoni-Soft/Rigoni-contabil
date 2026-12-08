@@ -83,7 +83,6 @@ import { SupabaseCadastroRhRepository } from "@/modules/clientes/infra/repositor
 import { SupabaseClienteParcelamentoRepository } from "@/modules/clientes/infra/repositories/cliente-parcelamento.repository";
 import { SupabaseClienteRepository } from "@/modules/clientes/infra/repositories/cliente.repository";
 import { SupabaseContatoDoClienteRepository } from "@/modules/clientes/infra/repositories/contato-do-cliente.repository";
-import { SupabaseDadosDoClienteRepository } from "@/modules/clientes/infra/repositories/dados-do-cliente.repository";
 import { SupabaseGuiaParcelaPgfnRepository } from "@/modules/clientes/infra/repositories/guia-parcela-pgfn.repository";
 import { SupabaseResponsavelClienteRepository } from "@/modules/clientes/infra/repositories/responsavel-cliente.repository";
 import { SupabaseTiposDeEnvioDoContatoRepository } from "@/modules/clientes/infra/repositories/tipos-de-envio-do-contato.repository";
@@ -140,7 +139,7 @@ export async function makeConsultarDadosDoCliente(): Promise<ConsultarDadosDoCli
   const supabase = await createSupabaseServer();
   return new ConsultarDadosDoCliente(
     sessaoViaUsuarios(supabase),
-    new SupabaseDadosDoClienteRepository(supabase, errosClientes),
+    new SupabaseClienteQueryGateway(supabase),
   );
 }
 
@@ -148,7 +147,9 @@ export async function makeEditarDadosDoCliente(): Promise<EditarDadosDoClientePo
   const supabase = await createSupabaseServer();
   return new EditarDadosDoCliente(
     sessaoViaUsuarios(supabase),
-    new SupabaseDadosDoClienteRepository(supabase, errosClientes),
+    new SupabaseClienteQueryGateway(supabase),
+    new SupabaseClienteRepository(supabase),
+    auditoriaBestEffort(errosClientes),
   );
 }
 

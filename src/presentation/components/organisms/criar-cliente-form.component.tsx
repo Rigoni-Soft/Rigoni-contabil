@@ -19,12 +19,13 @@ import { Button } from "@/presentation/components/ui/button";
 import { Label } from "@/presentation/components/ui/label";
 import { ACCEPT_DOCUMENTO } from "@/presentation/lib/accept-documento";
 import { formatarCnpj } from "@/presentation/lib/cnpj-mask";
+import {
+  TAMANHO_DO_CNPJ_MASCARADO,
+  TAMANHO_MAXIMO_DE_EMAIL,
+} from "@/presentation/lib/limites-de-campo";
 import { REGIME_LABEL, REGIMES } from "@/shared/kernel/regimes";
 
 const OPCOES_REGIME = REGIMES.map((valor) => ({ valor, rotulo: REGIME_LABEL[valor] }));
-
-const TAMANHO_DO_CNPJ_MASCARADO = 18;
-const TAMANHO_MAXIMO_DE_EMAIL = 254;
 
 type CriarClienteFormValues = {
   empresa: string;
@@ -116,7 +117,6 @@ export function CriarClienteForm({
               rotulo="CNPJ"
               obrigatorio
               name={name}
-              inputMode="numeric"
               placeholder="00.000.000/0000-00"
               maxLength={TAMANHO_DO_CNPJ_MASCARADO}
               value={value ?? ""}

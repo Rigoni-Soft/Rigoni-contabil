@@ -1,4 +1,9 @@
-import type { FieldErrors, UseFormRegisterReturn } from "react-hook-form";
+import {
+  Controller,
+  type Control,
+  type FieldErrors,
+  type UseFormRegisterReturn,
+} from "react-hook-form";
 
 import { AvisoDeStatus } from "@/presentation/components/atoms/aviso-de-status.component";
 import {
@@ -8,12 +13,19 @@ import {
 import { Grade, Linha, Pilha } from "@/presentation/components/atoms/caixa.component";
 import { FieldError } from "@/presentation/components/atoms/field-error.component";
 import { CampoDeTexto } from "@/presentation/components/molecules/campo-de-texto.component";
+import { formatarCnpj } from "@/presentation/lib/cnpj-mask";
+import {
+  TAMANHO_DO_CNPJ_MASCARADO,
+  TAMANHO_MAXIMO_DE_EMAIL,
+} from "@/presentation/lib/limites-de-campo";
 
 type Campo = "empresa" | "cnpj" | "email";
+type Valores = Record<Campo, string>;
 
 type DadosDoClienteFormProps = {
-  campos: Record<Campo, UseFormRegisterReturn>;
-  errors: FieldErrors<Record<Campo, string>>;
+  campos: Record<"empresa" | "email", UseFormRegisterReturn>;
+  control: Control<Valores>;
+  errors: FieldErrors<Valores>;
   regime: string;
   onSubmit: React.FormEventHandler<HTMLFormElement>;
   onCancelar: () => void;
@@ -25,6 +37,7 @@ type DadosDoClienteFormProps = {
 
 export function DadosDoClienteForm({
   campos,
+  control,
   errors,
   regime,
   onSubmit,
@@ -49,21 +62,38 @@ export function DadosDoClienteForm({
           rotulo="Empresa"
           obrigatorio
           erro={errors.empresa?.message}
+          readOnly={pendente}
           {...campos.empresa}
         />
-        <CampoDeTexto
-          id="dados-cnpj"
-          rotulo="CNPJ"
-          obrigatorio
-          erro={errors.cnpj?.message}
-          {...campos.cnpj}
+        <Controller
+          control={control}
+          name="cnpj"
+          render={({ field: { onChange, onBlur, value, name, ref } }) => (
+            <CampoDeTexto
+              id="dados-cnpj"
+              rotulo="CNPJ"
+              obrigatorio
+              ref={ref}
+              name={name}
+              placeholder="00.000.000/0000-00"
+              maxLength={TAMANHO_DO_CNPJ_MASCARADO}
+              value={value}
+              erro={errors.cnpj?.message}
+              readOnly={pendente}
+              onChange={(evento) => onChange(formatarCnpj(evento.target.value))}
+              onBlur={onBlur}
+            />
+          )}
         />
-        <CampoDeTexto id="dados-regime" rotulo="Regime" value={regime} readOnly visualizacao />
+        <CampoDeTexto id="dados-regime" rotulo="Regime" value={regime} readOnly disabled />
         <CampoDeTexto
           id="dados-email"
           rotulo="E-mail do Cliente"
           type="email"
+          autoComplete="off"
+          maxLength={TAMANHO_MAXIMO_DE_EMAIL}
           erro={errors.email?.message}
+          readOnly={pendente}
           {...campos.email}
         />
       </Grade>

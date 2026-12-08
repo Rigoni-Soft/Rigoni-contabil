@@ -7,7 +7,7 @@ import { useForm } from "react-hook-form";
 import { formatarCnpj } from "@/presentation/lib/cnpj-mask";
 import { mensagemDaFalha } from "@/presentation/lib/mensagem-da-falha";
 import { useHidratado } from "@/presentation/view-models/hidratacao/use-hidratado.hook";
-import type { DadosDoClienteDto } from "@/modules/clientes/application/ports/out/dados-do-cliente.repository";
+import type { DadosDoClienteDto } from "@/modules/clientes/application/dtos/dados-do-cliente.dto";
 import { REGIME_LABEL } from "@/shared/kernel/regimes";
 
 import { buscarClientesKeys } from "../buscar-cliente/buscar-cliente.queries";
@@ -19,6 +19,16 @@ import {
 
 export type DadosIniciaisDoCliente = Omit<DadosDoClienteDto, "contatos">;
 
+const valoresDoFormulario = ({
+  empresa,
+  cnpj,
+  email,
+}: Pick<DadosIniciaisDoCliente, "empresa" | "cnpj" | "email">): DadosDoClienteFormValues => ({
+  empresa,
+  cnpj: formatarCnpj(cnpj),
+  email: email ?? "",
+});
+
 export function useDadosDoCliente(
   dados: DadosIniciaisDoCliente,
   aoMudarPendencia?: (pendente: boolean) => void,
@@ -27,6 +37,11 @@ export function useDadosDoCliente(
   const hidratado = useHidratado();
   const [erroServidor, setErroServidor] = useState<string>();
   const [sucesso, setSucesso] = useState(false);
+  const [lido, setLido] = useState(() => ({
+    empresa: dados.empresa,
+    cnpj: dados.cnpj,
+    email: dados.email,
+  }));
   const queryClient = useQueryClient();
   const edicao = useMutation({
     mutationFn: (input: Parameters<typeof editarDadosDoClienteAction>[0]) =>
@@ -35,18 +50,14 @@ export function useDadosDoCliente(
   });
   const {
     register,
+    control,
     handleSubmit,
     reset,
-    setValue,
     setError,
     formState: { errors, isSubmitting, isDirty },
   } = useForm<DadosDoClienteFormValues>({
     resolver: zodResolver(dadosDoClienteSchema),
-    defaultValues: {
-      empresa: dados.empresa,
-      cnpj: formatarCnpj(dados.cnpj),
-      email: dados.email ?? "",
-    },
+    defaultValues: valoresDoFormulario(dados),
   });
 
   useEffect(() => {
@@ -62,16 +73,21 @@ export function useDadosDoCliente(
   const salvar = async (valores: DadosDoClienteFormValues) => {
     limparMensagens();
     try {
-      const resultado = await edicao.mutateAsync({ clienteId: dados.id, ...valores });
+      const resultado = await edicao.mutateAsync({ clienteId: dados.id, lido, ...valores });
       if (!resultado.ok) {
         const campos = Object.entries(resultado.error.fields ?? {});
-        for (const [campo, mensagens] of campos) {
-          setError(campo as keyof DadosDoClienteFormValues, { message: mensagens[0] });
-        }
+        campos.forEach(([campo, mensagens], indice) => {
+          setError(
+            campo as keyof DadosDoClienteFormValues,
+            { message: mensagens[0] },
+            { shouldFocus: indice === 0 },
+          );
+        });
         if (campos.length === 0) setErroServidor(resultado.error.message);
         return;
       }
-      reset(valores);
+      setLido(resultado.data);
+      reset(valoresDoFormulario(resultado.data));
       setSucesso(true);
       router.refresh();
       await queryClient.invalidateQueries({ queryKey: buscarClientesKeys.todas });
@@ -82,14 +98,8 @@ export function useDadosDoCliente(
   };
 
   return {
-    campos: {
-      empresa: register("empresa"),
-      cnpj: register("cnpj", {
-        setValueAs: formatarCnpj,
-        onChange: (evento) => setValue("cnpj", formatarCnpj(evento.target.value)),
-      }),
-      email: register("email"),
-    },
+    campos: { empresa: register("empresa"), email: register("email") },
+    control,
     errors,
     regime: REGIME_LABEL[dados.regime] ?? dados.regime,
     onSubmit: handleSubmit(salvar),

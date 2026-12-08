@@ -1,4 +1,4 @@
-import type { DadosDoClienteRepository } from "@/modules/clientes/application/ports/out/dados-do-cliente.repository";
+import type { ClienteQueryPort } from "@/modules/clientes/application/ports/out/cliente-query.provider";
 import { ForbiddenError } from "@/shared/errors/forbidden.error";
 import { ok } from "@/shared/kernel/result";
 
@@ -17,7 +17,7 @@ const consultarCom = (papel: string, setor: string) => {
   const buscar = jest.fn(async () => ok(DADOS));
   const caso = new ConsultarDadosDoCliente(
     { usuarioAtual: async () => ({ id: "u1", papel, setor }) },
-    { buscar } as unknown as DadosDoClienteRepository,
+    { buscarDadosDoCliente: buscar } as unknown as ClienteQueryPort,
   );
   return { caso, buscar };
 };

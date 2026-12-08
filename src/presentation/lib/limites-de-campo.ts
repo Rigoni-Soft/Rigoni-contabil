@@ -1,0 +1,2 @@
+export const TAMANHO_DO_CNPJ_MASCARADO = 18;
+export const TAMANHO_MAXIMO_DE_EMAIL = 254;

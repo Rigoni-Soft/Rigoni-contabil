@@ -39,6 +39,9 @@ class ClienteQueryPortFalso implements ClienteQueryPort {
   async listarResponsaveisElegiveis() {
     return ok([]);
   }
+  async buscarDadosDoCliente() {
+    return ok(null);
+  }
   async buscarCadastroRh() {
     return ok(null);
   }

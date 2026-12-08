@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import { DadosDoClienteContainer } from "./dados-do-cliente.container";
@@ -34,7 +34,10 @@ const salvar = () => userEvent.click(screen.getByRole("button", { name: "Salvar 
 
 describe("useDadosDoCliente", () => {
   beforeEach(() => {
-    action.mockReset().mockResolvedValue({ ok: true, data: undefined });
+    action.mockReset().mockResolvedValue({
+      ok: true,
+      data: { empresa: "Padaria Nova Ltda", cnpj: "11222333000181", email: null },
+    });
     refresh.mockReset();
   });
 
@@ -44,7 +47,7 @@ describe("useDadosDoCliente", () => {
     expect(empresa()).toHaveValue("Padaria Ltda");
     expect(cnpj()).toHaveValue("11.222.333/0001-81");
     expect(screen.getByLabelText("Regime")).toHaveValue("Simples Nacional");
-    expect(screen.getByLabelText("Regime")).toHaveAttribute("readonly");
+    expect(screen.getByLabelText("Regime")).toBeDisabled();
   });
 
   it("CNPJ inválido aparece no campo e nada é enviado", async () => {
@@ -72,8 +75,36 @@ describe("useDadosDoCliente", () => {
       empresa: "Padaria Nova Ltda",
       cnpj: "11.222.333/0001-81",
       email: "",
+      lido: { empresa: "Padaria Ltda", cnpj: "11222333000181", email: null },
     });
     expect(refresh).toHaveBeenCalled();
+  });
+
+  it("a segunda gravação compara com o que a primeira gravou, não com a abertura da tela", async () => {
+    abrir();
+    await userEvent.clear(empresa());
+    await userEvent.type(empresa(), "  Padaria Nova Ltda ");
+    await salvar();
+    await screen.findByText("Dados do Cliente atualizados.");
+    expect(empresa()).toHaveValue("Padaria Nova Ltda");
+
+    await salvar();
+
+    expect(action).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        lido: { empresa: "Padaria Nova Ltda", cnpj: "11222333000181", email: null },
+      }),
+    );
+  });
+
+  it("enquanto salva, o que se digita não entra no campo", async () => {
+    action.mockReturnValue(new Promise(() => undefined));
+    abrir();
+    await salvar();
+
+    await userEvent.type(empresa(), " extra");
+
+    expect(empresa()).toHaveValue("Padaria Ltda");
   });
 
   it("CNPJ repetido, recusado pelo servidor, aparece no campo", async () => {
@@ -91,6 +122,7 @@ describe("useDadosDoCliente", () => {
 
     expect(await screen.findByText("CNPJ já cadastrado para outro Cliente.")).toBeInTheDocument();
     expect(cnpj()).toHaveAttribute("aria-invalid", "true");
+    expect(cnpj()).toHaveFocus();
   });
 
   it("caractere que a máscara descarta não deixa edição pendente", async () => {
@@ -101,7 +133,7 @@ describe("useDadosDoCliente", () => {
       </QueryClientProvider>,
     );
 
-    await userEvent.type(cnpj(), "a");
+    fireEvent.change(cnpj(), { target: { value: "11.222.333/0001-81." } });
 
     expect(cnpj()).toHaveValue("11.222.333/0001-81");
     expect(aoMudarPendencia).not.toHaveBeenCalledWith(true);

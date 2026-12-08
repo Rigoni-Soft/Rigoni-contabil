@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 
+import type { DadosDoClienteDto } from "@/modules/clientes/application/dtos/dados-do-cliente.dto";
 import type {
   CadastroOperacionalClienteDto,
   CadastroRhClienteDto,
@@ -41,6 +42,15 @@ const cadastroRhSchema = z.object({
   cnpj: z.string(),
   cliente_contatos: z.array(contatoRowSchema),
   cliente_observacoes_setor: z.array(z.object({ observacoes: z.string() })),
+});
+
+const dadosDoClienteSchema = z.object({
+  id: z.string(),
+  empresa: z.string(),
+  cnpj: z.string(),
+  regime: z.string(),
+  email: z.string().nullable(),
+  cliente_contatos: z.array(contatoRowSchema),
 });
 
 const destinosRowsSchema = z.array(
@@ -266,6 +276,26 @@ export class SupabaseClienteQueryGateway implements ClienteQueryPort {
       .order("nome");
     if (error) return err(new ConsultaError(`Erro ao listar Responsáveis: ${error.message}`));
     return ok((data as ResponsavelOpcaoDto[]) ?? []);
+  }
+
+  async buscarDadosDoCliente(
+    clienteId: string,
+  ): Promise<Result<DadosDoClienteDto | null, AppError>> {
+    const { data, error } = await this.supabase
+      .from("clientes_basico")
+      .select(`id, empresa, cnpj, regime, email, ${EMBED_CONTATOS}`)
+      .eq("id", clienteId)
+      .order("criado_em", { referencedTable: "cliente_contatos" })
+      .maybeSingle();
+    if (!error && !data) return ok(null);
+    const lido = dadosDoClienteSchema.safeParse(data);
+    if (error || !lido.success) {
+      return err(
+        new ConsultaError(`Erro ao ler os dados do Cliente: ${error?.message ?? "formato"}`),
+      );
+    }
+    const { cliente_contatos: contatos, ...dados } = lido.data;
+    return ok({ ...dados, contatos: contatos.map(contatoDoRow) });
   }
 
   async buscarResponsavelDoSetor(

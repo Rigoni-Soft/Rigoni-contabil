@@ -1,5 +1,6 @@
-import { render, screen } from "@testing-library/react";
+import { render, renderHook, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { useForm } from "react-hook-form";
 
 import { DadosDoClienteContainer } from "./dados-do-cliente.container";
 import { useDadosDoCliente } from "./use-dados-do-cliente.hook";
@@ -16,8 +17,12 @@ const campo = <T extends string>(name: T) => ({
 describe("DadosDoClienteContainer", () => {
   it("entrega o hook à View e a ação do usuário chama o hook", async () => {
     const onCancelar = jest.fn();
+    const formulario = renderHook(() =>
+      useForm({ defaultValues: { empresa: "", cnpj: "", email: "" } }),
+    );
     jest.mocked(useDadosDoCliente).mockReturnValue({
-      campos: { empresa: campo("empresa"), cnpj: campo("cnpj"), email: campo("email") },
+      campos: { empresa: campo("empresa"), email: campo("email") },
+      control: formulario.result.current.control,
       errors: {},
       regime: "Lucro Real",
       onSubmit: jest.fn(),

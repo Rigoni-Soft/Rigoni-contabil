@@ -1,4 +1,4 @@
-import type { DadosDoClienteRepository } from "@/modules/clientes/application/ports/out/dados-do-cliente.repository";
+import type { Cliente } from "@/modules/clientes/domain/entities/cliente.entity";
 import { ValidationError } from "@/shared/errors/validation.error";
 import { err, ok, type Result } from "@/shared/kernel/result";
 
@@ -12,18 +12,19 @@ let ator: Ator = ADM;
 let resposta: Result<void, ValidationError> = ok(undefined);
 const editar = jest.fn();
 
-const repositorio: DadosDoClienteRepository = {
-  buscar: async (id) =>
-    ok({
-      id,
-      empresa: "Padaria Ltda",
-      cnpj: "11222333000181",
-      regime: "simples_nacional",
-      email: null,
-      contatos: [],
-    }),
-  editar: async (...args) => {
-    editar(...args);
+const LIDO = { empresa: "Padaria Ltda", cnpj: "11222333000181", email: null };
+
+const consulta = {
+  buscarDadosDoCliente: async (id: string) =>
+    ok({ id, ...LIDO, regime: "simples_nacional", contatos: [] }),
+};
+const clientes = {
+  atualizarDados: async (cliente: Cliente, lido: unknown) => {
+    editar(
+      cliente.id,
+      { empresa: cliente.empresa, cnpj: cliente.cnpj.valor, email: cliente.email?.valor ?? null },
+      lido,
+    );
     return resposta;
   },
 };
@@ -34,11 +35,14 @@ jest.mock("@/main/clientes.factory", () => {
   );
   return {
     makeEditarDadosDoCliente: async () =>
-      new EditarDadosDoCliente({ usuarioAtual: async () => ator }, repositorio),
+      new EditarDadosDoCliente({ usuarioAtual: async () => ator }, consulta, clientes, {
+        registrar: async () => undefined,
+      }),
   };
 });
 
 const ENTRADA = {
+  lido: LIDO,
   clienteId: "c1c1c1c1-c1c1-4c1c-8c1c-c1c1c1c1c1c1",
   empresa: "Padaria Nova Ltda",
   cnpj: "11.222.333/0001-81",
@@ -67,11 +71,11 @@ describe("editarDadosDoClienteAction (integração)", () => {
 
   it("grava a entrada válida e devolve sucesso", async () => {
     expect((await editarDadosDoClienteAction(ENTRADA)).ok).toBe(true);
-    expect(editar).toHaveBeenCalledWith(ENTRADA.clienteId, {
-      empresa: "Padaria Nova Ltda",
-      cnpj: "11222333000181",
-      email: null,
-    });
+    expect(editar).toHaveBeenCalledWith(
+      ENTRADA.clienteId,
+      { empresa: "Padaria Nova Ltda", cnpj: "11222333000181", email: null },
+      LIDO,
+    );
   });
 
   it("sem sessão devolve FORBIDDEN, sem gravar", async () => {
