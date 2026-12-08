@@ -70,4 +70,30 @@ describe("CampoDeCnpj", () => {
     expect(campo).toHaveValue("11.222.333/0001-81");
     expect(campo.selectionStart).toBe(4);
   });
+
+  it.each([
+    ["com sufixo", "44.555.666/0001-81 (matriz)", "44.555.666/0001-81"],
+    ["com rótulo, para a validação acusar", "CNPJ: 44.555.666/0001-81", "CN.PJ4.455/5666-00"],
+  ])("colar sobre o CNPJ selecionado troca o valor, %s", async (_caso, colado, esperado) => {
+    render(<Controlado />);
+    const campo = screen.getByLabelText<HTMLInputElement>("CNPJ");
+    await userEvent.type(campo, "11222333000181");
+
+    campo.setSelectionRange(0, campo.value.length);
+    await userEvent.paste(colado);
+
+    expect(campo).toHaveValue(esperado);
+  });
+
+  it("colar sem seleção num CNPJ completo não mexe no valor nem no cursor", async () => {
+    render(<Controlado />);
+    const campo = screen.getByLabelText<HTMLInputElement>("CNPJ");
+    await userEvent.type(campo, "11222333000181");
+
+    campo.setSelectionRange(4, 4);
+    await userEvent.paste("999");
+
+    expect(campo).toHaveValue("11.222.333/0001-81");
+    expect(campo.selectionStart).toBe(4);
+  });
 });

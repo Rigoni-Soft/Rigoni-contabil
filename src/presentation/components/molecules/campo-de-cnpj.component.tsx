@@ -1,8 +1,7 @@
 import { CampoDeTexto } from "@/presentation/components/molecules/campo-de-texto.component";
 import { formatarCnpj } from "@/presentation/lib/cnpj-mask";
-import { normalizarCnpj } from "@/shared/kernel/cnpj";
+import { CARACTERES_DO_CNPJ, normalizarCnpj } from "@/shared/kernel/cnpj";
 
-const CARACTERES_DO_CNPJ = 14;
 const SEPARADOR = /[./-]/;
 
 type CampoDeCnpjProps = Omit<
@@ -30,9 +29,15 @@ function pularSeparadorNoDelete(evento: React.KeyboardEvent<HTMLInputElement>): 
   evento.currentTarget.setSelectionRange(inicio + 1, inicio + 1);
 }
 
+function soInseriu(atual: string, cursor: number, anterior: string): boolean {
+  const inicioDoInserido = cursor - (atual.length - anterior.length);
+  return atual.slice(0, inicioDoInserido) + atual.slice(cursor) === anterior;
+}
+
 function mascararSemMoverOCursor(campo: HTMLInputElement, anterior: string): string {
   const cursor = campo.selectionStart ?? campo.value.length;
   const excedeu =
+    soInseriu(campo.value, cursor, anterior) &&
     normalizarCnpj(anterior).length === CARACTERES_DO_CNPJ &&
     normalizarCnpj(campo.value).length > CARACTERES_DO_CNPJ;
   const mascarado = excedeu ? anterior : formatarCnpj(campo.value);

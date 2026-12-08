@@ -1,5 +1,6 @@
 import { useCallback } from "react";
 
+import { CARACTERES_DO_CNPJ } from "@/shared/kernel/cnpj";
 import type { RegimeValor } from "@/shared/kernel/regimes";
 
 export type DadosCnpjPublico = { empresa?: string; regime?: RegimeValor };
@@ -11,7 +12,6 @@ type RespostaDaBrasilApi = {
 };
 
 const TIMEOUT_MS = 5000;
-const QUANTIDADE_DE_DIGITOS_DO_CNPJ = 14;
 const SEM_DADOS_PUBLICOS = null;
 
 const urlDaConsulta = (cnpjDigitos: string) =>
@@ -25,7 +25,7 @@ function regimeConfirmadoPelaApi(dados: RespostaDaBrasilApi): RegimeValor | unde
 
 export function useConsultarCnpj() {
   const consultar = useCallback(async (cnpjDigitos: string): Promise<DadosCnpjPublico | null> => {
-    if (cnpjDigitos.length !== QUANTIDADE_DE_DIGITOS_DO_CNPJ) return SEM_DADOS_PUBLICOS;
+    if (cnpjDigitos.length !== CARACTERES_DO_CNPJ) return SEM_DADOS_PUBLICOS;
 
     try {
       const resposta = await fetch(urlDaConsulta(cnpjDigitos), {
