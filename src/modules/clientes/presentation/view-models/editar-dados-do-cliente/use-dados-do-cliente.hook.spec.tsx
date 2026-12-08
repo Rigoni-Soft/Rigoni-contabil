@@ -107,6 +107,20 @@ describe("useDadosDoCliente", () => {
     expect(aoMudarPendencia).not.toHaveBeenCalledWith(true);
   });
 
+  it("sair da tela com edição pendente libera a pendência", async () => {
+    const aoMudarPendencia = jest.fn();
+    const { unmount } = render(
+      <QueryClientProvider client={new QueryClient()}>
+        <DadosDoClienteContainer dados={DADOS} aoMudarPendencia={aoMudarPendencia} />
+      </QueryClientProvider>,
+    );
+    await userEvent.type(empresa(), " Nova");
+
+    unmount();
+
+    expect(aoMudarPendencia).toHaveBeenLastCalledWith(false);
+  });
+
   it("Cancelar volta ao que está salvo", async () => {
     abrir();
     await userEvent.clear(empresa());

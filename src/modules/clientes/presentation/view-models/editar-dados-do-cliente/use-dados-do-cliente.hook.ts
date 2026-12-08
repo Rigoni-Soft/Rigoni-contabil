@@ -51,6 +51,7 @@ export function useDadosDoCliente(
 
   useEffect(() => {
     aoMudarPendencia?.(isDirty);
+    return () => aoMudarPendencia?.(false);
   }, [isDirty, aoMudarPendencia]);
 
   const limparMensagens = () => {
