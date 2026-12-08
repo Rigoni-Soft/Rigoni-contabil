@@ -106,8 +106,9 @@ export class CriarCliente implements CriarClientePort {
   ): Promise<Result<AlteracaoContratualRestaurar[], AppError>> {
     const restauradas: AlteracaoContratualRestaurar[] = [];
     for (const alteracao of alteracoes) {
+      const nome = alteracao.arquivo.name.replaceAll("\\", "_");
       const enviado = await this.storage.enviar(
-        `${clienteId}/alteracoes-contratuais/${alteracao.numero}-${alteracao.arquivo.name}`,
+        `${clienteId}/alteracoes-contratuais/${alteracao.numero}-${nome}`,
         alteracao.arquivo,
       );
       if (!enviado.ok) return enviado;

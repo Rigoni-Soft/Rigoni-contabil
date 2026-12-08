@@ -264,6 +264,10 @@ describe("edição dos dados do Cliente e Mudança de cadastro", () => {
     ["de outro Cliente", () => `${crypto.randomUUID()}/alteracoes-contratuais/1-a.pdf`],
     ["fora da pasta das alterações", () => `${clienteId}/contrato-social/c.pdf`],
     ["com subpasta", () => `${clienteId}/alteracoes-contratuais/../1-a.pdf`],
+    [
+      "com barra invertida",
+      () => `${clienteId}/alteracoes-contratuais/..\\..\\${crypto.randomUUID()}\\contrato.pdf`,
+    ],
   ])("o banco recusa anexar arquivo %s, pela RPC e pela tabela", async (_caso, caminho) => {
     const linha = { id: crypto.randomUUID(), numero: 7, data: "2026-03-01" };
 

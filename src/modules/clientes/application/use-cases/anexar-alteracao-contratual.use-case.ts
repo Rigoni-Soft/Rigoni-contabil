@@ -28,7 +28,8 @@ export class AnexarAlteracaoContratual implements AnexarAlteracaoContratualPort 
       return err(new ForbiddenError("Só o Admin e o ADM anexam alteração contratual."));
     }
 
-    const caminho = `${input.clienteId}/alteracoes-contratuais/${input.numero}-${input.arquivo.name}`;
+    const nome = input.arquivo.name.replaceAll("\\", "_");
+    const caminho = `${input.clienteId}/alteracoes-contratuais/${input.numero}-${nome}`;
     const alteracao = AlteracaoContratual.criar(input.numero, input.data, caminho);
     if (!alteracao.ok) return alteracao;
 
