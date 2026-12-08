@@ -1,6 +1,6 @@
 import { renderToString } from "react-dom/server";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render as renderRtl, screen, waitFor, within } from "@testing-library/react";
+import { render as renderRtl, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import type { CadastroOperacionalClienteDto } from "@/modules/clientes/application/ports/out/cliente-query.provider";
@@ -12,11 +12,21 @@ import { LINHAS_DE_CONTATO_DE_TESTE } from "../../../../../../test-support/linha
 import { editarCadastroOperacionalAction } from "./editar-cadastro-operacional.actions";
 import { EditarCadastroOperacionalContainer } from "./editar-cadastro-operacional.container";
 import { useContatosDoCadastro } from "./use-contatos-do-cadastro.hook";
+import { useEditarCadastroOperacional } from "./use-editar-cadastro-operacional.hook";
 
 jest.mock("./use-contatos-do-cadastro.hook", () => {
   const real = jest.requireActual("./use-contatos-do-cadastro.hook");
   return { ...real, useContatosDoCadastro: jest.fn(real.useContatosDoCadastro) };
 });
+
+jest.mock("./use-editar-cadastro-operacional.hook", () => {
+  const real = jest.requireActual("./use-editar-cadastro-operacional.hook");
+  return { ...real, useEditarCadastroOperacional: jest.fn(real.useEditarCadastroOperacional) };
+});
+
+const hookDoCadastroReal = jest.requireActual<
+  typeof import("./use-editar-cadastro-operacional.hook")
+>("./use-editar-cadastro-operacional.hook").useEditarCadastroOperacional;
 
 jest.mock("./editar-cadastro-operacional.actions", () => {
   const real = jest.requireActual("./editar-cadastro-operacional.actions");
@@ -474,7 +484,16 @@ describe("EditarCadastroOperacionalContainer", () => {
     expect(screen.getByLabelText("Responsável", { selector: "input" })).toBeInTheDocument();
   });
 
-  it("edição pendente nos dados do Cliente bloqueia o Salvar do cadastro até cancelar", async () => {
+  it("a edição nos dados do Cliente chega ao hook do cadastro, e o motivo dele à View", async () => {
+    const aoMudarPendenciaDosDados = jest.fn();
+    jest.mocked(useEditarCadastroOperacional).mockImplementation((entrada) => {
+      const real = hookDoCadastroReal(entrada);
+      return {
+        ...real,
+        aoMudarPendenciaDosDados,
+        view: real.view && { ...real.view, motivoDosDados: "Motivo vindo do hook" },
+      };
+    });
     render(
       <EditarCadastroOperacionalContainer
         dados={dados}
@@ -483,24 +502,31 @@ describe("EditarCadastroOperacionalContainer", () => {
         dadosDoCliente={DADOS_DO_CLIENTE}
       />,
     );
-    const salvarCadastro = screen.getByRole("button", { name: "Salvar" });
-    const motivo = "Salve ou cancele os dados do Cliente para salvar o cadastro.";
 
     await userEvent.type(screen.getByLabelText(/^E-mail do Cliente/), "a@b.com");
 
-    await userEvent.click(salvarCadastro);
-    expect(executeMock).not.toHaveBeenCalled();
-    expect(salvarCadastro).toHaveAttribute("aria-disabled", "true");
-    expect(salvarCadastro).toHaveAccessibleDescription(motivo);
+    expect(aoMudarPendenciaDosDados).toHaveBeenLastCalledWith(true);
+    expect(screen.getByRole("button", { name: "Salvar" })).toHaveAccessibleDescription(
+      "Motivo vindo do hook",
+    );
+    jest.mocked(useEditarCadastroOperacional).mockImplementation(hookDoCadastroReal);
+  });
 
-    await userEvent.click(
-      within(screen.getByRole("form", { name: "Dados do Cliente" })).getByRole("button", {
-        name: "Cancelar",
-      }),
+  it("Regime sem cadastro operacional: dados, aviso e documento num cartão só", () => {
+    render(
+      <EditarCadastroOperacionalContainer
+        dados={{ ...dados, regime: "lucro_real" }}
+        ator={ADMIN}
+        readOnly={false}
+        dadosDoCliente={{ ...DADOS_DO_CLIENTE, regime: "lucro_real" }}
+        documentosContratuais={[]}
+        podeAnexar
+      />,
     );
 
-    expect(salvarCadastro).not.toHaveAttribute("aria-disabled");
-    expect(screen.queryByText(motivo)).not.toBeInTheDocument();
+    const cartao = screen.getByRole("form", { name: "Dados do Cliente" }).parentElement;
+    expect(cartao).toContainElement(screen.getByText(/não se aplica ao Regime/));
+    expect(cartao).toContainElement(screen.getByRole("button", { name: /anexar/i }));
   });
 
   it("explica por que a data de envio e o DAS enviado estão travados", () => {

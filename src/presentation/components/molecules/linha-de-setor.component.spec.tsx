@@ -23,5 +23,6 @@ describe("LinhaDeSetor", () => {
     expect(link).toHaveTextContent("RH");
     expect(link).toHaveTextContent("Sem Líder · 2 pessoas ativas");
     expect(link).toHaveTextContent("Ativo");
+    expect(link).toHaveTextContent("Ver setor");
   });
 });

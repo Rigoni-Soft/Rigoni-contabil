@@ -1515,7 +1515,9 @@ fixos, campo travado em cor plena, diálogo e lista das alterações); onde há 
 - **Um cartão só**: no Admin a seção entra no topo do cartão do formulário operacional
   (`CartaoDoCadastro`, slot `identificacao`, fora da tag `form` para não aninhar formulários), no lugar
   de Empresa, CNPJ e Regime em leitura (o Responsável fica); se a carga dos dados falha, o cabeçalho volta.
-  A nota de obrigatórios aparece uma vez.
+  A nota de obrigatórios aparece uma vez. Um divisor separa a seção do resto do cartão, e enquanto
+  Empresa, CNPJ ou E-mail tiverem edição não salva o "Salvar" do cadastro operacional fica bloqueado, com o
+  motivo escrito ao lado. Em Regime sem cadastro operacional, dados, aviso e documento ficam no mesmo cartão.
 - **Tela do ADM** ("Editar cadastro operacional"): um `CartaoDosDadosDoCliente` com os dados, o documento
   contratual (abrir e anexar alteração) e os Contatos (`ContatosDoCadastro` com `semRemocao`): cada linha se
   salva sozinha, sem envios nem lixeira. Sem os formulários do SN e do RH e sem Responsável.

@@ -64,15 +64,22 @@ export function EditarCadastroOperacionalContainer({
   );
 
   if (!aplicavel || !view) {
-    return (
-      <Pilha espaco={6}>
-        {secaoDosDados && <CartaoDosDadosDoCliente>{secaoDosDados}</CartaoDosDadosDoCliente>}
+    const semCadastro = (
+      <>
         <Texto variante="apoio" role="status">
           O Cadastro operacional do Simples Nacional não se aplica ao Regime{" "}
           {REGIME_LABEL[dados.regime] ?? dados.regime}.
         </Texto>
         {documento}
-      </Pilha>
+      </>
+    );
+    return secaoDosDados ? (
+      <CartaoDosDadosDoCliente>
+        {secaoDosDados}
+        {semCadastro}
+      </CartaoDosDadosDoCliente>
+    ) : (
+      <Pilha espaco={6}>{semCadastro}</Pilha>
     );
   }
 
