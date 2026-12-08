@@ -67,6 +67,23 @@ CREATE POLICY cliente_alteracoes_select_adm ON public.cliente_alteracoes_contrat
 CREATE POLICY cliente_alteracoes_insert_adm ON public.cliente_alteracoes_contratuais
     FOR INSERT TO authenticated WITH CHECK (public.sou_do_adm());
 
+CREATE FUNCTION public.proteger_caminho_da_alteracao_contratual() RETURNS trigger
+    LANGUAGE plpgsql
+    SET search_path TO 'public'
+    AS $$
+begin
+  if new.arquivo_caminho !~ ('^' || new.cliente_id::text || '/alteracoes-contratuais/[^/]+$') then
+    raise exception 'O arquivo da alteração contratual não pertence a este Cliente.' using errcode = '23514';
+  end if;
+  return new;
+end;
+$$;
+REVOKE ALL ON FUNCTION public.proteger_caminho_da_alteracao_contratual() FROM PUBLIC, anon, authenticated;
+
+CREATE TRIGGER cliente_alteracoes_proteger_caminho
+    BEFORE INSERT OR UPDATE OF cliente_id, arquivo_caminho ON public.cliente_alteracoes_contratuais
+    FOR EACH ROW EXECUTE FUNCTION public.proteger_caminho_da_alteracao_contratual();
+
 CREATE POLICY documentos_clientes_insert_alteracao_adm ON storage.objects
     FOR INSERT TO authenticated
     WITH CHECK (bucket_id = 'documentos-clientes'
