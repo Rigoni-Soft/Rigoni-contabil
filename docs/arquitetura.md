@@ -555,7 +555,7 @@ src/
 | **templates/** | `.../templates/` | Estrutura da tela com **slots** (`ReactNode`); sem dados. Sempre Server. |
 | **pages/** | `.../pages/` | Template preenchido por slots com conteúdo. Sempre Server. |
 
-- Cada nível só importa níveis abaixo. **[lint]**
+- Cada nível só importa níveis abaixo, e page não importa outra page. **[lint]**
 - **Só `atoms/` e `ui/` têm elemento HTML cru** (`<div>`, `<p>`, `<ul>`, `<button>`…). Molécula, organismo, template e page compõem o nível abaixo: o contêiner de layout é o átomo `Caixa`, o texto é `Texto`, a lista é `Caixa como="ul"`. Container (`*.container.tsx`) e `page.tsx` do Next seguem a mesma regra. Exceção rara e justificada: `eslint-disable` com o motivo. **[lint]**
 - Molécula é composta por 2 ou mais átomos distintos; organismo organiza átomos e moléculas; template organiza slots; page renderiza o template.
 - Todas as Views são globais (`presentation/components/`). Não existe View dentro de módulo.
@@ -984,6 +984,7 @@ module.exports = {
     { name: "ad-molecule", severity: "error", from: { path: "/molecules/" }, to: { path: "/(organisms|templates|pages)/" } },
     { name: "ad-organism", severity: "error", from: { path: "/organisms/" }, to: { path: "/(templates|pages)/" } },
     { name: "ad-template", severity: "error", from: { path: "/templates/" }, to: { path: "/pages/" } },
+    { name: "ad-page", severity: "error", from: { path: "^src/presentation/components/pages/" }, to: { path: "^src/presentation/components/pages/" } },
   ],
   options: {
     tsConfig: { fileName: "tsconfig.json" },
@@ -994,7 +995,7 @@ module.exports = {
 };
 ```
 
-Verificação feita: em uma árvore de teste com 55 módulos, 22 arquivos com violações plantadas geraram 30 ocorrências, todas detectadas, sem falso positivo em arquivo válido (inclusive `next/link`, `next/image`, cliente Supabase em `infra/` e em `presentation/auth/`, `*.realtime.ts` usando `main/client` e a rota de webhook reexportando o handler). As regras `ad-molecule`, `ad-organism` e `infra-so-dentro-do-modulo` não foram exercitadas nesse teste.
+Verificação feita: em uma árvore de teste com 55 módulos, 22 arquivos com violações plantadas geraram 30 ocorrências, todas detectadas, sem falso positivo em arquivo válido (inclusive `next/link`, `next/image`, cliente Supabase em `infra/` e em `presentation/auth/`, `*.realtime.ts` usando `main/client` e a rota de webhook reexportando o handler). As regras `ad-molecule`, `ad-organism` e `infra-so-dentro-do-modulo` não foram exercitadas nesse teste. A regra `ad-page`, posterior a ele, foi provada à parte com um arquivo temporário.
 
 **Falha de CI adicional** (premissa 1): nenhum `route.ts` fora de `src/app/api/webhooks/`, `src/app/api/jobs/` e `src/app/api/avatar/`. O comando deve imprimir **nada**; qualquer linha é violação.
 

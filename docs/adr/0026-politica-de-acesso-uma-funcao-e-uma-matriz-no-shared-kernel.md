@@ -44,3 +44,9 @@ O ADM não lê a tabela `clientes` direto (a leitura é por `clientes_basico`). 
 ## Emenda (2026-12-07, #495): o Societário na etapa 2
 
 O Líder e o Funcionário do Societário veem todos os Clientes (na matriz e em `pode_ver_cliente`) e não ganham outra ação. Como o Setor não tem Responsável por Cliente, o Líder dele também não o atribui, no app e no banco, como o ADM.
+
+## Emenda (2026-12-08, revisão da PR #526): legado, caminho do arquivo e edição concorrente
+
+- Os Responsáveis que o ADM e o Societário já tinham são removidos por migration, com um registro de auditoria cada e a espera dirigida a eles recalculada: sem isso ninguém os retiraria.
+- O banco só aceita alteração contratual cujo arquivo esteja em `<cliente_id>/alteracoes-contratuais/`, para qualquer papel: o link é assinado com `service_role`, e um caminho alheio entregaria o documento de outro Cliente.
+- A edição de Empresa, CNPJ e e-mail leva os valores que a tela leu; se o banco já mudou, a gravação é recusada e a pessoa atualiza a página.
