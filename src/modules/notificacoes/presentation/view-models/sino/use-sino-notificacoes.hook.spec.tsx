@@ -28,6 +28,8 @@ const notificacao = (id: string, vistoEm: string | null = null): NotificacaoDto 
   alteracaoId: null,
   alteracaoNumero: null,
   mensagem: null,
+  regime: null,
+  setor: null,
   criadoEm: "2026-10-22T15:30:00.000Z",
   vistoEm,
   titulo: "Notificação",

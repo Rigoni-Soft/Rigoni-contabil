@@ -44,6 +44,8 @@ describe("SupabaseNotificacoesGateway (#142, integração)", () => {
       alteracaoId: null,
       alteracaoNumero: null,
       mensagem: null,
+      regime: "simples_nacional",
+      setor: "simples_nacional",
       criadoEm: expect.any(String),
       vistoEm: null,
     });
@@ -72,6 +74,8 @@ describe("SupabaseNotificacoesGateway (#142, integração)", () => {
       alteracaoId,
       alteracaoNumero: 4,
       mensagem: null,
+      regime: null,
+      setor: null,
       criadoEm: expect.any(String),
       vistoEm: null,
     });

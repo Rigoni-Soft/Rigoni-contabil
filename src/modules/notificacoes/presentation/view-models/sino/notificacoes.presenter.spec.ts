@@ -9,6 +9,8 @@ const BASE: NotificacaoDto = {
   alteracaoId: null,
   alteracaoNumero: null,
   mensagem: null,
+  regime: "simples_nacional",
+  setor: "simples_nacional",
   criadoEm: "2026-10-22T15:30:00.000Z",
   vistoEm: null,
   titulo: "Novo Cliente no Cadastro operacional",

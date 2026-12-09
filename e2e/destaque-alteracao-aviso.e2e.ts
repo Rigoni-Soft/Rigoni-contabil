@@ -3,7 +3,7 @@ import type { Browser, Page } from "@playwright/test";
 import { esperarHidratacao, expect, test } from "./fixtures";
 import { criarClienteComAlteracao1, empresaUnica, login, pdf } from "./support/criar-cliente";
 
-const SINO = /Avisos de cadastro/;
+const SINO = /Notificações/;
 const ANEL_DE_4PX = /0px 0px 0px 6px/;
 const ABRIR_2 = "Abrir em nova aba: Alteração nº 2 - 01/03/2026";
 const ABRIR_3 = "Abrir em nova aba: Alteração nº 3 - 01/04/2026";
@@ -12,7 +12,7 @@ const LIDER = { email: "lider.sn@rigonicontabil.local", senha: "lider123" };
 const RESPONSAVEL = { email: "funcionario.sn@rigonicontabil.local", senha: "func123" };
 
 async function naoVistos(page: Page): Promise<number> {
-  const selo = page.getByTestId("selo-avisos");
+  const selo = page.getByTestId("selo-notificacoes");
   return (await selo.count()) === 0 ? 0 : Number((await selo.textContent()) ?? 0);
 }
 
@@ -77,7 +77,7 @@ test.describe("Destaque do botão Visualizar alteração ao chegar por aviso (#1
     await anexar(page, 3, "2026-04-01");
     await expect(page.getByRole("button", { name: ABRIR_3 })).toBeVisible();
 
-    await expect(page.getByRole("button", { name: /Avisos de cadastro/ })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: /Notificações/ })).toHaveCount(0);
 
     for (const [pessoa, base] of [
       [lider, baseLider],
@@ -140,11 +140,11 @@ test.describe("Destaque do botão Visualizar alteração ao chegar por aviso (#1
 
     await lider.getByRole("button", { name: SINO }).click();
     await lider
-      .getByRole("button", { name: /Novo Cliente no Cadastro operacional/ })
+      .getByRole("button", { name: /Novo cliente/ })
       .first()
       .click();
 
-    await expect(lider).toHaveURL(`/clientes/${clienteId}`);
+    await expect(lider).toHaveURL(`/clientes/${clienteId}?voltarPara=%2Fsimples-nacional`);
     await expect(lider.getByLabel("Empresa")).toHaveValue(empresa);
     const botao = lider.getByRole("button", { name: /^Abrir em nova aba: Alteração nº 1/ });
     await expect(botao).toBeVisible();

@@ -31,7 +31,7 @@ test.describe("Navegação no celular", () => {
     await expect(menu).toBeFocused();
     await expect(menu).toHaveAttribute("aria-expanded", "false");
 
-    await expect(page.getByRole("button", { name: /Avisos/ })).toBeVisible();
+    await expect(page.getByRole("button", { name: /Notificações/ })).toBeVisible();
     const altura = await page.evaluate(
       () => document.querySelector("header")!.getBoundingClientRect().height,
     );

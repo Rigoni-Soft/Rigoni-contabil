@@ -3,6 +3,8 @@ export type NotificacaoParaApresentar = {
   clienteId: string | null;
   alteracaoNumero: number | null;
   mensagem: string | null;
+  regime: string | null;
+  setor: string | null;
 };
 
 export type AtorDaNotificacao = { papel: string; setor: string };

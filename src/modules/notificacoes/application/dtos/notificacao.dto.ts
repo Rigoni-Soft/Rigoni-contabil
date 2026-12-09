@@ -9,6 +9,8 @@ export type NotificacaoDto = {
   alteracaoId: string | null;
   alteracaoNumero: number | null;
   mensagem: string | null;
+  regime: string | null;
+  setor: string | null;
   criadoEm: string;
   vistoEm: string | null;
   titulo: string;
