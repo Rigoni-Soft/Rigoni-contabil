@@ -1,7 +1,6 @@
-import { Fragment } from "react";
-
-import { Caixa, Grade } from "@/presentation/components/atoms/caixa.component";
+import { Caixa } from "@/presentation/components/atoms/caixa.component";
 import { Texto } from "@/presentation/components/atoms/texto.component";
+import { DadosEmLista } from "@/presentation/components/molecules/dados-em-lista.component";
 import { escopoDoUsuario } from "@/shared/kernel/escopo-do-usuario";
 import { PAPEL_LABEL } from "@/shared/kernel/papeis";
 
@@ -34,22 +33,7 @@ export function PerfilDaConta({
   return (
     <>
       {avatar}
-      <Grade
-        colunas="rotuloValor"
-        como="dl"
-        className="mb-8 gap-x-4 gap-y-2 border-t border-border pt-8 text-sm"
-      >
-        {dados.map(({ rotulo, valor }) => (
-          <Fragment key={rotulo}>
-            <Caixa como="dt" className="text-muted-foreground">
-              {rotulo}
-            </Caixa>
-            <Caixa como="dd" className="min-w-0 font-medium break-words text-foreground">
-              {valor}
-            </Caixa>
-          </Fragment>
-        ))}
-      </Grade>
+      <DadosEmLista dados={dados} className="mb-8 border-t border-border pt-8" />
       <Caixa
         como="section"
         aria-labelledby="trocar-senha-titulo"

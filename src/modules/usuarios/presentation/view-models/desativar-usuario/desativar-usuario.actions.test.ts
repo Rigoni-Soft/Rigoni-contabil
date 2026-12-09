@@ -4,12 +4,13 @@ import { EstadoInconsistenteError } from "@/shared/errors/estado-inconsistente.e
 import { ForbiddenError } from "@/shared/errors/forbidden.error";
 import { err, ok } from "@/shared/kernel/result";
 
-import { desativarUsuarioAction } from "./desativar-usuario.actions";
+import { contarTrabalhoDaPessoaAction, desativarUsuarioAction } from "./desativar-usuario.actions";
 
 const executeMock = jest.fn();
 
 jest.mock("@/main/usuarios.factory", () => ({
   makeDesativarUsuario: () => ({ execute: executeMock }),
+  makeContarTrabalhoDaPessoa: () => ({ execute: executeMock }),
 }));
 jest.mock("next/cache", () => ({ revalidatePath: jest.fn() }));
 
@@ -27,6 +28,14 @@ describe("desativarUsuarioAction (integração)", () => {
     expect(resultado.ok).toBe(false);
     if (!resultado.ok) expect(resultado.error.code).toBe("VALIDATION_ERROR");
     expect(executeMock).not.toHaveBeenCalled();
+  });
+
+  it("aceita o id do seed local, UUID válido no banco mas fora do padrão RFC", async () => {
+    executeMock.mockResolvedValue(ok(undefined));
+    const idDoSeed = "33333333-3333-3333-3333-333333333333";
+
+    expect((await desativarUsuarioAction({ usuarioId: idDoSeed })).ok).toBe(true);
+    expect(executeMock).toHaveBeenCalledWith({ usuarioId: idDoSeed });
   });
 
   it("devolve sucesso quando o caso de uso desativa", async () => {
@@ -52,5 +61,21 @@ describe("desativarUsuarioAction (integração)", () => {
 
     expect(resultado.ok).toBe(false);
     if (!resultado.ok) expect(resultado.error.code).toBe("FORBIDDEN");
+  });
+});
+
+describe("contarTrabalhoDaPessoaAction (integração)", () => {
+  beforeEach(() => executeMock.mockReset());
+
+  it("valida o id e devolve as contagens", async () => {
+    const contagens = { clientesSoltos: 1, atendimentosDevolvidos: 0 };
+    executeMock.mockResolvedValue(ok(contagens));
+
+    const invalido = await contarTrabalhoDaPessoaAction({ usuarioId: "x" });
+    expect(!invalido.ok && invalido.error.code).toBe("VALIDATION_ERROR");
+    expect(await contarTrabalhoDaPessoaAction({ usuarioId: ID })).toEqual({
+      ok: true,
+      data: contagens,
+    });
   });
 });

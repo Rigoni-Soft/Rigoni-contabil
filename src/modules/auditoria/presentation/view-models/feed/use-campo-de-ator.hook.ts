@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
+import { useTermoDeBuscaAdiado } from "@/presentation/view-models/busca/use-termo-de-busca-adiado.hook";
 import {
   atorParaOpcao,
   orientacaoDoTermo,
@@ -7,7 +8,6 @@ import {
 import { useBuscarAtores } from "@/modules/auditoria/presentation/view-models/feed/feed.queries";
 import { contarCaracteres, TAMANHO_MINIMO_DO_TERMO_DE_BUSCA } from "@/shared/kernel/texto";
 
-const DEBOUNCE_MS = 300;
 const ID_DO_CAMPO = "ator-busca";
 const ID_LISTA = "feed-ator-lista";
 const ERRO_DE_BUSCA = "Não foi possível buscar usuários. Tente de novo.";
@@ -21,21 +21,16 @@ type UseCampoDeAtorInput = {
 
 export function useCampoDeAtor({ definirAtor, limparAviso, rotulosDeSetor }: UseCampoDeAtorInput) {
   const [termo, setTermo] = useState("");
-  const [termoDebounced, setTermoDebounced] = useState("");
+  const termoDebounced = useTermoDeBuscaAdiado(termo);
   const [escolhido, setEscolhido] = useState<{ id: string; nome: string } | null>(null);
   const [indiceAtivo, setIndiceAtivo] = useState<number | null>(null);
   const [aberta, setAberta] = useState(false);
-
-  useEffect(() => {
-    const timer = setTimeout(() => setTermoDebounced(termo.trim()), DEBOUNCE_MS);
-    return () => clearTimeout(timer);
-  }, [termo]);
 
   const query = useBuscarAtores(termoDebounced);
   const consultavel = contarCaracteres(termo.trim()) >= TAMANHO_MINIMO_DO_TERMO_DE_BUSCA;
   const estavel = termoDebounced === termo.trim();
   const atual = consultavel && estavel;
-  const opcoes = (atual ? (query.data ?? []) : []).map((ator) =>
+  const opcoes = (atual ? (query.data?.atores ?? []) : []).map((ator) =>
     atorParaOpcao(ator, rotulosDeSetor),
   );
   const indiceValido =
@@ -44,7 +39,6 @@ export function useCampoDeAtor({ definirAtor, limparAviso, rotulosDeSetor }: Use
 
   const reiniciar = () => {
     setTermo("");
-    setTermoDebounced("");
     setIndiceAtivo(null);
   };
 
@@ -110,6 +104,7 @@ export function useCampoDeAtor({ definirAtor, limparAviso, rotulosDeSetor }: Use
     orientacao: erroDeBusca ? "" : orientacaoDoTermo(termo, atual && query.isSuccess, !!opcoes[0]),
     erroDeBusca,
     opcoes,
+    temMais: atual && !!query.data?.temMais,
     indiceAtivo: indiceValido,
     onDestacar: setIndiceAtivo,
     onEscolher: escolher,

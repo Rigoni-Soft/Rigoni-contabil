@@ -80,4 +80,25 @@ describe("ResponsavelDoSetorContainer", () => {
     ).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Salvar Responsável" })).toBeEnabled();
   });
+
+  it("avisa que falta Responsável no Setor e a faixa some após atribuir", async () => {
+    atribuirMock.mockResolvedValue(ok(undefined));
+    render(null);
+    expect(screen.getByText("Cliente sem Responsável neste Setor")).toBeInTheDocument();
+
+    await userEvent.click(screen.getByLabelText("Responsável"));
+    await screen.findByRole("option", { name: OUTRO.nome });
+    await userEvent.selectOptions(screen.getByLabelText("Responsável"), OUTRO.id);
+    await userEvent.click(screen.getByRole("button", { name: "Salvar Responsável" }));
+
+    await waitFor(() =>
+      expect(screen.queryByText("Cliente sem Responsável neste Setor")).not.toBeInTheDocument(),
+    );
+  });
+
+  it("não avisa quando já há Responsável", () => {
+    render(ATUAL);
+
+    expect(screen.queryByText("Cliente sem Responsável neste Setor")).not.toBeInTheDocument();
+  });
 });

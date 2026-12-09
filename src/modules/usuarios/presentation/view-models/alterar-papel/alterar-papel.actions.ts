@@ -5,9 +5,10 @@ import { z } from "zod";
 
 import { makeAlterarPapelUsuario } from "@/main/usuarios.factory";
 import type { ActionResult } from "@/shared/dtos/action-result.dto";
+import { ROTA_ADM_FUNCIONARIOS } from "@/shared/kernel/setores";
 
 const schema = z.object({
-  usuarioId: z.uuid(),
+  usuarioId: z.guid(),
   papel: z.enum(["lider_setor", "funcionario"]),
 });
 
@@ -24,5 +25,6 @@ export async function alterarPapelUsuarioAction(input: unknown): Promise<ActionR
   }
 
   revalidatePath("/admin/usuarios");
+  revalidatePath(ROTA_ADM_FUNCIONARIOS, "layout");
   return { ok: true, data: null };
 }

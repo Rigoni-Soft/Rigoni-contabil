@@ -2,6 +2,12 @@ import { createHmac } from "node:crypto";
 
 import type { APIRequestContext } from "@playwright/test";
 
+import { MENU_DA_URA } from "../src/modules/atendimento/application/mensagens/textos-da-ura";
+import {
+  SETORES_POR_PAGINA,
+  setoresDaUra,
+} from "../src/modules/atendimento/domain/services/setores-da-ura.service";
+import { ordenarSetoresPorNome } from "../src/modules/setores/domain/services/ordem-dos-setores.service";
 import { expect, test } from "./fixtures";
 import { adminLocal } from "./support/admin-local";
 
@@ -11,7 +17,7 @@ const admin = adminLocal();
 const TELEFONE = "61955573091";
 const CLIENTE = crypto.randomUUID();
 const CNPJ = `8${Date.now()}`.slice(0, 14);
-const OPCAO_ATENDENTE = "4";
+const OPCAO_ATENDENTE = MENU_DA_URA.numeroDe("atendente");
 
 let sequencia = 0;
 
@@ -55,6 +61,19 @@ async function receber(request: APIRequestContext, texto: string) {
   expect(resposta.status()).toBe(200);
 }
 
+async function numeroDoSetorNaLista(slug: string): Promise<string> {
+  const { data, error } = await admin
+    .from("setores")
+    .select("slug, nome, ativo, recepcao")
+    .eq("ativo", true);
+  if (error) throw error;
+  const oferecidos = setoresDaUra(ordenarSetoresPorNome(data), "simples_nacional");
+  const posicao = oferecidos.findIndex((setor) => setor.slug === slug);
+  expect(posicao).toBeGreaterThanOrEqual(0);
+  expect(posicao).toBeLessThan(SETORES_POR_PAGINA);
+  return String(posicao + 1);
+}
+
 async function atendimentoDoCliente() {
   const { data, error } = await admin
     .from("atendimentos")
@@ -94,7 +113,7 @@ test.describe("URA: falar com atendente lista os Setores", () => {
     await receber(request, OPCAO_ATENDENTE);
     expect(await atendimentoDoCliente()).toEqual([]);
 
-    await receber(request, "3");
+    await receber(request, await numeroDoSetorNaLista("contabil"));
 
     const atendimentos = await atendimentoDoCliente();
     expect(atendimentos).toHaveLength(1);

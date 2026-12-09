@@ -1,5 +1,7 @@
-import { Caixa, Grade } from "@/presentation/components/atoms/caixa.component";
+import { Caixa, Grade, Linha, Pilha } from "@/presentation/components/atoms/caixa.component";
+import { LinkDeAcao } from "@/presentation/components/atoms/link-de-acao.component";
 import { Texto } from "@/presentation/components/atoms/texto.component";
+import { DadosEmLista } from "@/presentation/components/molecules/dados-em-lista.component";
 import { ListaDeClientes } from "@/presentation/components/molecules/lista-de-clientes.component";
 import {
   SeloDeParcelamento,
@@ -11,9 +13,55 @@ type Cliente = {
   empresa: string;
   cnpj: string;
   parcelamentos?: { codigo: string; interno: boolean; status: SeloDoParcelamento }[];
+  retirada?: { desde: string; por: string };
 };
 
-type Props = { clientes: Cliente[]; bucket: string; vazio?: string; rotaBase: string };
+type Props = {
+  clientes: Cliente[];
+  bucket: string;
+  vazio?: string;
+  rotaBase: string;
+  paginacao?: { pagina: number; totalDePaginas: number };
+};
+
+function Retirada({ desde, por }: NonNullable<Cliente["retirada"]>) {
+  return (
+    <DadosEmLista
+      dados={[
+        { rotulo: "Sem responsável desde", valor: desde },
+        { rotulo: "Retirado por", valor: por },
+      ]}
+      className="tabular-nums"
+    />
+  );
+}
+
+function Paginacao({
+  pagina,
+  totalDePaginas,
+  base,
+}: NonNullable<Props["paginacao"]> & { base: string }) {
+  return (
+    <Linha como="nav" aria-label="Páginas" alinhar="centro" espaco={3}>
+      <Caixa className="flex-1">
+        {pagina > 1 && <LinkDeAcao href={`${base}?pagina=${pagina - 1}`}>Anterior</LinkDeAcao>}
+      </Caixa>
+      <Texto variante="apoio" className="text-center">
+        Página {pagina} de {totalDePaginas}
+      </Texto>
+      <Linha justificar="fim" className="flex-1">
+        {pagina < totalDePaginas && (
+          <LinkDeAcao href={`${base}?pagina=${pagina + 1}`}>Próxima</LinkDeAcao>
+        )}
+      </Linha>
+    </Linha>
+  );
+}
+
+function detalhesDe({ parcelamentos, retirada }: Cliente) {
+  if (retirada) return <Retirada {...retirada} />;
+  return parcelamentos && <Parcelamentos parcelamentos={parcelamentos} />;
+}
 
 function Parcelamentos({
   parcelamentos,
@@ -45,20 +93,28 @@ function Parcelamentos({
   );
 }
 
-export function ResumoSetorLista({ clientes, bucket, vazio, rotaBase }: Props) {
+export function ResumoSetorLista({ clientes, bucket, vazio, rotaBase, paginacao }: Props) {
   if (clientes.length === 0) {
     return <Texto variante="apoio">{vazio ?? "Nenhum cliente neste status."}</Texto>;
   }
 
-  return (
+  const lista = (
     <ListaDeClientes
       clientes={clientes.map((cliente) => ({
         clienteId: cliente.clienteId,
         empresa: cliente.empresa,
         cnpj: cliente.cnpj,
         href: `/clientes/${cliente.clienteId}?voltarPara=${encodeURIComponent(`${rotaBase}/${bucket}`)}`,
-        detalhes: cliente.parcelamentos && <Parcelamentos parcelamentos={cliente.parcelamentos} />,
+        detalhes: detalhesDe(cliente),
       }))}
     />
+  );
+  if (!paginacao || paginacao.totalDePaginas <= 1) return lista;
+
+  return (
+    <Pilha espaco={4}>
+      {lista}
+      <Paginacao {...paginacao} base={`${rotaBase}/${bucket}`} />
+    </Pilha>
   );
 }

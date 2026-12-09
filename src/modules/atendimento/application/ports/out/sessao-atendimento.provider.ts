@@ -5,6 +5,7 @@ import type { Result } from "@/shared/kernel/result";
 export type SessaoAtendimento =
   | { etapa: EtapaIdentificacao; invalidos: number }
   | { etapa: "tipo_documento" }
+  | { etapa: "menu"; pagina: number }
   | { etapa: "alteracao"; modo: "alteracoes" | "ambos"; pagina: number; lista: string }
   | { etapa: "setor"; pagina: number; invalidos: number };
 

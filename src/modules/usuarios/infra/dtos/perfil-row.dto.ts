@@ -20,3 +20,10 @@ export const perfilRowSchema = z.object({
 export type PerfilRowDto = z.infer<typeof perfilRowSchema>;
 
 export const nomeDePerfilRowSchema = perfilRowSchema.pick({ id: true, nome: true });
+
+export const pessoaDaBuscaRowSchema = z.object({
+  id: z.string(),
+  nome: z.string(),
+  setor: z.string(),
+  papel: z.string(),
+});

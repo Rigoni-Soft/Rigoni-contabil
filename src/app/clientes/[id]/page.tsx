@@ -3,11 +3,16 @@ import { redirect } from "next/navigation";
 import { CampoResponsavel } from "@/presentation/components/molecules/campo-responsavel.component";
 import { FalhaDeCarga } from "@/presentation/components/molecules/falha-de-carga.component";
 import { CartaoDosDadosDoCliente } from "@/presentation/components/organisms/cartao-dos-dados-do-cliente.component";
+import { FaixasSemResponsavel } from "@/presentation/components/organisms/faixas-sem-responsavel.component";
 import { EditarCadastroOperacionalPage } from "@/presentation/components/pages/editar-cadastro-operacional.page";
-import { exigirSessao } from "@/presentation/view-models/shell/shell.server";
+import {
+  carregarRotulosDeSetor,
+  exigirSessao,
+} from "@/presentation/view-models/shell/shell.server";
 import { AnexarAlteracaoContratualContainer } from "@/modules/clientes/presentation/view-models/anexar-alteracao-contratual/anexar-alteracao-contratual.container";
 import { CabecalhoDoShellContainer } from "@/modules/clientes/presentation/view-models/avisos-cadastro/cabecalho-do-shell.container";
 import { composicaoDoCadastro } from "@/modules/clientes/presentation/view-models/cadastro-do-cliente/composicao-do-cadastro.presenter";
+import { carregarSetoresSemResponsavel } from "@/modules/clientes/presentation/view-models/carteira-sem-responsavel/carteira-sem-responsavel.server";
 import { EditarCadastroOperacionalContainer } from "@/modules/clientes/presentation/view-models/editar-cadastro-operacional/editar-cadastro-operacional.container";
 import {
   carregarCadastroRhCliente,
@@ -28,7 +33,12 @@ import { AcompanhamentoDoClienteContainer } from "@/modules/rh/presentation/view
 import { servicosDoCliente } from "@/modules/rh/presentation/view-models/acompanhamento-mensal/acompanhamento-mensal.presenter";
 import { carregarAcompanhamentoMensal } from "@/modules/rh/presentation/view-models/acompanhamento-mensal/acompanhamento-mensal.server";
 import { hrefSeguro } from "@/shared/kernel/href-seguro";
-import { podeAtribuirResponsavel, podeVerAcompanhamentoRh } from "@/shared/kernel/papeis";
+import {
+  PAPEL_ADMIN,
+  podeAtribuirResponsavel,
+  podeVerAcompanhamentoRh,
+} from "@/shared/kernel/papeis";
+import { rotuloDoSetor } from "@/shared/kernel/setores";
 
 type Props = {
   params: Promise<{ id: string }>;
@@ -175,6 +185,15 @@ async function cadastroDoAdm(
   );
 }
 
+async function faixasSemResponsavel(sessao: Sessao, clienteId: string) {
+  const [setores, rotulos] = await Promise.all([
+    carregarSetoresSemResponsavel(sessao, clienteId),
+    carregarRotulosDeSetor(),
+  ]);
+  if (!setores?.ok || setores.value.length === 0) return undefined;
+  return <FaixasSemResponsavel setores={setores.value.map((s) => rotuloDoSetor(rotulos, s))} />;
+}
+
 function tituloDaPagina(readOnly: boolean) {
   return readOnly ? "Visualizar cadastro operacional" : "Editar cadastro operacional";
 }
@@ -223,6 +242,9 @@ export default async function Page({ params, searchParams }: Props) {
   const acompanhamentoRh = await acompanhamentoRhDoCliente(id, sessao);
   const observacoesRhDoAdmin = await cadastroRhDoAdmin;
 
+  const faixasDoAdmin =
+    sessao.papel === PAPEL_ADMIN ? await faixasSemResponsavel(sessao, id) : undefined;
+
   const campoResponsavel =
     atribuiNoSetor && responsavelDoSetor?.ok ? (
       <ResponsavelDoSetorContainer
@@ -266,7 +288,7 @@ export default async function Page({ params, searchParams }: Props) {
           />
         ) : undefined
       }
-      responsavelDoSetor={cadastroDoRh ? undefined : campoResponsavel}
+      responsavelDoSetor={cadastroDoRh ? undefined : (campoResponsavel ?? faixasDoAdmin)}
       acompanhamentoRh={cadastroDoRh ? undefined : acompanhamentoRh}
       observacoesRh={
         observacoesRhDoAdmin?.ok && observacoesRhDoAdmin.value ? (

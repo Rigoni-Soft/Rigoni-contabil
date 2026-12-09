@@ -6,6 +6,8 @@ export const TAMANHO_MINIMO_DO_TERMO_DE_BUSCA = 3;
 
 export const TAMANHO_MAXIMO_DO_TERMO_DE_BUSCA = 80;
 
+export const ESPERA_DO_TERMO_DE_BUSCA_MS = 300;
+
 const MARCAS_DE_ACENTO = /\p{M}/gu;
 
 export function semAcento(texto: string): string {

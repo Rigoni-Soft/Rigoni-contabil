@@ -108,8 +108,8 @@ describe("desativação de usuário (integração)", () => {
     const repositorio = new SupabaseUsuarioRepository(admin);
     const desativacao = new SupabaseDesativacaoGateway(admin);
     const pendentes = async () => {
-      const lista = await repositorio.listarComDesativacaoPendente();
-      return lista.ok && lista.value.some((u) => u.id === alvo.id);
+      const lista = await repositorio.listarPessoas([]);
+      return lista.ok && lista.value.some((u) => u.id === alvo.id && u.desativacaoPendente());
     };
 
     expect(await pendentes()).toBe(false);
@@ -128,8 +128,8 @@ describe("desativação de usuário (integração)", () => {
     const desativacao = new SupabaseDesativacaoGateway(admin);
     const marca = new SupabaseAvatarMarcaGateway(admin);
     const pendentes = async () => {
-      const lista = await repositorio.listarComDesativacaoPendente();
-      return lista.ok && lista.value.some((u) => u.id === alvo.id);
+      const lista = await repositorio.listarPessoas([]);
+      return lista.ok && lista.value.some((u) => u.id === alvo.id && u.desativacaoPendente());
     };
 
     await marca.definir(alvo.id as UsuarioId, new Date());

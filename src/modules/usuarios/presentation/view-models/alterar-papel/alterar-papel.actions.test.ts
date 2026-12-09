@@ -27,6 +27,16 @@ describe("alterarPapelUsuarioAction (integração)", () => {
     },
   );
 
+  it("aceita o id do seed local, UUID válido no banco mas fora do padrão RFC", async () => {
+    executeMock.mockResolvedValue(ok(undefined));
+    const idDoSeed = "33333333-3333-3333-3333-333333333333";
+
+    expect(
+      (await alterarPapelUsuarioAction({ usuarioId: idDoSeed, papel: "lider_setor" })).ok,
+    ).toBe(true);
+    expect(executeMock).toHaveBeenCalledWith({ usuarioId: idDoSeed, papel: "lider_setor" });
+  });
+
   it("devolve sucesso quando o caso de uso altera o papel", async () => {
     executeMock.mockResolvedValue(ok(undefined));
 

@@ -9,29 +9,31 @@ type UsuarioListado = {
   email: string;
   papel: string;
   setor: string;
+  desativado?: boolean;
   desativacaoPendente?: boolean;
 };
 
 type UsuariosListaProps<T extends UsuarioListado> = {
   usuarios: T[];
   rotulosDeSetor: Record<string, string>;
-  acoes: (usuario: T) => React.ReactNode;
+  href?: (usuario: T) => string;
 };
 
 export function UsuariosLista<T extends UsuarioListado>({
   usuarios,
   rotulosDeSetor,
-  acoes,
+  href,
 }: UsuariosListaProps<T>) {
   return (
-    <ListaComDivisores cartao>
+    <ListaComDivisores>
       {usuarios.map((usuario) => (
         <LinhaDeUsuario
           key={usuario.id}
           nome={usuario.nome}
           resumo={`${usuario.email} · ${PAPEL_LABEL[usuario.papel] ?? usuario.papel} · ${rotuloDoSetor(rotulosDeSetor, usuario.setor)}`}
+          href={href?.(usuario)}
+          desativado={usuario.desativado}
           desativacaoPendente={usuario.desativacaoPendente}
-          acoes={acoes(usuario)}
         />
       ))}
     </ListaComDivisores>

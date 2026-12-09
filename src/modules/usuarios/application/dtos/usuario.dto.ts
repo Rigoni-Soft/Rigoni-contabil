@@ -13,4 +13,7 @@ export type UsuarioDto = {
   avatarAtualizadoEm: string | null;
 };
 
-export type UsuarioListadoDto = UsuarioDto & { acoes: AcaoSobrePessoaDto[] };
+export type PessoaListadaDto = UsuarioDto & {
+  desativado: boolean;
+  acoes: AcaoSobrePessoaDto[];
+};

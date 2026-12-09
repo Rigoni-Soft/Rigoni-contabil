@@ -8,6 +8,8 @@ import { join } from "node:path";
 
 import { createClient } from "@supabase/supabase-js";
 
+import { avisoDeMigracoes, migracoesPendentes } from "./migracoes-locais.mjs";
+
 const SUITES_DE_STORAGE = [
   "avatar-storage-politica.gateway.test.ts",
   "cliente-parcelamento.repository.test.ts",
@@ -52,6 +54,12 @@ async function clientesAcumulados() {
   if (!supabase) return 0;
   const { count } = await supabase.from("clientes").select("id", { count: "exact", head: true });
   return count ?? 0;
+}
+
+const migracoesAtrasadas = avisoDeMigracoes(migracoesPendentes());
+if (migracoesAtrasadas) {
+  console.error(`check:int-local: ${migracoesAtrasadas}`);
+  process.exit(1);
 }
 
 const quebrado = await storageQuebrado();

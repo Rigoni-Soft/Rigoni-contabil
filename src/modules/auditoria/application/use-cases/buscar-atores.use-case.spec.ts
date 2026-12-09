@@ -19,7 +19,7 @@ function montar(papel: string | null = "admin") {
   const busca: BuscaDeAtoresPort = {
     buscar: async (termo) => {
       termos.push(termo);
-      return ok([ANA]);
+      return ok({ atores: [ANA], temMais: false });
     },
   };
   const sessao: SessaoPort = {
@@ -34,7 +34,7 @@ describe("BuscarAtores", () => {
 
     const resultado = await caso.execute("  ana  ");
 
-    expect(resultado).toEqual(ok([ANA]));
+    expect(resultado).toEqual(ok({ atores: [ANA], temMais: false }));
     expect(termos).toEqual(["ana"]);
   });
 
@@ -43,7 +43,7 @@ describe("BuscarAtores", () => {
     async (termo) => {
       const { caso, termos } = montar();
 
-      expect(await caso.execute(termo)).toEqual(ok([]));
+      expect(await caso.execute(termo)).toEqual(ok({ atores: [], temMais: false }));
       expect(termos).toEqual([]);
     },
   );
@@ -65,7 +65,8 @@ describe("BuscarAtores", () => {
     async (termo) => {
       const resultado = await montar().caso.execute(termo);
 
-      expect(resultado).toEqual(ok([{ id: ATOR_DE_SISTEMA_ID, nome: "Sistema" }, ANA]));
+      const sistema = { id: ATOR_DE_SISTEMA_ID, nome: "Sistema" };
+      expect(resultado).toEqual(ok({ atores: [sistema, ANA], temMais: false }));
     },
   );
 

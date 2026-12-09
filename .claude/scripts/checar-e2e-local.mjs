@@ -9,6 +9,7 @@ import { join } from "node:path";
 
 import { createClient } from "@supabase/supabase-js";
 
+import { avisoDeMigracoes, migracoesPendentes } from "./migracoes-locais.mjs";
 import { veredito } from "./veredito-e2e.mjs";
 
 const AJUDANTE_QUE_SOBE_CONTRATO = "criar-cliente.ts";
@@ -72,6 +73,9 @@ if (!(await servidorNoAr())) {
     `nada responde em localhost:${porta}. Suba com \`PORT=${porta} yarn dev\` (o PORT do .env.local não vale para o next dev).`,
   );
 }
+
+const migracoesAtrasadas = avisoDeMigracoes(migracoesPendentes());
+if (migracoesAtrasadas) sair(SAIDA_FALHA, migracoesAtrasadas);
 
 const quebrado = await storageQuebrado();
 if (quebrado) {

@@ -20,7 +20,7 @@ export function UsuariosListaPage({ header, lista, falhou }: UsuariosListaPagePr
           descricao={
             falhou
               ? undefined
-              : "O Admin só age no Setor Administrativo, e o último usuário ativo dele não pode ser desativado."
+              : "Para promover, rebaixar ou desativar, use Administrativo › Funcionários e Líderes."
           }
         />
       }

@@ -16,10 +16,9 @@ import { ForbiddenError } from "@/shared/errors/forbidden.error";
 import {
   podeVerAcompanhamentoDosFuncionariosRh,
   podeVerDashboardDoSetor,
-  rotuloResponsavel,
-  SEM_RESPONSAVEL_ID,
   veCarteiraInteira,
 } from "@/shared/kernel/papeis";
+import { rotuloResponsavel, SEM_RESPONSAVEL_ID } from "@/shared/kernel/responsavel";
 import { err, ok, type Result } from "@/shared/kernel/result";
 import { SETOR_RH } from "@/shared/kernel/setores";
 

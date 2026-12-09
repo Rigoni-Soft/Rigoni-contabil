@@ -1,3 +1,7 @@
+import {
+  MENU_DA_URA,
+  type MenuDoCliente,
+} from "@/modules/atendimento/application/mensagens/textos-da-ura";
 import type {
   AberturaAtendimento,
   AbrirAtendimentoPort,
@@ -31,6 +35,7 @@ import type {
   SessaoAtendimento,
   SessaoAtendimentoPort,
 } from "@/modules/atendimento/application/ports/out/sessao-atendimento.provider";
+import { montarMenu } from "@/modules/atendimento/domain/services/menu-da-ura.service";
 import type { AppError } from "@/shared/errors/app.error";
 import { ForbiddenError } from "@/shared/errors/forbidden.error";
 import { NotFoundError } from "@/shared/errors/not-found.error";
@@ -42,6 +47,24 @@ import { setoresDeTeste } from "../../../../../test-support/setores-de-teste";
 import { ReceberMensagem } from "./receber-mensagem.use-case";
 
 const erros: RegistroDeErrosPort = { registrar: jest.fn() };
+
+const DOCUMENTOS = MENU_DA_URA.numeroDe("documentos");
+const DAS = MENU_DA_URA.numeroDe("das");
+const PARCELAMENTO = MENU_DA_URA.numeroDe("parcelamento");
+const ATENDENTE = MENU_DA_URA.numeroDe("atendente");
+
+const MENU_COM_CND = montarMenu<"documentos" | TipoGuia>([
+  { rotulo: "Contrato social e alterações", acao: "documentos" },
+  { rotulo: "Guia de imposto", acao: "das" },
+  { rotulo: "CND", acao: "cnd" },
+]);
+const CND = MENU_COM_CND.numeroDe("cnd");
+
+const MENU_LONGO = montarMenu<"documentos" | TipoGuia>([
+  { rotulo: "Contrato social e alterações", acao: "documentos" },
+  ...Array.from({ length: 5 }, (_, i) => ({ rotulo: `Extra ${i + 1}`, acao: "cnd" as const })),
+  { rotulo: "Guia de imposto", acao: "das" },
+]);
 
 const ana: ContatoIdentificado = {
   clienteId: "cliente-1",
@@ -79,6 +102,7 @@ function montar(
     guiaFalha?: AppError | "lanca";
     dasFalha?: AppError | "lanca";
     parcelamentoFalha?: AppError | "lanca";
+    menu?: MenuDoCliente;
   } = {},
 ) {
   const buscados: string[] = [];
@@ -219,6 +243,7 @@ function montar(
       parcelamento,
       erros,
       setoresDeTeste(),
+      opcoes.menu,
     ),
     sessoes,
     gravadas,
@@ -252,7 +277,7 @@ describe("ReceberMensagem", () => {
 
   it("opção 3 (parcelamento) segue o processo do job: delega ao caso do parcelamento, sem buscar a guia direto", async () => {
     const { caso, parcelamentoPedidos, guiasBuscadas, enviadas, documentosEnviados } = montar();
-    const r = await caso.execute({ telefone: "5511912345678", texto: " 3 " });
+    const r = await caso.execute({ telefone: "5511912345678", texto: ` ${PARCELAMENTO} ` });
     expect(r.ok).toBe(true);
     expect(parcelamentoPedidos).toEqual([{ clienteId: ana.clienteId, telefone: "5511912345678" }]);
     expect(guiasBuscadas).toEqual([]);
@@ -262,10 +287,10 @@ describe("ReceberMensagem", () => {
 
   it("parcelamento sem autorização vigente avisa o contato e oferece o atendente", async () => {
     const { caso, enviadas } = montar({ parcelamentoFalha: new ForbiddenError("sem autorização") });
-    const r = await caso.execute({ telefone: "11912345678", texto: "3" });
+    const r = await caso.execute({ telefone: "11912345678", texto: PARCELAMENTO });
     expect(r.ok).toBe(true);
     expect(enviadas[0].texto).toContain("autorização");
-    expect(enviadas[0].texto).toContain("*4*");
+    expect(enviadas[0].texto).toContain(`*${ATENDENTE}*`);
   });
 
   it.each([new ServicoExternoError("fora do ar"), "lanca" as const])(
@@ -273,16 +298,16 @@ describe("ReceberMensagem", () => {
     async (parcelamentoFalha) => {
       const log = jest.mocked(erros.registrar).mockClear();
       const { caso, enviadas } = montar({ parcelamentoFalha });
-      const r = await caso.execute({ telefone: "11912345678", texto: "3" });
+      const r = await caso.execute({ telefone: "11912345678", texto: PARCELAMENTO });
       expect(r.ok).toBe(true);
       expect(enviadas[0].texto).toContain("agora");
       expect(log).toHaveBeenCalledTimes(1);
     },
   );
 
-  it.skip("opção 4 do menu entrega o PDF de CND do Cliente do contato", async () => {
-    const { caso, enviadas, documentosEnviados, guiasBuscadas } = montar();
-    const r = await caso.execute({ telefone: "5511912345678", texto: "4" });
+  it("o item de CND, quando está no menu, entrega o PDF de CND do Cliente do contato", async () => {
+    const { caso, enviadas, documentosEnviados, guiasBuscadas } = montar({ menu: MENU_COM_CND });
+    const r = await caso.execute({ telefone: "5511912345678", texto: CND });
     expect(r.ok).toBe(true);
     expect(guiasBuscadas).toEqual([{ clienteId: ana.clienteId, tipo: "cnd" }]);
     expect(documentosEnviados).toEqual([
@@ -293,7 +318,7 @@ describe("ReceberMensagem", () => {
 
   it("opção 2 (DAS) segue o processo do job: delega ao caso do DAS, sem buscar a guia direto", async () => {
     const { caso, dasPedidos, guiasBuscadas, enviadas, documentosEnviados } = montar();
-    const r = await caso.execute({ telefone: "5511912345678", texto: "2" });
+    const r = await caso.execute({ telefone: "5511912345678", texto: DAS });
     expect(r.ok).toBe(true);
     expect(dasPedidos).toEqual([{ clienteId: ana.clienteId, telefone: "5511912345678" }]);
     expect(guiasBuscadas).toEqual([]);
@@ -303,10 +328,10 @@ describe("ReceberMensagem", () => {
 
   it("DAS sem autorização vigente avisa o contato e oferece o atendente", async () => {
     const { caso, enviadas } = montar({ dasFalha: new ForbiddenError("sem autorização") });
-    const r = await caso.execute({ telefone: "11912345678", texto: "2" });
+    const r = await caso.execute({ telefone: "11912345678", texto: DAS });
     expect(r.ok).toBe(true);
     expect(enviadas[0].texto).toContain("autorização");
-    expect(enviadas[0].texto).toContain("*4*");
+    expect(enviadas[0].texto).toContain(`*${ATENDENTE}*`);
   });
 
   it.each([new ServicoExternoError("fora do ar"), "lanca" as const])(
@@ -314,26 +339,27 @@ describe("ReceberMensagem", () => {
     async (dasFalha) => {
       const log = jest.mocked(erros.registrar).mockClear();
       const { caso, enviadas } = montar({ dasFalha });
-      const r = await caso.execute({ telefone: "11912345678", texto: "2" });
+      const r = await caso.execute({ telefone: "11912345678", texto: DAS });
       expect(r.ok).toBe(true);
       expect(enviadas[0].texto).toContain("agora");
-      expect(enviadas[0].texto).toContain("*4*");
+      expect(enviadas[0].texto).toContain(`*${ATENDENTE}*`);
       expect(log).toHaveBeenCalledTimes(1);
     },
   );
 
-  it.skip("guia sem autorização vigente avisa o contato e oferece o atendente", async () => {
+  it("guia sem autorização vigente avisa o contato e oferece o atendente", async () => {
     const { caso, enviadas, documentosEnviados } = montar({
       guiaFalha: new ForbiddenError("sem autorização"),
+      menu: MENU_COM_CND,
     });
-    const r = await caso.execute({ telefone: "11912345678", texto: "4" });
+    const r = await caso.execute({ telefone: "11912345678", texto: CND });
     expect(r.ok).toBe(true);
     expect(documentosEnviados).toHaveLength(0);
     expect(enviadas[0].texto).toContain("autorização");
-    expect(enviadas[0].texto).toContain("*4*");
+    expect(enviadas[0].texto).toContain(`*${ATENDENTE}*`);
   });
 
-  it.skip.each([
+  it.each([
     new ServicoExternoError("fora do ar"),
     new NotFoundError("sem cliente"),
     "lanca" as const,
@@ -341,19 +367,19 @@ describe("ReceberMensagem", () => {
     "falha do provedor fiscal (%p) não derruba: registra no log, avisa o contato e oferece o atendente",
     async (guiaFalha) => {
       const log = jest.mocked(erros.registrar).mockClear();
-      const { caso, enviadas, documentosEnviados } = montar({ guiaFalha });
-      const r = await caso.execute({ telefone: "11912345678", texto: "4" });
+      const { caso, enviadas, documentosEnviados } = montar({ guiaFalha, menu: MENU_COM_CND });
+      const r = await caso.execute({ telefone: "11912345678", texto: CND });
       expect(r.ok).toBe(true);
       expect(documentosEnviados).toHaveLength(0);
       expect(enviadas[0].texto).toContain("agora");
-      expect(enviadas[0].texto).toContain("*4*");
+      expect(enviadas[0].texto).toContain(`*${ATENDENTE}*`);
       expect(log).toHaveBeenCalledTimes(1);
     },
   );
 
-  it.skip("falha ao enviar o PDF devolve erro para a Meta reenviar", async () => {
-    const { caso } = montar({ envioFalha: true });
-    const r = await caso.execute({ telefone: "11912345678", texto: "4" });
+  it("falha ao enviar o PDF devolve erro para a Meta reenviar", async () => {
+    const { caso } = montar({ envioFalha: true, menu: MENU_COM_CND });
+    const r = await caso.execute({ telefone: "11912345678", texto: CND });
     expect(r).toEqual({ ok: false, error: expect.any(ServicoExternoError) });
   });
 
@@ -435,8 +461,8 @@ describe("ReceberMensagem — fora do expediente (#72)", () => {
       agora: QUARTA_19H,
       documentos: [CONTRATO],
     });
-    await caso.execute({ telefone: FONE, texto: "1" });
-    await caso.execute({ telefone: FONE, texto: "4" });
+    await caso.execute({ telefone: FONE, texto: DOCUMENTOS });
+    await caso.execute({ telefone: FONE, texto: ATENDENTE });
     expect(buscados).toHaveLength(0);
     expect(gravadas).toHaveLength(0);
     expect(sessoes.size).toBe(0);
@@ -485,7 +511,7 @@ describe("ReceberMensagem — fora do expediente (#72)", () => {
     ]);
 
     const abertura = montar();
-    await abertura.caso.execute({ telefone: FONE, texto: "4" });
+    await abertura.caso.execute({ telefone: FONE, texto: ATENDENTE });
     await abertura.caso.execute({ telefone: FONE, texto: "0", id: "wamid.ABERTURA" });
     expect(abertura.abertos[0].mensagens[0]).toMatchObject({
       autor: "contato",
@@ -543,7 +569,7 @@ const CHAVE = "11912345678";
 describe("ReceberMensagem — contrato social e alterações (opção 1)", () => {
   it("opção 1 pergunta contrato, alterações ou ambos e guarda só a etapa", async () => {
     const { caso, enviadas, documentosEnviados, gravadas } = montar({ documentos: [CONTRATO] });
-    await caso.execute({ telefone: FONE, texto: "1" });
+    await caso.execute({ telefone: FONE, texto: DOCUMENTOS });
     expect(documentosEnviados).toHaveLength(0);
     for (const opcao of ["Contrato social", "Alterações", "Ambos"]) {
       expect(enviadas[0].texto).toContain(opcao);
@@ -553,7 +579,7 @@ describe("ReceberMensagem — contrato social e alterações (opção 1)", () =>
 
   it("escolher contrato envia o contrato e encerra a sessão", async () => {
     const { caso, documentosEnviados, sessoes } = montar({ documentos: [CONTRATO] });
-    await caso.execute({ telefone: FONE, texto: "1" });
+    await caso.execute({ telefone: FONE, texto: DOCUMENTOS });
     await caso.execute({ telefone: FONE, texto: "1" });
     expect(documentosEnviados).toEqual([
       {
@@ -567,7 +593,7 @@ describe("ReceberMensagem — contrato social e alterações (opção 1)", () =>
 
   it("escolher contrato sem contrato cadastrado avisa", async () => {
     const { caso, documentosEnviados, enviadas } = montar({ documentos: alteracoes(2) });
-    await caso.execute({ telefone: FONE, texto: "1" });
+    await caso.execute({ telefone: FONE, texto: DOCUMENTOS });
     await caso.execute({ telefone: FONE, texto: "1" });
     expect(documentosEnviados).toHaveLength(0);
     expect(enviadas[1].texto).toContain("Não encontramos");
@@ -577,7 +603,7 @@ describe("ReceberMensagem — contrato social e alterações (opção 1)", () =>
     const { caso, documentosEnviados, sessoes } = montar({
       documentos: [CONTRATO, ...alteracoes(1)],
     });
-    await caso.execute({ telefone: FONE, texto: "1" });
+    await caso.execute({ telefone: FONE, texto: DOCUMENTOS });
     await caso.execute({ telefone: FONE, texto: "2" });
     expect(nomes(documentosEnviados)).toEqual(["Alteração nº 1 - 15/01/2020.pdf"]);
     expect(sessoes.size).toBe(0);
@@ -585,7 +611,7 @@ describe("ReceberMensagem — contrato social e alterações (opção 1)", () =>
 
   it("alterações sem nenhuma cadastrada avisa", async () => {
     const { caso, documentosEnviados, enviadas } = montar({ documentos: [CONTRATO] });
-    await caso.execute({ telefone: FONE, texto: "1" });
+    await caso.execute({ telefone: FONE, texto: DOCUMENTOS });
     await caso.execute({ telefone: FONE, texto: "2" });
     expect(documentosEnviados).toHaveLength(0);
     expect(enviadas[1].texto).toContain("Não encontramos");
@@ -595,7 +621,7 @@ describe("ReceberMensagem — contrato social e alterações (opção 1)", () =>
     const { caso, documentosEnviados, enviadas } = montar({
       documentos: [CONTRATO, ...alteracoes(3)],
     });
-    await caso.execute({ telefone: FONE, texto: "1" });
+    await caso.execute({ telefone: FONE, texto: DOCUMENTOS });
     await caso.execute({ telefone: FONE, texto: "2" });
     const lista = enviadas[1].texto;
     expect(lista.indexOf("nº 3")).toBeLessThan(lista.indexOf("nº 2"));
@@ -608,7 +634,7 @@ describe("ReceberMensagem — contrato social e alterações (opção 1)", () =>
     const { caso, documentosEnviados, enviadas, gravadas } = montar({
       documentos: alteracoes(12),
     });
-    await caso.execute({ telefone: FONE, texto: "1" });
+    await caso.execute({ telefone: FONE, texto: DOCUMENTOS });
     await caso.execute({ telefone: FONE, texto: "2" });
     expect(enviadas[1].texto).toContain("mais");
     expect(enviadas[1].texto.match(/^\d+ - /gm)).toHaveLength(10);
@@ -629,7 +655,7 @@ describe("ReceberMensagem — contrato social e alterações (opção 1)", () =>
 
   it("'mais' na última página e número fora da lista reapresentam a página", async () => {
     const { caso, documentosEnviados, enviadas } = montar({ documentos: alteracoes(3) });
-    await caso.execute({ telefone: FONE, texto: "1" });
+    await caso.execute({ telefone: FONE, texto: DOCUMENTOS });
     await caso.execute({ telefone: FONE, texto: "2" });
     await caso.execute({ telefone: FONE, texto: "mais" });
     await caso.execute({ telefone: FONE, texto: "9" });
@@ -640,7 +666,7 @@ describe("ReceberMensagem — contrato social e alterações (opção 1)", () =>
 
   it.each(["01", "007"])("número com zero à esquerda (%p) não escolhe alteração", async (texto) => {
     const { caso, documentosEnviados, enviadas } = montar({ documentos: alteracoes(3) });
-    await caso.execute({ telefone: FONE, texto: "1" });
+    await caso.execute({ telefone: FONE, texto: DOCUMENTOS });
     await caso.execute({ telefone: FONE, texto: "2" });
     await caso.execute({ telefone: FONE, texto });
     expect(documentosEnviados).toHaveLength(0);
@@ -651,7 +677,7 @@ describe("ReceberMensagem — contrato social e alterações (opção 1)", () =>
     const { caso, documentosEnviados, gravadas } = montar({
       documentos: [CONTRATO, ...alteracoes(3)],
     });
-    await caso.execute({ telefone: FONE, texto: "1" });
+    await caso.execute({ telefone: FONE, texto: DOCUMENTOS });
     await caso.execute({ telefone: FONE, texto: "3" });
     expect(gravadas.at(-1)).toEqual({
       etapa: "alteracao",
@@ -668,7 +694,7 @@ describe("ReceberMensagem — contrato social e alterações (opção 1)", () =>
 
   it("ambos com uma única alteração envia os dois direto", async () => {
     const { caso, documentosEnviados } = montar({ documentos: [CONTRATO, ...alteracoes(1)] });
-    await caso.execute({ telefone: FONE, texto: "1" });
+    await caso.execute({ telefone: FONE, texto: DOCUMENTOS });
     await caso.execute({ telefone: FONE, texto: "3" });
     expect(nomes(documentosEnviados)).toEqual([
       "Contrato social.pdf",
@@ -678,7 +704,7 @@ describe("ReceberMensagem — contrato social e alterações (opção 1)", () =>
 
   it("ambos sem contrato cadastrado avisa e envia a alteração escolhida", async () => {
     const { caso, documentosEnviados, enviadas } = montar({ documentos: alteracoes(3) });
-    await caso.execute({ telefone: FONE, texto: "1" });
+    await caso.execute({ telefone: FONE, texto: DOCUMENTOS });
     await caso.execute({ telefone: FONE, texto: "3" });
     await caso.execute({ telefone: FONE, texto: "1" });
     expect(enviadas.at(-1)?.texto).toContain("Não encontramos o contrato");
@@ -687,7 +713,7 @@ describe("ReceberMensagem — contrato social e alterações (opção 1)", () =>
 
   it("regressão: 12 alterações paginam 10 + 2 por nº decrescente e o hash da lista guardado não muda", async () => {
     const { caso, enviadas, gravadas } = montar({ documentos: alteracoes(12) });
-    await caso.execute({ telefone: FONE, texto: "1" });
+    await caso.execute({ telefone: FONE, texto: DOCUMENTOS });
     await caso.execute({ telefone: FONE, texto: "2" });
     const numeros = [...enviadas[1].texto.matchAll(/^\d+ - Alteração nº (\d+)/gm)].map(
       (m) => +m[1],
@@ -702,7 +728,7 @@ describe("ReceberMensagem — contrato social e alterações (opção 1)", () =>
 
   it("sessão numa página que deixou de existir volta à última página", async () => {
     const { caso, enviadas, sessoes } = montar({ documentos: alteracoes(12) });
-    await caso.execute({ telefone: FONE, texto: "1" });
+    await caso.execute({ telefone: FONE, texto: DOCUMENTOS });
     await caso.execute({ telefone: FONE, texto: "2" });
     sessoes.set(CHAVE, { ...(sessoes.get(CHAVE) as object), pagina: 5 } as never);
     await caso.execute({ telefone: FONE, texto: "mais" });
@@ -712,14 +738,14 @@ describe("ReceberMensagem — contrato social e alterações (opção 1)", () =>
 
   it("ambos sem alterações envia só o contrato", async () => {
     const { caso, documentosEnviados } = montar({ documentos: [CONTRATO] });
-    await caso.execute({ telefone: FONE, texto: "1" });
+    await caso.execute({ telefone: FONE, texto: DOCUMENTOS });
     await caso.execute({ telefone: FONE, texto: "3" });
     expect(nomes(documentosEnviados)).toEqual(["Contrato social.pdf"]);
   });
 
   it("opção inválida na pergunta repete a pergunta e mantém a sessão", async () => {
     const { caso, enviadas, sessoes } = montar({ documentos: [CONTRATO] });
-    await caso.execute({ telefone: FONE, texto: "1" });
+    await caso.execute({ telefone: FONE, texto: DOCUMENTOS });
     await caso.execute({ telefone: FONE, texto: "banana" });
     expect(enviadas[1].texto).toContain("Ambos");
     expect(sessoes.get(CHAVE)).toEqual({ etapa: "tipo_documento" });
@@ -727,7 +753,7 @@ describe("ReceberMensagem — contrato social e alterações (opção 1)", () =>
 
   it("'menu' abandona a sessão e reabre o menu", async () => {
     const { caso, enviadas, sessoes } = montar({ documentos: alteracoes(3) });
-    await caso.execute({ telefone: FONE, texto: "1" });
+    await caso.execute({ telefone: FONE, texto: DOCUMENTOS });
     await caso.execute({ telefone: FONE, texto: "2" });
     await caso.execute({ telefone: FONE, texto: " Menu " });
     expect(sessoes.size).toBe(0);
@@ -736,7 +762,7 @@ describe("ReceberMensagem — contrato social e alterações (opção 1)", () =>
 
   it("a sessão nunca guarda dado do Cliente, só etapa, modo, página e o hash da lista (sem caminho)", async () => {
     const { caso, gravadas } = montar({ documentos: [CONTRATO, ...alteracoes(12)] });
-    await caso.execute({ telefone: FONE, texto: "1" });
+    await caso.execute({ telefone: FONE, texto: DOCUMENTOS });
     await caso.execute({ telefone: FONE, texto: "3" });
     await caso.execute({ telefone: FONE, texto: "mais" });
     for (const g of gravadas) {
@@ -750,7 +776,7 @@ describe("ReceberMensagem — contrato social e alterações (opção 1)", () =>
   it("falha ao listar os documentos propaga o erro e mantém a sessão", async () => {
     const { caso, documentosEnviados, sessoes } = montar({ listagemFalha: true });
     sessoes.set(CHAVE, { etapa: "tipo_documento" });
-    const r = await caso.execute({ telefone: FONE, texto: "1" });
+    const r = await caso.execute({ telefone: FONE, texto: DOCUMENTOS });
     expect(r.ok).toBe(false);
     expect(documentosEnviados).toHaveLength(0);
     expect(sessoes.size).toBe(1);
@@ -759,7 +785,7 @@ describe("ReceberMensagem — contrato social e alterações (opção 1)", () =>
   it("falha do adapter ao enviar o documento vira erro de serviço externo e mantém a sessão", async () => {
     const { caso, sessoes } = montar({ documentos: [CONTRATO], envioFalha: true });
     sessoes.set(CHAVE, { etapa: "tipo_documento" });
-    const r = await caso.execute({ telefone: FONE, texto: "1" });
+    const r = await caso.execute({ telefone: FONE, texto: DOCUMENTOS });
     expect(r).toEqual({ ok: false, error: expect.any(ServicoExternoError) });
     expect(sessoes.size).toBe(1);
   });
@@ -770,14 +796,14 @@ describe("ReceberMensagem — contrato social e alterações (opção 1)", () =>
       limparFalha: true,
     });
     sessoes.set(CHAVE, { etapa: "tipo_documento" });
-    const r = await caso.execute({ telefone: FONE, texto: "1" });
+    const r = await caso.execute({ telefone: FONE, texto: DOCUMENTOS });
     expect(r.ok).toBe(true);
     expect(documentosEnviados).toHaveLength(1);
   });
 
   it("falha ao consultar a sessão propaga o erro sem enviar nada", async () => {
     const { caso, enviadas } = montar({ sessaoFalha: true });
-    const r = await caso.execute({ telefone: FONE, texto: "1" });
+    const r = await caso.execute({ telefone: FONE, texto: DOCUMENTOS });
     expect(r.ok).toBe(false);
     expect(enviadas).toHaveLength(0);
   });
@@ -785,7 +811,7 @@ describe("ReceberMensagem — contrato social e alterações (opção 1)", () =>
   it("número desconhecido nunca chega aos documentos, nem com sessão de documento sobrando", async () => {
     const { caso, listados, sessoes } = montar({ contato: null });
     sessoes.set("11900000000", { etapa: "tipo_documento" });
-    const r = await caso.execute({ telefone: "11900000000", texto: "1" });
+    const r = await caso.execute({ telefone: "11900000000", texto: DOCUMENTOS });
     expect(r.ok).toBe(true);
     expect(listados).toHaveLength(0);
     expect(sessoes.get("11900000000")).toEqual({ etapa: "ja_cliente", invalidos: 0 });
@@ -899,7 +925,7 @@ describe("ReceberMensagem — número não cadastrado (#43)", () => {
 });
 
 describe("ReceberMensagem — mesmo número em mais de um Cliente", () => {
-  it.each(["oi", "1", "menu", "3"])(
+  it.each(["oi", DOCUMENTOS, "menu", ATENDENTE])(
     "'%s' vai pra recepção, sem menu nem documento, mesmo havendo contratos",
     async (texto) => {
       const { caso, enviadas, documentosEnviados, listados, sessoes, abertos } = montar({
@@ -932,7 +958,7 @@ describe("ReceberMensagem — lista de alterações mudou com a sessão aberta",
     async (_, mudar) => {
       const documentos = alteracoes(3);
       const { caso, enviadas, documentosEnviados, sessoes } = montar({ documentos });
-      await caso.execute({ telefone: FONE, texto: "1" });
+      await caso.execute({ telefone: FONE, texto: DOCUMENTOS });
       await caso.execute({ telefone: FONE, texto: "2" });
       const antes = sessoes.get(CHAVE);
 
@@ -1086,7 +1112,7 @@ describe("ReceberMensagem — opção falar com atendente: lista de setores", ()
   const CHAVE = "11912345678";
   type Caso = ReturnType<typeof montar>["caso"];
   const dizerAna = (caso: Caso, texto: string) => caso.execute({ telefone: TEL, texto });
-  const pedir = (caso: Caso) => dizerAna(caso, " 4 ");
+  const pedir = (caso: Caso) => dizerAna(caso, ` ${ATENDENTE} `);
 
   it("a opção abre a lista de setores paginada, sem abrir Atendimento", async () => {
     const { caso, abertos, enviadas, sessoes } = montar();
@@ -1209,7 +1235,7 @@ describe("ReceberMensagem — opção falar com atendente: lista de setores", ()
     await pedir(caso);
     await dizerAna(caso, "mais");
 
-    await dizerAna(caso, "1");
+    await dizerAna(caso, DOCUMENTOS);
 
     expect(abertos[0].setor).toBe("simples_nacional");
   });
@@ -1219,7 +1245,7 @@ describe("ReceberMensagem — opção falar com atendente: lista de setores", ()
     await pedir(caso);
 
     await dizerAna(caso, "mais");
-    await dizerAna(caso, "1");
+    await dizerAna(caso, DOCUMENTOS);
 
     expect(abertos[0].setor).toBe("simples_nacional");
   });
@@ -1362,7 +1388,7 @@ describe("ReceberMensagem — resumo e CNPJ do Atendimento aberto pela URA (#46)
 
   it("setor escolhido na lista: resumo do pedido, sem CNPJ informado", async () => {
     const { caso, abertos } = montar();
-    await caso.execute({ telefone: "5511912345678", texto: "4" });
+    await caso.execute({ telefone: "5511912345678", texto: ATENDENTE });
     await caso.execute({ telefone: "5511912345678", texto: "2" });
     expect(abertos[0].resumo).toBe("Cliente pediu o setor Condomínios pelo menu da URA.");
     expect(abertos[0].cnpjInformado).toBeUndefined();
@@ -1393,5 +1419,66 @@ describe("ReceberMensagem — resumo e CNPJ do Atendimento aberto pela URA (#46)
     for (const t of falas) await dizerNovo(caso, t);
     expect(abertos[0].resumo).toContain(trecho);
     expect(abertos[0].cnpjInformado).toBeUndefined();
+  });
+});
+
+describe("menu da URA", () => {
+  const FONE_DA_ANA = "5511912345678";
+  const dizer = (caso: ReturnType<typeof montar>["caso"], texto: string) =>
+    caso.execute({ telefone: FONE_DA_ANA, texto });
+
+  it("lista os itens na ordem de sempre, numerados pela posição, com o atendente no fim", async () => {
+    const { caso, enviadas, gravadas } = montar();
+
+    await dizer(caso, "oi");
+
+    expect(enviadas[0].texto.split("\n").slice(1)).toEqual([
+      "1 - Contrato social e alterações",
+      "2 - Guia de imposto",
+      "3 - Guia de parcelamento",
+      "4 - Falar com atendente",
+    ]);
+    expect(gravadas).toEqual([]);
+  });
+
+  it("menu longo é paginado: *mais* mostra a próxima página, sempre com o atendente, e na última não há mais *mais*", async () => {
+    const { caso, enviadas } = montar({ menu: MENU_LONGO });
+
+    await dizer(caso, "oi");
+    await dizer(caso, "mais");
+    await dizer(caso, "mais");
+
+    const [primeira, segunda, deNovo] = enviadas.map((m) => m.texto);
+    expect(primeira).toContain("1 - Contrato social e alterações");
+    expect(primeira).toContain("8 - Falar com atendente");
+    expect(primeira).not.toContain("Guia de imposto");
+    expect(segunda).toContain("7 - Guia de imposto");
+    expect(segunda).toContain("8 - Falar com atendente");
+    expect(primeira).toContain("Digite *mais*");
+    expect(segunda).not.toContain("Digite *mais*");
+    expect(deNovo).toBe(segunda);
+  });
+
+  it("o número vale para o item em qualquer página", async () => {
+    const { caso, dasPedidos } = montar({ menu: MENU_LONGO });
+    await dizer(caso, "mais");
+
+    await dizer(caso, MENU_LONGO.numeroDe("das"));
+
+    expect(dasPedidos).toHaveLength(1);
+  });
+
+  it.each([
+    ["na pergunta do documento", [DOCUMENTOS]],
+    ["na lista de Setores", [ATENDENTE]],
+    ["na segunda página de Setores", [ATENDENTE, "mais"]],
+  ])("*menu* volta ao menu principal %s", async (_onde, passos) => {
+    const { caso, enviadas, sessoes } = montar();
+    for (const passo of passos) await dizer(caso, passo);
+
+    await dizer(caso, "menu");
+
+    expect(enviadas.at(-1)?.texto).toContain("Como podemos ajudar?");
+    expect(sessoes.size).toBe(0);
   });
 });

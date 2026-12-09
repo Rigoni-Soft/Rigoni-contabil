@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 
+import { abrirPessoa } from "./support/abrir-pessoa";
 import { login } from "./support/criar-cliente";
 
 test("Admin desativa um Funcionário e ele não consegue mais logar", async ({ page }) => {
@@ -21,20 +22,24 @@ test("Admin desativa um Funcionário e ele não consegue mais logar", async ({ p
   await page.getByRole("button", { name: "Cadastrar" }).click();
   const senha = await page.locator("p.font-mono").innerText();
 
-  await page.goto("/admin/usuarios");
-  await expect(page.getByText("lider.rh@rigonicontabil.local")).toBeVisible();
-  await expect(page.getByRole("button", { name: "Desativar Líder RH" })).toHaveCount(0);
-  await page.getByRole("button", { name: `Desativar ${nome}` }).click();
-  await page.getByRole("button", { name: `Cancelar desativação de ${nome}` }).click();
-  await expect(page.getByRole("button", { name: `Desativar ${nome}` })).toBeFocused();
+  await abrirPessoa(page, "Líder RH");
+  await expect(page.getByText("Você não tem ações sobre esta pessoa.")).toBeVisible();
 
-  await page.getByRole("button", { name: `Desativar ${nome}` }).click();
-  await page.getByRole("button", { name: `Confirmar desativação de ${nome}` }).click();
-  await expect(page.getByText(email)).toHaveCount(0);
+  await abrirPessoa(page, nome);
+  const desativar = page.getByRole("button", { name: "Desativar", exact: true });
+  await desativar.click();
+  const modal = page.getByRole("dialog", { name: "Desativar pessoa" });
+  await expect(modal.getByText("Clientes que ficam sem responsável")).toBeVisible();
+  await modal.getByRole("button", { name: "Cancelar" }).click();
+  await expect(desativar).toBeFocused();
+
+  await desativar.click();
+  await modal.getByRole("button", { name: "Confirmar: desativar" }).click();
   await expect(
     page.getByRole("status").filter({ hasText: `Desativação de ${nome} concluída.` }),
   ).toHaveCount(1);
-  await expect(page.getByRole("group", { name: "Lista de usuários" })).toBeFocused();
+  await expect(page.getByRole("group", { name: "Ações sobre a pessoa" })).toBeFocused();
+  await expect(desativar).toHaveCount(0);
 
   await page.getByRole("button", { name: "Sair" }).click();
   await expect(page).toHaveURL(/\/login$/);

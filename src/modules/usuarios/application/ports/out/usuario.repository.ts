@@ -7,6 +7,6 @@ export interface UsuarioRepository {
   buscarPorId(id: UsuarioId): Promise<Result<Usuario | null, AppError>>;
   criar(usuario: Usuario): Promise<Result<void, AppError>>;
   listarAtivos(): Promise<Result<Usuario[], AppError>>;
-  listarComDesativacaoPendente(): Promise<Result<Usuario[], AppError>>;
+  listarPessoas(padroes: readonly string[]): Promise<Result<Usuario[], AppError>>;
   buscarLiderAtivoDoSetor(setor: Setor): Promise<Result<Usuario | null, AppError>>;
 }

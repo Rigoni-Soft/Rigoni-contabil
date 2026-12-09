@@ -238,7 +238,8 @@ sem precisar de classe.
   (9 Setores) os chips viram, abaixo de `sm`, um `Select` "Ir para o Setor" ao lado do link
   Atendimento (sempre à vista, com o contador); o Setor sem tela fica fora do `Select` e dos
   chips, e Funcionário e Líder mantêm os chips (são 1 ou 2). O ramo do `Select` só aparece com mais
-  de 2 Setores com tela, o que volta a valer quando houver a 3ª rota de Setor.** Os
+  de 3 Setores com tela: o Admin, com o chip do Administrativo, RH e Simples Nacional, mantém os
+  chips até a 4ª rota de Setor.** Os
   links de ação do `ShellHeader` (hoje "Cadastrar Líder"/"Cadastrar
   Funcionário", "Usuários" e "Meu perfil") escondem o texto do rótulo em telas
   estreitas (`Texto variante="soDesktop"`, `hidden lg:inline`) mantendo só o ícone —
@@ -816,7 +817,9 @@ bucket) já seguia essa regra desde a implementação original.
 **Lista de drill-down (`ResumoSetorLista`):** linhas simples
 (`divide-y` + borda, sem o tratamento de card elevado) — empresa em
 destaque, CNPJ mascarado abaixo em texto secundário, "Ver cadastro →" como
-affordance textual de navegação (não ícone sozinho). Cada linha leva pra
+affordance textual de navegação (não ícone sozinho). A seta vem do átomo `SetaDeAcao`, colada ao
+texto da ação e escondida da leitura de tela (`aria-hidden`); as linhas de cliente, de Setor e de pessoa
+usam o mesmo átomo. Cada linha leva pra
 `/clientes/[id]` (#34, tela de edição/consulta já existente) com
 `?voltarPara=` apontando de volta pra própria lista — "Voltar" na
 tela de edição retorna pro bucket, não pro resumo geral.
@@ -1102,41 +1105,48 @@ acompanhamento, campos, ações, erro e sucesso); só os campos do meio mudam. U
 novamente" para a própria rota. O `<h1>` da tela de falha diz o que houve
 ("Não foi possível carregar o cliente"), não só o nome da tela.
 
-### Lista de usuários e desativação inline (#58)
+### Lista de usuários do Admin (#58)
 
-`/admin/usuarios` (só Admin) lista usuários ativos num `<ul>` de linhas sobre
-`card` com `divide-border`. A ação "Desativar" é um `BotaoDaGuia` `outline`; ao
-clicar, troca no próprio lugar pela `ConfirmacaoEmLinha` (pergunta, "Confirmar"
-`destructive` e "Cancelar" `outline`, foco em "Cancelar"; ao cancelar, o foco volta a
-"Desativar"), sem modal. Erro aparece abaixo com
-`AlertTriangle` + `text-destructive` (`role="alert"`). A linha do Admin não tem
-ação. `ShellHeader` ganhou o link "Usuários" (ícone `Users`, rótulo oculto
-abaixo de `sm`, mesmo padrão dos demais links de ação).
+`/admin/usuarios` (só Admin) lista usuários ativos e as desativações pendentes (`UsuariosLista` +
+`LinhaDeUsuario`, `ListaComDivisores` sem fundo de cartão, o desenho de `SetoresLista`), sem ação nas linhas: a descrição do cabeçalho
+aponta a tela Funcionários e Líderes. `ShellHeader` tem o link "Usuários" (ícone `Users`, rótulo oculto
+abaixo de `sm`). Falha ao ler a lista mostra `FalhaDeCarga`, com o título dizendo o que houve.
 
-Falha ao ler a lista mostra `FalhaDeCarga`, com o título dizendo o que houve.
-Enquanto a tela do ADM não existe, a descrição do cabeçalho explica por que há linhas
-sem ação: o Admin só age no Setor Administrativo, e o último usuário ativo dele não
-pode ser desativado. Em andamento, o botão da ação em curso fica ocupado (`aria-disabled`,
-sem perder o foco; clique, Enter e Espaço não fazem nada, também no "Cancelar" da
-`ConfirmacaoEmLinha`), o nome acessível passa a ser o rótulo visível ("Desativando…") e o erro
-descreve o botão. A outra ação da linha segue disponível. O sucesso é anunciado numa região
-`role="status"` só para leitor de tela; como a linha desativada some, o foco vai para a lista.
-Na falha parcial a lista recarrega e o foco vai para "Concluir desativação".
-A região é o organismo `ListaComAnuncio`: envolve a lista num grupo focável pelo código ("Lista de usuários",
-anel só com teclado) e guarda a mensagem. Usar quando uma ação faz sumir a linha em que se clicou.
+### Sem responsável: card e lista (#417)
 
-### Troca de papel inline (#57)
+- **Card** no resumo do Simples Nacional e do RH (Líder do Setor e Admin), no grupo "Responsáveis", com o mesmo
+  `CartaoDeResumo`: anel em tom de atenção só quando a contagem é maior que zero. Falha na contagem vira uma
+  linha `role="alert"` e o resumo segue.
+- **Lista** (`…/resumo/sem-responsavel`, `ResumoSetorLista`): empresa, CNPJ e, sob cada linha, "Sem responsável
+  desde" e "Retirado por" (`<dl>`, data curta, "—" para quem nunca teve). A linha abre o cadastro. Acima de uma
+  página, "Anterior", "Página x de y" e "Próxima".
 
-Na mesma linha, ao lado de "Desativar", um `BotaoDaGuia` `outline`: "Promover"
-(Funcionário → Líder de setor) ou "Rebaixar" (Líder → Funcionário), com
-`aria-label` completo ("Promover Fulana a Líder de setor"). Sem confirmação (a
-troca é reversível e auditada). Em andamento, o botão fica ocupado com o rótulo
-"Promovendo…" ou "Rebaixando…". Se o Setor já tem Líder ativo, o erro explícito
-aparece abaixo do botão (`AlertTriangle` + `text-destructive`, `role="alert"`,
-`max-w-64`), descreve o botão e pede para rebaixar o atual antes — nunca há troca
-automática. As ações da linha ficam no `GrupoDeAcoes` (`flex-wrap justify-end
-gap-2`) e só aparecem as que a matriz permite: a linha pode ter as duas, uma ou
-nenhuma. Nenhum token novo.
+### Faixa "Cliente sem Responsável" no cadastro (#418)
+
+`FaixaSemResponsavel`: uma linha de atenção (`AvisoDeStatus` `atencao` sobre `muted`) logo acima do seletor de
+Responsável. O Líder vê "Cliente sem Responsável neste Setor", e ela some quando o Responsável é salvo. O Admin,
+que não atribui, vê uma por Setor em que falta ("… no Setor Contábil", `FaixasSemResponsavel`).
+
+### Funcionários e Líderes e tela da pessoa (#406)
+
+- **Tela** (`/administrativo/funcionarios`, `PessoasLista`): aberta pelo botão da home do ADM. Numa grade `1>2>4`, a busca
+  "Buscar por nome" (duas colunas) e os filtros "Setor" e "Situação" (`CampoSelect`); abaixo, a contagem em
+  apoio (`role="status"`, "Nenhuma pessoa encontrada." quando vazia) e a lista, o desenho de `SetoresLista`:
+  `ListaComDivisores` sem fundo de cartão e "Ver pessoa →" à direita, depois do selo. A linha inteira é o link da
+  tela da pessoa; desativado tem o nome atenuado e o selo "Desativado". O Admin não vê o botão Setores na home.
+- **Tela da pessoa** (`/administrativo/funcionarios/[id]`, `TelaDaPessoa`, largura `conta`, a de Meu perfil):
+  voltar, nome no título, `DadosEmLista` (o `<dl>` rótulo apagado e valor em negrito, o mesmo de Meu perfil) com
+  E-mail, Papel, Setor e Situação e, separada por linha, a seção "Ações" (`h2` com texto de apoio, como "Trocar
+  senha"). Não tem Salvar nem foto. Só aparecem as ações que a matriz permite; sem nenhuma, "Você não tem
+  ações sobre esta pessoa."
+- **Ações** (`ConfirmacaoEmModal` sobre o `PainelModal`): "Promover" `default` (verde), "Rebaixar" `outline`,
+  "Desativar" `destructive`, e o confirmar repete a variante ("Confirmar: promover"). O erro aparece dentro do
+  modal, que continua aberto, e descreve o botão de confirmar (`aria-describedby`). Desativar mostra as contagens (`ContagensDoBloqueio`, só números, sem nomes) e,
+  para Líder, "O Setor ficará sem Líder ativo."; sem as contagens, o confirmar fica `aria-disabled`.
+  Desativação pendente troca o rótulo por "Concluir desativação".
+- **Foco e anúncio**: cancelar devolve o foco ao botão que abriu (`<dialog>` nativo); no sucesso o modal fecha,
+  a mensagem vai para a região `role="status"` e o foco para o grupo "Ações sobre a pessoa"
+  (`ListaComAnuncio` com `rotulo`), porque o botão clicado pode sumir.
 
 ### Conversa do Atendimento (#49)
 
