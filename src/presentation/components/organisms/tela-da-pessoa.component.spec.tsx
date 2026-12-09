@@ -15,6 +15,7 @@ describe("TelaDaPessoa", () => {
       />,
     );
 
+    expect(screen.getByRole("heading", { name: "Ações" })).toBeInTheDocument();
     expect(screen.getByText("Líder de setor")).toBeInTheDocument();
     expect(screen.getByText("RH")).toBeInTheDocument();
     expect(screen.getByText("Ativo")).toBeInTheDocument();

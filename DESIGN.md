@@ -1105,7 +1105,7 @@ novamente" para a própria rota. O `<h1>` da tela de falha diz o que houve
 ### Lista de usuários do Admin (#58)
 
 `/admin/usuarios` (só Admin) lista usuários ativos e as desativações pendentes (`UsuariosLista` +
-`LinhaDeUsuario`, `<ul>` sobre `card` com `divide-border`), sem ação nas linhas: a descrição do cabeçalho
+`LinhaDeUsuario`, `ListaComDivisores` sem fundo de cartão, o desenho de `SetoresLista`), sem ação nas linhas: a descrição do cabeçalho
 aponta a tela Funcionários e Líderes. `ShellHeader` tem o link "Usuários" (ícone `Users`, rótulo oculto
 abaixo de `sm`). Falha ao ler a lista mostra `FalhaDeCarga`, com o título dizendo o que houve.
 
@@ -1128,11 +1128,14 @@ que não atribui, vê uma por Setor em que falta ("… no Setor Contábil", `Fai
 
 - **Tela** (`/administrativo/funcionarios`, `PessoasLista`): aberta pelo botão da home do ADM. Numa grade `1>2>4`, a busca
   "Buscar por nome" (duas colunas) e os filtros "Setor" e "Situação" (`CampoSelect`); abaixo, a contagem em
-  apoio (`role="status"`, "Nenhuma pessoa encontrada." quando vazia) e a lista. A linha inteira é o link da
+  apoio (`role="status"`, "Nenhuma pessoa encontrada." quando vazia) e a lista, o desenho de `SetoresLista`:
+  `ListaComDivisores` sem fundo de cartão e "Ver pessoa →" à direita, depois do selo. A linha inteira é o link da
   tela da pessoa; desativado tem o nome atenuado e o selo "Desativado". O Admin não vê o botão Setores na home.
-- **Tela da pessoa** (`/administrativo/funcionarios/[id]`, `TelaDaPessoa`, largura `lista`): voltar, nome no
-  título, `<dl>` com E-mail, Papel, Setor e Situação, e a área de ações. Não tem Salvar. Só aparecem as ações
-  que a matriz permite; sem nenhuma, "Você não tem ações sobre esta pessoa."
+- **Tela da pessoa** (`/administrativo/funcionarios/[id]`, `TelaDaPessoa`, largura `conta`, a de Meu perfil):
+  voltar, nome no título, `DadosEmLista` (o `<dl>` rótulo apagado e valor em negrito, o mesmo de Meu perfil) com
+  E-mail, Papel, Setor e Situação e, separada por linha, a seção "Ações" (`h2` com texto de apoio, como "Trocar
+  senha"). Não tem Salvar nem foto. Só aparecem as ações que a matriz permite; sem nenhuma, "Você não tem
+  ações sobre esta pessoa."
 - **Ações** (`ConfirmacaoEmModal` sobre o `PainelModal`): "Promover" `default` (verde), "Rebaixar" `outline`,
   "Desativar" `destructive`, e o confirmar repete a variante ("Confirmar: promover"). O erro aparece dentro do
   modal, que continua aberto, e descreve o botão de confirmar (`aria-describedby`). Desativar mostra as contagens (`ContagensDoBloqueio`, só números, sem nomes) e,

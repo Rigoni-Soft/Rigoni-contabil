@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { AlertTriangle } from "lucide-react";
 
-import { Caixa } from "@/presentation/components/atoms/caixa.component";
+import { Caixa, Linha } from "@/presentation/components/atoms/caixa.component";
 import { Texto } from "@/presentation/components/atoms/texto.component";
 import { cn } from "@/presentation/lib/utils";
 
@@ -13,7 +13,7 @@ type LinhaDeUsuarioProps = {
   desativacaoPendente?: boolean;
 };
 
-const MOLDURA = "flex flex-wrap items-center justify-between gap-3 px-4 py-3";
+const MOLDURA = "px-4 py-3";
 
 export function LinhaDeUsuario({
   nome,
@@ -41,29 +41,43 @@ export function LinhaDeUsuario({
           </Texto>
         )}
       </Caixa>
-      {desativado && (
-        <Texto
-          variante="nota"
-          como="span"
-          className="shrink-0 rounded-full border border-border bg-muted px-2 py-0.5 font-medium"
-        >
-          Desativado
-        </Texto>
-      )}
+      <Linha como="span" espaco={2} alinhar="centro" className="shrink-0">
+        {desativado && (
+          <Texto
+            variante="nota"
+            como="span"
+            className="rounded-full border border-border bg-muted px-2 py-0.5 font-medium"
+          >
+            Desativado
+          </Texto>
+        )}
+        {href && (
+          <Texto variante="apoio" como="span">
+            Ver pessoa →
+          </Texto>
+        )}
+      </Linha>
     </>
   );
 
   return (
     <Caixa como="li">
       {href ? (
-        <Link
+        <Linha
+          como={Link}
           href={href}
+          alinhar="centro"
+          justificar="entre"
+          espaco={3}
+          quebra
           className={cn(MOLDURA, "hover:bg-accent/50 focus-visible:-outline-offset-2")}
         >
           {conteudo}
-        </Link>
+        </Linha>
       ) : (
-        <Caixa className={MOLDURA}>{conteudo}</Caixa>
+        <Linha alinhar="centro" justificar="entre" espaco={3} quebra className={MOLDURA}>
+          {conteudo}
+        </Linha>
       )}
     </Caixa>
   );

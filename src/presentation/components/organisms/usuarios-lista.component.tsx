@@ -25,7 +25,7 @@ export function UsuariosLista<T extends UsuarioListado>({
   href,
 }: UsuariosListaProps<T>) {
   return (
-    <ListaComDivisores cartao>
+    <ListaComDivisores>
       {usuarios.map((usuario) => (
         <LinhaDeUsuario
           key={usuario.id}

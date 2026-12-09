@@ -1,6 +1,7 @@
 import { AvisoDeStatus } from "@/presentation/components/atoms/aviso-de-status.component";
-import { Caixa, Linha, Pilha } from "@/presentation/components/atoms/caixa.component";
+import { Caixa } from "@/presentation/components/atoms/caixa.component";
 import { Texto } from "@/presentation/components/atoms/texto.component";
+import { DadosEmLista } from "@/presentation/components/molecules/dados-em-lista.component";
 import { PAPEL_LABEL } from "@/shared/kernel/papeis";
 
 type TelaDaPessoaProps = {
@@ -21,33 +22,35 @@ export function TelaDaPessoa({
   acoes,
 }: TelaDaPessoaProps) {
   const dados = [
-    ["E-mail", email],
-    ["Papel", PAPEL_LABEL[papel] ?? papel],
-    ["Setor", setor],
-    ["Situação", desativado ? "Desativado" : "Ativo"],
+    { rotulo: "E-mail", valor: email },
+    { rotulo: "Papel", valor: PAPEL_LABEL[papel] ?? papel },
+    { rotulo: "Setor", valor: setor },
+    { rotulo: "Situação", valor: desativado ? "Desativado" : "Ativo" },
   ];
   return (
-    <Pilha espaco={4}>
-      <Caixa como="dl" className="divide-y divide-border rounded-lg border border-border bg-card">
-        {dados.map(([rotulo, valor]) => (
-          <Linha key={rotulo} quebra justificar="entre" espaco={3} className="px-4 py-3">
-            <Texto como="dt" variante="apoio">
-              {rotulo}
-            </Texto>
-            <Texto como="dd" variante="corpo" className="min-w-0 [overflow-wrap:anywhere]">
-              {valor}
-            </Texto>
-          </Linha>
-        ))}
-      </Caixa>
+    <>
+      <DadosEmLista dados={dados} className="mb-8" />
       {desativacaoPendente && (
         <AvisoDeStatus
           tipo="erro"
           legivel
           texto="Desativado: conclusão pendente (bloqueio da conta ou foto ainda guardada)."
+          className="mb-8"
         />
       )}
-      {acoes}
-    </Pilha>
+      <Caixa
+        como="section"
+        aria-labelledby="acoes-da-pessoa-titulo"
+        className="border-t border-border pt-8"
+      >
+        <Texto variante="subtitulo" como="h2" id="acoes-da-pessoa-titulo" className="mb-2">
+          Ações
+        </Texto>
+        <Texto variante="apoio" className="mb-6">
+          Mude o papel ou desative o acesso desta pessoa.
+        </Texto>
+        {acoes}
+      </Caixa>
+    </>
   );
 }

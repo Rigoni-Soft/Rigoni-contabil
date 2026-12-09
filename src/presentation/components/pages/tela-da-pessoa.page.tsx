@@ -14,7 +14,7 @@ export function TelaDaPessoaPage({ header, nav, titulo, conteudo }: TelaDaPessoa
     <TelaDeTrabalhoTemplate
       header={header}
       nav={nav}
-      largura="lista"
+      largura="conta"
       cabecalho={<CabecalhoDeTela voltarHref={ROTA_ADM_FUNCIONARIOS} titulo={titulo} />}
       conteudo={conteudo}
     />
