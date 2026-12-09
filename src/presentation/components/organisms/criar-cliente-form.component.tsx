@@ -8,6 +8,7 @@ import { FileInput } from "@/presentation/components/atoms/file-input.component"
 import { NotaDeObrigatorio } from "@/presentation/components/atoms/nota-de-obrigatorio.component";
 import { Texto } from "@/presentation/components/atoms/texto.component";
 import { CampoDeArquivo } from "@/presentation/components/molecules/campo-de-arquivo.component";
+import { CampoDeCnpj } from "@/presentation/components/molecules/campo-de-cnpj.component";
 import { CampoDeOpcoes } from "@/presentation/components/molecules/campo-de-opcoes.component";
 import { CampoDeTexto } from "@/presentation/components/molecules/campo-de-texto.component";
 import { ConfirmacaoDeCadastro } from "@/presentation/components/molecules/confirmacao-de-cadastro.component";
@@ -18,13 +19,10 @@ import {
 import { Button } from "@/presentation/components/ui/button";
 import { Label } from "@/presentation/components/ui/label";
 import { ACCEPT_DOCUMENTO } from "@/presentation/lib/accept-documento";
-import { formatarCnpj } from "@/presentation/lib/cnpj-mask";
+import { TAMANHO_MAXIMO_DE_EMAIL } from "@/shared/kernel/email";
 import { REGIME_LABEL, REGIMES } from "@/shared/kernel/regimes";
 
 const OPCOES_REGIME = REGIMES.map((valor) => ({ valor, rotulo: REGIME_LABEL[valor] }));
-
-const TAMANHO_DO_CNPJ_MASCARADO = 18;
-const TAMANHO_MAXIMO_DE_EMAIL = 254;
 
 type CriarClienteFormValues = {
   empresa: string;
@@ -110,19 +108,16 @@ export function CriarClienteForm({
         <Controller
           control={control}
           name="cnpj"
-          render={({ field: { onChange, onBlur, value, name } }) => (
-            <CampoDeTexto
+          render={({ field: { onChange, onBlur, value, name, ref } }) => (
+            <CampoDeCnpj
+              ref={ref}
               id="cnpj"
-              rotulo="CNPJ"
               obrigatorio
               name={name}
-              inputMode="numeric"
-              placeholder="00.000.000/0000-00"
-              maxLength={TAMANHO_DO_CNPJ_MASCARADO}
               value={value ?? ""}
               erro={errors.cnpj?.message}
               aviso={avisoCnpj}
-              onChange={(evento) => onChange(formatarCnpj(evento.target.value))}
+              onChange={onChange}
               onBlur={(evento) => {
                 onBlur();
                 onCnpjBlur(evento.target.value);
@@ -177,8 +172,9 @@ export function CriarClienteForm({
           <Controller
             control={control}
             name="contratoSocial"
-            render={({ field: { onChange, onBlur, name, value } }) => (
+            render={({ field: { onChange, onBlur, name, value, ref } }) => (
               <CampoDeArquivo
+                ref={ref}
                 id="contratoSocial"
                 rotulo="Contrato social"
                 name={name}
@@ -218,8 +214,9 @@ export function CriarClienteForm({
                 <Controller
                   control={control}
                   name={`alteracoesContratuais.${indice}.arquivo` as const}
-                  render={({ field: { onChange, onBlur, name, value } }) => (
+                  render={({ field: { onChange, onBlur, name, value, ref } }) => (
                     <FileInput
+                      ref={ref}
                       id={`alteracoesContratuais.${indice}.arquivo`}
                       name={name}
                       accept={ACCEPT_DOCUMENTO}

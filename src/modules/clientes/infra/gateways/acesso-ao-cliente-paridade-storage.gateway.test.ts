@@ -5,7 +5,10 @@ import {
   prepararAtores,
   removerAtores,
 } from "../../../../../test-support/atores-de-acesso";
-import { CASOS_DE_ACESSO } from "../../../../../test-support/casos-de-acesso-ao-cliente";
+import {
+  casoDeAcesso,
+  CASOS_DE_ACESSO,
+} from "../../../../../test-support/casos-de-acesso-ao-cliente";
 import {
   criarClienteDeTeste,
   removerClientesDeTeste,
@@ -47,5 +50,41 @@ describe("paridade da matriz de acesso ao Cliente com o Storage de documentos", 
     const enviado = await bucket.upload(caminho, pdf());
     if (!enviado.error) enviados.push(caminho);
     expect(enviado.error === null).toBe(caso.pode.includes("anexar_alteracao_contratual"));
+  });
+
+  it("o ADM só apaga o arquivo órfão de alteração: contrato e alteração gravada ficam", async () => {
+    const caso = casoDeAcesso("Funcionário do ADM");
+    const bucket = (await entrarComoAtor(caso)).storage.from("documentos-clientes");
+    const gravada = `${clienteId}/alteracoes-contratuais/9-gravada.pdf`;
+    const orfa = `${clienteId}/alteracoes-contratuais/10-orfa.pdf`;
+    for (const caminho of [gravada, orfa]) {
+      expect((await documentos().upload(caminho, pdf())).error).toBeNull();
+      enviados.push(caminho);
+    }
+    const linha = await adminDoBanco().from("cliente_alteracoes_contratuais").insert({
+      id: crypto.randomUUID(),
+      cliente_id: clienteId,
+      numero: 9,
+      data: "2026-03-10",
+      arquivo_caminho: gravada,
+    });
+    expect(linha.error).toBeNull();
+
+    const doSn = await entrarComoAtor(casoDeAcesso("Funcionário do SN Responsável"));
+    const peloSn = await doSn.storage.from("documentos-clientes").remove([orfa]);
+    const { data } = await bucket.remove([enviados[0], gravada, orfa]);
+
+    expect(peloSn.data).toEqual([]);
+    expect(data?.map((arquivo) => arquivo.name)).toEqual([orfa]);
+  });
+
+  it("o ADM não sobe contrato social", async () => {
+    const adm = await entrarComoAtor(casoDeAcesso("Funcionário do ADM"));
+    const caminho = `${clienteId}/contrato-social/${crypto.randomUUID()}.pdf`;
+
+    const { error } = await adm.storage.from("documentos-clientes").upload(caminho, pdf());
+    if (!error) enviados.push(caminho);
+
+    expect(error).not.toBeNull();
   });
 });

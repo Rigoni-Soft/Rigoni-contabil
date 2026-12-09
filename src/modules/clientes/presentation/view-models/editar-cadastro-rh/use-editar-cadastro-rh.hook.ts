@@ -1,9 +1,10 @@
-import { useState, useSyncExternalStore } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useFieldArray, useForm } from "react-hook-form";
 
 import { mensagemDaFalha } from "@/presentation/lib/mensagem-da-falha";
+import { useHidratado } from "@/presentation/view-models/hidratacao/use-hidratado.hook";
 import type { CadastroRhClienteDto } from "@/modules/clientes/application/ports/out/cliente-query.provider";
 import { SETOR_RH } from "@/shared/kernel/setores";
 
@@ -54,11 +55,7 @@ const valoresIniciaisDe = (
 
 export function useEditarCadastroRh({ dados, readOnly, ator, voltarHref }: EntradaDoCadastroRh) {
   const router = useRouter();
-  const hidratado = useSyncExternalStore(
-    () => () => undefined,
-    () => true,
-    () => false,
-  );
+  const hidratado = useHidratado();
   const [pendente, setPendente] = useState(false);
   const [erroServidor, setErroServidor] = useState<string>();
   const [sucesso, setSucesso] = useState(false);

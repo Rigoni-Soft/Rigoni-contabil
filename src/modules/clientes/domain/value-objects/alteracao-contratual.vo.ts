@@ -1,4 +1,5 @@
 import { ValidationError } from "@/shared/errors/validation.error";
+import { semBarras } from "@/shared/kernel/nome-de-arquivo";
 import { erroDeFormato } from "@/shared/kernel/numero-alteracao";
 import { err, ok, type Result } from "@/shared/kernel/result";
 
@@ -26,6 +27,10 @@ export class AlteracaoContratual {
       return err(new ValidationError("Alteração contratual sem arquivo anexado."));
     }
     return ok(new AlteracaoContratual({ numero, data: dataConvertida, arquivoCaminho }));
+  }
+
+  static caminhoDoArquivo(clienteId: string, numero: number, nomeDoArquivo: string): string {
+    return `${clienteId}/alteracoes-contratuais/${numero}-${semBarras(nomeDoArquivo)}`;
   }
 
   get numero(): number {

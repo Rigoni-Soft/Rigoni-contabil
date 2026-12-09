@@ -54,6 +54,9 @@ class ClienteRepositoryFalso implements ClienteRepository {
   async alteracaoContratualGravada(): Promise<Result<boolean, AppError>> {
     throw new Error("não usado neste caso de uso");
   }
+  async atualizarDados(): Promise<Result<void, AppError>> {
+    throw new Error("não usado neste caso de uso");
+  }
   async atualizarOperacional(): Promise<Result<void, AppError>> {
     throw new Error("não usado neste caso de uso");
   }
@@ -274,6 +277,21 @@ describe("CriarCliente", () => {
     expect(storage.enviados).toHaveLength(2);
     expect(storage.removidos.sort()).toEqual([...storage.enviados].sort());
     expect(auditoria.registros).toEqual([expect.objectContaining({ resultado: "falha" })]);
+  });
+
+  it("nome de arquivo com barra não cria pasta no caminho enviado", async () => {
+    const { storage } = await falhando({
+      input: {
+        empresa: "",
+        contratoSocial: arquivo("contrato\\2026.pdf"),
+        alteracoesContratuais: [{ ...ALTERACAO_VALIDA, arquivo: arquivo("ata\\2026.pdf") }],
+      },
+    });
+
+    expect(storage.enviados).toEqual([
+      expect.stringMatching(/^[^/]+\/contrato-social\/contrato_2026\.pdf$/),
+      expect.stringMatching(/^[^/]+\/alteracoes-contratuais\/1-ata_2026\.pdf$/),
+    ]);
   });
 
   it("grava o arquivo da alteração com o nº no caminho", async () => {

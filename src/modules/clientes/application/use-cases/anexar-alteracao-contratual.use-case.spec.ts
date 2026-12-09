@@ -86,6 +86,23 @@ describe("AnexarAlteracaoContratual", () => {
     expect(storage.removidos).toEqual([]);
   });
 
+  it("barra invertida no nome do arquivo não vira pasta no caminho", async () => {
+    const { caso, storage } = montar();
+    const arquivo = new File(["conteúdo"], "ata\\2026.pdf", { type: "application/pdf" });
+
+    await caso.execute({ ...INPUT, arquivo });
+
+    expect(storage.enviados).toEqual([`${CLIENTE_ID}/alteracoes-contratuais/2-ata_2026.pdf`]);
+  });
+
+  it.each(["lider_setor", "funcionario"])("%s do ADM anexa", async (papel) => {
+    const { caso, sessao, anexar } = montar();
+    sessao.ator = { id: "u-1", papel, setor: "administrativo" };
+
+    expect((await caso.execute(INPUT)).ok).toBe(true);
+    expect(anexar).toHaveBeenCalledTimes(1);
+  });
+
   it.each(["lider_setor", "funcionario"])(
     "%s é recusado antes de qualquer upload",
     async (papel) => {

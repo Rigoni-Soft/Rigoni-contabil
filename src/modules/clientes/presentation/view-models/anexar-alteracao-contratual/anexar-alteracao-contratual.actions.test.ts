@@ -58,7 +58,9 @@ describe("anexarAlteracaoContratualAction (integração)", () => {
   });
 
   it("devolve o erro do caso de uso (ex.: Forbidden)", async () => {
-    executeMock.mockResolvedValue(err(new ForbiddenError("Só Admin anexa alteração contratual.")));
+    executeMock.mockResolvedValue(
+      err(new ForbiddenError("Só o Admin e o ADM anexam alteração contratual.")),
+    );
 
     const resultado = await anexarAlteracaoContratualAction(INPUT_VALIDO);
 

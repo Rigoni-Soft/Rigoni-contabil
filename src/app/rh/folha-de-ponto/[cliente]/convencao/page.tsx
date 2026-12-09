@@ -38,6 +38,7 @@ export default async function Page({ params, searchParams }: Props) {
       header={<CabecalhoDoShellContainer sessao={sessao} />}
       largura="cadastro"
       titulo="Convenção coletiva"
+      tituloDaFalha="Não foi possível carregar a convenção coletiva"
       voltarHref={`${ROTA_RH_FOLHA_DE_PONTO}/${encodeURIComponent(clienteId)}`}
       erro={dados.ok ? undefined : dados.error.message}
       tentarNovamenteHref={rota}

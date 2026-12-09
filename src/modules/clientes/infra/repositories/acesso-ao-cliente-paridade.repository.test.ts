@@ -119,6 +119,31 @@ async function anexaAlteracao(supabase: SupabaseClient) {
   return true;
 }
 
+async function editaDadosDoCliente(supabase: SupabaseClient) {
+  const { error } = await supabase.rpc("editar_dados_do_cliente", {
+    p_cliente_id: clienteId,
+    p_empresa: "Cliente de Teste Ltda",
+    p_cnpj: CNPJ_DO_CLIENTE,
+    p_email: null,
+    p_lido_empresa: "Cliente de Teste Ltda",
+    p_lido_cnpj: CNPJ_DO_CLIENTE,
+    p_lido_email: null,
+  });
+  return permitiu(error);
+}
+
+async function defineDestinoDeEnvio(supabase: SupabaseClient, setor: string) {
+  const { error } = await supabase.rpc("definir_tipos_de_envio_do_contato", {
+    p_cliente_id: clienteId,
+    p_contato_id: crypto.randomUUID(),
+    p_tipos: [],
+  });
+  const contatoInexistente = "22023";
+  if (error?.code === contatoInexistente) return true;
+  if (!error) throw new Error(`A RPC aceitou um contato inexistente no Setor ${setor}`);
+  return permitiu(error);
+}
+
 type AcaoNoBanco = Exclude<ChaveDeAcesso, "atribuir_responsavel">;
 
 async function oQueOBancoPermite(caso: CasoDeAcesso): Promise<AcaoNoBanco[]> {
@@ -136,7 +161,9 @@ async function oQueOBancoPermite(caso: CasoDeAcesso): Promise<AcaoNoBanco[]> {
     gerir_parcelamento_rh:
       (await chamarRpcDoCliente(supabase, "pode_gerir_parcelamento", "rh")) === true,
     ver_documentos_contratuais: documentos.length > 0,
+    definir_destino_de_envio: await defineDestinoDeEnvio(supabase, caso.ator.setor),
     anexar_alteracao_contratual: await anexaAlteracao(supabase),
+    editar_dados_do_cliente: await editaDadosDoCliente(supabase),
     criar_cliente: await criaCliente(supabase),
   };
   return (Object.keys(permitido) as AcaoNoBanco[]).filter((acao) => permitido[acao]);

@@ -1,7 +1,8 @@
-import { useState, useSyncExternalStore } from "react";
+import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useFieldArray, useForm } from "react-hook-form";
 
+import { useHidratado } from "@/presentation/view-models/hidratacao/use-hidratado.hook";
 import type { CadastroOperacionalClienteDto } from "@/modules/clientes/application/ports/out/cliente-query.provider";
 import { regimeTemCadastroOperacionalSn } from "@/shared/kernel/regimes";
 import { SETOR_SN } from "@/shared/kernel/setores";
@@ -41,11 +42,7 @@ export function useEditarCadastroOperacional({
   onCancelar,
   aoSalvar,
 }: EntradaDoCadastroOperacional) {
-  const hidratado = useSyncExternalStore(
-    () => () => undefined,
-    () => true,
-    () => false,
-  );
+  const hidratado = useHidratado();
   const admin = ator.papel === "admin";
   const valoresIniciais = dados
     ? {
@@ -106,6 +103,7 @@ export function useEditarCadastroOperacional({
   } = form;
 
   const [listaAberta, setListaAberta] = useState(false);
+  const [dadosPendentes, setDadosPendentes] = useState(false);
   const elegiveis = useResponsaveisElegiveis(podeAtribuirResponsavel && listaAberta);
   const { fields, append, remove } = useFieldArray({ control, name: "contatos" });
   const linhasDeContato = useContatosDoCadastro({
@@ -149,6 +147,7 @@ export function useEditarCadastroOperacional({
 
   return {
     aplicavel,
+    aoMudarPendenciaDosDados: setDadosPendentes,
     view:
       dados && aplicavel
         ? {
@@ -190,6 +189,9 @@ export function useEditarCadastroOperacional({
             onArquivoEscolhido: parcelamentos.onArquivoEscolhido,
             onLimpar: aoLimpar,
             onCancelar,
+            motivoDosDados: dadosPendentes
+              ? "Salve ou cancele os dados do Cliente para salvar o cadastro."
+              : undefined,
           }
         : undefined,
   };

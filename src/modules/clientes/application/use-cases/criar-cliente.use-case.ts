@@ -14,12 +14,14 @@ import type {
 } from "@/modules/clientes/application/ports/out/sessao.provider";
 import type { AlteracaoContratualRestaurar } from "@/modules/clientes/domain/builders/cliente.builder";
 import { Cliente } from "@/modules/clientes/domain/entities/cliente.entity";
+import { AlteracaoContratual } from "@/modules/clientes/domain/value-objects/alteracao-contratual.vo";
 import { Cnpj } from "@/modules/clientes/domain/value-objects/cnpj.vo";
 import type { AppError } from "@/shared/errors/app.error";
 import { EstadoInconsistenteError } from "@/shared/errors/estado-inconsistente.error";
 import { ForbiddenError } from "@/shared/errors/forbidden.error";
 import { ResultadoIncertoError } from "@/shared/errors/resultado-incerto.error";
 import { pode } from "@/shared/kernel/acesso-ao-cliente";
+import { semBarras } from "@/shared/kernel/nome-de-arquivo";
 import { err, ok, type Result } from "@/shared/kernel/result";
 
 function manterUploadsParaConferencia(enviados: string[]): void {
@@ -59,7 +61,7 @@ export class CriarCliente implements CriarClientePort {
     let contratoSocialCaminho: string | null = null;
     if (input.contratoSocial) {
       const contratoSocial = await this.storage.enviar(
-        `${id}/contrato-social/${input.contratoSocial.name}`,
+        `${id}/contrato-social/${semBarras(input.contratoSocial.name)}`,
         input.contratoSocial,
       );
       if (!contratoSocial.ok) return contratoSocial;
@@ -106,10 +108,12 @@ export class CriarCliente implements CriarClientePort {
   ): Promise<Result<AlteracaoContratualRestaurar[], AppError>> {
     const restauradas: AlteracaoContratualRestaurar[] = [];
     for (const alteracao of alteracoes) {
-      const enviado = await this.storage.enviar(
-        `${clienteId}/alteracoes-contratuais/${alteracao.numero}-${alteracao.arquivo.name}`,
-        alteracao.arquivo,
+      const caminho = AlteracaoContratual.caminhoDoArquivo(
+        clienteId,
+        alteracao.numero,
+        alteracao.arquivo.name,
       );
+      const enviado = await this.storage.enviar(caminho, alteracao.arquivo);
       if (!enviado.ok) return enviado;
       enviados.push(enviado.value.caminho);
       restauradas.push({

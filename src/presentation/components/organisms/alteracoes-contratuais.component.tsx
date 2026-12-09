@@ -87,8 +87,9 @@ export function AlteracoesContratuais({
           <Controller
             control={control}
             name="arquivo"
-            render={({ field: { onChange, onBlur, name, value } }) => (
+            render={({ field: { onChange, onBlur, name, value, ref } }) => (
               <CampoDeArquivo
+                ref={ref}
                 id={`${painelId}-arquivo`}
                 rotulo="Arquivo (PDF ou DOCX, até 4 MB)"
                 name={name}

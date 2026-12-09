@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 
 import { CriarUsuarioPage } from "@/presentation/components/pages/criar-usuario.page";
 import {
+  carregarSetoresAtivos,
   carregarSetoresDaNavegacao,
   exigirSessao,
 } from "@/presentation/view-models/shell/shell.server";
@@ -14,9 +15,10 @@ export default async function Page() {
   const sessao = await exigirSessao();
   if (sessao.papel !== "admin" && sessao.papel !== "lider_setor") redirect("/");
 
-  const setores = (await carregarSetoresDaNavegacao()).filter(
-    (setor) => sessao.papel !== "admin" || setor.slug === SETOR_ADM,
-  );
+  const setores =
+    sessao.papel === "admin"
+      ? (await carregarSetoresAtivos()).filter((setor) => setor.slug === SETOR_ADM)
+      : await carregarSetoresDaNavegacao();
   const papeisDisponiveis: PapelCadastravel[] =
     sessao.papel === "admin" ? ["lider_setor", "funcionario"] : ["funcionario"];
 

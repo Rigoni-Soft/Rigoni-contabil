@@ -40,6 +40,7 @@ export default async function Page({ params, searchParams }: Props) {
         />
       }
       titulo="Acompanhamento do funcionário"
+      tituloDaFalha="Não foi possível carregar o acompanhamento do funcionário"
       voltarHref={ROTA_RH_FUNCIONARIOS}
       erro={dados.ok ? undefined : dados.error.message}
       tentarNovamenteHref={`${rotaDoFuncionario}${query}`}

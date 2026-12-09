@@ -34,6 +34,17 @@ const caso = (
   setorAnterior,
 });
 
+const DO_ADM: ChaveDeAcesso[] = [
+  "ver",
+  "editar_cadastro_operacional",
+  "editar_cadastro_rh",
+  "gerir_parcelamento_sn",
+  "gerir_parcelamento_rh",
+  "anexar_alteracao_contratual",
+  "editar_dados_do_cliente",
+  "ver_documentos_contratuais",
+];
+
 export const CASOS_DE_ACESSO: CasoDeAcesso[] = [
   caso("Admin", "admin", atorDe("admin", "administrativo"), false, [
     "ver",
@@ -42,11 +53,13 @@ export const CASOS_DE_ACESSO: CasoDeAcesso[] = [
     "gerir_parcelamento_sn",
     "gerir_parcelamento_rh",
     "anexar_alteracao_contratual",
+    "editar_dados_do_cliente",
     "ver_documentos_contratuais",
     "criar_cliente",
   ]),
   caso("Líder do SN", "lider.sn", atorDe("lider_setor", "simples_nacional"), false, [
     "ver",
+    "definir_destino_de_envio",
     "editar_cadastro_operacional",
     "gerir_parcelamento_sn",
     "atribuir_responsavel",
@@ -57,7 +70,13 @@ export const CASOS_DE_ACESSO: CasoDeAcesso[] = [
     "funcionario.sn",
     atorDe("funcionario", "simples_nacional"),
     true,
-    ["ver", "editar_cadastro_operacional", "gerir_parcelamento_sn", "ver_documentos_contratuais"],
+    [
+      "ver",
+      "definir_destino_de_envio",
+      "editar_cadastro_operacional",
+      "gerir_parcelamento_sn",
+      "ver_documentos_contratuais",
+    ],
   ),
   caso(
     "Funcionário do SN não Responsável",
@@ -68,6 +87,7 @@ export const CASOS_DE_ACESSO: CasoDeAcesso[] = [
   ),
   caso("Líder do RH", "lider.rh", atorDe("lider_setor", "rh"), false, [
     "ver",
+    "definir_destino_de_envio",
     "editar_cadastro_rh",
     "gerir_parcelamento_rh",
     "atribuir_responsavel",
@@ -75,6 +95,7 @@ export const CASOS_DE_ACESSO: CasoDeAcesso[] = [
   ]),
   caso("Funcionário do RH Responsável", "funcionario.rh", atorDe("funcionario", "rh"), true, [
     "ver",
+    "definir_destino_de_envio",
     "editar_cadastro_rh",
     "gerir_parcelamento_rh",
     "ver_documentos_contratuais",
@@ -91,14 +112,14 @@ export const CASOS_DE_ACESSO: CasoDeAcesso[] = [
     "teste-acesso-lider.recepcao",
     atorDe("lider_setor", "recepcao"),
     false,
-    ["ver"],
+    ["ver", "definir_destino_de_envio"],
   ),
   caso(
     "Funcionário da Recepção Responsável",
     "funcionario.recepcao",
     atorDe("funcionario", "recepcao"),
     true,
-    ["ver"],
+    ["ver", "definir_destino_de_envio"],
   ),
   caso(
     "Funcionário da Recepção não Responsável",
@@ -123,4 +144,38 @@ export const CASOS_DE_ACESSO: CasoDeAcesso[] = [
     ["ver", "ver_documentos_contratuais"],
     "tributario",
   ),
+  caso(
+    "Líder do ADM",
+    "teste-acesso-lider.adm",
+    atorDe("lider_setor", "administrativo"),
+    false,
+    DO_ADM,
+  ),
+  caso(
+    "Funcionário do ADM",
+    "funcionario.adm",
+    atorDe("funcionario", "administrativo"),
+    false,
+    DO_ADM,
+  ),
+  caso(
+    "Líder do Societário",
+    "teste-acesso-lider.societario",
+    atorDe("lider_setor", "societario"),
+    false,
+    ["ver", "definir_destino_de_envio"],
+  ),
+  caso(
+    "Funcionário do Societário",
+    "teste-acesso-func.societario",
+    atorDe("funcionario", "societario"),
+    false,
+    ["ver"],
+  ),
 ];
+
+export function casoDeAcesso(nome: string): CasoDeAcesso {
+  const encontrado = CASOS_DE_ACESSO.find((item) => item.nome === nome);
+  if (!encontrado) throw new Error(`Caso de acesso desconhecido: ${nome}`);
+  return encontrado;
+}

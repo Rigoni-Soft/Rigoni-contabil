@@ -27,11 +27,11 @@ const CNPJ_COM_ALTERACAO = "11444777000161";
 const clienteId = crypto.randomUUID();
 const clienteComAlteracaoId = crypto.randomUUID();
 
-function alteracao(numero: number, data = "2025-03-10") {
+function alteracao(numero: number, data = "2025-03-10", cliente: string = clienteId) {
   const criada = AlteracaoContratual.criar(
     numero,
     data,
-    `${clienteId}/alteracoes-contratuais/${numero}-alteracao.pdf`,
+    `${cliente}/alteracoes-contratuais/${numero}-alteracao.pdf`,
   );
   if (!criada.ok) throw new Error("setup inválido");
   return criada.value;
@@ -136,7 +136,7 @@ describe("SupabaseClienteRepository.anexarAlteracaoContratual", () => {
 
     const resultado = await new SupabaseClienteRepository(admin).anexarAlteracaoContratual(
       clienteComAlteracaoId,
-      alteracao(1),
+      alteracao(1, "2025-03-10", clienteComAlteracaoId),
     );
 
     expect(resultado).toMatchObject({
@@ -194,7 +194,12 @@ describe("data não futura no banco (R170-03)", () => {
       p_regime: "simples_nacional",
       p_contrato_social_caminho: null,
       p_alteracoes: [
-        { id: crypto.randomUUID(), numero: 1, data: AMANHA, arquivoCaminho: `${id}/a.pdf` },
+        {
+          id: crypto.randomUUID(),
+          numero: 1,
+          data: AMANHA,
+          arquivoCaminho: `${id}/alteracoes-contratuais/1-a.pdf`,
+        },
       ],
     });
 

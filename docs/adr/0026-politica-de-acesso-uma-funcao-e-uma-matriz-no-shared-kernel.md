@@ -32,3 +32,21 @@ A matriz nega `atribuir_responsavel` a quem lidera o Setor Recepção, mas o ban
 ## Emenda (spec do sócio PJ, tarefa 7 da frente da Ficha)
 
 O Societário não tem Responsável por Cliente, então a regra "Funcionário só enxerga os Clientes de que é Responsável" não se aplica a ele: o Líder e o Funcionário do Societário **leem todos os Clientes**, como a Recepção. A matriz ganha a linha "ver Cliente" para o Societário, com o caso de teste correspondente, e o `pode_ver_cliente` do banco a espelha na etapa 2. A leitura continua limitada aos campos que o Societário já vê (os valores seguem só do Admin e do ADM).
+
+## Emenda (2026-12-07, #427): a linha do ADM
+
+O Líder e o Funcionário do ADM entram na matriz com o mesmo poder: veem todos os Clientes, editam os cadastros do SN e do RH, Contatos, Parcelamentos e observações, e veem e anexam documentos contratuais. Não criam Cliente, não atribuem Responsável (recusado também no banco, inclusive no próprio Setor) e não definem Destino de envio.
+
+Definir Destino de envio é a ação `definir_destino_de_envio` da matriz, coberta pela paridade. Ela espelha o que o banco já impunha: o Líder no próprio Setor (qualquer Setor) e o Funcionário só quando é Responsável nele; o Admin e o ADM nunca.
+
+O ADM não lê a tabela `clientes` direto (a leitura é por `clientes_basico`). O documento contratual segue o desenho do SN e do RH, por decisão do dono: o servidor obtém o caminho por `documentos_contratuais_do_cliente` e entrega só o link assinado; a mesma função e o Storage respondem à sessão do usuário, então o caminho não é segredo para quem chama a API com o próprio token.
+
+## Emenda (2026-12-07, #495): o Societário na etapa 2
+
+O Líder e o Funcionário do Societário veem todos os Clientes (na matriz e em `pode_ver_cliente`) e não ganham outra ação. Como o Setor não tem Responsável por Cliente, o Líder dele também não o atribui, no app e no banco, como o ADM.
+
+## Emenda (2026-12-08, revisão da PR #526): legado, caminho do arquivo e edição concorrente
+
+- Os Responsáveis que o ADM e o Societário já tinham são removidos por migration, com um registro de auditoria cada e a espera dirigida a eles recalculada: sem isso ninguém os retiraria. Antes de apagar, a migration copia cada linha para `cliente_responsaveis_removidos` (só `service_role`), para a produção poder recuperá-las.
+- O banco só aceita alteração contratual cujo arquivo esteja em `<cliente_id>/alteracoes-contratuais/`, para qualquer papel: o link é assinado com `service_role`, e um caminho alheio entregaria o documento de outro Cliente.
+- A edição de Empresa, CNPJ e e-mail leva os valores que a tela leu; se o banco já mudou, a gravação é recusada e a pessoa atualiza a página.

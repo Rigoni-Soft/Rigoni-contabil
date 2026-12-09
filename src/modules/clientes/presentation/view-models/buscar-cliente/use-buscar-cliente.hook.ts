@@ -50,6 +50,6 @@ export function useBuscarCliente({
     selecionarCliente,
     fecharPainel,
     readOnly: !podeEditarCadastroOperacional(papel, setor),
-    podeAtribuirResponsavel: podeAtribuirResponsavel(papel, setorEhRecepcao),
+    podeAtribuirResponsavel: podeAtribuirResponsavel(papel, setor, setorEhRecepcao),
   };
 }

@@ -40,7 +40,7 @@ export default async function Page({ params }: Props) {
     return (
       <ResumoSetorListaPage
         header={header}
-        titulo="Resumo do setor"
+        titulo="Não foi possível carregar o resumo do setor"
         voltarHref={ROTA_RH}
         erro={ERRO_CARREGAR_RESUMO_SETOR}
         tentarNovamenteHref={`${ROTA_RH}/resumo/${encodeURIComponent(bucket)}`}

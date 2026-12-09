@@ -48,6 +48,7 @@ describe("escopoDoUsuario", () => {
   it.each([
     ["simples_nacional", "Simples Nacional", "/simples-nacional"],
     ["rh", "RH", "/rh"],
+    ["administrativo", "Administrativo", "/administrativo"],
   ])("Setor com dashboard (%s): rótulo, home própria", (setor, rotulo, home) => {
     for (const papel of ["lider_setor", "funcionario"]) {
       expect(escopoDoUsuario({ papel, setor, setorRotulo: rotulo })).toMatchObject({

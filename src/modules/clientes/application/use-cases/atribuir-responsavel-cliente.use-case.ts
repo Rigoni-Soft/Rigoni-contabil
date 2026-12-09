@@ -31,7 +31,7 @@ export class AtribuirResponsavelCliente implements AtribuirResponsavelClientePor
     if (
       !ator ||
       !ehSetor(ator.setor) ||
-      !podeAtribuirResponsavel(ator.papel, ator.setorEhRecepcao ?? true)
+      !podeAtribuirResponsavel(ator.papel, ator.setor, ator.setorEhRecepcao ?? true)
     ) {
       return err(new ForbiddenError("Só o Líder do Setor atribui o Responsável."));
     }
