@@ -56,7 +56,7 @@ describe("useCampoDeAtor", () => {
   beforeEach(() => {
     (buscarAtoresAction as jest.Mock)
       .mockReset()
-      .mockResolvedValue({ ok: true, data: [ANA, ANABEL] });
+      .mockResolvedValue({ ok: true, data: { atores: [ANA, ANABEL], temMais: false } });
     (listarRegistrosAction as jest.Mock).mockClear();
   });
 
@@ -197,5 +197,20 @@ describe("useCampoDeAtor", () => {
     await waitFor(() =>
       expect(listarRegistrosAction).toHaveBeenCalledWith(expect.objectContaining({ ator: ANA.id })),
     );
+  });
+
+  it.each([
+    [true, 1],
+    [false, 0],
+  ])("com corte na busca (%s) a tela avisa %i vez", async (temMais, vezes) => {
+    (buscarAtoresAction as jest.Mock).mockResolvedValue({
+      ok: true,
+      data: { atores: [ANA], temMais },
+    });
+
+    await digitarEEsperarLista();
+
+    const aviso = /Digite o nome completo/;
+    expect(screen.queryAllByText(aviso, { selector: "[aria-hidden='true']" })).toHaveLength(vezes);
   });
 });

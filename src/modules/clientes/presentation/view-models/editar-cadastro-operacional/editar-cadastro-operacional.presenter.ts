@@ -7,7 +7,7 @@ import {
   DOCUMENTO_OBRIGATORIO_STATUSES,
 } from "@/shared/kernel/documento-obrigatorio-status";
 import { opcoesDe } from "@/shared/kernel/opcoes";
-import { rotuloResponsavel } from "@/shared/kernel/papeis";
+import { rotuloResponsavel } from "@/shared/kernel/responsavel";
 import { soDigitos } from "@/shared/kernel/telefone";
 
 export type { EditarCadastroOperacionalFormValues } from "@/presentation/components/organisms/editar-cadastro-operacional-form.component";

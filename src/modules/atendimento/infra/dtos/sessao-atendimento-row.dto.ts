@@ -19,4 +19,5 @@ export const sessaoAtendimentoRowSchema = z.discriminatedUnion("etapa", [
     invalidos: z.number().int().nonnegative(),
   }),
   z.object({ etapa: z.literal("tipo_documento") }),
+  z.object({ etapa: z.literal("menu"), pagina: z.number().int().positive() }),
 ]);

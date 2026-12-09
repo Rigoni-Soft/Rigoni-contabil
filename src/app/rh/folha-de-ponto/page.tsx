@@ -46,7 +46,7 @@ export default async function Page() {
               empresa: linha.empresa,
               cnpj: linha.cnpj,
               href: hrefDaFolha(linha.clienteId, {}),
-              acao: "Abrir folha →",
+              acao: "Abrir folha",
             }))}
           />
         )

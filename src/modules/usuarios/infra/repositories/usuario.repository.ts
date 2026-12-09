@@ -16,8 +16,6 @@ import type { AppError } from "@/shared/errors/app.error";
 import { PersistenciaError } from "@/shared/errors/persistencia.error";
 import { err, ok, type Result } from "@/shared/kernel/result";
 
-const FILTRO_DESATIVADO_COM_PENDENCIA = "banido_em.is.null,avatar_atualizado_em.not.is.null";
-
 export class SupabaseUsuarioRepository implements UsuarioRepository, NomesDeAtoresRepository {
   constructor(
     private readonly supabase: SupabaseClient,
@@ -55,15 +53,12 @@ export class SupabaseUsuarioRepository implements UsuarioRepository, NomesDeAtor
     return this.paraUsuarios(data);
   }
 
-  async listarComDesativacaoPendente(): Promise<Result<Usuario[], AppError>> {
-    const { data, error } = await this.supabase
-      .from("perfis")
-      .select("*")
-      .not("desativado_em", "is", null)
-      .or(FILTRO_DESATIVADO_COM_PENDENCIA)
-      .order("nome");
+  async listarPessoas(padroes: readonly string[]): Promise<Result<Usuario[], AppError>> {
+    let consulta = this.supabase.from("perfis").select("*");
+    for (const padrao of padroes) consulta = consulta.filter("busca_texto", "imatch", padrao);
+    const { data, error } = await consulta.order("nome");
     if (error) {
-      this.erros.registrar(`Falha ao listar desativações pendentes: ${error.message}`);
+      this.erros.registrar(`Falha ao listar pessoas: ${error.message}`);
       return err(new PersistenciaError("Falha ao listar usuários."));
     }
     return this.paraUsuarios(data);
@@ -71,10 +66,7 @@ export class SupabaseUsuarioRepository implements UsuarioRepository, NomesDeAtor
 
   async listarNomesPorIds(ids: readonly string[]): Promise<Result<Map<string, string>, AppError>> {
     if (ids.length === 0) return ok(new Map());
-    const { data, error } = await this.supabase
-      .from("perfis")
-      .select("id, nome")
-      .in("id", [...ids]);
+    const { data, error } = await this.supabase.rpc("nomes_de_atores", { p_ids: [...ids] });
     if (error) {
       this.erros.registrar(`Falha ao ler nomes de perfis: ${error.message}`);
       return err(new PersistenciaError("Falha ao ler o nome dos usuários."));

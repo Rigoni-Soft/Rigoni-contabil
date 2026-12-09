@@ -70,6 +70,7 @@ function montar(opcoes: { atorId?: string | null; perfis?: Usuario[]; semRls?: U
       chamadas.push(`desativar:${alvo}:${ator}`);
       return falhas.desativar ? err(falhas.desativar) : ok(undefined);
     },
+    contarTrabalho: async () => ok({ clientesSoltos: 0, atendimentosDevolvidos: 0 }),
     registrarBloqueio: async (alvo) => {
       chamadas.push(`bloquear:${alvo}`);
       return falhas.bloquear ? err(falhas.bloquear) : ok(undefined);

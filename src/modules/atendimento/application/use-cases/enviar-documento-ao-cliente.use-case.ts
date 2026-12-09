@@ -18,10 +18,7 @@ import type {
   AtorSessaoDto,
   SessaoPort,
 } from "@/modules/atendimento/application/ports/out/sessao.provider";
-import {
-  descreverDocumento,
-  ROTULO_GUIA,
-} from "@/modules/atendimento/domain/services/documento-contratual.service";
+import { descreverDocumento } from "@/modules/atendimento/domain/services/documento-contratual.service";
 import { podeAtender } from "@/modules/atendimento/domain/services/transferencia.service";
 import type { AppError } from "@/shared/errors/app.error";
 import { ForbiddenError } from "@/shared/errors/forbidden.error";
@@ -29,6 +26,7 @@ import { NotFoundError } from "@/shared/errors/not-found.error";
 import { ServicoExternoError } from "@/shared/errors/servico-externo.error";
 import { ValidationError } from "@/shared/errors/validation.error";
 import { err, ok, type Result } from "@/shared/kernel/result";
+import { ehServicoDoCliente, rotuloDoServico } from "@/shared/kernel/servicos-do-cliente";
 
 const ACAO = "atendimento.enviar_documento";
 
@@ -36,8 +34,6 @@ type Preparado = {
   descricao: string;
   entregar: (telefone: string, chaveIdempotencia: string) => Promise<Result<void, AppError>>;
 };
-
-const ehGuia = (tipo: DocumentoParaEnviar["tipo"]): tipo is TipoGuia => tipo in ROTULO_GUIA;
 
 function extensaoDoCaminho(caminho: string): string {
   return /\.[A-Za-z0-9]+$/.exec(caminho)?.[0] ?? "";
@@ -109,7 +105,7 @@ export class EnviarDocumentoAoCliente implements EnviarDocumentoAoClientePort {
     clienteId: string,
     documento: DocumentoParaEnviar,
   ): Promise<Result<Preparado, AppError>> {
-    if (ehGuia(documento.tipo)) return this.prepararGuia(clienteId, documento.tipo);
+    if (ehServicoDoCliente(documento.tipo)) return this.prepararGuia(clienteId, documento.tipo);
 
     const lista = await this.documentos.listar(clienteId);
     if (!lista.ok) return lista;
@@ -143,7 +139,7 @@ export class EnviarDocumentoAoCliente implements EnviarDocumentoAoClientePort {
     if (!guia.ok) return guia;
     const { nomeArquivo, pdfBase64 } = guia.value;
     return ok({
-      descricao: ROTULO_GUIA[tipo],
+      descricao: rotuloDoServico(tipo),
       entregar: (telefone, chaveIdempotencia) =>
         this.despachar({ telefone, nomeArquivo, pdfBase64, chaveIdempotencia }),
     });

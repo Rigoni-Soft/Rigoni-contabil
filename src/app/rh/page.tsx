@@ -14,6 +14,8 @@ import {
 import { ShellNavContainer } from "@/modules/atendimento/presentation/view-models/atendimento-central/shell-nav.container";
 import { CabecalhoDoShellContainer } from "@/modules/clientes/presentation/view-models/avisos-cadastro/cabecalho-do-shell.container";
 import { BuscarClienteContainer } from "@/modules/clientes/presentation/view-models/buscar-cliente/buscar-cliente.container";
+import { cartaoSemResponsavel } from "@/modules/clientes/presentation/view-models/carteira-sem-responsavel/carteira-sem-responsavel.presenter";
+import { carregarContagemSemResponsavel } from "@/modules/clientes/presentation/view-models/carteira-sem-responsavel/carteira-sem-responsavel.server";
 import { carregarResumoSetorRh } from "@/modules/clientes/presentation/view-models/resumo-setor-rh/resumo-setor-rh.server";
 import { carregarAcompanhamentoMensal } from "@/modules/rh/presentation/view-models/acompanhamento-mensal/acompanhamento-mensal.server";
 import {
@@ -29,16 +31,22 @@ export default async function Page() {
 
   if (!podeVerDashboardDoSetor(sessao.papel, sessao.setor, SETOR_RH)) redirect("/");
 
-  const [setores, base, mensal] = await Promise.all([
+  const [setores, base, mensal, semResponsavel] = await Promise.all([
     carregarSetoresDaNavegacao(),
     carregarResumoSetorRh(),
     carregarAcompanhamentoMensal(),
+    carregarContagemSemResponsavel(sessao, SETOR_RH),
   ]);
   const resumo = base.ok
     ? {
         ok: true as const,
         value: juntarResumoRh(
-          base.value,
+          juntarResumoRh(
+            base.value,
+            semResponsavel?.ok
+              ? cartaoSemResponsavel(semResponsavel.value, base.value.totalClientes)
+              : undefined,
+          ),
           mensal.ok ? cardsDoAcompanhamento(mensal.value) : undefined,
         ),
       }
@@ -78,6 +86,11 @@ export default async function Page() {
           <LinkDeAcao href={ROTA_RH_FOLHA_DE_PONTO} className="self-start">
             Folha de ponto
           </LinkDeAcao>
+          {semResponsavel?.ok === false && (
+            <Texto variante="alerta" role="alert">
+              Não foi possível contar os Clientes sem responsável. Recarregue a página.
+            </Texto>
+          )}
           {!mensal.ok && (
             <Texto variante="alerta" role="alert">
               Não foi possível carregar o acompanhamento. Recarregue a página.

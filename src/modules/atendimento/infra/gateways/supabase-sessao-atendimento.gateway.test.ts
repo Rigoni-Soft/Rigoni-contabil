@@ -31,6 +31,7 @@ describe("SupabaseSessaoAtendimentoGateway", () => {
     [{ etapa: "cnpj" as const, invalidos: 2 }],
     [{ etapa: "setor" as const, pagina: 1, invalidos: 0 }],
     [{ etapa: "setor" as const, pagina: 2, invalidos: 2 }],
+    [{ etapa: "menu" as const, pagina: 2 }],
   ])("grava e lê a sessão %j", async (sessao) => {
     expect((await gateway.salvar(TELEFONE, sessao)).ok).toBe(true);
     expect(await gateway.obter(TELEFONE)).toEqual({ ok: true, value: sessao });

@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { Caixa, Linha } from "@/presentation/components/atoms/caixa.component";
+import { SetaDeAcao } from "@/presentation/components/atoms/seta-de-acao.component";
 import { Texto } from "@/presentation/components/atoms/texto.component";
 import { cn } from "@/presentation/lib/utils";
 
@@ -51,7 +52,8 @@ export function LinhaDeSetor({ href, nome, ativo, recepcao, apoio }: LinhaDeSeto
             {ativo ? "Ativo" : "Inativo"}
           </Texto>
           <Texto variante="apoio" como="span">
-            Ver setor →
+            Ver setor
+            <SetaDeAcao />
           </Texto>
         </Linha>
       </Linha>

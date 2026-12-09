@@ -11,6 +11,7 @@ export function campoDeAtorDeTeste(sobrescritas: Partial<CampoDeAtorProps> = {})
     buscando: false,
     orientacao: "",
     opcoes: [],
+    temMais: false,
     indiceAtivo: null,
     onDestacar: () => {},
     onEscolher: () => {},

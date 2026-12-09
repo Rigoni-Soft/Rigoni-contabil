@@ -56,7 +56,7 @@ class UsuarioRepositoryFalso implements UsuarioRepository {
     if (this.erroTecnicoAoBuscarAtor) return err(this.erroTecnicoAoBuscarAtor);
     return ok(id === "lider-1" ? this.ator : null);
   }
-  async listarComDesativacaoPendente(): Promise<Result<Usuario[], AppError>> {
+  async listarPessoas(): Promise<Result<Usuario[], AppError>> {
     return ok([]);
   }
   async buscarLiderAtivoDoSetor(): Promise<Result<Usuario | null, AppError>> {

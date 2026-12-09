@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 
-import type { AtorEncontradoDto } from "@/modules/auditoria/application/dtos/ator-encontrado.dto";
+import type { AtoresEncontradosDto } from "@/modules/auditoria/application/dtos/ator-encontrado.dto";
 import type { RegistroDoFeedDto } from "@/modules/auditoria/application/dtos/registro-acao.dto";
 import {
   buscarAtoresAction,
@@ -15,7 +15,7 @@ const feedAuditoriaKeys = {
 };
 
 export function useBuscarAtores(termo: string) {
-  return useQuery<AtorEncontradoDto[]>({
+  return useQuery<AtoresEncontradosDto>({
     queryKey: feedAuditoriaKeys.atores(termo),
     queryFn: async () => {
       const resultado = await buscarAtoresAction({ termo });

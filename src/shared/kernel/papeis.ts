@@ -1,8 +1,6 @@
 import { pode } from "@/shared/kernel/acesso-ao-cliente";
 import { SETOR_ADM, SETOR_RH, SETOR_SN } from "@/shared/kernel/setores";
 
-const RESPONSAVEL_OUTRO_SETOR_LABEL = "Responsável de outro setor";
-
 export const PAPEIS = ["admin", "lider_setor", "funcionario"] as const;
 export type Papel = (typeof PAPEIS)[number];
 export const PAPEL_ADMIN: Papel = "admin";
@@ -14,13 +12,6 @@ export const PAPEL_LABEL: Record<string, string> = {
 };
 
 export type PapelCadastravel = "lider_setor" | "funcionario";
-
-export const SEM_RESPONSAVEL_LABEL = "Sem responsável";
-export const SEM_RESPONSAVEL_ID = "sem_responsavel";
-
-export function rotuloResponsavel(id: string | null, nome: string | null): string {
-  return id ? (nome ?? RESPONSAVEL_OUTRO_SETOR_LABEL) : SEM_RESPONSAVEL_LABEL;
-}
 
 export function ehDoAdm(papel: string, setor: string): boolean {
   return setor === SETOR_ADM && (papel === "lider_setor" || papel === "funcionario");
@@ -46,6 +37,10 @@ export function podeVerDashboardDoSetor(
   setor: string,
 ): boolean {
   return papel === "admin" || setorDoAtor === setor;
+}
+
+export function podeVerSemResponsavel(papel: string, setorDoAtor: string, setor: string): boolean {
+  return papel === "admin" || (papel === "lider_setor" && setorDoAtor === setor);
 }
 
 export function usaCadastroDoRh(papel: string, setor: string): boolean {

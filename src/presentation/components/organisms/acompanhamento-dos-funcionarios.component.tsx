@@ -11,6 +11,7 @@ import {
 import { Texto } from "@/presentation/components/atoms/texto.component";
 import { ListaDeClientes } from "@/presentation/components/molecules/lista-de-clientes.component";
 import { NavegacaoDeMes } from "@/presentation/components/molecules/navegacao-de-mes.component";
+import { SEM_RESPONSAVEL_LABEL } from "@/shared/kernel/responsavel";
 
 type FuncionarioDoGrafico = {
   id: string;
@@ -137,7 +138,7 @@ export function AcompanhamentoDosFuncionarios({
             id="sem-responsavel"
             className="border-b border-border pb-2"
           >
-            Sem responsável
+            {SEM_RESPONSAVEL_LABEL}
           </Texto>
           <Texto variante="apoio">Estes clientes não contam para nenhum funcionário.</Texto>
           <ListaDeClientes clientes={semResponsavel} />

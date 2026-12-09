@@ -13,7 +13,6 @@ describe("UsuariosLista", () => {
       <UsuariosLista
         rotulosDeSetor={{ administrativo: "Administrativo", financeiro: "Financeiro" }}
         usuarios={usuarios}
-        acoes={() => null}
       />,
     );
 
@@ -29,7 +28,6 @@ describe("UsuariosLista", () => {
           { ...usuarios[1], setor: "juridico" },
           { ...usuarios[1], id: "f2", setor: "fantasma" },
         ]}
-        acoes={() => null}
       />,
     );
 
@@ -37,25 +35,11 @@ describe("UsuariosLista", () => {
     expect(screen.getByText(/Funcionário · fantasma/)).toBeInTheDocument();
   });
 
-  it("renderiza a ação de cada linha vinda do slot", () => {
-    render(
-      <UsuariosLista
-        rotulosDeSetor={{}}
-        usuarios={usuarios}
-        acoes={(u) => (u.papel === "admin" ? null : <button>Ação {u.nome}</button>)}
-      />,
-    );
-
-    expect(screen.getByRole("button", { name: "Ação Jéssica" })).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /Ação Cledson/ })).not.toBeInTheDocument();
-  });
-
   it("avisa quando a conta está desativada com o bloqueio ainda pendente", () => {
     render(
       <UsuariosLista
         rotulosDeSetor={{}}
         usuarios={[{ ...usuarios[0], desativacaoPendente: true }]}
-        acoes={() => null}
       />,
     );
 

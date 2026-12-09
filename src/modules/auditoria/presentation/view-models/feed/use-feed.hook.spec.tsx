@@ -81,7 +81,9 @@ describe("useFeed - Limpar", () => {
 
 describe("useFeed - filtro de Ator por nome", () => {
   beforeEach(() => {
-    (buscarAtoresAction as jest.Mock).mockReset().mockResolvedValue({ ok: true, data: [ANA] });
+    (buscarAtoresAction as jest.Mock)
+      .mockReset()
+      .mockResolvedValue({ ok: true, data: { atores: [ANA], temMais: false } });
     (listarRegistrosAction as jest.Mock).mockClear();
   });
 
@@ -123,7 +125,10 @@ describe("useFeed - filtro de Ator por nome", () => {
   });
 
   it("sem resultado diz que nenhum usuário foi encontrado", async () => {
-    (buscarAtoresAction as jest.Mock).mockResolvedValue({ ok: true, data: [] });
+    (buscarAtoresAction as jest.Mock).mockResolvedValue({
+      ok: true,
+      data: { atores: [], temMais: false },
+    });
     renderComQueryClient();
 
     await userEvent.setup().type(screen.getByLabelText("Ator"), "zzz");

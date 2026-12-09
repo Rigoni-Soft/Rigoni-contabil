@@ -4,3 +4,8 @@ export type AtorEncontradoDto = {
   setor?: string;
   papel?: string;
 };
+
+export type AtoresEncontradosDto = {
+  atores: AtorEncontradoDto[];
+  temMais: boolean;
+};

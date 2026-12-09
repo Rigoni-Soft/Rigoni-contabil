@@ -7,6 +7,7 @@ import { PainelDeTransferencia } from "@/presentation/components/organisms/paine
 import type { ConversaVista } from "@/modules/atendimento/application/ports/in/obter-conversa.provider";
 import { ContatoUraContainer } from "@/modules/atendimento/presentation/view-models/conversa/contato-ura.container";
 import { useAcoesConversa } from "@/modules/atendimento/presentation/view-models/conversa/use-acoes-conversa.hook";
+import { SERVICOS_DO_CLIENTE } from "@/shared/kernel/servicos-do-cliente";
 
 export function AcoesConversaContainer({
   atendimentoId,
@@ -29,6 +30,7 @@ export function AcoesConversaContainer({
         !acoes.somenteLeitura && (
           <PainelDeServicos
             semCliente={acoes.semCliente}
+            guias={SERVICOS_DO_CLIENTE}
             servicos={acoes.servicos}
             onEnviarServico={acoes.aoEnviarServico}
             enviando={acoes.enviando}

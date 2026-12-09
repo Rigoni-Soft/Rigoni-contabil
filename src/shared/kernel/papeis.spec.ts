@@ -5,6 +5,7 @@ import {
   podeGerirParcelamento,
   podeOperarParcelamento,
   podeVerDashboardDoSetor,
+  podeVerSemResponsavel,
   usaCadastroDoRh,
   veCarteiraInteira,
 } from "./papeis";
@@ -18,6 +19,17 @@ describe("podeVerDashboardDoSetor", () => {
     ["lider_setor", "rh", "simples_nacional", false],
   ])("%s do setor %s vendo o dashboard de %s: %s", (papel, setorDoAtor, setor, esperado) => {
     expect(podeVerDashboardDoSetor(papel, setorDoAtor, setor)).toBe(esperado);
+  });
+});
+
+describe("podeVerSemResponsavel", () => {
+  it.each([
+    ["admin", "administrativo", "simples_nacional", true],
+    ["lider_setor", "simples_nacional", "simples_nacional", true],
+    ["lider_setor", "rh", "simples_nacional", false],
+    ["funcionario", "simples_nacional", "simples_nacional", false],
+  ])("%s do setor %s vendo os sem Responsável de %s: %s", (papel, setorDoAtor, setor, esperado) => {
+    expect(podeVerSemResponsavel(papel, setorDoAtor, setor)).toBe(esperado);
   });
 });
 

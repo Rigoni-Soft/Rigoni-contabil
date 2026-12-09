@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { TAMANHO_MAXIMO_DE_EMAIL } from "@/shared/kernel/email";
+import { IDS_DE_SERVICO } from "@/shared/kernel/servicos-do-cliente";
 import { SLUG_DE_SETOR } from "@/shared/kernel/setores";
 import { contarCaracteres, emojiValido } from "@/shared/kernel/texto";
 
@@ -10,7 +11,7 @@ export const enviarDocumentoSchema = z
   .object({
     atendimentoId: atendimentoIdSchema,
     documento: z.object({
-      tipo: z.enum(["contrato", "alteracao", "das", "parcelamento", "cnd"]),
+      tipo: z.enum(["contrato", "alteracao", ...IDS_DE_SERVICO]),
       numero: z.number().int().positive().nullable(),
     }),
   })

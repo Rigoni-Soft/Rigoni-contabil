@@ -1,10 +1,13 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
+import { SERVICOS_DO_CLIENTE } from "@/shared/kernel/servicos-do-cliente";
+
 import { PainelDeServicos } from "./painel-de-servicos.component";
 
 const BASE = {
   semCliente: false,
+  guias: SERVICOS_DO_CLIENTE,
   servicos: [
     { valor: "contrato", rotulo: "Contrato social", grupo: "contrato" as const },
     {
@@ -65,6 +68,18 @@ describe("PainelDeServicos", () => {
     await usuario.click(screen.getByRole("button", { name: nome }));
 
     expect(aoEnviar).toHaveBeenCalledWith(valor);
+  });
+
+  it("monta os botões das guias a partir do que recebe, na mesma ordem", () => {
+    render(<PainelDeServicos {...BASE} guias={[...SERVICOS_DO_CLIENTE].reverse()} />);
+
+    const nomes = screen.getAllByRole("button").map((botao) => botao.textContent);
+    expect(nomes.slice(0, 4)).toEqual([
+      "Contrato social",
+      "CND",
+      "Guia de parcelamento",
+      "Guia de imposto",
+    ]);
   });
 
   it("CND fica desabilitada até a liberação", async () => {

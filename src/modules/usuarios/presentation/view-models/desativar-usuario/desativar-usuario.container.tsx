@@ -7,16 +7,18 @@ import { useDesativarUsuario } from "./use-desativar-usuario.hook";
 export function DesativarUsuarioContainer({
   usuarioId,
   nome,
+  ehLider,
   desativacaoPendente,
 }: {
   usuarioId: string;
   nome: string;
-  desativacaoPendente?: boolean;
+  ehLider: boolean;
+  desativacaoPendente: boolean;
 }) {
   return (
     <DesativarUsuario
       nome={nome}
-      idDaLinha={`desativar-${usuarioId}`}
+      ehLider={ehLider}
       desativacaoPendente={desativacaoPendente}
       {...useDesativarUsuario(usuarioId, nome)}
     />

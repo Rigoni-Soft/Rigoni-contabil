@@ -2,14 +2,11 @@ import {
   AVISO_RECEPCAO_SEM_SETOR,
   COMANDO_MAIS,
   COMANDO_MENU,
-  ESCOLHA_CONTRATO_E_ALTERACOES,
   ESCOLHA_NAO_SEI_O_SETOR,
   GUIA_INDISPONIVEL,
-  GUIAS_DO_MENU,
   MAX_INVALIDOS,
+  MENU_DA_URA,
   NUMERO_AMBIGUO,
-  OPCAO_ATENDENTE,
-  OPCOES_MENU,
   pedeUmaPessoa,
   PERGUNTA_TIPO,
   RESUMO_NAO_ESCOLHEU_SETOR,
@@ -18,6 +15,7 @@ import {
   RESUMO_SETOR_INVALIDO,
   ROTULO_NAO_SEI_O_SETOR,
   SEM_AUTORIZACAO_FISCAL,
+  type MenuDoCliente,
 } from "@/modules/atendimento/application/mensagens/textos-da-ura";
 import type { AbrirAtendimentoPort } from "@/modules/atendimento/application/ports/in/abrir-atendimento.provider";
 import type { AnexarMensagemAtendimentoPort } from "@/modules/atendimento/application/ports/in/anexar-mensagem-atendimento.provider";
@@ -88,6 +86,7 @@ export class ReceberMensagem implements ReceberMensagemPort {
     private readonly parcelamentoNaUra: EntregarNaUraPort,
     private readonly erros: RegistroDeErrosPort,
     private readonly setores: SetoresProvider,
+    private readonly menu: MenuDoCliente = MENU_DA_URA,
   ) {
     this.canal = new CanalDaUra(envio, sessoes, atendimentos, mensagens, setores);
     this.novoContato = new IdentificacaoDeNovoContatoNaUra(contatos, sessoes, this.canal);
@@ -143,6 +142,10 @@ export class ReceberMensagem implements ReceberMensagemPort {
       return this.documentosContratuais.escolherAlteracao(conversa, sessao.value, texto);
     }
     if (sessao.value?.etapa === "setor") return this.escolherSetor(conversa, sessao.value, texto);
+    if (texto === COMANDO_MAIS) {
+      const atual = sessao.value?.etapa === "menu" ? sessao.value.pagina : 1;
+      return this.mostrarMenu(conversa, atual + 1);
+    }
     return this.responderMenu(conversa, texto);
   }
 
@@ -165,23 +168,33 @@ export class ReceberMensagem implements ReceberMensagemPort {
   }
 
   private async responderMenu(conversa: Conversa, texto: string): Promise<Result<void, AppError>> {
-    const { contato, telefone, chave } = conversa;
-    if (texto === ESCOLHA_CONTRATO_E_ALTERACOES) {
-      const salva = await this.sessoes.salvar(chave, { etapa: "tipo_documento" });
-      return salva.ok ? this.canal.enviar(telefone, PERGUNTA_TIPO) : salva;
+    const acao = this.menu.acaoDe(texto);
+    if (acao === "documentos") {
+      const salva = await this.sessoes.salvar(conversa.chave, { etapa: "tipo_documento" });
+      return salva.ok ? this.canal.enviar(conversa.telefone, PERGUNTA_TIPO) : salva;
     }
-    if (texto === String(OPCAO_ATENDENTE)) return this.listarSetores(conversa);
+    if (acao === "atendente") return this.listarSetores(conversa);
+    if (acao === "das") return this.entregarPelaUra(conversa, acao, this.dasNaUra);
+    if (acao === "parcelamento") {
+      return this.entregarPelaUra(conversa, acao, this.parcelamentoNaUra);
+    }
+    if (acao) return this.entregarGuia(conversa, acao);
     if (pedeUmaPessoa(texto))
       return this.paraRecepcaoSemSetor(conversa, RESUMO_PEDIU_ATENDENTE_NO_MENU);
-    const guia = GUIAS_DO_MENU.get(texto);
-    if (guia === "das") return this.entregarPelaUra(conversa, guia, this.dasNaUra);
-    if (guia === "parcelamento")
-      return this.entregarPelaUra(conversa, guia, this.parcelamentoNaUra);
-    if (guia) return this.entregarGuia(conversa, guia);
-    const menu = OPCOES_MENU.map(({ rotulo }, i) => `${i + 1} - ${rotulo}`).join("\n");
+    return this.mostrarMenu(conversa, 1);
+  }
+
+  private async mostrarMenu(
+    { contato, telefone, chave }: Conversa,
+    numero: number,
+  ): Promise<Result<void, AppError>> {
+    const { linhas, pagina, total } = this.menu.pagina(numero);
+    const salva =
+      total > 1 ? await this.sessoes.salvar(chave, { etapa: "menu", pagina }) : ok(undefined);
+    if (!salva.ok) return salva;
     return this.canal.enviar(
       telefone,
-      `Olá, ${contato.nome} (${contato.empresa})! Como podemos ajudar?\n${menu}`,
+      `Olá, ${contato.nome} (${contato.empresa})! Como podemos ajudar?\n${linhas}`,
     );
   }
 

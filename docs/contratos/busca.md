@@ -29,6 +29,7 @@ digitados como estão no alvo.
 - Termo com menos de 3 caracteres (contados sem os acentos e sem os espaços das pontas) devolve lista vazia, sem
   consultar fonte alguma.
 - Cada grupo é `{ tipo, itens, temMais }`, na ordem de registro das fontes; tipo sem resultado não aparece.
+- Termo com mais de 80 caracteres (`TAMANHO_MAXIMO_DO_TERMO_DE_BUSCA`) é recusado com `ValidationError`.
 - Até 20 itens por tipo. `temMais: true` quando houve corte: a tela avisa para refinar o termo (ex.: "Há mais resultados.
   Digite o nome completo.").
 - Falha de uma fonte é falha da busca: não há resultado parcial.
@@ -42,6 +43,9 @@ interface FonteDeBuscaPort {
 }
 ```
 
+- O item é `{ id, titulo, subtitulo?, dados? }`; `dados` leva o que a tela precisa para montar o detalhe (na fonte de
+  pessoas, `setor` e `papel`).
+- Fontes registradas: `pessoa` (`SupabasePessoasFonteDeBusca`, módulo `usuarios`, por nome).
 - Implementada na `infra` do módulo dono do dado e registrada em `makeBuscar()`.
 - **Sempre com a sessão do usuário** (RLS), nunca service role.
 - Respeita `limite` (o motor pede um a mais para saber se houve corte) e ordena o que devolve.
@@ -68,3 +72,26 @@ for (const padrao of padroes) consulta = consulta.filter("busca_texto", "imatch"
 
 Quem só filtra a própria lista por um texto (sem agrupar por tipo) não passa pelo `Buscar`: usa `padroesDaBusca` no
 repositório do módulo, com o mesmo `imatch` sobre um campo calculado. Não há termo mínimo nesse caso.
+
+## Consulta de pessoas (telas de pessoas)
+
+`listarPessoasAction(input)`, com a sessão do usuário. Só o ADM (Líder e Funcionário) e o Admin; os demais recebem
+`FORBIDDEN`.
+
+```ts
+input: { setor?: string; situacao?: "ativo" | "desativado"; termo?: string }
+data: Array<{
+  id: string; nome: string; email: string; papel: string; setor: string; // slug
+  desativado: boolean; desativacaoPendente: boolean;
+  precisaTrocarSenha: boolean; avatarAtualizadoEm: string | null;
+  acoes: Array<"promover" | "rebaixar" | "desativar" | "reativar" | "mover">; // pela matriz, sobre o ator
+}>
+```
+
+O termo é filtro da própria lista (sem tamanho mínimo, no máximo 80) e casa pelo mesmo campo calculado da fonte
+`pessoa`. O rótulo do Setor (inclusive inativo) a tela resolve pelo `slug`, com `rotulos` de `ListarSetores`.
+
+## Busca de ator (feed de auditoria)
+
+`buscarAtoresAction({ termo })` devolve `{ atores, temMais }`. Só o Admin. Com `temMais`, o campo avisa: "Há mais
+resultados. Digite o nome completo."

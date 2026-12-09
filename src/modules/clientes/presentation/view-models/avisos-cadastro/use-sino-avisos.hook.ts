@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 
+import { abrirModal, fecharModal } from "@/presentation/lib/modal-por-id";
 import { marcarAvisoVistoAction } from "@/modules/clientes/presentation/view-models/avisos-cadastro/avisos-cadastro.actions";
 import {
   anuncioDeAvisos,
@@ -15,10 +16,6 @@ import {
 } from "@/modules/clientes/presentation/view-models/avisos-cadastro/avisos-cadastro.queries";
 
 function ignorarFalhaAoMarcarComoVisto() {}
-
-function modalDo(painelId: string) {
-  return document.getElementById(painelId) as HTMLDialogElement | null;
-}
 
 export function useSinoAvisos(painelId: string, usuarioId: string) {
   const router = useRouter();
@@ -58,14 +55,13 @@ export function useSinoAvisos(painelId: string, usuarioId: string) {
     aoAbrir: () => {
       if (abriu) void lista.refetch();
       setAbriu(true);
-      const modal = modalDo(painelId);
-      if (modal && !modal.open) modal.showModal();
+      abrirModal(painelId);
     },
-    aoFechar: () => modalDo(painelId)?.close(),
+    aoFechar: () => fecharModal(painelId),
     aoCarregarMais: () => void lista.fetchNextPage(),
     aoTentarDeNovo: () => void lista.refetch(),
     aoSelecionar: async (aviso: AvisoDeCadastro) => {
-      modalDo(painelId)?.close();
+      fecharModal(painelId);
       if (!aviso.visto) {
         try {
           await marcarAvisoVistoAction(aviso.id);

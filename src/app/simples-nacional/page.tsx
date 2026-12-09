@@ -1,9 +1,11 @@
 import { redirect } from "next/navigation";
 
+import { Texto } from "@/presentation/components/atoms/texto.component";
 import { ComparativosSn } from "@/presentation/components/organisms/comparativos-sn.component";
 import { ResumoDoSetor } from "@/presentation/components/organisms/resumo-do-setor.component";
 import { ResumoDoSetorPage } from "@/presentation/components/pages/resumo-do-setor.page";
 import { ERRO_CARREGAR_RESUMO_SETOR } from "@/presentation/lib/erro-resumo-setor";
+import { juntarResumoRh } from "@/presentation/lib/juntar-resumo-rh";
 import {
   carregarSetoresDaNavegacao,
   exigirSessao,
@@ -11,6 +13,8 @@ import {
 import { ShellNavContainer } from "@/modules/atendimento/presentation/view-models/atendimento-central/shell-nav.container";
 import { CabecalhoDoShellContainer } from "@/modules/clientes/presentation/view-models/avisos-cadastro/cabecalho-do-shell.container";
 import { BuscarClienteContainer } from "@/modules/clientes/presentation/view-models/buscar-cliente/buscar-cliente.container";
+import { cartaoSemResponsavel } from "@/modules/clientes/presentation/view-models/carteira-sem-responsavel/carteira-sem-responsavel.presenter";
+import { carregarContagemSemResponsavel } from "@/modules/clientes/presentation/view-models/carteira-sem-responsavel/carteira-sem-responsavel.server";
 import { carregarResumoSetorSn } from "@/modules/clientes/presentation/view-models/resumo-setor-sn/resumo-setor-sn.server";
 import { podeVerDashboardDoSetor } from "@/shared/kernel/papeis";
 import { ROTA_SN, SETOR_SN } from "@/shared/kernel/setores";
@@ -20,10 +24,22 @@ export default async function Page() {
 
   if (!podeVerDashboardDoSetor(sessao.papel, sessao.setor, SETOR_SN)) redirect("/");
 
-  const [setores, resumo] = await Promise.all([
+  const [setores, base, semResponsavel] = await Promise.all([
     carregarSetoresDaNavegacao(),
     carregarResumoSetorSn(),
+    carregarContagemSemResponsavel(sessao, SETOR_SN),
   ]);
+  const resumo = base.ok
+    ? {
+        ok: true as const,
+        value: juntarResumoRh(
+          base.value,
+          semResponsavel?.ok
+            ? cartaoSemResponsavel(semResponsavel.value, base.value.totalClientes)
+            : undefined,
+        ),
+      }
+    : base;
 
   return (
     <ResumoDoSetorPage
@@ -47,6 +63,13 @@ export default async function Page() {
               />
             }
           />
+        )
+      }
+      acoes={
+        semResponsavel?.ok === false && (
+          <Texto variante="alerta" role="alert">
+            Não foi possível contar os Clientes sem responsável. Recarregue a página.
+          </Texto>
         )
       }
       comparativos={

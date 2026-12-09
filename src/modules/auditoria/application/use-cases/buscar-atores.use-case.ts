@@ -1,4 +1,4 @@
-import type { AtorEncontradoDto } from "@/modules/auditoria/application/dtos/ator-encontrado.dto";
+import type { AtoresEncontradosDto } from "@/modules/auditoria/application/dtos/ator-encontrado.dto";
 import type { BuscarAtoresPort } from "@/modules/auditoria/application/ports/in/buscar-atores.provider";
 import type { BuscaDeAtoresPort } from "@/modules/auditoria/application/ports/out/busca-de-atores.provider";
 import type { SessaoPort } from "@/modules/auditoria/application/ports/out/sessao.provider";
@@ -18,19 +18,21 @@ export class BuscarAtores implements BuscarAtoresPort {
     private readonly sessao: SessaoPort,
   ) {}
 
-  async execute(termo: string): Promise<Result<AtorEncontradoDto[], AppError>> {
+  async execute(termo: string): Promise<Result<AtoresEncontradosDto, AppError>> {
     const ator = await this.sessao.usuarioAtual();
     if (!ator || ator.papel !== "admin") {
       return err(new ForbiddenError("Só Admin busca atores no feed de auditoria."));
     }
 
     const aparado = termo.trim();
-    if (contarCaracteres(aparado) < TAMANHO_MINIMO_DO_TERMO_DE_BUSCA) return ok([]);
+    if (contarCaracteres(aparado) < TAMANHO_MINIMO_DO_TERMO_DE_BUSCA)
+      return ok({ atores: [], temMais: false });
 
     const encontrados = await this.busca.buscar(aparado);
     if (!encontrados.ok || !casaComTodasAsPalavras(NOME_DO_ATOR_DE_SISTEMA, aparado)) {
       return encontrados;
     }
-    return ok([{ id: ATOR_DE_SISTEMA_ID, nome: NOME_DO_ATOR_DE_SISTEMA }, ...encontrados.value]);
+    const sistema = { id: ATOR_DE_SISTEMA_ID, nome: NOME_DO_ATOR_DE_SISTEMA };
+    return ok({ ...encontrados.value, atores: [sistema, ...encontrados.value.atores] });
   }
 }

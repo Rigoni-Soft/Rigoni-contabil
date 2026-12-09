@@ -15,14 +15,14 @@ describe("moléculas de lista e de tela", () => {
           nome="Ana"
           resumo="ana@x.com · Funcionário · Simples Nacional"
           desativacaoPendente
-          acoes={<button type="button">Desativar</button>}
+          desativado
         />
       </ul>,
     );
 
     expect(screen.getByText("ana@x.com · Funcionário · Simples Nacional")).toBeInTheDocument();
     expect(screen.getByText(/conclusão pendente/)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Desativar" })).toBeInTheDocument();
+    expect(screen.getByText("Desativado")).toBeInTheDocument();
   });
 
   it("LinhaDeCliente é um link para o cadastro", () => {

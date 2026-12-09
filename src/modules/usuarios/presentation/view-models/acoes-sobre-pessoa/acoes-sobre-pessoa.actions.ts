@@ -7,7 +7,7 @@ import type { AcaoSobrePessoaDto } from "@/modules/usuarios/application/dtos/usu
 import type { ActionResult } from "@/shared/dtos/action-result.dto";
 import { toActionResult } from "@/shared/kernel/to-action-result";
 
-const schema = z.object({ usuarioId: z.uuid() });
+const schema = z.object({ usuarioId: z.guid() });
 
 export async function listarAcoesSobrePessoaAction(
   input: unknown,

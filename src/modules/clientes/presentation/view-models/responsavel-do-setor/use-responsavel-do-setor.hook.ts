@@ -59,5 +59,6 @@ export function useResponsavelDoSetor({ clienteId, setorRotulo, atual, embutido 
     erro,
     salvo,
     embutido,
+    semResponsavel: salvoId === "",
   };
 }

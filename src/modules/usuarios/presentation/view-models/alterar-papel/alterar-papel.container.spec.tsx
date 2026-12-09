@@ -11,15 +11,13 @@ jest.mock("./use-alterar-papel.hook", () => ({
 
 describe("AlterarPapelContainer", () => {
   it("liga o hook do usuário à View", async () => {
-    const aoAlterar = jest.fn();
-    useHookMock.mockReturnValue({ pendente: false, erro: undefined, aoAlterar });
+    const aoAbrir = jest.fn();
+    useHookMock.mockReturnValue({ painelId: "p", pendente: false, aoAbrir });
     render(<AlterarPapelContainer usuarioId="u1" nome="Jéssica" papel="funcionario" />);
 
-    await userEvent.click(
-      screen.getByRole("button", { name: "Promover Jéssica a Líder de setor" }),
-    );
+    await userEvent.click(screen.getByRole("button", { name: "Promover" }));
 
     expect(useHookMock).toHaveBeenCalledWith("u1", "lider_setor", "Jéssica");
-    expect(aoAlterar).toHaveBeenCalled();
+    expect(aoAbrir).toHaveBeenCalled();
   });
 });

@@ -1,28 +1,26 @@
 import type { DocumentoContratual } from "@/modules/atendimento/application/ports/out/documentos-contratuais.provider";
 import type { TipoGuia } from "@/modules/atendimento/application/ports/out/guias-fiscais.provider";
-import {
-  descreverDocumento,
-  ROTULO_GUIA,
-} from "@/modules/atendimento/domain/services/documento-contratual.service";
+import { descreverDocumento } from "@/modules/atendimento/domain/services/documento-contratual.service";
+import { montarMenu } from "@/modules/atendimento/domain/services/menu-da-ura.service";
 import { linhasNumeradas, paginar } from "@/modules/atendimento/domain/services/paginacao.service";
+import { SERVICOS_DO_CLIENTE } from "@/shared/kernel/servicos-do-cliente";
 import { semAcento } from "@/shared/kernel/texto";
 
-export const OPCOES_MENU: { rotulo: string; guia?: TipoGuia }[] = [
-  { rotulo: "Contrato social e alterações" },
-  { rotulo: ROTULO_GUIA.das, guia: "das" },
-  { rotulo: ROTULO_GUIA.parcelamento, guia: "parcelamento" },
-  { rotulo: "Falar com atendente" },
-];
+export const MENU_DA_URA = montarMenu<"documentos" | TipoGuia>([
+  { rotulo: "Contrato social e alterações", acao: "documentos" },
+  ...SERVICOS_DO_CLIENTE.filter(({ id }) => id !== "cnd").map(({ id, rotulo }) => ({
+    rotulo,
+    acao: id,
+  })),
+]);
 
-export const OPCAO_ATENDENTE = OPCOES_MENU.length;
+export type MenuDoCliente = typeof MENU_DA_URA;
 
-export const GUIAS_DO_MENU = new Map(
-  OPCOES_MENU.flatMap(({ guia }, i) => (guia ? [[String(i + 1), guia] as const] : [])),
-);
+const NUMERO_DO_ATENDENTE = MENU_DA_URA.numeroDe("atendente");
 
-export const SEM_AUTORIZACAO_FISCAL = `O escritório ainda não tem autorização para consultar esse documento da sua empresa. Digite *${OPCAO_ATENDENTE}* para falar com um atendente.`;
+export const SEM_AUTORIZACAO_FISCAL = `O escritório ainda não tem autorização para consultar esse documento da sua empresa. Digite *${NUMERO_DO_ATENDENTE}* para falar com um atendente.`;
 
-export const GUIA_INDISPONIVEL = `Não conseguimos buscar o documento agora. Tente novamente em alguns minutos ou digite *${OPCAO_ATENDENTE}* para falar com um atendente.`;
+export const GUIA_INDISPONIVEL = `Não conseguimos buscar o documento agora. Tente novamente em alguns minutos ou digite *${NUMERO_DO_ATENDENTE}* para falar com um atendente.`;
 
 export const PERGUNTA_CLIENTE =
   "Olá! Não identificamos este número entre os contatos dos nossos clientes. Você já é cliente da Rigoni Contábil? Responda *sim* ou *não*.";
@@ -105,8 +103,6 @@ export const ALTERACOES_POR_PAGINA = 10;
 export const COMANDO_MENU = "menu";
 
 export const COMANDO_MAIS = "mais";
-
-export const ESCOLHA_CONTRATO_E_ALTERACOES = "1";
 
 export const ESCOLHA_NAO_SEI_O_SETOR = "0";
 

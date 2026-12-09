@@ -38,7 +38,7 @@ jest.mock("@/main/auditoria.factory", () => ({
       {
         buscar: async (termo) => {
           termos.push(termo);
-          return ok([ANA]);
+          return ok({ atores: [ANA], temMais: false });
         },
       },
       sessaoFalsa,
@@ -109,7 +109,7 @@ describe("buscarAtoresAction (integração)", () => {
   it("Admin recebe os atores, com o termo já aparado", async () => {
     const resultado = await buscarAtoresAction({ termo: "  ana " });
 
-    expect(resultado).toEqual({ ok: true, data: [ANA] });
+    expect(resultado).toEqual({ ok: true, data: { atores: [ANA], temMais: false } });
     expect(termos).toEqual(["ana"]);
   });
 

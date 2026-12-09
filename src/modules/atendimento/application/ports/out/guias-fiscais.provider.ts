@@ -1,7 +1,8 @@
 import type { AppError } from "@/shared/errors/app.error";
 import type { Result } from "@/shared/kernel/result";
+import type { IdDeServico } from "@/shared/kernel/servicos-do-cliente";
 
-export type TipoGuia = "das" | "parcelamento" | "cnd";
+export type TipoGuia = IdDeServico;
 
 export type GuiaFiscal = {
   nomeArquivo: string;

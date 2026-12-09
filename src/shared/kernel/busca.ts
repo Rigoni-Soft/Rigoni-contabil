@@ -4,7 +4,14 @@ import { palavrasDaBusca } from "@/shared/kernel/texto";
 
 export type ConsultaDeBusca = { padroes: readonly string[]; limite: number };
 
-export type ItemDaBusca = { id: string; titulo: string; subtitulo?: string };
+export const TIPO_PESSOA = "pessoa";
+
+export type ItemDaBusca = {
+  id: string;
+  titulo: string;
+  subtitulo?: string;
+  dados?: Readonly<Record<string, string>>;
+};
 
 export interface FonteDeBuscaPort {
   readonly tipo: string;

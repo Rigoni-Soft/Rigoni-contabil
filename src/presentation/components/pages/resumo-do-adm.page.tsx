@@ -8,9 +8,10 @@ type ResumoDoAdmPageProps = {
   header: React.ReactNode;
   nav: React.ReactNode;
   busca: React.ReactNode;
+  semSetores?: boolean;
 };
 
-export function ResumoDoAdmPage({ header, nav, busca }: ResumoDoAdmPageProps) {
+export function ResumoDoAdmPage({ header, nav, busca, semSetores }: ResumoDoAdmPageProps) {
   return (
     <TelaDeTrabalhoTemplate
       header={header}
@@ -19,7 +20,7 @@ export function ResumoDoAdmPage({ header, nav, busca }: ResumoDoAdmPageProps) {
       conteudo={
         <Pilha espaco={8}>
           <Linha como="nav" aria-label="Administrativo" espaco={2} quebra>
-            <LinkDeAcao href={ROTA_ADM_SETORES}>Setores</LinkDeAcao>
+            {!semSetores && <LinkDeAcao href={ROTA_ADM_SETORES}>Setores</LinkDeAcao>}
             <LinkDeAcao href={ROTA_ADM_FUNCIONARIOS}>Funcionários e Líderes</LinkDeAcao>
           </Linha>
           <Pilha espaco={6} como="section">
