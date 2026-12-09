@@ -43,13 +43,17 @@ function Paginacao({
 }: NonNullable<Props["paginacao"]> & { base: string }) {
   return (
     <Linha como="nav" aria-label="Páginas" alinhar="centro" espaco={3}>
-      {pagina > 1 && <LinkDeAcao href={`${base}?pagina=${pagina - 1}`}>Anterior</LinkDeAcao>}
-      <Texto variante="apoio" className="mx-auto">
+      <Caixa className="flex-1">
+        {pagina > 1 && <LinkDeAcao href={`${base}?pagina=${pagina - 1}`}>Anterior</LinkDeAcao>}
+      </Caixa>
+      <Texto variante="apoio" className="text-center">
         Página {pagina} de {totalDePaginas}
       </Texto>
-      {pagina < totalDePaginas && (
-        <LinkDeAcao href={`${base}?pagina=${pagina + 1}`}>Próxima</LinkDeAcao>
-      )}
+      <Linha justificar="fim" className="flex-1">
+        {pagina < totalDePaginas && (
+          <LinkDeAcao href={`${base}?pagina=${pagina + 1}`}>Próxima</LinkDeAcao>
+        )}
+      </Linha>
     </Linha>
   );
 }

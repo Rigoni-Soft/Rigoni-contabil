@@ -129,4 +129,15 @@ describe("ResumoSetorLista sem Responsável", () => {
       "/rh/resumo/sem-responsavel?pagina=3",
     );
   });
+
+  it("na primeira e na última página só falta o link que não leva a lugar nenhum", () => {
+    const primeira = montar(1, 3);
+    expect(screen.queryByRole("link", { name: "Anterior" })).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Próxima" })).toBeInTheDocument();
+    primeira.unmount();
+
+    montar(3, 3);
+    expect(screen.getByRole("link", { name: "Anterior" })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Próxima" })).not.toBeInTheDocument();
+  });
 });
