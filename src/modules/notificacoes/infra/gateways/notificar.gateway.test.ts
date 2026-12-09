@@ -6,7 +6,11 @@ import {
   removerClientesDeTeste,
 } from "../../../../../test-support/clientes-de-teste";
 
-const servico = criarAdminLocal(process.env.SUPABASE_SERVICE_ROLE_KEY ?? "");
+const SERVICE_KEY =
+  process.env.SUPABASE_SERVICE_ROLE_KEY ??
+  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImV4cCI6MTk4MzgxMjk5Nn0.EGIM96RAZx35lJzdJsyH-qQwv8Hdp7fsn3W0YpN81IU";
+
+const servico = criarAdminLocal(SERVICE_KEY);
 
 const LIDER_SN_ID = "88888888-8888-8888-8888-888888888888";
 const FUNCIONARIO_SN_ID = "22222222-2222-2222-2222-222222222222";
@@ -100,14 +104,16 @@ describe("renome do sino", () => {
 });
 
 describe("notificar: o destinatário pela regra do tipo", () => {
-  it("novo_cliente vai ao Líder ativo do setor, e não ao Funcionário", async () => {
+  it("novo_cliente vai ao Líder do setor do Regime, e não ao Funcionário", async () => {
     await notificar({
       p_tipo: "novo_cliente",
       p_cliente_id: clienteId,
-      p_setor: "simples_nacional",
+      p_regime: "simples_nacional",
     });
 
-    expect(await destinatarios("novo_cliente")).toEqual([LIDER_SN_ID]);
+    const recebidos = await destinatarios("novo_cliente");
+    expect(recebidos).toContain(LIDER_SN_ID);
+    expect(recebidos).not.toContain(FUNCIONARIO_SN_ID);
   });
 
   it("nova_alteracao e sem_meio_de_envio vão ao Líder e ao Responsável do setor, sem repetir", async () => {
@@ -193,16 +199,12 @@ describe("notificar: o destinatário pela regra do tipo", () => {
     }
   });
 
-  it("tipo desconhecido é recusado, e setor sem Líder não gera nada", async () => {
+  it("tipo desconhecido é recusado, e novo_cliente sem Regime não vai ao Setor do Regime", async () => {
     const desconhecido = await notificar({ p_tipo: "inventado", p_cliente_id: clienteId });
-    await notificar({
-      p_tipo: "novo_cliente",
-      p_cliente_id: clienteId,
-      p_setor: "setor_que_nao_existe",
-    });
+    await notificar({ p_tipo: "novo_cliente", p_cliente_id: clienteId });
 
     expect(desconhecido.error?.code).toBe("22023");
-    expect(await destinatarios("novo_cliente")).toEqual([]);
+    expect(await destinatarios("novo_cliente")).not.toContain(LIDER_SN_ID);
   });
 });
 

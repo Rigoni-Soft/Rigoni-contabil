@@ -17,11 +17,14 @@ const CNPJ_SN = "11222333000181";
 const CNPJ_LUCRO = "11444777000161";
 const CNPJS = [CNPJ_SN, CNPJ_LUCRO];
 
+// Só as pessoas do Setor SN e o Admin: os demais Setores também recebem o novo cliente (#445),
+// coberto em notificacoes-novo-cliente.gateway.test.ts.
 async function avisosDoCliente(clienteId: string) {
   const { data, error } = await servico
     .from("notificacoes")
     .select("destinatario_id, tipo, cliente_id, alteracao_id, alteracao_numero, visto_em")
-    .eq("cliente_id", clienteId);
+    .eq("cliente_id", clienteId)
+    .in("destinatario_id", [ADMIN_ID, LIDER_SN_ID, FUNCIONARIO_SN_ID]);
   if (error) throw new Error(error.message);
   return data ?? [];
 }
@@ -119,7 +122,7 @@ describe("Aviso de cadastro: gatilho novo cliente (#142, S2a)", () => {
     expect(avisos.map((a) => a.destinatario_id)).not.toContain(ADMIN_ID);
   });
 
-  it("Cliente de outro regime (sem Cadastro operacional SN) não gera aviso", async () => {
+  it("Cliente de Lucro Presumido não avisa o Setor SN", async () => {
     const clienteId = await criarClienteDeTeste(CNPJ_LUCRO, "lucro_presumido");
 
     expect(await avisosDoCliente(clienteId)).toEqual([]);
