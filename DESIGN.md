@@ -817,7 +817,9 @@ bucket) já seguia essa regra desde a implementação original.
 **Lista de drill-down (`ResumoSetorLista`):** linhas simples
 (`divide-y` + borda, sem o tratamento de card elevado) — empresa em
 destaque, CNPJ mascarado abaixo em texto secundário, "Ver cadastro →" como
-affordance textual de navegação (não ícone sozinho). Cada linha leva pra
+affordance textual de navegação (não ícone sozinho). A seta vem do átomo `SetaDeAcao`, colada ao
+texto da ação e escondida da leitura de tela (`aria-hidden`); as linhas de cliente, de Setor e de pessoa
+usam o mesmo átomo. Cada linha leva pra
 `/clientes/[id]` (#34, tela de edição/consulta já existente) com
 `?voltarPara=` apontando de volta pra própria lista — "Voltar" na
 tela de edição retorna pro bucket, não pro resumo geral.
