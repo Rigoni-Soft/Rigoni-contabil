@@ -1,12 +1,13 @@
-# Trilha de implementação: reorganizada por rodadas paralelas
+# Trilha de implementação: Ficha primeiro, depois ADM, Societário e demais
 
 Reorganizada em 2026-12-09, depois das PRs #525, #526 e #527, porque os 105 tickets que sobraram não cabem na janela de deploy. A trilha anterior (por dia, de 01/12 a 14/12) foi substituída: o calendário caiu, o que vale agora é a **ordem de prioridade** e o **agrupamento em rodadas**.
 
-Prioridade, nesta ordem: (A) o processo da **Ficha**, para que todo Cliente novo ou alterado chegue a todos os Setores; (B) o **Administrativo**; (C) o **Societário**; (D) as demais mudanças.
+Prioridade, nesta ordem, **sem intercalar**: (A) a **Ficha de ponta a ponta**, desde o primeiro preenchimento até o aviso aos demais Setores, e depois transferência, alteração, baixa, cancelamento e as notificações de conclusão e de prazo; (B) o **Administrativo**; (C) o restante do **Societário**; (D) as demais mudanças. As rodadas 2 a 7 são só da Ficha. As PRs C1 (Providências), C2 (dashboard do Societário) e C5 (cancelamento) entram nelas porque a Ficha depende delas (A12, C5 e N3).
 
 ## Como ler
 
 - **Rodada**: conjunto de PRs sem dependência entre si, que podem andar **ao mesmo tempo** (uma worktree por PR). Uma rodada só começa quando as PRs de que ela depende, nas rodadas anteriores, estiverem mergeadas. Dentro de uma rodada, a ordem das PRs é a de prioridade: se faltar mão, corte de baixo para cima.
+- **Ficha antes de tudo**: com mão sobrando, as rodadas do Administrativo (8 a 11) podem andar em paralelo às da Ficha, mas nunca atrasam uma PR da Ficha.
 - **Faixa**: a letra da PR (A Ficha, B ADM, C Societário, D demais). `N2` e `N3` são de notificações e levam a letra da frente que mais pesa.
 - Cada ticket mostra o que ainda o bloqueia (`espera #N`); bloqueio já fechado não aparece. Dentro da PR, os tickets seguem a ordem da lista.
 - `[x]` = implementado. `[ ]` = falta. Se uma PR ficar pesada na revisão, separe a migration e a regra de negócio da tela, nessa ordem.
@@ -17,12 +18,13 @@ Prioridade, nesta ordem: (A) o processo da **Ficha**, para que todo Cliente novo
 
 ## Marcos
 
-1. **Fim da rodada 3 (corte mínimo recomendado)**: a Ficha de abertura vai de ponta a ponta (rascunho, atividade, documentos, confirmação, conclusão), o Cliente nasce pela Ficha e o sino avisa o Líder do Regime e os seis Setores; o ADM cria, remove e reativa Setor, cadastra, move e promove pessoas, atribui em lote e vê a busca única.
-2. **Fim da rodada 5**: Cliente transferido, alterado (com troca de Regime), baixado e reativado pela Ficha; dashboards do ADM e do Societário; Providências.
-3. **Fim da rodada 7**: cancelamento, sócio PJ e as notificações de conclusão e de prazo.
-4. **Faixa D**: só com folga, em qualquer rodada, respeitando a ordem interna.
+1. **Fim da rodada 3 (corte mínimo recomendado)**: a Ficha de abertura vai de ponta a ponta (rascunho, atividade, documentos, link do prospect, confirmação, conclusão), o Cliente nasce pela Ficha e o sino avisa o Líder do Regime e os seis Setores.
+2. **Fim da rodada 5**: Cliente transferido, alterado (com troca de Regime), baixado e reativado pela Ficha; Providências; dashboard do Societário.
+3. **Fim da rodada 7**: cancelamento da Ficha e as notificações de conclusão e de prazo. A Ficha está completa.
+4. **Fim da rodada 11**: o ADM cria, remove e reativa Setor, cadastra, move e promove pessoas, atribui em lote, vê a busca única e o dashboard.
+5. **Rodada 12 e faixa D**: o restante do Societário e as demais frentes, só com folga, respeitando a ordem interna.
 
-## Rodada 1 (7 PRs em paralelo, 22 tickets)
+## Rodada 1 (2 PRs, 8 tickets): entregue
 
 - [x] **A1: Ficha de abertura em rascunho** (spec #372; sem dependência aberta; 4 tickets)
   - Nota: Espinha da Ficha: tudo da faixa A depende dela. Começar primeiro.
@@ -37,6 +39,92 @@ Prioridade, nesta ordem: (A) o processo da **Ficha**, para que todo Cliente novo
     - [x] #444 (frontend): Sino no módulo notificacoes e cabeçalho do shell com o sino por slot (espera #443)
     - [x] #445 (backend): Novo cliente notifica o Líder do setor do Regime e os seis setores que recebem todo Cliente (espera #443)
     - [x] #446 (frontend): Notificação "Novo cliente" com o Regime e o link para a tela do Setor (espera #444, #445)
+
+## Rodada 2 (4 PRs em paralelo, 7 tickets): Ficha
+
+- [ ] **A3: Atividades da Ficha** (spec #372; depende de A1; 2 tickets)
+  - [ ] #456 (backend): Tabela de atividades com carga inicial e as fontes de busca "atividade" e "ficha" (espera #454)
+  - [ ] #457 (frontend): Passo Atividade da Ficha e busca de Ficha na aba (espera #455, #456)
+
+- [ ] **A4: Documentos da Ficha** (spec #372; depende de A1; 2 tickets)
+  - Nota: Paralela à A3: só dependem da A1.
+    - [ ] #458 (backend): Documentos da Ficha: bucket, categorias, limites e versões (espera #454)
+    - [ ] #459 (frontend): Passo Documentos da Ficha (espera #455, #458)
+
+- [ ] **A5: Cliente ativo pelas datas** (spec #372; depende de A1; 2 tickets)
+  - Nota: Libera o selo "inicia em" e o filtro de inativos; a Ficha de alteração e a de baixa usam.
+    - [ ] #479 (backend): Cliente ativo derivado das datas de início e fim, num só lugar (espera #453)
+    - [ ] #480 (frontend): Selo "inicia em dd/mm" e filtro "inativos" com selo (espera #479)
+
+- [ ] **A6: Consulta pública de CNPJ** (spec #372; depende de A1; 1 ticket)
+  - Nota: Backend pequeno; destrava a transferência e o Sócio PF/PJ.
+    - [ ] #476 (backend): Consulta pública de CNPJ pelo servidor, com fonte de reserva (espera #454)
+
+## Rodada 3 (2 PRs em paralelo, 8 tickets): Ficha
+
+- [ ] **A7: Confirmação e conclusão da abertura** (spec #372; depende de A1, A3, A4; 4 tickets)
+  - Nota: MARCO 1: o Cliente nasce pela Ficha e o sino avisa os Setores (confira que o gatilho do #445 dispara na conclusão do #462).
+    - [ ] #460 (backend): Complemento do ADM, confirmação do Admin, devolução e delegação (espera #456, #454)
+    - [ ] #461 (frontend): Confirmar, devolver e delegar na Ficha, com os cards por papel (espera #455, #460)
+    - [ ] #462 (backend): Conclusão da abertura numa RPC única: Cliente, tabelas ligadas, eventos e Ficha concluída (espera #460, #458, #453)
+    - [ ] #463 (frontend): Societário conclui a abertura; sai o "Cadastrar Cliente"; E2E da abertura ponta a ponta (espera #457, #459, #461, #462)
+
+- [ ] **A11: Link do prospect** (spec #372; depende de A1, A3, A4; 4 tickets)
+  - Nota: Preenchimento externo do prospect. Fica depois da A7 na ordem de prioridade: a Ficha funciona sem ele (preenchimento interno).
+    - [ ] #472 (backend): Link do prospect: gerar, revogar e reabrir (espera #454)
+    - [ ] #473 (frontend): Gerar, copiar, revogar e reabrir o link do prospect na Ficha (espera #455, #472)
+    - [ ] #474 (backend): Ações por token do prospect: consentimento, preencher, anexar e enviar (espera #456, #458, #472)
+    - [ ] #475 (frontend): Tela pública isolada do prospect, com o E2E do link (espera #457, #459, #474)
+
+## Rodada 4 (4 PRs em paralelo, 8 tickets): Ficha
+
+- [ ] **A8: Ficha de transferência recebida** (spec #372; depende de A6, A7; 2 tickets)
+  - [ ] #477 (backend): Ficha de transferência recebida: mínimos, CNPJ duplicado e conclusão com origem (espera #462, #476)
+  - [ ] #478 (frontend): Ficha de transferência e CNPJ que preenche as sugestões (espera #463, #477)
+
+- [ ] **A9: Ficha de alteração (pré-preenchida e revisão lado a lado)** (spec #372; depende de A7; 2 tickets)
+  - Nota: O #483 (troca de Regime) fica para a A12: depende das Providências.
+    - [ ] #481 (backend): Ficha de alteração: pré-preenchida, diferença e reconferência do "antes" (espera #462)
+    - [ ] #482 (frontend): Abrir Ficha de alteração pelo Cliente e revisão lado a lado (espera #463, #481)
+
+- [ ] **A10: Documentos do Cliente depois da conclusão** (spec #372; depende de A7; 2 tickets)
+  - [ ] #486 (backend): Documentos do Cliente depois da conclusão: anexar, versões e quem lê (espera #462)
+  - [ ] #487 (frontend): Documentos no cadastro do Cliente, por categoria e com versões (espera #463, #486)
+
+- [ ] **C1: Providências** (spec #372; depende de A7; 2 tickets)
+  - Nota: Destrava cancelamento, baixa, troca de Regime e dashboard do Societário.
+    - [ ] #464 (backend): Providências: catálogo inicial, cópia na Ficha, estados e trava da conclusão (espera #462)
+    - [ ] #465 (frontend): Providências na Ficha e no Cliente (espera #463, #464)
+
+## Rodada 5 (2 PRs em paralelo, 5 tickets): Ficha
+
+- [ ] **A12: Troca de Regime, baixa e reativação** (spec #372; depende de A5, A9, C1; 3 tickets)
+  - Nota: MARCO 2 da Ficha: Cliente alterado, baixado e reativado.
+    - [ ] #483 (backend): Troca de Regime pela Ficha de alteração (espera #464, #481)
+    - [ ] #484 (backend): Ficha de baixa e reativação por alteração (espera #464, #479, #481)
+    - [ ] #485 (frontend): Abrir Ficha de baixa e reativar empresa baixada (espera #480, #482, #484)
+
+- [ ] **C2: Dashboard do Societário** (spec #372; depende de C1; 2 tickets)
+  - [ ] #466 (backend): Dashboard do Societário: contagens e lista de providências em aberto (espera #464)
+  - [ ] #467 (frontend): Dashboard do Societário com cards e lista de providências (espera #465, #466)
+
+## Rodada 6 (1 PR, 2 tickets): Ficha
+
+- [ ] **C5: Cancelamento da Ficha** (spec #372; depende de A7, C1, C2; 2 tickets)
+  - [ ] #470 (backend): Cancelamento da Ficha: cancelar, pedir, anuir e expurgo em 90 dias (espera #464, #460)
+  - [ ] #471 (frontend): Ações de cancelamento na Ficha e card "pedidos a anuir" (espera #461, #467, #470)
+
+## Rodada 7 (1 PR, 5 tickets): Ficha
+
+- [ ] **N3: Notificações da Ficha por Papel e Setor** (spec #372; depende de A11, A12, A2, A7, A8, C1, C5; 5 tickets)
+  - Nota: Fecha o aviso de Cliente alterado, baixado e de prazo. Se a janela for curta, veja a nota 3.
+    - [ ] #490 (backend): Notificador da Ficha por Papel e Setor nas transições (espera #443, #474, #472, #470, #460)
+    - [ ] #491 (frontend): Notificações da Ficha no sino e sino do Admin só com elas (espera #444, #490)
+    - [ ] #492 (backend): Notificações de conclusão: novo cliente transferido, Cliente baixado e mudança de Regime (espera #445, #490, #484, #483, #477)
+    - [ ] #493 (backend): Jobs de aviso: link expirou sem envio e prazos de providência (espera #474, #464, #490)
+    - [ ] #494 (frontend): Textos e links das notificações de conclusão e de prazo no sino (espera #491, #493, #492)
+
+## Rodada 8 (6 PRs em paralelo, 17 tickets): Administrativo
 
 - [ ] **B1: Tela do Setor: renomear e designar recepção** (spec #329; sem dependência aberta; 4 tickets)
   - [ ] #393 (backend): Renomear Setor (só o rótulo) (livre)
@@ -64,49 +152,24 @@ Prioridade, nesta ordem: (A) o processo da **Ficha**, para que todo Cliente novo
     - [ ] #421 (backend): Espera dirigida ao Líder por falta de Responsável: sinal na leitura (livre)
     - [ ] #422 (frontend): Etiqueta "Cliente sem Responsável" no card da espera (espera #421)
 
-## Rodada 2 (7 PRs em paralelo, 15 tickets)
+- [ ] **B7: Lista viva de Setores na URA e na transferência** (spec #329; sem dependência aberta; 3 tickets)
+  - Nota: Sem dependência aberta; pode andar a qualquer momento, depois da Ficha.
+    - [ ] #399 (backend): URA com a lista viva de Setores (ordem, paginação e impressão digital) (livre)
+    - [ ] #400 (backend): Transferência de Atendimento só para Setor ativo (livre)
+    - [ ] #401 (frontend): Select de transferência com a lista viva de Setores (espera #400)
 
-- [ ] **A3: Atividades da Ficha** (spec #372; depende de A1; 2 tickets)
-  - [ ] #456 (backend): Tabela de atividades com carga inicial e as fontes de busca "atividade" e "ficha" (espera #454)
-  - [ ] #457 (frontend): Passo Atividade da Ficha e busca de Ficha na aba (espera #455, #456)
-
-- [ ] **A4: Documentos da Ficha** (spec #372; depende de A1; 2 tickets)
-  - Nota: Paralela à A3: só dependem da A1.
-    - [ ] #458 (backend): Documentos da Ficha: bucket, categorias, limites e versões (espera #454)
-    - [ ] #459 (frontend): Passo Documentos da Ficha (espera #455, #458)
-
-- [ ] **A5: Cliente ativo pelas datas** (spec #372; depende de A1; 2 tickets)
-  - Nota: Libera o selo "inicia em" e o filtro de inativos; a Ficha de alteração e a de baixa usam.
-    - [ ] #479 (backend): Cliente ativo derivado das datas de início e fim, num só lugar (espera #453)
-    - [ ] #480 (frontend): Selo "inicia em dd/mm" e filtro "inativos" com selo (espera #479)
-
-- [ ] **A6: Consulta pública de CNPJ** (spec #372; depende de A1; 1 ticket)
-  - Nota: Backend pequeno; destrava a transferência e o Sócio PF/PJ.
-    - [ ] #476 (backend): Consulta pública de CNPJ pelo servidor, com fonte de reserva (espera #454)
+## Rodada 9 (2 PRs em paralelo, 5 tickets): Administrativo
 
 - [ ] **B6: Promover Funcionário de outro Setor** (spec #335; depende de B3; 2 tickets)
   - [ ] #413 (backend): Promover Funcionário de outro Setor a Líder (move e promove) (espera #411)
     - [ ] #414 (frontend): Promover de outro Setor na tela da pessoa (espera #413)
-
-- [ ] **B7: Lista viva de Setores na URA e na transferência** (spec #329; sem dependência aberta; 3 tickets)
-  - Nota: Sem dependência aberta: pode subir para a rodada 1 se sobrar mão.
-    - [ ] #399 (backend): URA com a lista viva de Setores (ordem, paginação e impressão digital) (livre)
-    - [ ] #400 (backend): Transferência de Atendimento só para Setor ativo (livre)
-    - [ ] #401 (frontend): Select de transferência com a lista viva de Setores (espera #400)
 
 - [ ] **B8: Motivo da liberação e Setor sem Líder** (spec #342; depende de B2, B3, B4; 3 tickets)
   - [ ] #423 (backend): Liberar a pessoa do Setor informa o motivo desativação ou movimentação (espera #411, #419)
   - [ ] #424 (backend): Setor sem Líder: contagens na leitura da aba Setores (livre)
   - [ ] #425 (frontend): "Sem Líder" em destaque na aba Setores, com contagens e "Cadastrar Líder" (espera #408, #424)
 
-## Rodada 3 (4 PRs em paralelo, 15 tickets)
-
-- [ ] **A7: Confirmação e conclusão da abertura** (spec #372; depende de A1, A3, A4; 4 tickets)
-  - Nota: MARCO 1: o Cliente nasce pela Ficha e o sino avisa os Setores (confira que o gatilho do #445 dispara na conclusão do #462).
-    - [ ] #460 (backend): Complemento do ADM, confirmação do Admin, devolução e delegação (espera #456, #454)
-    - [ ] #461 (frontend): Confirmar, devolver e delegar na Ficha, com os cards por papel (espera #455, #460)
-    - [ ] #462 (backend): Conclusão da abertura numa RPC única: Cliente, tabelas ligadas, eventos e Ficha concluída (espera #460, #458, #453)
-    - [ ] #463 (frontend): Societário conclui a abertura; sai o "Cadastrar Cliente"; E2E da abertura ponta a ponta (espera #457, #459, #461, #462)
+## Rodada 10 (3 PRs em paralelo, 11 tickets): Administrativo
 
 - [ ] **B9: Busca única e contagens do dashboard** (spec #352; depende de B8; 3 tickets)
   - [ ] #430 (backend): Busca única: fontes de Setores e Clientes e resultado agrupado (livre)
@@ -125,32 +188,7 @@ Prioridade, nesta ordem: (A) o processo da **Ficha**, para que todo Cliente novo
   - [ ] #449 (backend): Resumos de lote: desativação e movimentação por Líder, atribuição em lote por novo Responsável (espera #423, #447)
   - [ ] #450 (frontend): Resumos de lote no sino com link para o card Sem responsável (espera #448, #449)
 
-## Rodada 4 (6 PRs em paralelo, 15 tickets)
-
-- [ ] **A8: Ficha de transferência recebida** (spec #372; depende de A6, A7; 2 tickets)
-  - [ ] #477 (backend): Ficha de transferência recebida: mínimos, CNPJ duplicado e conclusão com origem (espera #462, #476)
-  - [ ] #478 (frontend): Ficha de transferência e CNPJ que preenche as sugestões (espera #463, #477)
-
-- [ ] **A9: Ficha de alteração (pré-preenchida e revisão lado a lado)** (spec #372; depende de A7; 2 tickets)
-  - Nota: O #483 (troca de Regime) fica para a A12: depende das Providências.
-    - [ ] #481 (backend): Ficha de alteração: pré-preenchida, diferença e reconferência do "antes" (espera #462)
-    - [ ] #482 (frontend): Abrir Ficha de alteração pelo Cliente e revisão lado a lado (espera #463, #481)
-
-- [ ] **A10: Documentos do Cliente depois da conclusão** (spec #372; depende de A7; 2 tickets)
-  - [ ] #486 (backend): Documentos do Cliente depois da conclusão: anexar, versões e quem lê (espera #462)
-  - [ ] #487 (frontend): Documentos no cadastro do Cliente, por categoria e com versões (espera #463, #486)
-
-- [ ] **A11: Link do prospect** (spec #372; depende de A1, A3, A4; 4 tickets)
-  - Nota: Pode escorregar para a rodada 5 se a janela apertar: a Ficha funciona sem ele (preenchimento interno).
-    - [ ] #472 (backend): Link do prospect: gerar, revogar e reabrir (espera #454)
-    - [ ] #473 (frontend): Gerar, copiar, revogar e reabrir o link do prospect na Ficha (espera #455, #472)
-    - [ ] #474 (backend): Ações por token do prospect: consentimento, preencher, anexar e enviar (espera #456, #458, #472)
-    - [ ] #475 (frontend): Tela pública isolada do prospect, com o E2E do link (espera #457, #459, #474)
-
-- [ ] **C1: Providências** (spec #372; depende de A7; 2 tickets)
-  - Nota: Destrava cancelamento, baixa, troca de Regime e dashboard do Societário.
-    - [ ] #464 (backend): Providências: catálogo inicial, cópia na Ficha, estados e trava da conclusão (espera #462)
-    - [ ] #465 (frontend): Providências na Ficha e no Cliente (espera #463, #464)
+## Rodada 11 (1 PR, 3 tickets): Administrativo
 
 - [ ] **B11: Dashboard do ADM** (spec #352; depende de B1, B10, B3, B6, B8, B9; 3 tickets)
   - Nota: MARCO 2 do ADM.
@@ -158,17 +196,7 @@ Prioridade, nesta ordem: (A) o processo da **Ficha**, para que todo Cliente novo
     - [ ] #435 (frontend): Busca única no topo do dashboard e das abas do ADM (espera #394, #434, #430)
     - [ ] #436 (frontend): Telas do Setor e da pessoa no layout do cadastro, com Voltar que preserva busca e filtros (espera #425, #414, #412, #410, #398, #396, #435)
 
-## Rodada 5 (4 PRs em paralelo, 9 tickets)
-
-- [ ] **A12: Troca de Regime, baixa e reativação** (spec #372; depende de A5, A9, C1; 3 tickets)
-  - Nota: MARCO 2 da Ficha: Cliente alterado, baixado e reativado.
-    - [ ] #483 (backend): Troca de Regime pela Ficha de alteração (espera #464, #481)
-    - [ ] #484 (backend): Ficha de baixa e reativação por alteração (espera #464, #479, #481)
-    - [ ] #485 (frontend): Abrir Ficha de baixa e reativar empresa baixada (espera #480, #482, #484)
-
-- [ ] **C2: Dashboard do Societário** (spec #372; depende de C1; 2 tickets)
-  - [ ] #466 (backend): Dashboard do Societário: contagens e lista de providências em aberto (espera #464)
-  - [ ] #467 (frontend): Dashboard do Societário com cards e lista de providências (espera #465, #466)
+## Rodada 12 (3 PRs em paralelo, 6 tickets): Societário
 
 - [ ] **C3: Manutenção dos catálogos do Societário** (spec #372; depende de A3, C1; 2 tickets)
   - [ ] #468 (backend): Líder do Societário mantém o catálogo de providências, o texto das pastas e a tabela de atividades (espera #456, #464)
@@ -178,25 +206,9 @@ Prioridade, nesta ordem: (A) o processo da **Ficha**, para que todo Cliente novo
   - [ ] #496 (backend): Sócio PF/PJ: identificação pelo tipo e ao menos um sócio para confirmar a Ficha (espera #476, #460)
   - [ ] #498 (frontend): Passo Sócios com tipo PF/PJ, documento pelo tipo e falta de sócio na revisão (espera #478, #461, #455, #496)
 
-## Rodada 6 (2 PRs em paralelo, 4 tickets)
-
-- [ ] **C5: Cancelamento da Ficha** (spec #372; depende de A7, C1, C2; 2 tickets)
-  - [ ] #470 (backend): Cancelamento da Ficha: cancelar, pedir, anuir e expurgo em 90 dias (espera #464, #460)
-  - [ ] #471 (frontend): Ações de cancelamento na Ficha e card "pedidos a anuir" (espera #461, #467, #470)
-
 - [ ] **C6: Empresas com sócio PJ** (spec #373; depende de A1, A5, C2; 2 tickets)
   - [ ] #497 (backend): Consulta única "tem sócio PJ": contagem do Societário, filtro da lista e sócios do Cliente (espera #479, #466, #453)
   - [ ] #499 (frontend): Card "Empresas com sócio PJ", lista já filtrada e seção Sócios no Cliente (espera #480, #467, #497)
-
-## Rodada 7 (1 PR, 5 tickets)
-
-- [ ] **N3: Notificações da Ficha por Papel e Setor** (spec #372; depende de A11, A12, A2, A7, A8, C1, C5; 5 tickets)
-  - Nota: Fecha o aviso de Cliente alterado, baixado e de prazo. Se a janela for curta, veja a nota 3.
-    - [ ] #490 (backend): Notificador da Ficha por Papel e Setor nas transições (espera #443, #474, #472, #470, #460)
-    - [ ] #491 (frontend): Notificações da Ficha no sino e sino do Admin só com elas (espera #444, #490)
-    - [ ] #492 (backend): Notificações de conclusão: novo cliente transferido, Cliente baixado e mudança de Regime (espera #445, #490, #484, #483, #477)
-    - [ ] #493 (backend): Jobs de aviso: link expirou sem envio e prazos de providência (espera #474, #464, #490)
-    - [ ] #494 (frontend): Textos e links das notificações de conclusão e de prazo no sino (espera #491, #493, #492)
 
 ## Faixa D: sem corte de prazo (só com folga)
 
@@ -249,7 +261,7 @@ Nada aqui bloqueia a Ficha, o ADM ou o Societário. Cada PR depende só das da p
 
 | Faixa | Foco | PRs | Tickets |
 | --- | --- | --- | --- |
-| A | Ficha de cliente (abertura, transferência, alteração, baixa) | A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11, A12, N3 | 37 |
+| A | Ficha de cliente (abertura, transferência, alteração, baixa; C1, C2 e C5 entram nas rodadas da Ficha por dependência) | A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11, A12, N3 | 37 |
 | B | Administrativo (ADM) | B1, B2, B3, B4, B5, B6, B7, B8, B9, B10, N2, B11 | 36 |
 | C | Societário | C1, C2, C3, C4, C5, C6 | 12 |
 | D | Demais frentes (entrega, CND, DARF, Guias em atraso, Cartão CNPJ) | D1, D2, D3, D4, D5, D6, D7 | 20 |
@@ -257,8 +269,8 @@ Nada aqui bloqueia a Ficha, o ADM ou o Societário. Cada PR depende só das da p
 ## Notas
 
 1. Os bloqueios são os nativos das issues, lidos da trilha de 30/11 e filtrados pelos tickets ainda abertos em 09/12. O plano foi validado por script: nenhum ticket aparece antes de um ticket aberto que o bloqueia, e os 105 tickets abertos aparecem uma vez cada.
-2. Caminho crítico: A1 → A3 → A7 → A8/A9/C1 → A12 → N3 (rodadas 1, 3, 4, 5 e 7). Tudo o que não está nele corre em paralelo e pode ser cortado sem atrasar a Ficha.
-3. Decisão em aberto: o #490 (notificador da Ficha) está bloqueado por #470 (cancelamento) e #474 (token do prospect), por isso fica na rodada 7. Se o aviso de Cliente alterado ou baixado precisar entrar na janela, relaxe esses dois bloqueios no #490 e no #492 e puxe a N3 para depois da A12. Isso muda o escopo dos tickets, então não foi feito aqui.
+2. Caminho crítico da Ficha: A1 → A3 → A7 → A9/C1 → A12 → N3 (rodadas 1, 2, 3, 4, 5 e 7), com C2 → C5 antes da N3. Tudo o que não está nele corre em paralelo.
+3. Decisão em aberto: o #490 (notificador da Ficha) está bloqueado por #470 (cancelamento) e #474 (token do prospect), por isso fica na rodada 7, no fim da Ficha. Se o aviso de Cliente alterado ou baixado precisar entrar na janela, relaxe esses dois bloqueios no #490 e no #492 e puxe a N3 para depois da A12. Isso muda o escopo dos tickets, então não foi feito aqui.
 4. Dois tickets mudaram de PR em relação à trilha anterior: #483 (troca de Regime) saiu da PR de alteração e foi para a A12 por depender das Providências (#464); #496 foi para a C4 junto do #498.
 5. Conflito provável entre PRs da mesma rodada: B2 e B3 (tela da pessoa); B9 e B11 (busca do ADM). Mescle uma antes de rebasear a outra.
 6. Fora desta trilha, anotado para depois: #88 (polls paralelos do Atendimento), #172 (guia da PGFN via API), #223 (atestados abonam os dias), #228 (paginador da carteira do Setor), #235 (jornada pela convenção), #59 (documentos avulsos do Cliente), #520 e #521 (testes).
