@@ -53,7 +53,10 @@ export function LinhaDeUsuario({
         )}
         {href && (
           <Texto variante="apoio" como="span">
-            Ver pessoa →
+            Ver pessoa{" "}
+            <Texto como="span" variante="apoio" aria-hidden="true">
+              →
+            </Texto>
           </Texto>
         )}
       </Linha>

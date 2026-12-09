@@ -16,7 +16,7 @@ export function LinhaDeCliente({
   empresa,
   cnpj,
   detalhes,
-  acao = "Ver cadastro →",
+  acao = "Ver cadastro",
 }: LinhaDeClienteProps) {
   return (
     <Caixa>
@@ -35,7 +35,10 @@ export function LinhaDeCliente({
           <Texto variante="apoio">{cnpj}</Texto>
         </Caixa>
         <Texto como="span" variante="apoio" className="shrink-0">
-          {acao}
+          {acao}{" "}
+          <Texto como="span" variante="apoio" aria-hidden="true">
+            →
+          </Texto>
         </Texto>
       </Linha>
       {detalhes && <Caixa className="px-4 pt-1 pb-3">{detalhes}</Caixa>}

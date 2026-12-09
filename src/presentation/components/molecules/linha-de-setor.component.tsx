@@ -51,7 +51,10 @@ export function LinhaDeSetor({ href, nome, ativo, recepcao, apoio }: LinhaDeSeto
             {ativo ? "Ativo" : "Inativo"}
           </Texto>
           <Texto variante="apoio" como="span">
-            Ver setor →
+            Ver setor{" "}
+            <Texto como="span" variante="apoio" aria-hidden="true">
+              →
+            </Texto>
           </Texto>
         </Linha>
       </Linha>
