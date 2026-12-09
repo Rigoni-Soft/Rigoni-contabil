@@ -10,7 +10,7 @@ import { cn } from "@/presentation/lib/utils";
 import { ROTA_ATENDIMENTO } from "@/shared/kernel/rotas";
 import { rotaDoSetor } from "@/shared/kernel/setores";
 
-const MAXIMO_DE_SETORES_COMO_CHIPS = 2;
+const MAXIMO_DE_SETORES_COMO_CHIPS = 3;
 
 type SetorNav = { slug: string; nome: string };
 type ItemDeConfiguracao = { rotulo: string; href: string };

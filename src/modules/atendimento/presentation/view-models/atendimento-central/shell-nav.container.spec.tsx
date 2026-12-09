@@ -22,12 +22,14 @@ describe("ShellNavContainer", () => {
 
   it("escolher um Setor com tela navega pelo router", async () => {
     ROTA_POR_SETOR.contabil = "/contabil";
+    ROTA_POR_SETOR.financeiro = "/financeiro";
     try {
       render(
         <ShellNavContainer
           setores={[
             { slug: "simples_nacional", nome: "Simples Nacional" },
             { slug: "contabil", nome: "Contábil" },
+            { slug: "financeiro", nome: "Financeiro" },
             { slug: "rh", nome: "RH" },
           ]}
           rotaAtual="/inicio"
@@ -39,6 +41,7 @@ describe("ShellNavContainer", () => {
       expect(push).toHaveBeenCalledWith("/simples-nacional");
     } finally {
       delete ROTA_POR_SETOR.contabil;
+      delete ROTA_POR_SETOR.financeiro;
     }
   });
 });

@@ -238,7 +238,8 @@ sem precisar de classe.
   (9 Setores) os chips viram, abaixo de `sm`, um `Select` "Ir para o Setor" ao lado do link
   Atendimento (sempre à vista, com o contador); o Setor sem tela fica fora do `Select` e dos
   chips, e Funcionário e Líder mantêm os chips (são 1 ou 2). O ramo do `Select` só aparece com mais
-  de 2 Setores com tela, o que volta a valer quando houver a 3ª rota de Setor.** Os
+  de 3 Setores com tela: o Admin, com o chip do Administrativo, RH e Simples Nacional, mantém os
+  chips até a 4ª rota de Setor.** Os
   links de ação do `ShellHeader` (hoje "Cadastrar Líder"/"Cadastrar
   Funcionário", "Usuários" e "Meu perfil") escondem o texto do rótulo em telas
   estreitas (`Texto variante="soDesktop"`, `hidden lg:inline`) mantendo só o ícone —

@@ -132,20 +132,26 @@ describe("ShellNav — pendentes de Atendimento (#163)", () => {
   });
 
   describe("seletor de Setor no celular", () => {
-    const admin = [SN, RH, FINANCEIRO];
+    const CONTABIL = { slug: "contabil", nome: "Contábil" };
+    const admin = [SN, RH, FINANCEIRO, CONTABIL];
 
     beforeEach(() => {
       ROTA_POR_SETOR.financeiro = "/financeiro";
+      ROTA_POR_SETOR.contabil = "/contabil";
     });
     afterEach(() => {
       delete ROTA_POR_SETOR.financeiro;
+      delete ROTA_POR_SETOR.contabil;
     });
 
-    it("sem o destino de navegação (ou com poucos Setores) não há seletor", () => {
+    it("sem o destino de navegação (ou com até 3 Setores) não há seletor", () => {
       const { rerender } = render(<ShellNav setores={admin} />);
       expect(screen.queryByRole("combobox", { name: "Ir para o Setor" })).not.toBeInTheDocument();
 
       rerender(<ShellNav setores={[SN]} onIrParaSetor={jest.fn()} />);
+      expect(screen.queryByRole("combobox", { name: "Ir para o Setor" })).not.toBeInTheDocument();
+
+      rerender(<ShellNav setores={[SN, RH, FINANCEIRO]} onIrParaSetor={jest.fn()} />);
       expect(screen.queryByRole("combobox", { name: "Ir para o Setor" })).not.toBeInTheDocument();
     });
 
