@@ -4,6 +4,7 @@ import "server-only";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 
+import { makeBuscar } from "@/main/busca.factory";
 import { createSupabaseAdmin } from "@/main/supabase-admin.factory";
 import { createSupabaseServer } from "@/main/supabase-server.factory";
 import type { BuscarAtoresPort } from "@/modules/auditoria/application/ports/in/buscar-atores.provider";
@@ -19,11 +20,9 @@ import { RegistrarAcao } from "@/modules/auditoria/application/use-cases/registr
 import { BuscaDeAtoresViaBuscaGateway } from "@/modules/auditoria/infra/gateways/busca-de-atores-via-busca.gateway";
 import { NomesDeAtoresViaUsuariosGateway } from "@/modules/auditoria/infra/gateways/nomes-de-atores-via-usuarios.gateway";
 import { SupabaseRegistroAcaoRepository } from "@/modules/auditoria/infra/repositories/registro-acao.repository";
-import { Buscar } from "@/modules/busca/application/use-cases/buscar.use-case";
 import type { RegistroDeErrosPort } from "@/modules/usuarios/application/ports/out/registro-de-erros.provider";
 import { ObterSessao } from "@/modules/usuarios/application/use-cases/obter-sessao.use-case";
 import { ResolverNomesDeAtores } from "@/modules/usuarios/application/use-cases/resolver-nomes-de-atores.use-case";
-import { SupabasePessoasFonteDeBusca } from "@/modules/usuarios/infra/gateways/supabase-pessoas-fonte-de-busca.gateway";
 import { SupabaseSessaoGateway } from "@/modules/usuarios/infra/gateways/supabase-sessao.gateway";
 import { SupabaseUsuarioRepository } from "@/modules/usuarios/infra/repositories/usuario.repository";
 
@@ -56,7 +55,7 @@ export async function makeListarRegistros(): Promise<ListarRegistrosPort> {
 export async function makeBuscarAtores(): Promise<BuscarAtoresPort> {
   const supabase = await createSupabaseServer();
   return new BuscarAtores(
-    new BuscaDeAtoresViaBuscaGateway(new Buscar([new SupabasePessoasFonteDeBusca(supabase)])),
+    new BuscaDeAtoresViaBuscaGateway(await makeBuscar()),
     sessaoViaUsuarios(supabase),
   );
 }
