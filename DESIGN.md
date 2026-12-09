@@ -1135,7 +1135,7 @@ que não atribui, vê uma por Setor em que falta ("… no Setor Contábil", `Fai
   que a matriz permite; sem nenhuma, "Você não tem ações sobre esta pessoa."
 - **Ações** (`ConfirmacaoEmModal` sobre o `PainelModal`): "Promover" `default` (verde), "Rebaixar" `outline`,
   "Desativar" `destructive`, e o confirmar repete a variante ("Confirmar: promover"). O erro aparece dentro do
-  modal, que continua aberto. Desativar mostra as contagens (`ContagensDoBloqueio`, só números, sem nomes) e,
+  modal, que continua aberto, e descreve o botão de confirmar (`aria-describedby`). Desativar mostra as contagens (`ContagensDoBloqueio`, só números, sem nomes) e,
   para Líder, "O Setor ficará sem Líder ativo."; sem as contagens, o confirmar fica `aria-disabled`.
   Desativação pendente troca o rótulo por "Concluir desativação".
 - **Foco e anúncio**: cancelar devolve o foco ao botão que abriu (`<dialog>` nativo); no sucesso o modal fecha,

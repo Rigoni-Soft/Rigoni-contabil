@@ -47,7 +47,7 @@ export function ConfirmacaoEmModal({
       >
         <Pilha espaco="formulario" className="min-h-0 flex-1 overflow-auto p-4">
           {children}
-          {erro && <AvisoDeStatus tipo="erro" legivel texto={erro} />}
+          {erro && <AvisoDeStatus id={`${painelId}-erro`} tipo="erro" legivel texto={erro} />}
           <Linha espaco={3} quebra justificar="fim">
             <Button
               type="button"
@@ -62,6 +62,7 @@ export function ConfirmacaoEmModal({
               variant={variante}
               aria-disabled={bloqueado || undefined}
               aria-busy={pendente || undefined}
+              aria-describedby={erro ? `${painelId}-erro` : undefined}
               onClick={bloqueado ? undefined : aoConfirmar}
             >
               {pendente ? rotuloEmCurso : `Confirmar: ${rotulo.toLowerCase()}`}
