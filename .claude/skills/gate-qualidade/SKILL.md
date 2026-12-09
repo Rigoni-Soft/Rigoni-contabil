@@ -13,6 +13,7 @@ Argumento: `$ARGUMENTS` = base do diff. Sem base: `gh pr view --json baseRefName
 3. Argumento igual à branch atual: o diff `base...HEAD` fica vazio; pare e pergunte a base.
 4. Liste os arquivos do diff. Há UI (`*.tsx`, `*.css`, `DESIGN.md`)? Isso decide a etapa 1.
 5. Outra sessão pode usar a mesma pasta e trocar a branch no meio do gate: rode `ListAgents` agora e, com outra sessão ocupada neste repositório, proponha ao usuário seguir numa worktree (`.claude/CLAUDE.md`, seção Worktree). Antes de cada edição em lote e de cada commit, confira `git branch --show-current`.
+6. Rode `graphify update .` (o grafo defasado devolve só ruído aos auditores) e `yarn check:specs` e `yarn check:deps`: spec faltando e import entre camadas são determinísticos e saem aqui, antes de qualquer revisor. Falhou: corrija e commite como `test:` ou `refactor:` antes da etapa 1.
 
 ## Como cada etapa roda (laço)
 
