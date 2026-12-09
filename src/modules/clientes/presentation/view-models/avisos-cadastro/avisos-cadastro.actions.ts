@@ -3,11 +3,11 @@
 import { z } from "zod";
 
 import {
-  makeContarAvisosNaoVistos,
-  makeListarAvisosCadastro,
-  makeMarcarAvisoVisto,
-} from "@/main/clientes.factory";
-import type { PaginaAvisosCadastro } from "@/modules/clientes/application/dtos/aviso-cadastro.dto";
+  makeContarNotificacoesNaoVistas,
+  makeListarNotificacoes,
+  makeMarcarNotificacaoVista,
+} from "@/main/notificacoes.factory";
+import type { PaginaDeNotificacoes } from "@/modules/notificacoes/application/dtos/notificacao.dto";
 import type { ActionResult } from "@/shared/dtos/action-result.dto";
 import { toActionResult } from "@/shared/kernel/to-action-result";
 
@@ -21,7 +21,7 @@ const cursorSchema = z
 
 export async function listarAvisosCadastroAction(
   cursor: unknown,
-): Promise<ActionResult<PaginaAvisosCadastro>> {
+): Promise<ActionResult<PaginaDeNotificacoes>> {
   const parsed = cursorSchema.safeParse(cursor);
   if (!parsed.success) {
     return {
@@ -34,12 +34,12 @@ export async function listarAvisosCadastroAction(
     };
   }
 
-  const listar = await makeListarAvisosCadastro();
+  const listar = await makeListarNotificacoes();
   return toActionResult(await listar.execute(parsed.data ?? null));
 }
 
 export async function contarAvisosNaoVistosAction(): Promise<ActionResult<number>> {
-  const contar = await makeContarAvisosNaoVistos();
+  const contar = await makeContarNotificacoesNaoVistas();
   return toActionResult(await contar.execute());
 }
 
@@ -49,6 +49,6 @@ export async function marcarAvisoVistoAction(avisoId: unknown): Promise<ActionRe
     return { ok: false, error: { code: "VALIDATION_ERROR", message: "Aviso inválido." } };
   }
 
-  const marcar = await makeMarcarAvisoVisto();
+  const marcar = await makeMarcarNotificacaoVista();
   return toActionResult(await marcar.execute(parsed.data));
 }

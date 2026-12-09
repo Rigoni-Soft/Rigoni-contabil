@@ -1,8 +1,8 @@
-import type { AvisoCadastroDto } from "@/modules/clientes/application/dtos/aviso-cadastro.dto";
+import type { NotificacaoDto } from "@/modules/notificacoes/application/dtos/notificacao.dto";
 
 import { anuncioDeAvisos, avisoCadastroParaView } from "./avisos-cadastro.presenter";
 
-const BASE: AvisoCadastroDto = {
+const BASE: NotificacaoDto = {
   id: "a1",
   tipo: "novo_cliente",
   clienteId: "c1",
@@ -11,6 +11,8 @@ const BASE: AvisoCadastroDto = {
   mensagem: null,
   criadoEm: "2026-10-22T15:30:00.000Z",
   vistoEm: null,
+  titulo: "Notificação",
+  href: "/",
 };
 
 describe("avisoCadastroParaView: cliente sem meio de envio (#295)", () => {
@@ -66,7 +68,7 @@ describe("avisoCadastroParaView", () => {
 });
 
 describe("avisoCadastroParaView: título da alteração (#144)", () => {
-  const ALTERACAO: AvisoCadastroDto = {
+  const ALTERACAO: NotificacaoDto = {
     ...BASE,
     tipo: "nova_alteracao",
     alteracaoId: "alt1",
@@ -85,7 +87,7 @@ describe("avisoCadastroParaView: título da alteração (#144)", () => {
 });
 
 describe("avisoCadastroParaView: destino (#144)", () => {
-  const ALTERACAO: AvisoCadastroDto = {
+  const ALTERACAO: NotificacaoDto = {
     ...BASE,
     tipo: "nova_alteracao",
     alteracaoId: "alt1",

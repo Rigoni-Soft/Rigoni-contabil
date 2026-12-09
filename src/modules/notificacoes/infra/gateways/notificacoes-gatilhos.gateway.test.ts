@@ -19,7 +19,7 @@ const CNPJS = [CNPJ_SN, CNPJ_LUCRO];
 
 async function avisosDoCliente(clienteId: string) {
   const { data, error } = await servico
-    .from("avisos_cadastro")
+    .from("notificacoes")
     .select("destinatario_id, tipo, cliente_id, alteracao_id, alteracao_numero, visto_em")
     .eq("cliente_id", clienteId);
   if (error) throw new Error(error.message);

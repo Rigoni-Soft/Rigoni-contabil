@@ -5,7 +5,7 @@ import {
   criarClienteDeTeste,
   removerClientesDeTeste,
 } from "../../../../../test-support/clientes-de-teste";
-import { SupabaseAvisosCadastroGateway } from "./avisos-cadastro.gateway";
+import { SupabaseNotificacoesGateway } from "./notificacoes.gateway";
 
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "http://127.0.0.1:54321";
 const SUPABASE_ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "";
@@ -15,7 +15,7 @@ const SERVICE_KEY =
 const CNPJ = "11222333000181";
 let clienteId: string;
 
-let gateway: SupabaseAvisosCadastroGateway;
+let gateway: SupabaseNotificacoesGateway;
 
 beforeAll(async () => {
   await removerClientesDeTeste([CNPJ]);
@@ -26,12 +26,12 @@ beforeAll(async () => {
     password: "lider123",
   });
   if (login.error) throw new Error(login.error.message);
-  gateway = new SupabaseAvisosCadastroGateway(supabase);
+  gateway = new SupabaseNotificacoesGateway(supabase);
 });
 
 afterAll(() => removerClientesDeTeste([CNPJ]));
 
-describe("SupabaseAvisosCadastroGateway (#142, integração)", () => {
+describe("SupabaseNotificacoesGateway (#142, integração)", () => {
   it("lista mapeando a linha para o DTO, sem expor nomes de coluna do banco", async () => {
     const resultado = await gateway.listar(null, 31);
 
@@ -78,14 +78,14 @@ describe("SupabaseAvisosCadastroGateway (#142, integração)", () => {
   });
 
   it("conta os não vistos e marca como visto", async () => {
-    const antes = await gateway.contarNaoVistos();
+    const antes = await gateway.contarNaoVistas();
     const lista = await gateway.listar(null, 31);
     if (!antes.ok || !lista.ok) throw new Error("setup inválido");
     const alvo = lista.value.find((a) => a.clienteId === clienteId);
     if (!alvo) throw new Error("aviso do cenário não encontrado");
 
-    const marcado = await gateway.marcarVisto(alvo.id);
-    const depois = await gateway.contarNaoVistos();
+    const marcado = await gateway.marcarVista(alvo.id);
+    const depois = await gateway.contarNaoVistas();
 
     expect(marcado.ok).toBe(true);
     expect(depois).toEqual({ ok: true, value: antes.value - 1 });

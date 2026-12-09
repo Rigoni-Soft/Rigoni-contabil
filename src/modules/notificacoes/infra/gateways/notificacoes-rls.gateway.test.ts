@@ -31,7 +31,7 @@ let admin: SupabaseClient;
 
 async function avisosDoLider() {
   const { data, error } = await servico
-    .from("avisos_cadastro")
+    .from("notificacoes")
     .select("id, visto_em")
     .eq("destinatario_id", LIDER_SN_ID)
     .eq("cliente_id", clienteId);
@@ -41,7 +41,7 @@ async function avisosDoLider() {
 
 async function inserirAvisoDoLider(criadoEm: string, vistoEm: string | null = null) {
   const id = crypto.randomUUID();
-  const { error } = await servico.from("avisos_cadastro").insert({
+  const { error } = await servico.from("notificacoes").insert({
     id,
     destinatario_id: LIDER_SN_ID,
     tipo: "novo_cliente",
@@ -65,14 +65,14 @@ beforeAll(async () => {
 
 afterAll(() => removerClientesDeTeste([CNPJ]));
 
-describe("avisos_cadastro: RLS (#142, S3a)", () => {
+describe("notificacoes: RLS (#142, S3a)", () => {
   it("o destinatário lê as próprias linhas; outro papel, nenhuma", async () => {
-    const doLider = await lider.from("avisos_cadastro").select("id").eq("cliente_id", clienteId);
+    const doLider = await lider.from("notificacoes").select("id").eq("cliente_id", clienteId);
     const doFuncionario = await funcionario
-      .from("avisos_cadastro")
+      .from("notificacoes")
       .select("id")
       .eq("cliente_id", clienteId);
-    const doAdmin = await admin.from("avisos_cadastro").select("id").eq("cliente_id", clienteId);
+    const doAdmin = await admin.from("notificacoes").select("id").eq("cliente_id", clienteId);
 
     expect(doLider.data).toHaveLength(1);
     expect(doFuncionario.data).toEqual([]);
@@ -82,16 +82,16 @@ describe("avisos_cadastro: RLS (#142, S3a)", () => {
   it("authenticated não escreve direto (INSERT, UPDATE, DELETE)", async () => {
     const [alvo] = await avisosDoLider();
 
-    const insercao = await lider.from("avisos_cadastro").insert({
+    const insercao = await lider.from("notificacoes").insert({
       destinatario_id: LIDER_SN_ID,
       tipo: "novo_cliente",
       cliente_id: clienteId,
     });
     const atualizacao = await lider
-      .from("avisos_cadastro")
+      .from("notificacoes")
       .update({ visto_em: new Date().toISOString() })
       .eq("id", alvo.id);
-    const remocao = await lider.from("avisos_cadastro").delete().eq("id", alvo.id);
+    const remocao = await lider.from("notificacoes").delete().eq("id", alvo.id);
 
     expect(insercao.error).not.toBeNull();
     expect(atualizacao.error).not.toBeNull();
@@ -102,19 +102,19 @@ describe("avisos_cadastro: RLS (#142, S3a)", () => {
   it("anon não acessa a tabela", async () => {
     const anon = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    const { error } = await anon.from("avisos_cadastro").select("id").limit(1);
+    const { error } = await anon.from("notificacoes").select("id").limit(1);
 
     expect(error).not.toBeNull();
   });
 });
 
-describe("marcar_aviso_visto (#142, S3b)", () => {
+describe("marcar_notificacao_vista (#142, S3b)", () => {
   it("marca o próprio e é idempotente (não reescreve visto_em)", async () => {
     const [alvo] = await avisosDoLider();
 
-    const primeira = await lider.rpc("marcar_aviso_visto", { p_id: alvo.id });
+    const primeira = await lider.rpc("marcar_notificacao_vista", { p_id: alvo.id });
     const [depoisDaPrimeira] = await avisosDoLider();
-    const segunda = await lider.rpc("marcar_aviso_visto", { p_id: alvo.id });
+    const segunda = await lider.rpc("marcar_notificacao_vista", { p_id: alvo.id });
     const [depoisDaSegunda] = await avisosDoLider();
 
     expect(primeira.error).toBeNull();
@@ -126,16 +126,16 @@ describe("marcar_aviso_visto (#142, S3b)", () => {
   it("não marca o aviso de outra pessoa", async () => {
     const id = await inserirAvisoDoLider("2026-01-01T00:00:00Z");
 
-    await funcionario.rpc("marcar_aviso_visto", { p_id: id });
+    await funcionario.rpc("marcar_notificacao_vista", { p_id: id });
 
-    const { data } = await servico.from("avisos_cadastro").select("visto_em").eq("id", id);
+    const { data } = await servico.from("notificacoes").select("visto_em").eq("id", id);
     expect(data).toEqual([{ visto_em: null }]);
   });
 
   it("anon não executa a RPC", async () => {
     const anon = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    const { error } = await anon.rpc("marcar_aviso_visto", { p_id: crypto.randomUUID() });
+    const { error } = await anon.rpc("marcar_notificacao_vista", { p_id: crypto.randomUUID() });
 
     expect(error).not.toBeNull();
   });
@@ -143,9 +143,9 @@ describe("marcar_aviso_visto (#142, S3b)", () => {
 
 type LinhaLista = { id: string; criado_em: string; visto_em: string | null };
 
-describe("listar_avisos_cadastro e contador (#142, S3c)", () => {
+describe("listar_notificacoes e contador (#142, S3c)", () => {
   beforeAll(async () => {
-    await servico.from("avisos_cadastro").delete().eq("destinatario_id", LIDER_SN_ID);
+    await servico.from("notificacoes").delete().eq("destinatario_id", LIDER_SN_ID);
     for (let i = 0; i < 35; i++) {
       await inserirAvisoDoLider(`2026-02-01T10:${String(i).padStart(2, "0")}:00Z`);
     }
@@ -154,7 +154,7 @@ describe("listar_avisos_cadastro e contador (#142, S3c)", () => {
   });
 
   it("não vistos primeiro, depois criado_em decrescente, 30 por página", async () => {
-    const { data, error } = await lider.rpc("listar_avisos_cadastro", { p_limite: 30 });
+    const { data, error } = await lider.rpc("listar_notificacoes", { p_limite: 30 });
     const linhas = data as LinhaLista[];
 
     expect(error).toBeNull();
@@ -166,10 +166,10 @@ describe("listar_avisos_cadastro e contador (#142, S3c)", () => {
   });
 
   it("o cursor continua de onde parou: 5 não vistos, depois os 2 vistos", async () => {
-    const primeira = await lider.rpc("listar_avisos_cadastro", { p_limite: 30 });
+    const primeira = await lider.rpc("listar_notificacoes", { p_limite: 30 });
     const ultimo = (primeira.data as LinhaLista[])[29];
 
-    const segunda = await lider.rpc("listar_avisos_cadastro", {
+    const segunda = await lider.rpc("listar_notificacoes", {
       p_limite: 30,
       p_cursor_visto: ultimo.visto_em !== null,
       p_cursor_criado_em: ultimo.criado_em,
@@ -191,14 +191,14 @@ describe("listar_avisos_cadastro e contador (#142, S3c)", () => {
   });
 
   it("lista só as próprias linhas", async () => {
-    const { data } = await funcionario.rpc("listar_avisos_cadastro", { p_limite: 30 });
+    const { data } = await funcionario.rpc("listar_notificacoes", { p_limite: 30 });
 
     expect(data).toEqual([]);
   });
 
   it("conta só os não vistos do usuário", async () => {
     const { count } = await lider
-      .from("avisos_cadastro")
+      .from("notificacoes")
       .select("id", { count: "exact", head: true })
       .is("visto_em", null);
 
@@ -206,16 +206,16 @@ describe("listar_avisos_cadastro e contador (#142, S3c)", () => {
   });
 });
 
-describe("listar_avisos_cadastro: empate de criado_em (#142, S3c)", () => {
+describe("listar_notificacoes: empate de criado_em (#142, S3c)", () => {
   it("o id desempata: três avisos no mesmo instante, em páginas de 2, sem pular nem repetir", async () => {
-    await servico.from("avisos_cadastro").delete().eq("destinatario_id", LIDER_SN_ID);
+    await servico.from("notificacoes").delete().eq("destinatario_id", LIDER_SN_ID);
     const instante = "2026-05-01T10:00:00.123456Z";
     const ids = await Promise.all([1, 2, 3].map(() => inserirAvisoDoLider(instante)));
 
-    const primeira = await lider.rpc("listar_avisos_cadastro", { p_limite: 2 });
+    const primeira = await lider.rpc("listar_notificacoes", { p_limite: 2 });
     const pagina1 = primeira.data as LinhaLista[];
     const ultimo = pagina1[1];
-    const segunda = await lider.rpc("listar_avisos_cadastro", {
+    const segunda = await lider.rpc("listar_notificacoes", {
       p_limite: 2,
       p_cursor_visto: false,
       p_cursor_criado_em: ultimo.criado_em,
@@ -236,7 +236,7 @@ describe("auditoria (#142)", () => {
       .select("id", { count: "exact", head: true })
       .eq("ator", LIDER_SN_ID);
 
-    await lider.rpc("marcar_aviso_visto", { p_id: id });
+    await lider.rpc("marcar_notificacao_vista", { p_id: id });
 
     const depois = await servico
       .from("registros_auditoria")

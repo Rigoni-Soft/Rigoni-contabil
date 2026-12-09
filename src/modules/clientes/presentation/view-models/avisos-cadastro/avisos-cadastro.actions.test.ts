@@ -11,10 +11,10 @@ const listarMock = jest.fn();
 const contarMock = jest.fn();
 const marcarMock = jest.fn();
 
-jest.mock("@/main/clientes.factory", () => ({
-  makeListarAvisosCadastro: () => ({ execute: listarMock }),
-  makeContarAvisosNaoVistos: () => ({ execute: contarMock }),
-  makeMarcarAvisoVisto: () => ({ execute: marcarMock }),
+jest.mock("@/main/notificacoes.factory", () => ({
+  makeListarNotificacoes: () => ({ execute: listarMock }),
+  makeContarNotificacoesNaoVistas: () => ({ execute: contarMock }),
+  makeMarcarNotificacaoVista: () => ({ execute: marcarMock }),
 }));
 
 const AVISO_ID = "123e4567-e89b-42d3-a456-426614174000";

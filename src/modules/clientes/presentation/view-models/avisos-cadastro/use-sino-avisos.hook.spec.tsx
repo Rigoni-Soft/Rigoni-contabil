@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, renderHook, waitFor } from "@testing-library/react";
 
-import type { AvisoCadastroDto } from "@/modules/clientes/application/dtos/aviso-cadastro.dto";
+import type { NotificacaoDto } from "@/modules/notificacoes/application/dtos/notificacao.dto";
 
 import { useSinoAvisos } from "./use-sino-avisos.hook";
 
@@ -21,7 +21,7 @@ jest.mock("./avisos-cadastro.actions", () => ({
   marcarAvisoVistoAction: (id: string) => marcarMock(id),
 }));
 
-const aviso = (id: string, vistoEm: string | null = null): AvisoCadastroDto => ({
+const aviso = (id: string, vistoEm: string | null = null): NotificacaoDto => ({
   id,
   tipo: "novo_cliente",
   clienteId: `c-${id}`,
@@ -30,6 +30,8 @@ const aviso = (id: string, vistoEm: string | null = null): AvisoCadastroDto => (
   mensagem: null,
   criadoEm: "2026-10-22T15:30:00.000Z",
   vistoEm,
+  titulo: "Notificação",
+  href: "/",
 });
 
 function renderizar(usuarioId = "user-a", client = new QueryClient()) {

@@ -239,7 +239,7 @@ describe("aviso do sino: Cliente sem meio de envio", () => {
   async function avisos(clienteId: string) {
     const linhas = await ok(
       admin
-        .from("avisos_cadastro")
+        .from("notificacoes")
         .select("id, destinatario_id, tipo, mensagem, cliente_id")
         .eq("cliente_id", clienteId)
         .eq("tipo", "sem_meio_de_envio"),
@@ -297,7 +297,7 @@ describe("aviso do sino: Cliente sem meio de envio", () => {
     clienteRh = await criarClienteDeTeste(CNPJ_AVISO_RH, "simples_nacional");
     await ok(
       admin
-        .from("avisos_cadastro")
+        .from("notificacoes")
         .delete()
         .in("cliente_id", [clienteSn, clienteRh])
         .eq("tipo", "sem_meio_de_envio"),
@@ -397,7 +397,7 @@ describe("aviso do sino: Cliente sem meio de envio", () => {
     const antes = await idsDosAvisos(clienteSn);
 
     await ok(
-      admin.rpc("avisar_sem_meio_de_envio", {
+      admin.rpc("notificar_sem_meio_de_envio", {
         p_cliente_id: clienteSn,
         p_setor: "simples_nacional",
         p_mensagem: MENSAGEM,

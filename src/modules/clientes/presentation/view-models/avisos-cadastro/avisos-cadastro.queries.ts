@@ -1,10 +1,10 @@
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 
-import type { CursorAvisoCadastro } from "@/modules/clientes/application/dtos/aviso-cadastro.dto";
 import {
   contarAvisosNaoVistosAction,
   listarAvisosCadastroAction,
 } from "@/modules/clientes/presentation/view-models/avisos-cadastro/avisos-cadastro.actions";
+import type { CursorDeNotificacao } from "@/modules/notificacoes/application/dtos/notificacao.dto";
 
 export const avisosCadastroKeys = {
   todos: (usuarioId: string) => ["clientes", "avisos-cadastro", usuarioId] as const,
@@ -34,7 +34,7 @@ export function useListaAvisosQuery(usuarioId: string, habilitado: boolean) {
       if (!resultado.ok) throw new Error(resultado.error.message);
       return resultado.data;
     },
-    initialPageParam: null as CursorAvisoCadastro | null,
+    initialPageParam: null as CursorDeNotificacao | null,
     getNextPageParam: (ultima) => ultima.proximoCursor,
     enabled: habilitado,
     retry: false,

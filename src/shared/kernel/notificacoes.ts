@@ -1,0 +1,18 @@
+export type NotificacaoParaApresentar = {
+  tipo: string;
+  clienteId: string | null;
+  alteracaoNumero: number | null;
+  mensagem: string | null;
+};
+
+export type AtorDaNotificacao = { papel: string; setor: string };
+
+export type ApresentacaoDaNotificacao = { titulo: string; href: string };
+
+export interface FonteDeNotificacaoPort {
+  readonly tipos: readonly string[];
+  apresentar(
+    notificacao: NotificacaoParaApresentar,
+    ator: AtorDaNotificacao,
+  ): ApresentacaoDaNotificacao;
+}
