@@ -33,14 +33,14 @@ async function listaSemResponsavel(
       titulo={SEM_RESPONSAVEL_LABEL}
       voltarHref={ROTA_SN}
       erro={carga.ok ? undefined : ERRO_CARREGAR_RESUMO_SETOR}
-      tentarNovamenteHref={`${"/clientes/resumo"}/${BUCKET_SEM_RESPONSAVEL}`}
+      tentarNovamenteHref={`/clientes/resumo/${BUCKET_SEM_RESPONSAVEL}`}
       lista={
         carga.ok && (
           <ResumoSetorLista
             clientes={linhasSemResponsavel(carga.value.linhas)}
             bucket={BUCKET_SEM_RESPONSAVEL}
             vazio="Nenhum Cliente sem responsável."
-            rotaBase={"/clientes/resumo"}
+            rotaBase="/clientes/resumo"
             paginacao={carga.value}
           />
         )

@@ -36,7 +36,7 @@ async function listaSemResponsavel(
       titulo={SEM_RESPONSAVEL_LABEL}
       voltarHref={ROTA_RH}
       erro={carga.ok ? undefined : ERRO_CARREGAR_RESUMO_SETOR}
-      tentarNovamenteHref={`${`${ROTA_RH}/resumo`}/${BUCKET_SEM_RESPONSAVEL}`}
+      tentarNovamenteHref={`${ROTA_RH}/resumo/${BUCKET_SEM_RESPONSAVEL}`}
       lista={
         carga.ok && (
           <ResumoSetorLista
