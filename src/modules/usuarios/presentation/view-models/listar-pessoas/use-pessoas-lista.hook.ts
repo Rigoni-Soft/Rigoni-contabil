@@ -3,6 +3,7 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 
 import type { PessoaListadaDto } from "@/modules/usuarios/application/dtos/usuario.dto";
 import { listarPessoasAction } from "@/modules/usuarios/presentation/view-models/listar-pessoas/listar-pessoas.actions";
+import { pessoasKeys } from "@/modules/usuarios/presentation/view-models/listar-pessoas/listar-pessoas.queries";
 import type { FiltroDePessoas } from "@/modules/usuarios/presentation/view-models/listar-pessoas/listar-pessoas.schema";
 import { ESPERA_DO_TERMO_DE_BUSCA_MS } from "@/shared/kernel/texto";
 
@@ -27,7 +28,7 @@ export function usePessoasLista(iniciais: PessoaListadaDto[]) {
   const semFiltro = !filtro.termo && !filtro.setor && !filtro.situacao;
 
   const consulta = useQuery({
-    queryKey: ["usuarios", "pessoas", filtro],
+    queryKey: pessoasKeys.lista(filtro),
     queryFn: async () => {
       const resultado = await listarPessoasAction(filtro);
       if (!resultado.ok) throw new Error(resultado.error.message);

@@ -2,7 +2,11 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 
-type Resultado = { ok: true } | { ok: false; error: { message: string } };
+import { pessoasKeys } from "@/modules/usuarios/presentation/view-models/listar-pessoas/listar-pessoas.queries";
+
+type Resultado = { ok: true } | { ok: false; error: { code: string; message: string } };
+
+const FALHA_PARCIAL = "INCONSISTENT_STATE";
 
 export function useAcaoComPendente(mensagemFalha: string) {
   const router = useRouter();
@@ -15,13 +19,12 @@ export function useAcaoComPendente(mensagemFalha: string) {
     setErro(undefined);
     try {
       const resultado = await acao();
-      if (!resultado.ok) {
-        setErro(resultado.error.message);
-        return false;
+      if (!resultado.ok) setErro(resultado.error.message);
+      if (resultado.ok || resultado.error.code === FALHA_PARCIAL) {
+        void queryClient.invalidateQueries({ queryKey: pessoasKeys.todas });
+        router.refresh();
       }
-      void queryClient.invalidateQueries({ queryKey: ["usuarios", "pessoas"] });
-      router.refresh();
-      return true;
+      return resultado.ok;
     } catch {
       setErro(mensagemFalha);
       return false;
