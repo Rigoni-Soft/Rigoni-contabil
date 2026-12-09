@@ -30,6 +30,14 @@ describe("desativarUsuarioAction (integração)", () => {
     expect(executeMock).not.toHaveBeenCalled();
   });
 
+  it("aceita o id do seed local, UUID válido no banco mas fora do padrão RFC", async () => {
+    executeMock.mockResolvedValue(ok(undefined));
+    const idDoSeed = "33333333-3333-3333-3333-333333333333";
+
+    expect((await desativarUsuarioAction({ usuarioId: idDoSeed })).ok).toBe(true);
+    expect(executeMock).toHaveBeenCalledWith({ usuarioId: idDoSeed });
+  });
+
   it("devolve sucesso quando o caso de uso desativa", async () => {
     executeMock.mockResolvedValue(ok(undefined));
 

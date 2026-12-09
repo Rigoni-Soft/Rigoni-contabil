@@ -9,7 +9,7 @@ import type { ActionResult } from "@/shared/dtos/action-result.dto";
 import { ROTA_ADM_FUNCIONARIOS } from "@/shared/kernel/setores";
 import { toActionResult } from "@/shared/kernel/to-action-result";
 
-const schema = z.object({ usuarioId: z.uuid() });
+const schema = z.object({ usuarioId: z.guid() });
 
 export async function contarTrabalhoDaPessoaAction(
   input: unknown,

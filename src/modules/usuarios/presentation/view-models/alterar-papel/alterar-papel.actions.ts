@@ -8,7 +8,7 @@ import type { ActionResult } from "@/shared/dtos/action-result.dto";
 import { ROTA_ADM_FUNCIONARIOS } from "@/shared/kernel/setores";
 
 const schema = z.object({
-  usuarioId: z.uuid(),
+  usuarioId: z.guid(),
   papel: z.enum(["lider_setor", "funcionario"]),
 });
 
