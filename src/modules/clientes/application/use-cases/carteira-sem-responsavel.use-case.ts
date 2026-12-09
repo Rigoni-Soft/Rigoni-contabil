@@ -12,7 +12,7 @@ import type { SessaoPort } from "@/modules/clientes/application/ports/out/sessao
 import type { AppError } from "@/shared/errors/app.error";
 import { ForbiddenError } from "@/shared/errors/forbidden.error";
 import { TAMANHO_DA_PAGINA } from "@/shared/kernel/paginacao-por-cursor";
-import { podeVerSemResponsavel } from "@/shared/kernel/responsavel";
+import { podeVerSemResponsavel } from "@/shared/kernel/papeis";
 import { err, ok, type Result } from "@/shared/kernel/result";
 
 const RECUSA = "Só o Líder do Setor e o Admin veem os Clientes sem Responsável.";

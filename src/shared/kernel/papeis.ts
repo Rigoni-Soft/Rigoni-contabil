@@ -39,6 +39,10 @@ export function podeVerDashboardDoSetor(
   return papel === "admin" || setorDoAtor === setor;
 }
 
+export function podeVerSemResponsavel(papel: string, setorDoAtor: string, setor: string): boolean {
+  return papel === "admin" || (papel === "lider_setor" && setorDoAtor === setor);
+}
+
 export function usaCadastroDoRh(papel: string, setor: string): boolean {
   return papel !== "admin" && setor === SETOR_RH;
 }

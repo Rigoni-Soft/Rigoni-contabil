@@ -1,7 +1,7 @@
 import "server-only";
 
 import { makeCarteiraSemResponsavel } from "@/main/clientes.factory";
-import { podeVerSemResponsavel } from "@/shared/kernel/responsavel";
+import { podeVerSemResponsavel } from "@/shared/kernel/papeis";
 
 type Ator = { papel: string; setor: string };
 
