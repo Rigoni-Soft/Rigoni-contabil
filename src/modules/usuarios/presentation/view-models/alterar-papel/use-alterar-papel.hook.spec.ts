@@ -1,6 +1,11 @@
+import { createElement, type ReactNode } from "react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, renderHook } from "@testing-library/react";
 
 import { useAlterarPapel } from "./use-alterar-papel.hook";
+
+const wrapper = ({ children }: { children: ReactNode }) =>
+  createElement(QueryClientProvider, { client: new QueryClient() }, children);
 
 const actionMock = jest.fn();
 const refreshMock = jest.fn();
@@ -23,7 +28,7 @@ describe("useAlterarPapel", () => {
 
   it("Funcionário é promovido a Líder e a lista recarrega", async () => {
     actionMock.mockResolvedValue({ ok: true, data: null });
-    const { result } = renderHook(() => useAlterarPapel("u1", "lider_setor", "Jéssica"));
+    const { result } = renderHook(() => useAlterarPapel("u1", "lider_setor", "Jéssica"), { wrapper });
 
     await act(() => result.current.aoConfirmar());
 
@@ -37,7 +42,7 @@ describe("useAlterarPapel", () => {
 
   it("Líder é rebaixado a Funcionário", async () => {
     actionMock.mockResolvedValue({ ok: true, data: null });
-    const { result } = renderHook(() => useAlterarPapel("u1", "funcionario", "Jéssica"));
+    const { result } = renderHook(() => useAlterarPapel("u1", "funcionario", "Jéssica"), { wrapper });
 
     await act(() => result.current.aoConfirmar());
 
@@ -52,7 +57,7 @@ describe("useAlterarPapel", () => {
       ok: false,
       error: { code: "VALIDATION_ERROR", message: "O setor já tem Líder ativo." },
     });
-    const { result } = renderHook(() => useAlterarPapel("u1", "lider_setor", "Jéssica"));
+    const { result } = renderHook(() => useAlterarPapel("u1", "lider_setor", "Jéssica"), { wrapper });
 
     await act(() => result.current.aoConfirmar());
 
@@ -63,7 +68,7 @@ describe("useAlterarPapel", () => {
   it("ignora novo clique enquanto a troca está em andamento", async () => {
     let concluir: (valor: unknown) => void = () => undefined;
     actionMock.mockReturnValue(new Promise((resolve) => (concluir = resolve)));
-    const { result } = renderHook(() => useAlterarPapel("u1", "lider_setor", "Jéssica"));
+    const { result } = renderHook(() => useAlterarPapel("u1", "lider_setor", "Jéssica"), { wrapper });
 
     let primeira: Promise<void> = Promise.resolve();
     act(() => {
@@ -80,7 +85,7 @@ describe("useAlterarPapel", () => {
 
   it("exceção da action vira mensagem genérica", async () => {
     actionMock.mockRejectedValue(new Error("rede"));
-    const { result } = renderHook(() => useAlterarPapel("u1", "lider_setor", "Jéssica"));
+    const { result } = renderHook(() => useAlterarPapel("u1", "lider_setor", "Jéssica"), { wrapper });
 
     await act(() => result.current.aoConfirmar());
 

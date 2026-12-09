@@ -35,7 +35,7 @@ export function usePessoasLista(iniciais: PessoaListadaDto[]) {
     },
     initialData: semFiltro ? iniciais : undefined,
     placeholderData: keepPreviousData,
-    staleTime: 0,
+    staleTime: 30_000,
   });
 
   return {

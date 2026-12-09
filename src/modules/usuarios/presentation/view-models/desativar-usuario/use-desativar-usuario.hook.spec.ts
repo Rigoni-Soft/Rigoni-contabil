@@ -1,6 +1,11 @@
+import { createElement, type ReactNode } from "react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, renderHook } from "@testing-library/react";
 
 import { useDesativarUsuario } from "./use-desativar-usuario.hook";
+
+const wrapper = ({ children }: { children: ReactNode }) =>
+  createElement(QueryClientProvider, { client: new QueryClient() }, children);
 
 const actionMock = jest.fn();
 const contarMock = jest.fn();
@@ -27,7 +32,7 @@ describe("useDesativarUsuario", () => {
 
   it("abrir busca as contagens sem desativar", async () => {
     contarMock.mockResolvedValue({ ok: true, data: CONTAGENS });
-    const { result } = renderHook(() => useDesativarUsuario("u1", "Jéssica"));
+    const { result } = renderHook(() => useDesativarUsuario("u1", "Jéssica"), { wrapper });
 
     await act(() => result.current.aoAbrir());
 
@@ -44,7 +49,7 @@ describe("useDesativarUsuario", () => {
     ["queda", () => contarMock.mockRejectedValue(new Error("rede"))],
   ])("%s na contagem vira mensagem e deixa as contagens vazias", async (_caso, preparar) => {
     preparar();
-    const { result } = renderHook(() => useDesativarUsuario("u1", "Jéssica"));
+    const { result } = renderHook(() => useDesativarUsuario("u1", "Jéssica"), { wrapper });
 
     await act(() => result.current.aoAbrir());
 
@@ -54,7 +59,7 @@ describe("useDesativarUsuario", () => {
 
   it("confirmar desativa e recarrega a lista", async () => {
     actionMock.mockResolvedValue({ ok: true, data: null });
-    const { result } = renderHook(() => useDesativarUsuario("u1", "Jéssica"));
+    const { result } = renderHook(() => useDesativarUsuario("u1", "Jéssica"), { wrapper });
 
     await act(() => result.current.aoConfirmar());
 
@@ -69,7 +74,7 @@ describe("useDesativarUsuario", () => {
   it("não repete a chamada enquanto a desativação está em curso", async () => {
     let concluir: (valor: unknown) => void = () => {};
     actionMock.mockReturnValue(new Promise((resolver) => (concluir = resolver)));
-    const { result } = renderHook(() => useDesativarUsuario("u1", "Jéssica"));
+    const { result } = renderHook(() => useDesativarUsuario("u1", "Jéssica"), { wrapper });
 
     let emCurso: Promise<void> = Promise.resolve();
     act(() => {
@@ -90,7 +95,7 @@ describe("useDesativarUsuario", () => {
       ok: false,
       error: { code: "FORBIDDEN", message: "Sem acesso." },
     });
-    const { result } = renderHook(() => useDesativarUsuario("u1", "Jéssica"));
+    const { result } = renderHook(() => useDesativarUsuario("u1", "Jéssica"), { wrapper });
 
     await act(() => result.current.aoConfirmar());
 
@@ -101,7 +106,7 @@ describe("useDesativarUsuario", () => {
 
   it("exceção da action vira mensagem genérica", async () => {
     actionMock.mockRejectedValue(new Error("rede"));
-    const { result } = renderHook(() => useDesativarUsuario("u1", "Jéssica"));
+    const { result } = renderHook(() => useDesativarUsuario("u1", "Jéssica"), { wrapper });
 
     await act(() => result.current.aoConfirmar());
 
