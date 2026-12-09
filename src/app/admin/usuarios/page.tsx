@@ -8,6 +8,7 @@ import {
   validarSessao,
 } from "@/presentation/view-models/shell/shell.server";
 import { CabecalhoDoShellContainer } from "@/modules/clientes/presentation/view-models/avisos-cadastro/cabecalho-do-shell.container";
+import { pessoasVisiveisNaLista } from "@/modules/usuarios/presentation/view-models/listar-pessoas/listar-pessoas.presenter";
 import { carregarPessoas } from "@/modules/usuarios/presentation/view-models/listar-pessoas/listar-pessoas.server";
 import { PAPEL_ADMIN } from "@/shared/kernel/papeis";
 
@@ -27,7 +28,7 @@ export default async function Page() {
       lista={
         usuarios.ok && (
           <UsuariosLista
-            usuarios={usuarios.value.filter((u) => !u.desativado || u.desativacaoPendente)}
+            usuarios={pessoasVisiveisNaLista(usuarios.value)}
             rotulosDeSetor={rotulos}
           />
         )

@@ -17,6 +17,10 @@ function montar(sobrescritas: Partial<PessoasListaProps> = {}) {
   const props: PessoasListaProps = {
     pessoas: [ANA, { ...ANA, id: "u2", nome: "Beto", papel: "lider_setor", desativado: true }],
     rotulosDeSetor: { rh: "RH", contabil: "Contábil" },
+    setores: [
+      ["contabil", "Contábil"],
+      ["rh", "RH"],
+    ],
     termo: "",
     setor: "",
     situacao: "",

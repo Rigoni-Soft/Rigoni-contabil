@@ -22,6 +22,7 @@ type PessoaDaLista = {
 export type PessoasListaProps = {
   pessoas: PessoaDaLista[];
   rotulosDeSetor: Record<string, string>;
+  setores: Array<[slug: string, nome: string]>;
   termo: string;
   setor: string;
   situacao: string;
@@ -41,6 +42,7 @@ function resumoDaLista(buscando: boolean, quantidade: number): string {
 export function PessoasLista({
   pessoas,
   rotulosDeSetor,
+  setores,
   termo,
   setor,
   situacao,
@@ -50,9 +52,6 @@ export function PessoasLista({
   buscando,
   erro,
 }: PessoasListaProps) {
-  const setores = Object.entries(rotulosDeSetor).sort(([, a], [, b]) =>
-    a.localeCompare(b, "pt-BR"),
-  );
   return (
     <Pilha espaco={3}>
       <Grade colunas="1>2>4" className="gap-3">
