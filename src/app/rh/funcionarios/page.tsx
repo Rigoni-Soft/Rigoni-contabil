@@ -41,6 +41,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ m
         />
       }
       titulo="Acompanhamento dos funcionários"
+      tituloDaFalha="Não foi possível carregar o acompanhamento dos funcionários"
       voltarHref={ROTA_RH}
       erro={dados.ok ? undefined : dados.error.message}
       tentarNovamenteHref={ROTA_RH_FUNCIONARIOS}

@@ -24,11 +24,15 @@ export class AnexarAlteracaoContratual implements AnexarAlteracaoContratualPort 
 
   async execute(input: AnexarAlteracaoContratualInput): Promise<Result<void, AppError>> {
     const ator = await this.sessao.usuarioAtual();
-    if (!ator || !podeAnexarAlteracaoContratual(ator.papel)) {
-      return err(new ForbiddenError("Só Admin anexa alteração contratual."));
+    if (!ator || !podeAnexarAlteracaoContratual(ator.papel, ator.setor)) {
+      return err(new ForbiddenError("Só o Admin e o ADM anexam alteração contratual."));
     }
 
-    const caminho = `${input.clienteId}/alteracoes-contratuais/${input.numero}-${input.arquivo.name}`;
+    const caminho = AlteracaoContratual.caminhoDoArquivo(
+      input.clienteId,
+      input.numero,
+      input.arquivo.name,
+    );
     const alteracao = AlteracaoContratual.criar(input.numero, input.data, caminho);
     if (!alteracao.ok) return alteracao;
 

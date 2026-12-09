@@ -7,11 +7,12 @@ import { cn } from "@/presentation/lib/utils";
 import { CabecalhoDoCadastro, type CabecalhoCliente } from "./cabecalho-do-cadastro.component";
 
 type CartaoDoCadastroProps = {
-  cabecalho: CabecalhoCliente;
+  cabecalho?: CabecalhoCliente;
   onSubmit: React.FormEventHandler<HTMLFormElement>;
   pendente: boolean;
   readOnly: boolean;
   oculto?: boolean;
+  identificacao?: React.ReactNode;
   documentoContratual?: React.ReactNode;
   responsavel?: React.ReactNode;
   acompanhamento?: React.ReactNode;
@@ -27,6 +28,7 @@ export function CartaoDoCadastro({
   pendente,
   readOnly,
   oculto,
+  identificacao,
   documentoContratual,
   responsavel,
   acompanhamento,
@@ -38,26 +40,28 @@ export function CartaoDoCadastro({
   return (
     <Pilha
       espaco="formulario"
-      como="form"
-      onSubmit={onSubmit}
-      noValidate
       className={cn(MOLDURA_DO_CARTAO, oculto && "rc-oculto-ate-hidratar")}
     >
       {!readOnly && <NotaDeObrigatorio />}
+      {identificacao && <Caixa className="border-b border-border pb-4">{identificacao}</Caixa>}
 
-      <CabecalhoDoCadastro cabecalho={cabecalho} documentoContratual={documentoContratual}>
-        {responsavel && <Caixa className="lg:col-start-4">{responsavel}</Caixa>}
-      </CabecalhoDoCadastro>
+      <Pilha espaco="formulario" como="form" onSubmit={onSubmit} noValidate>
+        <CabecalhoDoCadastro cabecalho={cabecalho} documentoContratual={documentoContratual}>
+          {responsavel && (
+            <Caixa className={cabecalho ? "lg:col-start-4" : undefined}>{responsavel}</Caixa>
+          )}
+        </CabecalhoDoCadastro>
 
-      {acompanhamento}
+        {acompanhamento}
 
-      <Grade colunas="1>2>4" como="fieldset" disabled={readOnly || pendente} className="gap-4">
-        {children}
-        {!readOnly && acoes}
-      </Grade>
+        <Grade colunas="1>2>4" como="fieldset" disabled={readOnly || pendente} className="gap-4">
+          {children}
+          {!readOnly && acoes}
+        </Grade>
 
-      {erroServidor && <FieldError>{erroServidor}</FieldError>}
-      {sucesso}
+        {erroServidor && <FieldError>{erroServidor}</FieldError>}
+        {sucesso}
+      </Pilha>
     </Pilha>
   );
 }

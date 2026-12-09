@@ -12,11 +12,22 @@ import { LINHAS_DE_CONTATO_DE_TESTE } from "../../../../../../test-support/linha
 import { editarCadastroOperacionalAction } from "./editar-cadastro-operacional.actions";
 import { EditarCadastroOperacionalContainer } from "./editar-cadastro-operacional.container";
 import { useContatosDoCadastro } from "./use-contatos-do-cadastro.hook";
+import { useEditarCadastroOperacional } from "./use-editar-cadastro-operacional.hook";
+import type * as ModuloDoHookDoCadastro from "./use-editar-cadastro-operacional.hook";
 
 jest.mock("./use-contatos-do-cadastro.hook", () => {
   const real = jest.requireActual("./use-contatos-do-cadastro.hook");
   return { ...real, useContatosDoCadastro: jest.fn(real.useContatosDoCadastro) };
 });
+
+jest.mock("./use-editar-cadastro-operacional.hook", () => {
+  const real = jest.requireActual("./use-editar-cadastro-operacional.hook");
+  return { ...real, useEditarCadastroOperacional: jest.fn(real.useEditarCadastroOperacional) };
+});
+
+const hookDoCadastroReal = jest.requireActual<typeof ModuloDoHookDoCadastro>(
+  "./use-editar-cadastro-operacional.hook",
+).useEditarCadastroOperacional;
 
 jest.mock("./editar-cadastro-operacional.actions", () => {
   const real = jest.requireActual("./editar-cadastro-operacional.actions");
@@ -25,6 +36,10 @@ jest.mock("./editar-cadastro-operacional.actions", () => {
     editarCadastroOperacionalAction: jest.fn(real.editarCadastroOperacionalAction),
   };
 });
+
+jest.mock("../editar-dados-do-cliente/editar-dados-do-cliente.actions", () => ({
+  editarDadosDoClienteAction: jest.fn(),
+}));
 
 const routerPush = jest.fn();
 jest.mock("next/navigation", () => ({
@@ -59,6 +74,14 @@ const dados: CadastroOperacionalClienteDto = cadastroOperacionalDeTeste({
   atividadeMes: { industria: false, comercio: true, servico: false },
 });
 
+const DADOS_DO_CLIENTE = {
+  id: dados.id,
+  empresa: dados.empresa,
+  cnpj: dados.cnpj,
+  regime: dados.regime,
+  email: null,
+};
+
 function render(ui: React.ReactElement) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return renderRtl(<QueryClientProvider client={client}>{ui}</QueryClientProvider>);
@@ -74,6 +97,7 @@ describe("EditarCadastroOperacionalContainer", () => {
       ok([{ id: "f1111111-1111-4111-8111-111111111111", nome: "Funcionário SN" }]),
     );
     routerPush.mockReset();
+    jest.mocked(useEditarCadastroOperacional).mockImplementation(hookDoCadastroReal);
   });
 
   it.each([
@@ -411,7 +435,7 @@ describe("EditarCadastroOperacionalContainer", () => {
     expect(screen.getByRole("button", { name: "Remover contato 1" })).toBeEnabled();
   });
 
-  it("no HTML do servidor o formulário vem oculto até hidratar (sem placeholders no lugar dos valores)", () => {
+  it("no HTML do servidor o cartão do formulário vem oculto até hidratar (sem placeholders no lugar dos valores)", () => {
     const client = new QueryClient();
     const html = renderToString(
       <QueryClientProvider client={client}>
@@ -419,7 +443,7 @@ describe("EditarCadastroOperacionalContainer", () => {
       </QueryClientProvider>,
     );
 
-    const abertura = html.match(/<form[^>]*>/)?.[0] ?? "";
+    const abertura = html.match(/<div[^>]*>/)?.[0] ?? "";
     expect(abertura).toContain("rc-oculto-ate-hidratar");
   });
 
@@ -428,7 +452,7 @@ describe("EditarCadastroOperacionalContainer", () => {
       <EditarCadastroOperacionalContainer dados={dados} ator={ADMIN} readOnly={false} />,
     );
 
-    expect(container.querySelector("form")).not.toHaveClass("rc-oculto-ate-hidratar");
+    expect(container.querySelector(".rc-oculto-ate-hidratar")).toBeNull();
   });
 
   it("Empresa, CNPJ, Regime e Responsável têm rótulo ligado ao campo e estão desativados", () => {
@@ -444,6 +468,66 @@ describe("EditarCadastroOperacionalContainer", () => {
       expect(campo).toBeDisabled();
       expect(campo).toHaveValue(valor);
     }
+  });
+
+  it("com os dados do Cliente, não repete Empresa, CNPJ e Regime, e o Responsável fica", () => {
+    render(
+      <EditarCadastroOperacionalContainer
+        dados={dados}
+        ator={ADMIN}
+        readOnly={false}
+        dadosDoCliente={DADOS_DO_CLIENTE}
+      />,
+    );
+
+    for (const rotulo of [/^Empresa/, /^CNPJ/, /^Regime/]) {
+      expect(screen.getAllByLabelText(rotulo, { selector: "input" })).toHaveLength(1);
+    }
+    expect(screen.getByLabelText("Responsável", { selector: "input" })).toBeInTheDocument();
+  });
+
+  it("a edição nos dados do Cliente chega ao hook do cadastro, e o motivo dele à View", async () => {
+    const aoMudarPendenciaDosDados = jest.fn();
+    jest.mocked(useEditarCadastroOperacional).mockImplementation((entrada) => {
+      const real = hookDoCadastroReal(entrada);
+      return {
+        ...real,
+        aoMudarPendenciaDosDados,
+        view: real.view && { ...real.view, motivoDosDados: "Motivo vindo do hook" },
+      };
+    });
+    render(
+      <EditarCadastroOperacionalContainer
+        dados={dados}
+        ator={ADMIN}
+        readOnly={false}
+        dadosDoCliente={DADOS_DO_CLIENTE}
+      />,
+    );
+
+    await userEvent.type(screen.getByLabelText(/^E-mail do Cliente/), "a@b.com");
+
+    expect(aoMudarPendenciaDosDados).toHaveBeenLastCalledWith(true);
+    expect(screen.getByRole("button", { name: "Salvar" })).toHaveAccessibleDescription(
+      "Motivo vindo do hook",
+    );
+  });
+
+  it("Regime sem cadastro operacional: dados, aviso e documento num cartão só", () => {
+    render(
+      <EditarCadastroOperacionalContainer
+        dados={{ ...dados, regime: "lucro_real" }}
+        ator={ADMIN}
+        readOnly={false}
+        dadosDoCliente={{ ...DADOS_DO_CLIENTE, regime: "lucro_real" }}
+        documentosContratuais={[]}
+        podeAnexar
+      />,
+    );
+
+    const cartao = screen.getByRole("form", { name: "Dados do Cliente" }).parentElement;
+    expect(cartao).toContainElement(screen.getByText(/não se aplica ao Regime/));
+    expect(cartao).toContainElement(screen.getByRole("button", { name: /anexar/i }));
   });
 
   it("explica por que a data de envio e o DAS enviado estão travados", () => {

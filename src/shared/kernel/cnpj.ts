@@ -1,6 +1,8 @@
 const PESOS_PRIMEIRO_DV = [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
 const PESOS_SEGUNDO_DV = [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
 
+export const CARACTERES_DO_CNPJ = 14;
+
 export function normalizarCnpj(entrada: string): string {
   return entrada.toUpperCase().replace(/[^0-9A-Z]/g, "");
 }

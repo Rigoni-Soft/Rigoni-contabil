@@ -2,10 +2,12 @@ import { redirect } from "next/navigation";
 
 import { CampoResponsavel } from "@/presentation/components/molecules/campo-responsavel.component";
 import { FalhaDeCarga } from "@/presentation/components/molecules/falha-de-carga.component";
+import { CartaoDosDadosDoCliente } from "@/presentation/components/organisms/cartao-dos-dados-do-cliente.component";
 import { EditarCadastroOperacionalPage } from "@/presentation/components/pages/editar-cadastro-operacional.page";
 import { exigirSessao } from "@/presentation/view-models/shell/shell.server";
 import { AnexarAlteracaoContratualContainer } from "@/modules/clientes/presentation/view-models/anexar-alteracao-contratual/anexar-alteracao-contratual.container";
 import { CabecalhoDoShellContainer } from "@/modules/clientes/presentation/view-models/avisos-cadastro/cabecalho-do-shell.container";
+import { composicaoDoCadastro } from "@/modules/clientes/presentation/view-models/cadastro-do-cliente/composicao-do-cadastro.presenter";
 import { EditarCadastroOperacionalContainer } from "@/modules/clientes/presentation/view-models/editar-cadastro-operacional/editar-cadastro-operacional.container";
 import {
   carregarCadastroRhCliente,
@@ -13,22 +15,20 @@ import {
 } from "@/modules/clientes/presentation/view-models/editar-cadastro-operacional/editar-cadastro-operacional.server";
 import { EditarCadastroRhContainer } from "@/modules/clientes/presentation/view-models/editar-cadastro-rh/editar-cadastro-rh.container";
 import { ObservacoesDoRhContainer } from "@/modules/clientes/presentation/view-models/editar-cadastro-rh/observacoes-do-rh.container";
+import { ContatosDoAdmContainer } from "@/modules/clientes/presentation/view-models/editar-dados-do-cliente/contatos-do-adm.container";
+import { DadosDoClienteContainer } from "@/modules/clientes/presentation/view-models/editar-dados-do-cliente/dados-do-cliente.container";
+import { carregarDadosDoCliente } from "@/modules/clientes/presentation/view-models/editar-dados-do-cliente/dados-do-cliente.server";
 import { ResponsavelDoSetorContainer } from "@/modules/clientes/presentation/view-models/responsavel-do-setor/responsavel-do-setor.container";
 import { ondeAtribuirResponsavel } from "@/modules/clientes/presentation/view-models/responsavel-do-setor/responsavel-do-setor.presenter";
 import { carregarResponsavelDoSetor } from "@/modules/clientes/presentation/view-models/responsavel-do-setor/responsavel-do-setor.server";
+import { DocumentoContratualDoClienteContainer } from "@/modules/clientes/presentation/view-models/visualizar-documento-contratual/documento-contratual-do-cliente.container";
 import { alteracaoEmFocoDaUrl } from "@/modules/clientes/presentation/view-models/visualizar-documento-contratual/documentos-contratuais.presenter";
+import { carregarDocumentosContratuais } from "@/modules/clientes/presentation/view-models/visualizar-documento-contratual/visualizar-documento-contratual.server";
 import { AcompanhamentoDoClienteContainer } from "@/modules/rh/presentation/view-models/acompanhamento-mensal/acompanhamento-do-cliente.container";
 import { servicosDoCliente } from "@/modules/rh/presentation/view-models/acompanhamento-mensal/acompanhamento-mensal.presenter";
 import { carregarAcompanhamentoMensal } from "@/modules/rh/presentation/view-models/acompanhamento-mensal/acompanhamento-mensal.server";
 import { hrefSeguro } from "@/shared/kernel/href-seguro";
-import {
-  podeAnexarAlteracaoContratual,
-  podeAtribuirResponsavel,
-  podeEditarCadastroOperacional,
-  podeEditarCadastroRh,
-  podeVerAcompanhamentoRh,
-  usaCadastroDoRh,
-} from "@/shared/kernel/papeis";
+import { podeAtribuirResponsavel, podeVerAcompanhamentoRh } from "@/shared/kernel/papeis";
 
 type Props = {
   params: Promise<{ id: string }>;
@@ -43,8 +43,13 @@ function montarFormulario(
   opcoes: {
     readOnly: boolean;
     atribuiNoCadastro: boolean;
+    dadosDoCliente?: React.ComponentProps<
+      typeof EditarCadastroOperacionalContainer
+    >["dadosDoCliente"];
+    identificacao?: React.ReactNode;
     voltarPara?: string;
     alteracao?: string | string[];
+    podeAnexar: boolean;
     responsavelRh?: React.ReactNode;
     acompanhamentoRh?: React.ReactNode;
   },
@@ -69,10 +74,13 @@ function montarFormulario(
       ator={{ papel: sessao.papel, setor: sessao.setor }}
       readOnly={opcoes.readOnly}
       documentosContratuais={documentos?.ok ? documentos.value : undefined}
-      podeAnexar={podeAnexarAlteracaoContratual(sessao.papel)}
+      podeAnexar={opcoes.podeAnexar}
+      dadosDoCliente={opcoes.dadosDoCliente}
+      identificacao={opcoes.identificacao}
       alteracaoEmFoco={alteracaoEmFocoDaUrl(opcoes.alteracao)}
       podeAtribuirResponsavel={
-        opcoes.atribuiNoCadastro && podeAtribuirResponsavel(sessao.papel, sessao.setorEhRecepcao)
+        opcoes.atribuiNoCadastro &&
+        podeAtribuirResponsavel(sessao.papel, sessao.setor, sessao.setorEhRecepcao)
       }
       aoSalvar={{ tipo: "voltar", href: hrefSeguro(opcoes.voltarPara) }}
     />
@@ -98,6 +106,75 @@ async function acompanhamentoRhDoCliente(
   );
 }
 
+type Sessao = Awaited<ReturnType<typeof exigirSessao>>;
+
+function hrefDaPagina(id: string, voltarPara?: string) {
+  const consulta = voltarPara ? `?voltarPara=${encodeURIComponent(voltarPara)}` : "";
+  return `/clientes/${encodeURIComponent(id)}${consulta}`;
+}
+
+function secaoDosDadosDoCliente(
+  carga: Awaited<ReturnType<typeof carregarDadosDoCliente>>,
+  tentarNovamenteHref: string,
+  oQueFalhou = "os dados do Cliente",
+) {
+  if (carga.ok && carga.value) {
+    return <DadosDoClienteContainer key={carga.value.id} dados={carga.value} />;
+  }
+  return (
+    <FalhaDeCarga
+      texto={`Não foi possível carregar ${oQueFalhou}.`}
+      tentarNovamenteHref={tentarNovamenteHref}
+    />
+  );
+}
+
+async function cadastroDoAdm(
+  id: string,
+  sessao: Sessao,
+  podeAnexar: boolean,
+  voltarPara?: string,
+  alteracao?: string | string[],
+) {
+  const [dados, documentos] = await Promise.all([
+    carregarDadosDoCliente(id),
+    carregarDocumentosContratuais(id),
+  ]);
+  if (dados.ok && !dados.value) redirect("/");
+  const iniciais = documentos.ok ? documentos.value : undefined;
+
+  return (
+    <EditarCadastroOperacionalPage
+      header={<CabecalhoDoShellContainer sessao={sessao} />}
+      titulo={tituloDaPagina(false)}
+      voltarHref={hrefSeguro(voltarPara)}
+      alteracoesContratuais={
+        podeAnexar ? (
+          <AnexarAlteracaoContratualContainer clienteId={id} documentosIniciais={iniciais} />
+        ) : undefined
+      }
+      formulario={
+        <CartaoDosDadosDoCliente>
+          {secaoDosDadosDoCliente(
+            dados,
+            hrefDaPagina(id, voltarPara),
+            "os dados e os contatos do Cliente",
+          )}
+          <DocumentoContratualDoClienteContainer
+            clienteId={id}
+            documentosIniciais={iniciais}
+            podeAnexar={podeAnexar}
+            alteracaoEmFoco={alteracaoEmFocoDaUrl(alteracao)}
+          />
+          {dados.ok && dados.value && (
+            <ContatosDoAdmContainer clienteId={id} contatos={dados.value.contatos} />
+          )}
+        </CartaoDosDadosDoCliente>
+      }
+    />
+  );
+}
+
 function tituloDaPagina(readOnly: boolean) {
   return readOnly ? "Visualizar cadastro operacional" : "Editar cadastro operacional";
 }
@@ -106,9 +183,15 @@ export default async function Page({ params, searchParams }: Props) {
   const { id } = await params;
   const { voltarPara, alteracao } = await searchParams;
   const sessao = await exigirSessao();
+  const composicao = composicaoDoCadastro(sessao);
+  if (composicao.tela === "adm")
+    return cadastroDoAdm(id, sessao, composicao.anexarAlteracao, voltarPara, alteracao);
+  const dadosEditaveis = composicao.podeEditarDados
+    ? carregarDadosDoCliente(id)
+    : Promise.resolve(null);
   const cadastroRhDoAdmin =
     sessao.papel === "admin" ? carregarCadastroRhCliente(id) : Promise.resolve(null);
-  const cadastroDoRh = usaCadastroDoRh(sessao.papel, sessao.setor);
+  const cadastroDoRh = composicao.tela === "rh";
   const carga = await carregarClienteParaPagina(id, sessao.papel, sessao.setor);
   const { rh, operacional, documentos } = carga;
   const carregado = rh ?? operacional;
@@ -121,9 +204,7 @@ export default async function Page({ params, searchParams }: Props) {
         formulario={
           <FalhaDeCarga
             texto="Houve um erro ao ler os dados. Tente novamente."
-            tentarNovamenteHref={`/clientes/${encodeURIComponent(id)}${
-              voltarPara ? `?voltarPara=${encodeURIComponent(voltarPara)}` : ""
-            }`}
+            tentarNovamenteHref={hrefDaPagina(id, voltarPara)}
           />
         }
       />
@@ -137,9 +218,8 @@ export default async function Page({ params, searchParams }: Props) {
     sessao.setorEhRecepcao,
   );
   const responsavelDoSetor = atribuiNoSetor ? await carregarResponsavelDoSetor(id) : null;
-  const readOnly = cadastroDoRh
-    ? !podeEditarCadastroRh(sessao.papel, sessao.setor)
-    : !podeEditarCadastroOperacional(sessao.papel, sessao.setor);
+  const { readOnly } = composicao;
+  const dados = await dadosEditaveis;
   const acompanhamentoRh = await acompanhamentoRhDoCliente(id, sessao);
   const observacoesRhDoAdmin = await cadastroRhDoAdmin;
 
@@ -156,11 +236,19 @@ export default async function Page({ params, searchParams }: Props) {
     ? undefined
     : (campoResponsavel ?? <CampoResponsavel editavel={false} nomeAtual={sessao.nome} />);
 
+  const dadosCarregados = dados?.ok ? (dados.value ?? undefined) : undefined;
+
   const formulario = montarFormulario(carga, sessao, {
     readOnly,
     atribuiNoCadastro,
+    dadosDoCliente: dadosCarregados,
+    identificacao:
+      dados && !dadosCarregados
+        ? secaoDosDadosDoCliente(dados, hrefDaPagina(id, voltarPara))
+        : undefined,
     voltarPara,
     alteracao,
+    podeAnexar: composicao.anexarAlteracao,
     responsavelRh,
     acompanhamentoRh,
   });
@@ -171,7 +259,7 @@ export default async function Page({ params, searchParams }: Props) {
       titulo={tituloDaPagina(readOnly)}
       voltarHref={hrefSeguro(voltarPara)}
       alteracoesContratuais={
-        podeAnexarAlteracaoContratual(sessao.papel) ? (
+        composicao.anexarAlteracao ? (
           <AnexarAlteracaoContratualContainer
             clienteId={id}
             documentosIniciais={documentos?.ok ? documentos.value : undefined}

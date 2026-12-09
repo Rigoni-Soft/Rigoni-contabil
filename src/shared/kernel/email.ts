@@ -1,0 +1,1 @@
+export const TAMANHO_MAXIMO_DE_EMAIL = 254;

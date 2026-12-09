@@ -12,6 +12,12 @@ describe("AlteracaoContratual", () => {
     }
   });
 
+  it("monta o caminho na pasta do Cliente, sem as barras do nome do arquivo", () => {
+    expect(AlteracaoContratual.caminhoDoArquivo("c1", 3, "a/b\\ata.pdf")).toBe(
+      "c1/alteracoes-contratuais/3-a_b_ata.pdf",
+    );
+  });
+
   it("rejeita data inválida", () => {
     const resultado = AlteracaoContratual.criar(
       1,

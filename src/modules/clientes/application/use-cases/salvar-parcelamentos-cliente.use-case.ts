@@ -21,6 +21,7 @@ import { ForbiddenError } from "@/shared/errors/forbidden.error";
 import { NotFoundError } from "@/shared/errors/not-found.error";
 import { ResultadoIncertoError } from "@/shared/errors/resultado-incerto.error";
 import { ValidationError } from "@/shared/errors/validation.error";
+import { semBarras } from "@/shared/kernel/nome-de-arquivo";
 import { podeGerirParcelamento } from "@/shared/kernel/papeis";
 import { regimeTemCadastroOperacionalSn } from "@/shared/kernel/regimes";
 import { err, ok, type Result } from "@/shared/kernel/result";
@@ -29,8 +30,6 @@ import type { SetorSlug } from "@/shared/kernel/setores";
 type Upload = { caminho: string; arquivo: File };
 
 type DesfechoDaGravacaoIncerta = "gravacao_confirmada" | "gravacao_falhou";
-
-const semBarras = (nomeDoArquivo: string) => nomeDoArquivo.replace(/[/\\]/g, "_");
 
 const naoEditavelPeloUsuario = (atual: ParcelamentoSalvo): boolean =>
   atual.quitado || atual.acordo?.origem === "pgfn";

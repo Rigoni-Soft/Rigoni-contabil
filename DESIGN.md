@@ -483,7 +483,7 @@ contato N cancelada." ou "Contato N descartado."; a falha do servidor aparece so
 `role="alert"`). Linha em edição com algo digitado segura o Salvar do cadastro: "Salve ou cancele a edição do
 contato N para salvar o cadastro."
 
-**Contato de outro Setor:** a linha fica só de leitura (`readOnly`, não `disabled`: o valor volta intacto no Salvar do cadastro) com a aparência padrão de campo travado, sem asterisco e sem nota. A lixeira dele é "Deixar de usar o contato N" (abaixo). Só o Setor dono e o Admin editam. Ele só aparece na lista do Setor que o cadastrou ou escolheu; os dos outros Setores ficam fora da lista e entram pelo select "Contato já cadastrado" da linha nova. Os checkboxes de envio da linha seguem editáveis: marcar é do Setor de quem abre o cadastro.
+**Contato de outro Setor:** a linha fica só de leitura (`readOnly`, não `disabled`: o valor volta intacto no Salvar do cadastro) com a aparência padrão de campo travado, sem asterisco e sem nota. A lixeira dele é "Deixar de usar o contato N" (abaixo). Editam o Setor dono, o Admin e o ADM (o ADM, pela tela dele). Ele só aparece na lista do Setor que o cadastrou ou escolheu; os dos outros Setores ficam fora da lista e entram pelo select "Contato já cadastrado" da linha nova. Os checkboxes de envio da linha seguem editáveis: marcar é do Setor de quem abre o cadastro.
 
 **Contato já cadastrado (`EscolhaDeContato`, molécula da linha nova):** na linha nova do Setor, quando outros Setores já cadastraram contatos neste Cliente, Nome, WhatsApp e E-mail são três seleções (`CampoDeOpcoes`, placeholder "Escolher contato"): cada uma lista o que esse campo tem nos contatos existentes e termina com "+ Cadastrar novo". Escolher um contato traz a linha dele para a lista, em edição, com os campos travados e os checkboxes para marcar; "Salvar" exige ao menos um envio (sem ele o contato não entra na lista do Setor) e "Cancelar" o devolve aos disponíveis. "+ Cadastrar novo" em qualquer um dos três troca os três por campos de texto, e o contato é cadastrado. Sem contatos de outros Setores, a linha nova já tem campos de texto.
 
@@ -713,6 +713,14 @@ que só ajuda quem enxerga a tela). Ao selecionar um resultado, o foco move
 pro título do painel que abre (`ref` + `tabIndex={-1}` + `.focus()`
 num `useEffect`) — sem isso, navegação por teclado/leitor de tela perde o
 contexto da troca de tela.
+
+**`CampoDeCnpj`:** molécula sobre o `CampoDeTexto` para o CNPJ do cadastro de
+Cliente e da edição dos dados (o "CNPJ do Cliente" do painel da URA ainda é um
+`CampoDeTexto` sem máscara). Traz o rótulo "CNPJ", o placeholder
+`00.000.000/0000-00` e a máscara, que para em 14 caracteres; corrigir um
+caractere no meio mantém o cursor onde se está editando, Delete salta o
+separador e um CNPJ completo não aceita caractere a mais sem texto selecionado (colar sobre a
+seleção troca o valor).
 
 **`CampoDeAtor` (filtro "Ator" do feed de auditoria):** molécula que reaproveita
 o padrão acima num campo de formulário. Digita-se o nome (mínimo 3 caracteres;
@@ -1464,16 +1472,16 @@ fixos, campo travado em cor plena, diálogo e lista das alterações); onde há 
   vale quando o nº existe entre os documentos: nº ausente, inválido (só inteiro positivo conta) ou
   inexistente abre a de maior nº, sem foco nem anel. O aviso de novo Cliente leva ao formulário sem
   parâmetro, logo sem destaque.
-- **Anexar alteração (#141)**: botão `outline` "Anexar alteração" (só Admin) no mesmo cartão, ao
+- **Anexar alteração (#141)**: botão `outline` "Anexar alteração" (só Admin e ADM) no mesmo cartão, ao
   lado de "Abrir em nova aba"; sem documento algum, aparece sozinho. **Não existe mais a seção
   "Alterações contratuais" abaixo do formulário** (revisa o #141); ficam só o diálogo de anexar
   (fora do `<form>`, para não aninhar formulários, ligado ao botão pelo id do painel) e a
   confirmação depois de anexar ("Alteração nº N anexada."), que aparece **acima do formulário**, colada
   ao cartão do documento que fica no topo dele (antes ficava abaixo, fora da vista). O contêiner do
   diálogo é `display: contents`, para o diálogo fechado não abrir vão acima do formulário.
-- **Busca de Cliente por papel**: o Admin, ao escolher um resultado, vai à tela própria
-  `/clientes/[id]` (a única com "Anexar alteração"); Líder e Funcionário continuam no painel
-  embutido na busca.
+- **Busca de Cliente por papel**: o Admin e o ADM, ao escolher um resultado, vão à tela própria
+  `/clientes/[id]` (a única com "Anexar alteração"); os demais Líderes e Funcionários continuam no
+  painel embutido na busca.
 - **Rótulo em campo desativado (harden, axe)**: Empresa, CNPJ e Regime da edição têm `id` e o
   `Label` com `htmlFor` (`cabecalho-empresa`, `cabecalho-cnpj`, `cabecalho-regime`). Campo desativado
   sem rótulo associado é lido como "campo de edição" sem nome; o `title` não substitui o rótulo. Medido com
@@ -1489,6 +1497,38 @@ fixos, campo travado em cor plena, diálogo e lista das alterações); onde há 
 - **Navegação por abas (`ShellNav`)**: só a aba da tela aberta ganha o destaque cheio e
   `aria-current="page"`; em "/" nenhuma está selecionada, e a única com tela (Simples Nacional)
   é um link comum, não parece escolhida.
+
+### Administrativo: resumo, Setores e Funcionários (#390)
+
+- **Três telas**. A barra do topo é a navegação do sistema e não leva telas internas de um Setor.
+- **Resumo** (`/administrativo`, `ResumoDoAdmPage`): como a home do RH. Os botões "Setores" e "Funcionários e
+  Líderes" (`LinkDeAcao` com contorno, o desenho do "Folha de ponto"), o título "Resumo do setor" e a busca de
+  Cliente; o dashboard do ADM entra abaixo quando existir.
+- **Setores e Funcionários e Líderes** (`AdministrativoPage`): "Voltar" ao resumo e o título da própria tela.
+- **Ação de criar** ("Criar setor"): o desenho de "Adicionar contato" e "Nova busca", botão `ghost` `sm` à
+  direita da linha do título, com o ícone "+". Abaixo vem a lista.
+- **Lista** (`SetoresLista` + `LinhaDeSetor`): o desenho de `ListaDeClientes`, `ListaComDivisores` sem fundo de
+  cartão e "Ver setor →" à direita, depois dos selos. A linha
+  inteira é o link da tela do Setor: nome em destaque, "Líder: …" ou "Sem Líder" e a contagem de pessoas
+  ativas em apoio; à direita, os selos de texto "Recepção" (contorno `primary`) e "Ativo"/"Inativo"
+  (inativo em `muted`, com o nome atenuado).
+
+### Cadastro do Cliente: Dados do Cliente e a tela do ADM (#429)
+
+- **Dados do Cliente** (`DadosDoClienteForm`, `organisms/dados-do-cliente-form`): só para quem a política
+  deixa editar os dados (Admin e ADM). É uma seção sem moldura nem título visível (o nome acessível é
+  "Dados do Cliente"), com a mesma malha e os mesmos rótulos do cabeçalho do cadastro operacional:
+  Empresa, CNPJ, Regime (em leitura) e E-mail do Cliente. Rodapé próprio: "Salvar dados" (verde) e
+  "Cancelar" (vermelho, volta ao que está salvo). Erro de CNPJ no campo; sucesso em `AvisoDeStatus`.
+- **Um cartão só**: no Admin a seção entra no topo do cartão do formulário operacional
+  (`CartaoDoCadastro`, slot `identificacao`, fora da tag `form` para não aninhar formulários), no lugar
+  de Empresa, CNPJ e Regime em leitura (o Responsável fica); se a carga dos dados falha, o cabeçalho volta.
+  A nota de obrigatórios aparece uma vez. Um divisor separa a seção do resto do cartão, e enquanto
+  Empresa, CNPJ ou E-mail tiverem edição não salva o "Salvar" do cadastro operacional fica bloqueado, com o
+  motivo escrito ao lado. Em Regime sem cadastro operacional, dados, aviso e documento ficam no mesmo cartão.
+- **Tela do ADM** ("Editar cadastro operacional"): um `CartaoDosDadosDoCliente` com os dados, o documento
+  contratual (abrir e anexar alteração) e os Contatos (`ContatosDoCadastro` com `semRemocao`): cada linha se
+  salva sozinha, sem envios nem lixeira. Sem os formulários do SN e do RH e sem Responsável.
 
 ## O que ainda não existe
 

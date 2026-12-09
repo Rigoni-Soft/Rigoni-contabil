@@ -14,6 +14,7 @@ import type { AnexarAlteracaoContratualPort } from "@/modules/clientes/applicati
 import type { AnexarGuiaParcelaPgfnPort } from "@/modules/clientes/application/ports/in/anexar-guia-parcela-pgfn.provider";
 import type { AtribuirResponsavelClientePort } from "@/modules/clientes/application/ports/in/atribuir-responsavel-cliente.provider";
 import type { ConfirmarGuiaParcelaPgfnPort } from "@/modules/clientes/application/ports/in/confirmar-guia-parcela-pgfn.provider";
+import type { ConsultarDadosDoClientePort } from "@/modules/clientes/application/ports/in/consultar-dados-do-cliente.provider";
 import type { ContarAvisosNaoVistosPort } from "@/modules/clientes/application/ports/in/contar-avisos-nao-vistos.provider";
 import type { CriarClientePort } from "@/modules/clientes/application/ports/in/criar-cliente.provider";
 import type { DefinirTiposDeEnvioDoContatoPort } from "@/modules/clientes/application/ports/in/definir-tipos-de-envio-do-contato.provider";
@@ -23,6 +24,7 @@ import type {
 } from "@/modules/clientes/application/ports/in/documentos-contratuais-cliente.provider";
 import type { EditarCadastroOperacionalClientePort } from "@/modules/clientes/application/ports/in/editar-cadastro-operacional-cliente.provider";
 import type { EditarCadastroRhClientePort } from "@/modules/clientes/application/ports/in/editar-cadastro-rh-cliente.provider";
+import type { EditarDadosDoClientePort } from "@/modules/clientes/application/ports/in/editar-dados-do-cliente.provider";
 import type { LerPdfDeParcelamentoPort } from "@/modules/clientes/application/ports/in/ler-pdf-de-parcelamento.provider";
 import type { ListarAvisosCadastroPort } from "@/modules/clientes/application/ports/in/listar-avisos-cadastro.provider";
 import type { ListarGuiasParcelaPgfnPort } from "@/modules/clientes/application/ports/in/listar-guias-parcela-pgfn.provider";
@@ -45,12 +47,14 @@ import { BuscarClientes } from "@/modules/clientes/application/use-cases/buscar-
 import { ConfirmarGuiaParcelaPgfn } from "@/modules/clientes/application/use-cases/confirmar-guia-parcela-pgfn.use-case";
 import { ConsultarCadastroOperacionalCliente } from "@/modules/clientes/application/use-cases/consultar-cadastro-operacional-cliente.use-case";
 import { ConsultarCadastroRhCliente } from "@/modules/clientes/application/use-cases/consultar-cadastro-rh-cliente.use-case";
+import { ConsultarDadosDoCliente } from "@/modules/clientes/application/use-cases/consultar-dados-do-cliente.use-case";
 import { ConsultarResponsavelDoSetor } from "@/modules/clientes/application/use-cases/consultar-responsavel-do-setor.use-case";
 import { ContarAvisosNaoVistos } from "@/modules/clientes/application/use-cases/contar-avisos-nao-vistos.use-case";
 import { CriarCliente } from "@/modules/clientes/application/use-cases/criar-cliente.use-case";
 import { DefinirTiposDeEnvioDoContato } from "@/modules/clientes/application/use-cases/definir-tipos-de-envio-do-contato.use-case";
 import { EditarCadastroOperacionalCliente } from "@/modules/clientes/application/use-cases/editar-cadastro-operacional-cliente.use-case";
 import { EditarCadastroRhCliente } from "@/modules/clientes/application/use-cases/editar-cadastro-rh-cliente.use-case";
+import { EditarDadosDoCliente } from "@/modules/clientes/application/use-cases/editar-dados-do-cliente.use-case";
 import { LerPdfDeParcelamento } from "@/modules/clientes/application/use-cases/ler-pdf-de-parcelamento.use-case";
 import { ListarAvisosCadastro } from "@/modules/clientes/application/use-cases/listar-avisos-cadastro.use-case";
 import { ListarDocumentosContratuaisCliente } from "@/modules/clientes/application/use-cases/listar-documentos-contratuais-cliente.use-case";
@@ -128,6 +132,24 @@ export async function makeAnexarAlteracaoContratual(): Promise<AnexarAlteracaoCo
     new SupabaseClienteRepository(supabase),
     new SupabaseArquivoStorageGateway(supabase),
     errosClientes,
+  );
+}
+
+export async function makeConsultarDadosDoCliente(): Promise<ConsultarDadosDoClientePort> {
+  const supabase = await createSupabaseServer();
+  return new ConsultarDadosDoCliente(
+    sessaoViaUsuarios(supabase),
+    new SupabaseClienteQueryGateway(supabase),
+  );
+}
+
+export async function makeEditarDadosDoCliente(): Promise<EditarDadosDoClientePort> {
+  const supabase = await createSupabaseServer();
+  return new EditarDadosDoCliente(
+    sessaoViaUsuarios(supabase),
+    new SupabaseClienteQueryGateway(supabase),
+    new SupabaseClienteRepository(supabase),
+    auditoriaBestEffort(errosClientes),
   );
 }
 

@@ -7,6 +7,7 @@ type AcompanhamentoMensalPageProps = {
   header: React.ReactNode;
   nav?: React.ReactNode;
   titulo: string;
+  tituloDaFalha: string;
   voltarHref: string;
   largura?: "conteudo" | "cadastro" | "ampla";
   conteudo?: React.ReactNode;
@@ -18,6 +19,7 @@ export function AcompanhamentoMensalPage({
   header,
   nav,
   titulo,
+  tituloDaFalha,
   voltarHref,
   largura = "conteudo",
   conteudo,
@@ -29,7 +31,7 @@ export function AcompanhamentoMensalPage({
       header={header}
       nav={nav}
       largura={largura}
-      cabecalho={<CabecalhoDeTela voltarHref={voltarHref} titulo={titulo} />}
+      cabecalho={<CabecalhoDeTela voltarHref={voltarHref} titulo={erro ? tituloDaFalha : titulo} />}
       conteudo={
         erro ? (
           <FalhaDeCarga texto={erro} tentarNovamenteHref={tentarNovamenteHref} />

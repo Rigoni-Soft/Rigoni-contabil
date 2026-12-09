@@ -1,4 +1,5 @@
 import { Pilha } from "@/presentation/components/atoms/caixa.component";
+import { Texto } from "@/presentation/components/atoms/texto.component";
 import { FalhaDeCarga } from "@/presentation/components/molecules/falha-de-carga.component";
 import { TelaDeTrabalhoTemplate } from "@/presentation/components/templates/tela-de-trabalho-template.component";
 
@@ -26,6 +27,13 @@ export function ResumoDoSetorPage({
       header={header}
       nav={nav}
       largura="conteudo"
+      cabecalho={
+        erro && (
+          <Texto como="h1" variante="tela" className="mb-6">
+            Não foi possível carregar o resumo do setor
+          </Texto>
+        )
+      }
       conteudo={
         erro ? (
           <FalhaDeCarga texto={erro} tentarNovamenteHref={tentarNovamenteHref} />

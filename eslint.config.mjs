@@ -23,6 +23,15 @@ const HOST_ELEMENT = {
   message:
     "Elemento HTML cru só em atoms/ e ui/: componha um átomo (Caixa, Texto, ...). Exceção rara: eslint-disable com o motivo.",
 };
+const SLICE_DE_LINHAS_NOVAS = {
+  selector: "CallExpression[callee.property.name='slice'][arguments.0.name=/^antes/]",
+  message: "Separe as linhas novas por id: select sem ordem fixa quebra no CI (docs/testes.md).",
+};
+const SMOKE_EM_DESCRIBE = {
+  selector:
+    "CallExpression:matches([callee.property.name='describe'], [callee.object.property.name='describe']) > ObjectExpression > Property[key.name='tag'] Literal[value='@smoke']",
+  message: "@smoke é amostra por área: marque um teste, não o describe (docs/testes.md §5).",
+};
 const rule = (...s) => ({ "no-restricted-syntax": ["error", ...s] });
 
 export default defineConfig([
@@ -81,6 +90,8 @@ export default defineConfig([
     ignores: ["**/*.spec.tsx"],
     rules: rule(SERVER, CACHE, HOST_ELEMENT),
   },
+  { files: ["src/**/*.test.ts"], rules: rule(CLIENT, SERVER, CACHE, SLICE_DE_LINHAS_NOVAS) },
+  { files: ["e2e/**/*.ts"], rules: rule(SMOKE_EM_DESCRIBE) },
   {
     // Variável de ambiente só entra por src/env.ts (servidor) e src/env.client.ts (público), que a
     // validam com Zod. process.env espalhado pelo código fura a validação e os defaults.

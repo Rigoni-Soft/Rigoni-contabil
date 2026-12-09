@@ -13,8 +13,8 @@ const gateway = new SupabaseDocumentosContratuaisGateway(admin);
 const clienteId = crypto.randomUUID();
 const semDocumentosId = crypto.randomUUID();
 const contrato = `${clienteId}/contrato.pdf`;
-const alteracaoN2 = `${clienteId}/alt-n2.pdf`;
-const alteracaoN1 = `${clienteId}/alt-n1.pdf`;
+const alteracaoN2 = `${clienteId}/alteracoes-contratuais/2-alt.pdf`;
+const alteracaoN1 = `${clienteId}/alteracoes-contratuais/1-alt.pdf`;
 
 beforeAll(async () => {
   const clientes = await admin.from("clientes").insert([

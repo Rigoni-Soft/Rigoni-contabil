@@ -38,6 +38,7 @@ export default async function Page({ params, searchParams }: Props) {
       header={<CabecalhoDoShellContainer sessao={sessao} />}
       largura="cadastro"
       titulo="Folha de ponto"
+      tituloDaFalha="Não foi possível carregar a folha de ponto"
       voltarHref={ROTA_RH_FOLHA_DE_PONTO}
       erro={folha.ok ? undefined : folha.error.message}
       tentarNovamenteHref={`${ROTA_RH_FOLHA_DE_PONTO}/${encodeURIComponent(clienteId)}`}

@@ -20,8 +20,9 @@ const comoFuncionarioSN = () =>
   clienteAutenticado("funcionario.sn@rigonicontabil.local", "func123");
 
 function clienteValido(cnpj: string): Cliente {
+  const id = crypto.randomUUID();
   const resultado = Cliente.builder()
-    .comId(crypto.randomUUID())
+    .comId(id)
     .comEmpresa("Padaria Pão Quente Ltda")
     .comCnpj(cnpj)
     .comRegime("simples_nacional")
@@ -30,7 +31,7 @@ function clienteValido(cnpj: string): Cliente {
       {
         numero: 1,
         data: "2026-02-01",
-        arquivoCaminho: `${crypto.randomUUID()}/alteracoes/1-doc.pdf`,
+        arquivoCaminho: `${id}/alteracoes-contratuais/1-doc.pdf`,
       },
     ])
     .build();
@@ -109,7 +110,7 @@ describe("SupabaseClienteRepository (integração)", () => {
       cliente_id: a.id,
       numero: 1,
       data: "2026-03-01",
-      arquivo_caminho: "x/alteracoes-contratuais/1-outro.pdf",
+      arquivo_caminho: `${a.id}/alteracoes-contratuais/1-outro.pdf`,
     });
     expect(repetido.error?.code).toBe("23505");
 
@@ -119,7 +120,7 @@ describe("SupabaseClienteRepository (integração)", () => {
         cliente_id: a.id,
         numero,
         data: "2026-03-01",
-        arquivo_caminho: `x/${numero}.pdf`,
+        arquivo_caminho: `${a.id}/alteracoes-contratuais/${numero}.pdf`,
       });
       expect(invalido.error?.code).toBe("23514");
     }

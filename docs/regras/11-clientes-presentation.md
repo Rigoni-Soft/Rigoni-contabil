@@ -3,7 +3,7 @@
 Conhecimento que vivia em comentários dos view-models de clientes e dos DTOs/portas do RH.
 
 ## Contato do Cliente: DDD e dono
-O DDD só é cobrado de número novo ou trocado (o número original viaja nos valores, fora do formulário). O Setor dono do contato (null = Admin) nunca vai ao banco: só o dono e o Admin gravam, e quem decide é a RLS. A tela deixa em leitura o contato de outro Setor.
+O DDD só é cobrado de número novo ou trocado (o número original viaja nos valores, fora do formulário). O Setor dono do contato (null = Admin) nunca vai ao banco: só o dono, o Admin e o ADM gravam, e quem decide é a RLS. A tela deixa em leitura o contato de outro Setor.
 Onde vive: src/modules/clientes/presentation/view-models/editar-cadastro-operacional/editar-cadastro-operacional.schema.ts
 
 ## Teto do corpo da Server Action (ADR 0007)
@@ -15,7 +15,7 @@ O que o contato recebe do Setor (tipos, canal) é estado da linha: grava por aç
 Onde vive: tipos-de-envio.presenter.ts; tipos-de-envio.schema.ts; use-gravar-contato-da-linha.hook.ts
 
 ## Linhas de contato: quem vê e edita o quê
-Admin e quem só visualiza veem todos os contatos; o Setor vê os que cadastrou ou escolheu e edita só os que cadastrou. O Admin não tem Setor: só cadastra contatos. Contato de outro Setor escolhido sem ao menos um envio não entra na lista; "Deixar de usar" tira os envios do Setor e o contato segue com o dono e os outros Setores. Linha em edição com algo digitado segura o Salvar do cadastro; linha nova em branco não. Número repetido da linha nova oferece usar o contato do Cliente que já o tem.
+Admin, ADM e quem só visualiza veem todos os contatos; o Setor vê os que cadastrou ou escolheu e edita só os que cadastrou. O Admin não tem Setor: só cadastra contatos. Contato de outro Setor escolhido sem ao menos um envio não entra na lista; "Deixar de usar" tira os envios do Setor e o contato segue com o dono e os outros Setores. Linha em edição com algo digitado segura o Salvar do cadastro; linha nova em branco não. Número repetido da linha nova oferece usar o contato do Cliente que já o tem.
 Onde vive: use-contatos-do-cadastro.hook.ts; use-deixar-de-usar-contato.hook.ts; opcoes-da-linha.presenter.ts
 
 ## Gravação da linha em duas chamadas

@@ -13,6 +13,7 @@ type FileInputProps = {
   compacto?: boolean;
   onChange: (file: File | undefined) => void;
   onBlur?: () => void;
+  ref?: React.Ref<HTMLInputElement>;
   "aria-invalid"?: boolean;
   "aria-describedby"?: string;
 };
@@ -31,6 +32,7 @@ export function FileInput({
   compacto,
   onChange,
   onBlur,
+  ref,
   "aria-invalid": ariaInvalid,
   "aria-describedby": ariaDescribedby,
 }: FileInputProps) {
@@ -77,6 +79,7 @@ export function FileInput({
           </span>
         )}
         <input
+          ref={ref}
           id={id}
           name={name}
           type="file"

@@ -137,6 +137,12 @@ module.exports = {
       to: { path: "^src/modules/[^/]+/(domain|application|infra)/" },
     },
     {
+      name: "hooks-so-para-ui",
+      severity: "error",
+      from: { pathNot: "^src/presentation/(components/ui|hooks)/" },
+      to: { path: "^src/presentation/hooks/" },
+    },
+    {
       name: "presentation-global-sem-modulos",
       severity: "error",
       from: { path: "^src/presentation/" },
@@ -199,6 +205,12 @@ module.exports = {
       severity: "error",
       from: { path: "/templates/" },
       to: { path: "/pages/" },
+    },
+    {
+      name: "ad-page",
+      severity: "error",
+      from: { path: "^src/presentation/components/pages/" },
+      to: { path: "^src/presentation/components/pages/" },
     },
   ],
   options: {

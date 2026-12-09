@@ -34,6 +34,7 @@ export default async function Page() {
         />
       }
       titulo="Folha de ponto"
+      tituloDaFalha="Não foi possível carregar a folha de ponto"
       voltarHref={ROTA_RH}
       erro={acompanhamento.ok ? undefined : acompanhamento.error.message}
       tentarNovamenteHref={ROTA_RH_FOLHA_DE_PONTO}

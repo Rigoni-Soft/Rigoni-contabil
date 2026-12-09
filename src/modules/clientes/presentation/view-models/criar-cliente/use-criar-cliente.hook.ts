@@ -3,6 +3,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useFieldArray, useForm } from "react-hook-form";
 
 import { mensagemDaFalha } from "@/presentation/lib/mensagem-da-falha";
+import { recusarNoFormulario } from "@/presentation/lib/recusar-no-formulario";
 import { normalizarCnpj } from "@/shared/kernel/cnpj";
 import { outrosNumeros, sugerirNumero } from "@/shared/kernel/numero-alteracao";
 
@@ -11,6 +12,15 @@ import { criarClienteSchema, type CriarClienteFormValues } from "./criar-cliente
 import { useConsultarCnpj } from "./use-consultar-cnpj.hook";
 
 type ClienteCriado = { empresa: string; cnpj: string };
+
+const CAMPOS_COM_ERRO_NA_TELA = [
+  "cnpj",
+  "empresa",
+  "regime",
+  "email",
+  "contratoSocial",
+  "root",
+] as const;
 
 const emOutroCicloDeRender = (aplicar: () => void) => setTimeout(aplicar, 0);
 
@@ -121,12 +131,7 @@ export function useCriarCliente() {
     try {
       const resultado = await criarClienteAction(valores);
       if (!resultado.ok) {
-        setErroServidor(resultado.error.message);
-        for (const [campo, mensagens] of Object.entries(resultado.error.fields ?? {})) {
-          if (mensagens[0]) {
-            setError(campo as keyof CriarClienteFormValues, { message: mensagens[0] });
-          }
-        }
+        recusarNoFormulario(resultado.error, CAMPOS_COM_ERRO_NA_TELA, setError, setErroServidor);
         return;
       }
       setCriado({ empresa: resultado.data.cliente.empresa, cnpj: resultado.data.cliente.cnpj });

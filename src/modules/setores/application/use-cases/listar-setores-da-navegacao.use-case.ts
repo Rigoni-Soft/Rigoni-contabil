@@ -5,6 +5,7 @@ import type {
 import type { ListarSetoresPort } from "@/modules/setores/application/ports/in/listar-setores.provider";
 import type { SessaoPort } from "@/modules/setores/application/ports/out/sessao.provider";
 import { PAPEL_ADMIN } from "@/shared/kernel/papeis";
+import { SETOR_ADM } from "@/shared/kernel/setores";
 
 export class ListarSetoresDaNavegacao implements ListarSetoresDaNavegacaoPort {
   constructor(
@@ -18,7 +19,9 @@ export class ListarSetoresDaNavegacao implements ListarSetoresDaNavegacaoPort {
     const listados = await this.setores.execute();
     if (!listados.ok) return [];
     return listados.value.ativos
-      .filter((setor) => ator.papel === PAPEL_ADMIN || setor.slug === ator.setor)
+      .filter((setor) =>
+        ator.papel === PAPEL_ADMIN ? setor.slug !== SETOR_ADM : setor.slug === ator.setor,
+      )
       .map(({ slug, nome }) => ({ slug, nome }));
   }
 }

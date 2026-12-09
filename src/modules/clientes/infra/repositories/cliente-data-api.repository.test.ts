@@ -34,14 +34,15 @@ const serviceRole = () =>
 
 async function criarClienteComContrato(cnpj: string): Promise<Cliente> {
   const admin = await comoAdmin();
+  const id = crypto.randomUUID();
   const construido = Cliente.builder()
-    .comId(crypto.randomUUID())
+    .comId(id)
     .comEmpresa("Padaria Pão Quente Ltda")
     .comCnpj(cnpj)
     .comRegime("simples_nacional")
     .comContratoSocialCaminho("clientes/x/contrato-social/doc.pdf")
     .comAlteracoesContratuais([
-      { numero: 1, data: "2026-01-10", arquivoCaminho: "clientes/x/alt/1.pdf" },
+      { numero: 1, data: "2026-01-10", arquivoCaminho: `${id}/alteracoes-contratuais/1.pdf` },
     ])
     .build();
   if (!construido.ok) throw new Error("setup inválido");

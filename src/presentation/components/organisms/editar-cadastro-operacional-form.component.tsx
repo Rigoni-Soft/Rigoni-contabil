@@ -48,7 +48,7 @@ export type EditarCadastroOperacionalFormValues = {
 type Opcao = { valor: string; rotulo: string };
 
 type EditarCadastroOperacionalFormProps = ParcelamentosProps & {
-  cabecalho: CabecalhoCliente;
+  cabecalho?: CabecalhoCliente;
   register: UseFormRegister<EditarCadastroOperacionalFormValues>;
   control: Control<EditarCadastroOperacionalFormValues>;
   errors: FieldErrors<EditarCadastroOperacionalFormValues>;
@@ -67,6 +67,8 @@ type EditarCadastroOperacionalFormProps = ParcelamentosProps & {
   onLimpar: () => void;
   onCancelar?: () => void;
   documentoContratual?: React.ReactNode;
+  identificacao?: React.ReactNode;
+  motivoDosDados?: string;
 };
 
 export function EditarCadastroOperacionalForm({
@@ -95,6 +97,8 @@ export function EditarCadastroOperacionalForm({
   onLimpar,
   onCancelar,
   documentoContratual,
+  identificacao,
+  motivoDosDados,
   guiasDaParcela,
 }: EditarCadastroOperacionalFormProps) {
   return (
@@ -104,6 +108,7 @@ export function EditarCadastroOperacionalForm({
       pendente={pendente}
       readOnly={readOnly}
       oculto={oculto}
+      identificacao={identificacao}
       documentoContratual={documentoContratual}
       responsavel={
         <ResponsavelDoCadastro
@@ -116,7 +121,9 @@ export function EditarCadastroOperacionalForm({
         <AcoesDoFormulario
           pendente={pendente}
           motivoDoBloqueio={
-            motivoDeLeituraEmAndamento(leituras) ?? linhasDeContato.motivoDoBloqueio
+            motivoDeLeituraEmAndamento(leituras) ??
+            motivoDosDados ??
+            linhasDeContato.motivoDoBloqueio
           }
           onLimpar={onLimpar}
           onCancelar={onCancelar}

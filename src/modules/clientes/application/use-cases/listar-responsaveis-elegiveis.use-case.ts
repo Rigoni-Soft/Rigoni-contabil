@@ -20,7 +20,7 @@ export class ListarResponsaveisElegiveis {
     if (!ator) return err(new ForbiddenError("Sessão inválida. Entre novamente."));
     if (
       !ehSetor(ator.setor) ||
-      !podeAtribuirResponsavel(ator.papel, ator.setorEhRecepcao ?? true)
+      !podeAtribuirResponsavel(ator.papel, ator.setor, ator.setorEhRecepcao ?? true)
     ) {
       return err(new ForbiddenError("Só o Líder do Setor escolhe o Responsável."));
     }

@@ -1,6 +1,7 @@
 import { expect, test } from "./fixtures";
 import { adminLocal } from "./support/admin-local";
 import { cnpjUnico, login } from "./support/criar-cliente";
+import { criarUsuario } from "./support/criar-usuario";
 
 const admin = adminLocal();
 const SUFIXO = `${Date.now()}`.slice(-6);
@@ -11,18 +12,9 @@ let clienteId = "";
 
 async function funcionarioContabil(nome: string) {
   const email = `${nome.split(" ")[0].toLowerCase()}.${SUFIXO}@rigonicontabil.local`;
-  const { data, error } = await admin.auth.admin.createUser({
-    email,
-    password: "func123",
-    email_confirm: true,
-  });
-  if (error) throw error;
-  usuarios.push(data.user.id);
-  const perfil = await admin
-    .from("perfis")
-    .insert({ id: data.user.id, nome, email, papel: "funcionario", setor: "contabil" });
-  if (perfil.error) throw perfil.error;
-  return data.user.id;
+  const id = await criarUsuario(admin, { nome, email, papel: "funcionario", setor: "contabil" });
+  usuarios.push(id);
+  return id;
 }
 
 async function responsavelGravado() {

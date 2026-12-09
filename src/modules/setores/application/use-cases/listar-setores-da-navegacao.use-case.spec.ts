@@ -12,6 +12,7 @@ const listagem: ListarSetoresPort = {
     ok({
       rotulos: {},
       ativos: [
+        { slug: "administrativo", nome: "Administrativo", recepcao: false },
         { slug: "rh", nome: "RH", recepcao: false },
         { slug: "simples_nacional", nome: "Simples Nacional", recepcao: true },
       ],
@@ -24,7 +25,7 @@ const sessaoDe = (ator: AtorDaSessaoDto | null): SessaoPort => ({
 });
 
 describe("ListarSetoresDaNavegacao", () => {
-  it("Admin vê todos os Setores ativos", async () => {
+  it("Admin vê os Setores ativos, menos o ADM", async () => {
     const setores = await new ListarSetoresDaNavegacao(
       listagem,
       sessaoDe({ papel: "admin", setor: "rh" }),

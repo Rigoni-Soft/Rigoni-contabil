@@ -4,9 +4,10 @@ import type { SugestaoClienteDto } from "@/modules/clientes/application/ports/ou
 import { buscarClientesAction } from "@/modules/clientes/presentation/view-models/buscar-cliente/buscar-cliente.actions";
 import { TAMANHO_MINIMO_TERMO } from "@/modules/clientes/presentation/view-models/buscar-cliente/buscar-cliente.schema";
 
-const buscarClientesKeys = {
+export const buscarClientesKeys = {
+  todas: ["clientes", "buscar"] as const,
   lista: (termo: string, apenasSnMei: boolean) =>
-    ["clientes", "buscar", termo, apenasSnMei] as const,
+    [...buscarClientesKeys.todas, termo, apenasSnMei] as const,
 };
 
 export function useBuscarClientes(termo: string, apenasSnMei: boolean) {

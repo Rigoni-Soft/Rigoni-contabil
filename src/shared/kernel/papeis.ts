@@ -56,16 +56,20 @@ export function podeEditarCadastroRh(papel: string, setor: string): boolean {
   return pode({ papel, setor }, "editar_cadastro_rh");
 }
 
-export function podeAtribuirResponsavel(papel: string, setorEhRecepcao: boolean): boolean {
-  return pode({ papel, setor: "", setorEhRecepcao }, "atribuir_responsavel");
+export function podeAtribuirResponsavel(
+  papel: string,
+  setor: string,
+  setorEhRecepcao: boolean,
+): boolean {
+  return pode({ papel, setor, setorEhRecepcao }, "atribuir_responsavel");
 }
 
 export function veCarteiraInteira(papel: string): boolean {
   return papel === "admin" || papel === "lider_setor";
 }
 
-export function podeAnexarAlteracaoContratual(papel: string): boolean {
-  return pode({ papel, setor: "" }, "anexar_alteracao_contratual");
+export function podeAnexarAlteracaoContratual(papel: string, setor: string): boolean {
+  return pode({ papel, setor }, "anexar_alteracao_contratual");
 }
 
 export function podeVerAcompanhamentoRh(papel: string, setor: string): boolean {

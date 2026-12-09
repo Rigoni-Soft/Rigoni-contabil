@@ -157,7 +157,7 @@ describe("Contato do Cliente (integração)", () => {
     expect(b.error).toBeNull();
   });
 
-  it("só o dono e o Admin editam ou removem; outro Setor recebe o contato de volta sem alterar", async () => {
+  it("só o dono, o Admin e o ADM editam ou removem; outro Setor recebe o contato de volta sem alterar", async () => {
     const rh = await comoFuncionarioRH();
     const sn = await comoFuncionarioSN();
     await salvar(rh, clienteA, [{ nome: "Maria Exemplo", telefone: "11999990000" }]);
