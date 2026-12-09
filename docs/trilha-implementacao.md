@@ -24,19 +24,19 @@ Prioridade, nesta ordem: (A) o processo da **Ficha**, para que todo Cliente novo
 
 ## Rodada 1 (7 PRs em paralelo, 22 tickets)
 
-- [ ] **A1: Ficha de abertura em rascunho** (spec #372; sem dependência aberta; 4 tickets)
+- [x] **A1: Ficha de abertura em rascunho** (spec #372; sem dependência aberta; 4 tickets)
   - Nota: Espinha da Ficha: tudo da faixa A depende dela. Começar primeiro.
-    - [ ] #452 (backend): Política de acesso cobre a Ficha e as regras do ADR 0020 (etapa Ficha) (livre)
-    - [ ] #453 (backend): Cliente ganha os dados da Ficha: schema, RLS pela política e gravação sem upload (espera #452)
-    - [ ] #454 (backend): Módulo fichas: Ficha de abertura em rascunho, envio e linha do tempo (espera #452)
-    - [ ] #455 (frontend): Aba Fichas no shell e assistente da Ficha de abertura (espera #454)
+    - [x] #452 (backend): Política de acesso cobre a Ficha e as regras do ADR 0020 (etapa Ficha) (livre)
+    - [x] #453 (backend): Cliente ganha os dados da Ficha: schema, RLS pela política e gravação sem upload (espera #452)
+    - [x] #454 (backend): Módulo fichas: Ficha de abertura em rascunho, envio e linha do tempo (espera #452)
+    - [x] #455 (frontend): Aba Fichas no shell e assistente da Ficha de abertura (espera #454)
 
-- [ ] **A2: Novo cliente no sino e módulo notificacoes** (spec #359; sem dependência aberta; 4 tickets)
+- [x] **A2: Novo cliente no sino e módulo notificacoes** (spec #359; sem dependência aberta; 4 tickets)
   - Nota: Faz o sino avisar o Líder do Regime e os seis Setores que recebem todo Cliente. Confirme em qual PR (A2 ou A7) fica o gatilho na conclusão da abertura.
-    - [ ] #443 (backend): Módulo notificacoes: renomear avisos de cadastro, função notificar única e caracterização do SN (livre)
-    - [ ] #444 (frontend): Sino no módulo notificacoes e cabeçalho do shell com o sino por slot (espera #443)
-    - [ ] #445 (backend): Novo cliente notifica o Líder do setor do Regime e os seis setores que recebem todo Cliente (espera #443)
-    - [ ] #446 (frontend): Notificação "Novo cliente" com o Regime e o link para a tela do Setor (espera #444, #445)
+    - [x] #443 (backend): Módulo notificacoes: renomear avisos de cadastro, função notificar única e caracterização do SN (livre)
+    - [x] #444 (frontend): Sino no módulo notificacoes e cabeçalho do shell com o sino por slot (espera #443)
+    - [x] #445 (backend): Novo cliente notifica o Líder do setor do Regime e os seis setores que recebem todo Cliente (espera #443)
+    - [x] #446 (frontend): Notificação "Novo cliente" com o Regime e o link para a tela do Setor (espera #444, #445)
 
 - [ ] **B1: Tela do Setor: renomear e designar recepção** (spec #329; sem dependência aberta; 4 tickets)
   - [ ] #393 (backend): Renomear Setor (só o rótulo) (livre)
