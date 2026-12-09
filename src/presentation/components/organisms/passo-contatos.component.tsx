@@ -6,6 +6,7 @@ import { Texto } from "@/presentation/components/atoms/texto.component";
 import { CampoDeTexto } from "@/presentation/components/molecules/campo-de-texto.component";
 import { CartaoDoPasso } from "@/presentation/components/molecules/cartao-do-passo.component";
 import { Button } from "@/presentation/components/ui/button";
+import { focarNoProximoQuadro } from "@/presentation/lib/focar-no-proximo-quadro";
 
 export type ContatoDaFicha = { nome: string; telefone: string; email: string };
 export type ValoresDoPassoContatos = { contatos: ContatoDaFicha[] };
@@ -56,7 +57,10 @@ export function PassoContatos({ valores, aoMudar }: PassoContatosProps) {
               <BotaoExcluir
                 modo="icone"
                 rotulo={`Remover contato ${indice + 1}`}
-                onClick={() => aoMudar(contatos.filter((_, i) => i !== indice))}
+                onClick={() => {
+                  aoMudar(contatos.filter((_, i) => i !== indice));
+                  focarNoProximoQuadro("ficha-contato-adicionar");
+                }}
               />
             </Linha>
           </Grade>
@@ -64,10 +68,14 @@ export function PassoContatos({ valores, aoMudar }: PassoContatosProps) {
         {contatos.length === 0 && <Texto variante="apoio">Nenhum contato informado.</Texto>}
         <Linha>
           <Button
+            id="ficha-contato-adicionar"
             type="button"
             variant="ghost"
             size="sm"
-            onClick={() => aoMudar([...contatos, { nome: "", telefone: "", email: "" }])}
+            onClick={() => {
+              aoMudar([...contatos, { nome: "", telefone: "", email: "" }]);
+              focarNoProximoQuadro(`ficha-contato-${contatos.length}-nome`);
+            }}
           >
             <Plus aria-hidden="true" />
             Adicionar contato

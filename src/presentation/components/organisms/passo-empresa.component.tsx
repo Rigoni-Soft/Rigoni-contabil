@@ -55,8 +55,8 @@ export function PassoEmpresa({ valores, regimes, portes, aoMudar }: PassoEmpresa
       />
       <CampoSelect
         id="ficha-regime"
-        rotulo="Regime *"
-        aria-required="true"
+        rotulo="Regime"
+        obrigatorio
         value={valores.regime}
         onChange={(evento) => aoMudar({ regime: evento.target.value })}
       >

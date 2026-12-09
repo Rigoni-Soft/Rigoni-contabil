@@ -58,10 +58,9 @@ export function RevisaoDaFicha({
                     type="button"
                     variant="outline"
                     size="sm"
-                    aria-label={`Ir para ${rotulo}`}
                     onClick={() => aoIrParaPasso(passoId)}
                   >
-                    Ir para o passo
+                    Ir para {rotulo}
                   </Button>
                 </Linha>
               </Caixa>

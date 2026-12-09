@@ -9,6 +9,7 @@ import { CampoDeTexto } from "@/presentation/components/molecules/campo-de-texto
 import { CampoSelect } from "@/presentation/components/molecules/campo-select.component";
 import { CartaoDoPasso } from "@/presentation/components/molecules/cartao-do-passo.component";
 import { Button } from "@/presentation/components/ui/button";
+import { focarNoProximoQuadro } from "@/presentation/lib/focar-no-proximo-quadro";
 
 export type SocioDaFicha = {
   tipo: string;
@@ -86,7 +87,10 @@ export function PassoSocios({ valores, aoMudar }: PassoSociosProps) {
               <BotaoExcluir
                 modo="icone"
                 rotulo={`Remover sócio ${indice + 1}`}
-                onClick={() => aoMudar(socios.filter((_, i) => i !== indice))}
+                onClick={() => {
+                  aoMudar(socios.filter((_, i) => i !== indice));
+                  focarNoProximoQuadro("ficha-socio-adicionar");
+                }}
               />
             </Linha>
           </Grade>
@@ -94,10 +98,14 @@ export function PassoSocios({ valores, aoMudar }: PassoSociosProps) {
         {socios.length === 0 && <Texto variante="apoio">Nenhum sócio informado.</Texto>}
         <Linha>
           <Button
+            id="ficha-socio-adicionar"
             type="button"
             variant="ghost"
             size="sm"
-            onClick={() => aoMudar([...socios, SOCIO_NOVO])}
+            onClick={() => {
+              aoMudar([...socios, SOCIO_NOVO]);
+              focarNoProximoQuadro(`ficha-socio-${socios.length}-tipo`);
+            }}
           >
             <Plus aria-hidden="true" />
             Adicionar sócio
