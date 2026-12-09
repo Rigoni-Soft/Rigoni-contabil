@@ -4,8 +4,8 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import type { PessoaListadaDto } from "@/modules/usuarios/application/dtos/usuario.dto";
 import { listarPessoasAction } from "@/modules/usuarios/presentation/view-models/listar-pessoas/listar-pessoas.actions";
 import type { FiltroDePessoas } from "@/modules/usuarios/presentation/view-models/listar-pessoas/listar-pessoas.schema";
+import { ESPERA_DO_TERMO_DE_BUSCA_MS } from "@/shared/kernel/texto";
 
-const DEBOUNCE_MS = 300;
 const ERRO_DA_LISTA = "Não foi possível carregar as pessoas. Tente novamente.";
 
 export function usePessoasLista(iniciais: PessoaListadaDto[]) {
@@ -15,7 +15,7 @@ export function usePessoasLista(iniciais: PessoaListadaDto[]) {
   const [situacao, aoMudarSituacao] = useState("");
 
   useEffect(() => {
-    const timer = setTimeout(() => setTermoDebounced(termo.trim()), DEBOUNCE_MS);
+    const timer = setTimeout(() => setTermoDebounced(termo.trim()), ESPERA_DO_TERMO_DE_BUSCA_MS);
     return () => clearTimeout(timer);
   }, [termo]);
 

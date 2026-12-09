@@ -5,9 +5,12 @@ import {
   orientacaoDoTermo,
 } from "@/modules/auditoria/presentation/view-models/feed/feed.presenter";
 import { useBuscarAtores } from "@/modules/auditoria/presentation/view-models/feed/feed.queries";
-import { contarCaracteres, TAMANHO_MINIMO_DO_TERMO_DE_BUSCA } from "@/shared/kernel/texto";
+import {
+  contarCaracteres,
+  ESPERA_DO_TERMO_DE_BUSCA_MS,
+  TAMANHO_MINIMO_DO_TERMO_DE_BUSCA,
+} from "@/shared/kernel/texto";
 
-const DEBOUNCE_MS = 300;
 const ID_DO_CAMPO = "ator-busca";
 const ID_LISTA = "feed-ator-lista";
 const ERRO_DE_BUSCA = "Não foi possível buscar usuários. Tente de novo.";
@@ -27,7 +30,7 @@ export function useCampoDeAtor({ definirAtor, limparAviso, rotulosDeSetor }: Use
   const [aberta, setAberta] = useState(false);
 
   useEffect(() => {
-    const timer = setTimeout(() => setTermoDebounced(termo.trim()), DEBOUNCE_MS);
+    const timer = setTimeout(() => setTermoDebounced(termo.trim()), ESPERA_DO_TERMO_DE_BUSCA_MS);
     return () => clearTimeout(timer);
   }, [termo]);
 

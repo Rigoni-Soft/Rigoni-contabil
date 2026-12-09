@@ -4,8 +4,8 @@ import type { CadastroOperacionalClienteDto } from "@/modules/clientes/applicati
 import { carregarCadastroOperacionalAction } from "@/modules/clientes/presentation/view-models/buscar-cliente/buscar-cliente.actions";
 import { useBuscarClientes } from "@/modules/clientes/presentation/view-models/buscar-cliente/buscar-cliente.queries";
 import { podeAtribuirResponsavel, podeEditarCadastroOperacional } from "@/shared/kernel/papeis";
+import { ESPERA_DO_TERMO_DE_BUSCA_MS } from "@/shared/kernel/texto";
 
-const DEBOUNCE_MS = 300;
 
 export type EntradaDaBusca = {
   papel: string;
@@ -26,7 +26,7 @@ export function useBuscarCliente({
     useState<CadastroOperacionalClienteDto | null>(null);
 
   useEffect(() => {
-    const timer = setTimeout(() => setTermoDebounced(termo.trim()), DEBOUNCE_MS);
+    const timer = setTimeout(() => setTermoDebounced(termo.trim()), ESPERA_DO_TERMO_DE_BUSCA_MS);
     return () => clearTimeout(timer);
   }, [termo]);
 
