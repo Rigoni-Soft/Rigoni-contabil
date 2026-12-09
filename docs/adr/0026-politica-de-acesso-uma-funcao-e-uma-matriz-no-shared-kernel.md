@@ -50,3 +50,14 @@ O Líder e o Funcionário do Societário veem todos os Clientes (na matriz e em 
 - Os Responsáveis que o ADM e o Societário já tinham são removidos por migration, com um registro de auditoria cada e a espera dirigida a eles recalculada: sem isso ninguém os retiraria. Antes de apagar, a migration copia cada linha para `cliente_responsaveis_removidos` (só `service_role`), para a produção poder recuperá-las.
 - O banco só aceita alteração contratual cujo arquivo esteja em `<cliente_id>/alteracoes-contratuais/`, para qualquer papel: o link é assinado com `service_role`, e um caminho alheio entregaria o documento de outro Cliente.
 - A edição de Empresa, CNPJ e e-mail leva os valores que a tela leu; se o banco já mudou, a gravação é recusada e a pessoa atualiza a página.
+
+## Emenda (2026-12-10, #452): a Ficha e as regras do ADR 0020 na mesma função
+
+`pode` passa a responder também as ações da Ficha (`ACOES_DA_FICHA`, matriz `MATRIZ_DA_FICHA` ao lado da do Cliente): ver, criar por tipo, preencher, completar, confirmar, devolver, delegar, concluir, cancelar, pedir e anuir cancelamento, ver valores, gerar link e marcar providência; mais `criar_cliente_pela_ficha`, `trocar_regime` e `ver_atividade_do_cliente`.
+
+- Só o Admin e o ADM criam abertura e transferência; Admin, ADM e Societário criam alteração e baixa; só o Admin e o ADM veem os valores e geram o link; a Recepção, o SN, o Tributário e os demais Setores ficam fora da Ficha.
+- O **delegado** é dado do recurso (`delegadoDaFicha`): só o Líder do ADM ou do Societário, e só para confirmar ou devolver. Sem ser delegado, esses Líderes não confirmam; o Líder do Societário devolve sempre. Quem delega é só o Admin (o delegado não delega de novo).
+- O Societário (Líder e Funcionário) conclui, marca providências, cria Cliente pela Ficha e troca o Regime; o Admin e o ADM leem as providências sem marcá-las. Só o Líder do Societário anui o cancelamento.
+- A atividade do Cliente é lida por Admin, ADM, Societário, SN e Tributário (Líder e Funcionário; o Funcionário do SN e do Tributário só dos Clientes de que é Responsável).
+- `criar_cliente` **continua só do Admin** até o ticket que remove a gravação antiga: o Cliente criado pela Ficha usa `criar_cliente_pela_ficha`, e a emenda do ADR 0020 vale quando a antiga sair.
+- Espelho no banco: `pode_acao_da_ficha(acao, delegado)` (a mesma tabela de regras, em dados) e `pode_ver_atividade_do_cliente(cliente_id)`, conferidas pela tabela `CASOS_DA_FICHA` em `acesso-da-ficha-paridade.repository.test.ts`.
