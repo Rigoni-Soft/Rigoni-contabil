@@ -925,7 +925,7 @@ describe("ReceberMensagem — número não cadastrado (#43)", () => {
 });
 
 describe("ReceberMensagem — mesmo número em mais de um Cliente", () => {
-  it.each(["oi", "1", "menu", "3"])(
+  it.each(["oi", DOCUMENTOS, "menu", ATENDENTE])(
     "'%s' vai pra recepção, sem menu nem documento, mesmo havendo contratos",
     async (texto) => {
       const { caso, enviadas, documentosEnviados, listados, sessoes, abertos } = montar({
