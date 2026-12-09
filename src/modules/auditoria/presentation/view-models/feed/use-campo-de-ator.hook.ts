@@ -1,15 +1,12 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import {
   atorParaOpcao,
   orientacaoDoTermo,
 } from "@/modules/auditoria/presentation/view-models/feed/feed.presenter";
 import { useBuscarAtores } from "@/modules/auditoria/presentation/view-models/feed/feed.queries";
-import {
-  contarCaracteres,
-  ESPERA_DO_TERMO_DE_BUSCA_MS,
-  TAMANHO_MINIMO_DO_TERMO_DE_BUSCA,
-} from "@/shared/kernel/texto";
+import { useTermoDeBuscaAdiado } from "@/presentation/view-models/busca/use-termo-de-busca-adiado.hook";
+import { contarCaracteres, TAMANHO_MINIMO_DO_TERMO_DE_BUSCA } from "@/shared/kernel/texto";
 
 const ID_DO_CAMPO = "ator-busca";
 const ID_LISTA = "feed-ator-lista";
@@ -24,15 +21,10 @@ type UseCampoDeAtorInput = {
 
 export function useCampoDeAtor({ definirAtor, limparAviso, rotulosDeSetor }: UseCampoDeAtorInput) {
   const [termo, setTermo] = useState("");
-  const [termoDebounced, setTermoDebounced] = useState("");
+  const termoDebounced = useTermoDeBuscaAdiado(termo);
   const [escolhido, setEscolhido] = useState<{ id: string; nome: string } | null>(null);
   const [indiceAtivo, setIndiceAtivo] = useState<number | null>(null);
   const [aberta, setAberta] = useState(false);
-
-  useEffect(() => {
-    const timer = setTimeout(() => setTermoDebounced(termo.trim()), ESPERA_DO_TERMO_DE_BUSCA_MS);
-    return () => clearTimeout(timer);
-  }, [termo]);
 
   const query = useBuscarAtores(termoDebounced);
   const consultavel = contarCaracteres(termo.trim()) >= TAMANHO_MINIMO_DO_TERMO_DE_BUSCA;
@@ -47,7 +39,6 @@ export function useCampoDeAtor({ definirAtor, limparAviso, rotulosDeSetor }: Use
 
   const reiniciar = () => {
     setTermo("");
-    setTermoDebounced("");
     setIndiceAtivo(null);
   };
 

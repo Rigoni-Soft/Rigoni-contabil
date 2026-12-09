@@ -59,6 +59,17 @@ describe("usePessoasLista", () => {
     expect(result.current.erro).toBeUndefined();
   });
 
+  it("situação fora de ativo/desativado não vai para a consulta", async () => {
+    const { result } = montar();
+
+    act(() => {
+      result.current.aoMudarSituacao("qualquer");
+      result.current.aoMudarSetor("rh");
+    });
+
+    await waitFor(() => expect(listarPessoasAction).toHaveBeenLastCalledWith({ setor: "rh" }));
+  });
+
   it("recusa da consulta vira erro", async () => {
     jest
       .mocked(listarPessoasAction)

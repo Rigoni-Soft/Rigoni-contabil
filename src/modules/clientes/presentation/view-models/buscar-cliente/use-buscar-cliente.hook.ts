@@ -1,10 +1,10 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import type { CadastroOperacionalClienteDto } from "@/modules/clientes/application/ports/out/cliente-query.provider";
 import { carregarCadastroOperacionalAction } from "@/modules/clientes/presentation/view-models/buscar-cliente/buscar-cliente.actions";
 import { useBuscarClientes } from "@/modules/clientes/presentation/view-models/buscar-cliente/buscar-cliente.queries";
+import { useTermoDeBuscaAdiado } from "@/presentation/view-models/busca/use-termo-de-busca-adiado.hook";
 import { podeAtribuirResponsavel, podeEditarCadastroOperacional } from "@/shared/kernel/papeis";
-import { ESPERA_DO_TERMO_DE_BUSCA_MS } from "@/shared/kernel/texto";
 
 export type EntradaDaBusca = {
   papel: string;
@@ -20,14 +20,9 @@ export function useBuscarCliente({
   apenasSnMei = false,
 }: EntradaDaBusca) {
   const [termo, setTermo] = useState("");
-  const [termoDebounced, setTermoDebounced] = useState("");
+  const termoDebounced = useTermoDeBuscaAdiado(termo);
   const [clienteSelecionado, setClienteSelecionado] =
     useState<CadastroOperacionalClienteDto | null>(null);
-
-  useEffect(() => {
-    const timer = setTimeout(() => setTermoDebounced(termo.trim()), ESPERA_DO_TERMO_DE_BUSCA_MS);
-    return () => clearTimeout(timer);
-  }, [termo]);
 
   const query = useBuscarClientes(termoDebounced, apenasSnMei);
 
@@ -35,7 +30,6 @@ export function useBuscarCliente({
     const resultado = await carregarCadastroOperacionalAction(id);
     setClienteSelecionado(resultado.ok ? resultado.data : null);
     setTermo("");
-    setTermoDebounced("");
   };
 
   const fecharPainel = () => setClienteSelecionado(null);
