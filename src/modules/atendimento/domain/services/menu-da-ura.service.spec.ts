@@ -43,14 +43,20 @@ describe("menu da URA", () => {
         "8 - Falar com atendente\nDigite *mais* para ver mais opções.",
     );
     expect(menu.pagina(2)).toEqual({
-      linhas:
-        "6 - Serviço 6\n7 - Serviço 7\n8 - Falar com atendente\nDigite *mais* para ver mais opções.",
+      linhas: "6 - Serviço 6\n7 - Serviço 7\n8 - Falar com atendente",
       pagina: 2,
       total: 2,
     });
   });
 
-  it("depois da última página volta à primeira", () => {
-    expect(montarMenu(servicos(7)).pagina(3).pagina).toBe(1);
+  it("a última página não oferece 'mais', e 'mais' além dela reexibe a própria última", () => {
+    const menu = montarMenu(servicos(7));
+
+    expect(menu.pagina(2).linhas).not.toContain("mais");
+    expect(menu.pagina(3)).toEqual(menu.pagina(2));
+  });
+
+  it("número de página abaixo de 1 vale a primeira", () => {
+    expect(montarMenu(servicos(7)).pagina(0).pagina).toBe(1);
   });
 });
