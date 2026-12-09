@@ -72,7 +72,8 @@ begin
          limit 1
       ) retirada on true
      order by c.empresa, c.id
-     limit p_tamanho offset (greatest(p_pagina, 1) - 1) * p_tamanho;
+     limit least(greatest(p_tamanho, 1), 100)
+    offset (greatest(p_pagina, 1) - 1) * least(greatest(p_tamanho, 1), 100);
 end;
 $$;
 REVOKE ALL ON FUNCTION public.pagina_sem_responsavel(text, integer, integer) FROM PUBLIC, anon;
@@ -101,7 +102,12 @@ CREATE FUNCTION public.nomes_de_atores(p_ids uuid[]) RETURNS TABLE (id uuid, nom
     from public.perfis p
    where p.id = any (p_ids)
      and public.acesso_liberado()
-     and public.meu_papel() in ('admin', 'lider_setor');
+     and public.meu_papel() in ('admin', 'lider_setor')
+     and (public.meu_papel() = 'admin'
+          or p.id = auth.uid()
+          or p.setor = public.meu_setor()
+          or p.setor = 'administrativo'
+          or p.papel = 'admin');
 $$;
 REVOKE ALL ON FUNCTION public.nomes_de_atores(uuid[]) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.nomes_de_atores(uuid[]) TO authenticated;

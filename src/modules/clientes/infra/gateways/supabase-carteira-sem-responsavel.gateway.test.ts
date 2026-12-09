@@ -155,6 +155,37 @@ describe("carteira sem Responsável (integração)", () => {
 
     expect(nomes.ok && nomes.value.get(ADMIN_ID)).toBe("Admin de Teste");
   });
+
+  it("o Líder não resolve o nome de quem é de outro Setor, e o Funcionário não resolve nenhum", async () => {
+    const liderSn = await idDe("lider.sn@rigonicontabil.local");
+    const liderRh = await idDe("lider.rh@rigonicontabil.local");
+    const funcionarioRh = await idDe("funcionario.rh@rigonicontabil.local");
+
+    const doLider = await new SupabaseUsuarioRepository(await comoLiderRh()).listarNomesPorIds([
+      liderSn,
+      liderRh,
+    ]);
+    const doFuncionario = await new SupabaseUsuarioRepository(
+      await comoFuncionario(),
+    ).listarNomesPorIds([liderRh, ADMIN_ID]);
+
+    expect(doLider.ok && [...doLider.value.keys()]).toEqual([liderRh]);
+    expect(doFuncionario.ok && doFuncionario.value.size).toBe(0);
+  });
+
+  it("a página tem teto: tamanho negativo ou enorme não estoura nem lê a carteira toda", async () => {
+    const admin = await comoAdmin();
+
+    for (const p_tamanho of [-5, 0, 100000]) {
+      const { data, error } = await admin.rpc("pagina_sem_responsavel", {
+        p_setor: "rh",
+        p_pagina: 1,
+        p_tamanho,
+      });
+      expect(error).toBeNull();
+      expect((data as unknown[]).length).toBeLessThanOrEqual(100);
+    }
+  });
 });
 
 async function idDe(email: string): Promise<string> {
