@@ -1106,7 +1106,7 @@ novamente" para a própria rota. O `<h1>` da tela de falha diz o que houve
 
 `/admin/usuarios` (só Admin) lista usuários ativos e as desativações pendentes (`UsuariosLista` +
 `LinhaDeUsuario`, `<ul>` sobre `card` com `divide-border`), sem ação nas linhas: a descrição do cabeçalho
-aponta a aba Funcionários e Líderes. `ShellHeader` tem o link "Usuários" (ícone `Users`, rótulo oculto
+aponta a tela Funcionários e Líderes. `ShellHeader` tem o link "Usuários" (ícone `Users`, rótulo oculto
 abaixo de `sm`). Falha ao ler a lista mostra `FalhaDeCarga`, com o título dizendo o que houve.
 
 ### Sem responsável: card e lista (#417)
@@ -1126,10 +1126,10 @@ que não atribui, vê uma por Setor em que falta ("… no Setor Contábil", `Fai
 
 ### Funcionários e Líderes e tela da pessoa (#406)
 
-- **Aba** (`/administrativo/funcionarios`, `PessoasLista`): irmã da aba Setores. Numa grade `1>2>4`, a busca
+- **Tela** (`/administrativo/funcionarios`, `PessoasLista`): aberta pelo botão da home do ADM. Numa grade `1>2>4`, a busca
   "Buscar por nome" (duas colunas) e os filtros "Setor" e "Situação" (`CampoSelect`); abaixo, a contagem em
   apoio (`role="status"`, "Nenhuma pessoa encontrada." quando vazia) e a lista. A linha inteira é o link da
-  tela da pessoa; desativado tem o nome atenuado e o selo "Desativado". O Admin não vê a aba Setores.
+  tela da pessoa; desativado tem o nome atenuado e o selo "Desativado". O Admin não vê o botão Setores na home.
 - **Tela da pessoa** (`/administrativo/funcionarios/[id]`, `TelaDaPessoa`, largura `lista`): voltar, nome no
   título, `<dl>` com E-mail, Papel, Setor e Situação, e a área de ações. Não tem Salvar. Só aparecem as ações
   que a matriz permite; sem nenhuma, "Você não tem ações sobre esta pessoa."
