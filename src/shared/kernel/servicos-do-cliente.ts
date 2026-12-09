@@ -1,13 +1,8 @@
-type ServicoDoCatalogo = {
-  id: string;
-  rotulo: string;
-};
-
 export const SERVICOS_DO_CLIENTE = [
   { id: "das", rotulo: "Guia de imposto" },
   { id: "parcelamento", rotulo: "Guia de parcelamento" },
   { id: "cnd", rotulo: "CND" },
-] as const satisfies readonly ServicoDoCatalogo[];
+] as const;
 
 export type IdDeServico = (typeof SERVICOS_DO_CLIENTE)[number]["id"];
 
