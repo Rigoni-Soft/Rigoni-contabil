@@ -10,8 +10,6 @@ Atendimento. Serviço novo entra aqui.
 SERVICOS_DO_CLIENTE: ReadonlyArray<{
   id: "das" | "parcelamento" | "cnd"; // também o `tipo` do envio
   rotulo: string;
-  tipoDeEnvio: "das" | "guia_parcelamento" | null; // Destino de envio; a CND não tem
-  pedeTipoEMes: boolean;
 }>
 ```
 

@@ -1,21 +1,12 @@
-import type { TipoDeEnvio } from "@/shared/kernel/tipo-de-envio";
-
 type ServicoDoCatalogo = {
   id: string;
   rotulo: string;
-  tipoDeEnvio: TipoDeEnvio | null;
-  pedeTipoEMes: boolean;
 };
 
 export const SERVICOS_DO_CLIENTE = [
-  { id: "das", rotulo: "Guia de imposto", tipoDeEnvio: "das", pedeTipoEMes: false },
-  {
-    id: "parcelamento",
-    rotulo: "Guia de parcelamento",
-    tipoDeEnvio: "guia_parcelamento",
-    pedeTipoEMes: false,
-  },
-  { id: "cnd", rotulo: "CND", tipoDeEnvio: null, pedeTipoEMes: false },
+  { id: "das", rotulo: "Guia de imposto" },
+  { id: "parcelamento", rotulo: "Guia de parcelamento" },
+  { id: "cnd", rotulo: "CND" },
 ] as const satisfies readonly ServicoDoCatalogo[];
 
 export type IdDeServico = (typeof SERVICOS_DO_CLIENTE)[number]["id"];
