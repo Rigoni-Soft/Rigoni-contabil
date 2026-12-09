@@ -1441,7 +1441,7 @@ describe("menu da URA", () => {
     expect(gravadas).toEqual([]);
   });
 
-  it("menu longo é paginado: *mais* mostra a próxima página, sempre com o atendente", async () => {
+  it("menu longo é paginado: *mais* mostra a próxima página, sempre com o atendente, e na última não há mais *mais*", async () => {
     const { caso, enviadas } = montar({ menu: MENU_LONGO });
 
     await dizer(caso, "oi");
@@ -1454,7 +1454,9 @@ describe("menu da URA", () => {
     expect(primeira).not.toContain("Guia de imposto");
     expect(segunda).toContain("7 - Guia de imposto");
     expect(segunda).toContain("8 - Falar com atendente");
-    expect(deNovo).toBe(primeira);
+    expect(primeira).toContain("Digite *mais*");
+    expect(segunda).not.toContain("Digite *mais*");
+    expect(deNovo).toBe(segunda);
   });
 
   it("o número vale para o item em qualquer página", async () => {
