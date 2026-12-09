@@ -48,6 +48,7 @@ test.describe("Navegação no celular", () => {
     for (const nome of [
       "Cadastrar Líder",
       "Cadastrar Cliente",
+      "Fichas",
       "Usuários",
       "Feriados",
       "Meu perfil",

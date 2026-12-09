@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Building2, CalendarOff, CircleUser, UserPlus, Users } from "lucide-react";
+import { Building2, CalendarOff, CircleUser, ClipboardList, UserPlus, Users } from "lucide-react";
 
 import { Caixa, Linha } from "@/presentation/components/atoms/caixa.component";
 import { Miniatura } from "@/presentation/components/atoms/miniatura.component";
@@ -8,6 +8,7 @@ import { BotaoDoMenu } from "@/presentation/components/ui/botao-do-menu";
 import { buttonVariants } from "@/presentation/components/ui/button";
 import { ThemeToggle } from "@/presentation/components/ui/theme-toggle";
 import { cn } from "@/presentation/lib/utils";
+import { pode } from "@/shared/kernel/acesso-ao-cliente";
 import { srcDoAvatar } from "@/shared/kernel/avatar";
 import { escopoDoUsuario } from "@/shared/kernel/escopo-do-usuario";
 import { PAPEL_LABEL } from "@/shared/kernel/papeis";
@@ -49,6 +50,7 @@ export function ShellHeader({
   const { descricao: escopo, logo } = escopoDoUsuario({ papel, setor, setorRotulo });
   const rotuloCadastrar = CADASTRAR_LABEL[papel];
   const item = cn(buttonVariants({ variant: "ghost" }), ITEM);
+  const veFichas = pode({ papel, setor }, "ver_ficha");
 
   return (
     <Linha
@@ -89,6 +91,14 @@ export function ShellHeader({
               <UserPlus aria-hidden="true" />
               <Texto variante="soDesktop" como="span" className={ROTULO}>
                 {rotuloCadastrar}
+              </Texto>
+            </Link>
+          )}
+          {veFichas && (
+            <Link href="/fichas" aria-label="Fichas" className={item}>
+              <ClipboardList aria-hidden="true" />
+              <Texto variante="soDesktop" como="span" className={ROTULO}>
+                Fichas
               </Texto>
             </Link>
           )}

@@ -1,0 +1,141 @@
+import {
+  dadosIniciais,
+  dadosParaSalvar,
+  eventosDaFicha,
+  passosDoAssistente,
+  pendenciasDaFicha,
+  podeEnviar,
+  rotuloDoEstado,
+  rotuloDoTipo,
+  trilhaDoAssistente,
+} from "./ficha.presenter";
+
+describe("ficha.presenter", () => {
+  it("normaliza os passos do servidor, com três opções de razão social e números como texto", () => {
+    const dados = dadosIniciais({
+      empresa: { razaoSocial: ["A Ltda"], regime: "mei" },
+      valores: { honorariosMensais: 850.5 },
+      socios: { socios: [{ tipo: "pj", nome: "H", participacao: 40, administrador: true }] },
+    });
+
+    expect(dados.empresa.razaoSocial).toEqual(["A Ltda", "", ""]);
+    expect(dados.valores.honorariosMensais).toBe("850,5");
+    expect(dados.socios.socios[0]).toMatchObject({
+      tipo: "pj",
+      participacao: "40",
+      administrador: true,
+    });
+    expect(dados.contatos.contatos).toEqual([]);
+  });
+
+  it("prepara o que vai ao servidor: sem opções vazias, só dígitos e números", () => {
+    const dados = dadosIniciais({});
+    dados.empresa.razaoSocial = ["A Ltda", " ", ""];
+    dados.endereco.cep = "01310-100";
+    dados.socios.socios = [
+      {
+        tipo: "pf",
+        nome: "M",
+        identificacao: "529.982.247-25",
+        participacao: "60,5",
+        administrador: false,
+      },
+    ];
+    dados.valores.honorariosMensais = "1.200,50";
+
+    expect(dadosParaSalvar("empresa", dados).razaoSocial).toEqual(["A Ltda"]);
+    expect(dadosParaSalvar("endereco", dados).cep).toBe("01310100");
+    expect(dadosParaSalvar("socios", dados)).toEqual({
+      socios: [expect.objectContaining({ identificacao: "52998224725", participacao: 60.5 })],
+    });
+    expect(dadosParaSalvar("valores", dados)).toMatchObject({
+      honorariosMensais: 1200.5,
+      irpjAnual: null,
+    });
+    expect(dadosParaSalvar("imovel", dados)).toHaveProperty("areaTotal", "");
+  });
+
+  it("valor inválido ou negativo vira nulo", () => {
+    const dados = dadosIniciais({});
+    dados.valores.balancoAnual = "abc";
+    dados.valores.irpjAnual = "-5";
+
+    expect(dadosParaSalvar("valores", dados)).toMatchObject({
+      balancoAnual: null,
+      irpjAnual: null,
+    });
+  });
+
+  it("aponta as pendências por passo: empresa, contatos e soma dos sócios", () => {
+    const dados = dadosIniciais({});
+    dados.empresa.email = "sem-arroba";
+    dados.socios.socios = [
+      { tipo: "pf", nome: "A", identificacao: "", participacao: "30", administrador: false },
+    ];
+
+    const pendencias = pendenciasDaFicha(dados);
+
+    expect(pendencias.map((p) => p.passoId)).toEqual(["empresa", "contatos", "socios"]);
+    expect(pendencias[0].mensagens).toEqual([
+      "Informe o nome da empresa.",
+      "Informe a data.",
+      "Informe o Regime.",
+      "O e-mail está inválido.",
+    ]);
+  });
+
+  it("sem pendência quando a ficha está em ordem", () => {
+    const dados = dadosIniciais({});
+    dados.empresa = {
+      ...dados.empresa,
+      razaoSocial: ["A", "", ""],
+      data: "2026-12-15",
+      regime: "mei",
+    };
+    dados.contatos.contatos = [{ nome: "", telefone: "11999990000", email: "" }];
+    dados.socios.socios = [
+      { tipo: "pf", nome: "A", identificacao: "", participacao: "100", administrador: true },
+    ];
+
+    expect(pendenciasDaFicha(dados)).toEqual([]);
+    expect(podeEnviar(dados)).toBe(true);
+  });
+
+  it("a trilha marca atual e pendente; Valores some para quem não os vê", () => {
+    const pendencias = [{ passoId: "empresa", rotulo: "Empresa", mensagens: ["x"] }];
+
+    const trilha = trilhaDoAssistente(false, "endereco", pendencias);
+
+    expect(trilha.map((p) => p.id)).toEqual([
+      "empresa",
+      "endereco",
+      "imovel",
+      "contatos",
+      "socios",
+      "revisao",
+    ]);
+    expect(trilha.find((p) => p.id === "endereco")?.atual).toBe(true);
+    expect(trilha.find((p) => p.id === "empresa")?.pendente).toBe(true);
+    expect(trilha.find((p) => p.id === "revisao")?.pendente).toBe(true);
+    expect(passosDoAssistente(true)).toContain("valores");
+  });
+
+  it("rotula tipo, estado e eventos, com data no fuso de São Paulo", () => {
+    expect(rotuloDoTipo("abertura")).toBe("Abertura");
+    expect(rotuloDoEstado("aguardando_confirmacao")).toBe("Aguardando confirmação");
+    expect(rotuloDoTipo("x")).toBe("x");
+
+    const [evento] = eventosDaFicha([
+      {
+        id: "1",
+        evento: "criada",
+        atorNome: "Ana",
+        motivo: null,
+        criadoEm: "2026-12-10T13:00:00Z",
+      },
+    ]);
+
+    expect(evento).toMatchObject({ rotulo: "Ficha criada", autor: "Ana" });
+    expect(evento.quando).toContain("10/12/2026");
+  });
+});
