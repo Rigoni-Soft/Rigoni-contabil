@@ -1,8 +1,3 @@
--- Espelho no banco da matriz da Ficha (ADR 0026, emenda de 2026-12-10): a regra nasce em
--- src/shared/kernel/acesso-ao-cliente.ts e esta função a repete para as políticas das tabelas
--- que os tickets seguintes criam. A paridade é conferida por
--- acesso-da-ficha-paridade.repository.test.ts. Nenhuma tabela nem política muda aqui: o
--- `criar_cliente` do Admin segue até a Ficha substituí-lo.
 BEGIN;
 
 CREATE FUNCTION public.pode_acao_da_ficha(p_acao text, p_delegado boolean DEFAULT false)
@@ -57,9 +52,6 @@ $$;
 REVOKE ALL ON FUNCTION public.pode_acao_da_ficha(text, boolean) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.pode_acao_da_ficha(text, boolean) TO authenticated, service_role;
 
--- A atividade (CNAE, anexos, Fator R) é lida por quem lê o Cliente nos Setores Simples Nacional,
--- Tributário, ADM e Societário, além do Admin (ADR 0025). O Funcionário do SN e do Tributário só
--- a lê dos Clientes de que é Responsável, regra que `pode_ver_cliente` já impõe.
 CREATE FUNCTION public.pode_ver_atividade_do_cliente(p_cliente_id uuid) RETURNS boolean
     LANGUAGE sql STABLE SECURITY DEFINER
     SET search_path TO 'public'

@@ -99,8 +99,6 @@ const DO_SOCIETARIO = {
   funcionario: { setores: SOCIETARIO },
 };
 
-// ADR 0020 e 0026 (emenda de 2026-12-10): a Recepção, o SN, o Tributário e os demais Setores ficam de fora
-// da Ficha; só a atividade do Cliente é lida pelo SN e pelo Tributário (ADR 0025).
 const MATRIZ_DA_FICHA = {
   ver_ficha: DO_ADMIN_ADM_E_SOCIETARIO,
   criar_ficha_de_abertura: DO_ADMIN_E_DO_ADM_NA_FICHA,
