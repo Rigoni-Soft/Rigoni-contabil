@@ -1,6 +1,6 @@
 import { ForbiddenError } from "@/shared/errors/forbidden.error";
-import { TAMANHO_MAXIMO_DO_TERMO_DE_BUSCA } from "@/shared/kernel/texto";
 import { err, ok } from "@/shared/kernel/result";
+import { TAMANHO_MAXIMO_DO_TERMO_DE_BUSCA } from "@/shared/kernel/texto";
 
 import { listarPessoasAction } from "./listar-pessoas.actions";
 

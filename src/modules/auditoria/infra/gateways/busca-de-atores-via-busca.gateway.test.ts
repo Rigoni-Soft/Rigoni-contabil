@@ -43,7 +43,10 @@ describe("BuscaDeAtoresViaBuscaGateway", () => {
   it("sem grupo de pessoas, não há ator nem aviso de corte", async () => {
     executeMock.mockResolvedValue(ok([]));
 
-    expect(await gateway().buscar("zz")).toEqual({ ok: true, value: { atores: [], temMais: false } });
+    expect(await gateway().buscar("zz")).toEqual({
+      ok: true,
+      value: { atores: [], temMais: false },
+    });
   });
 
   it("propaga a falha da busca", async () => {

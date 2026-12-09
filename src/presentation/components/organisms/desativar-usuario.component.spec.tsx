@@ -26,10 +26,12 @@ describe("DesativarUsuario", () => {
   it("mostra as contagens, sem aviso de Líder para Funcionário", () => {
     montar();
 
-    expect(screen.getByText("Clientes que ficam sem responsável").nextElementSibling).toHaveTextContent(
-      "3",
-    );
-    expect(screen.getByText("Atendimentos devolvidos à espera").nextElementSibling).toHaveTextContent("1");
+    expect(
+      screen.getByText("Clientes que ficam sem responsável").nextElementSibling,
+    ).toHaveTextContent("3");
+    expect(
+      screen.getByText("Atendimentos devolvidos à espera").nextElementSibling,
+    ).toHaveTextContent("1");
     expect(screen.queryByText(/sem Líder ativo/)).not.toBeInTheDocument();
   });
 

@@ -6,7 +6,6 @@ import { useBuscarClientes } from "@/modules/clientes/presentation/view-models/b
 import { podeAtribuirResponsavel, podeEditarCadastroOperacional } from "@/shared/kernel/papeis";
 import { ESPERA_DO_TERMO_DE_BUSCA_MS } from "@/shared/kernel/texto";
 
-
 export type EntradaDaBusca = {
   papel: string;
   setor: string;

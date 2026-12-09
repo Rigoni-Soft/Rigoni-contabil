@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 
+import { abrirModal, fecharModal } from "@/presentation/lib/modal-por-id";
 import { marcarAvisoVistoAction } from "@/modules/clientes/presentation/view-models/avisos-cadastro/avisos-cadastro.actions";
 import {
   anuncioDeAvisos,
@@ -13,7 +14,6 @@ import {
   useContadorAvisosQuery,
   useListaAvisosQuery,
 } from "@/modules/clientes/presentation/view-models/avisos-cadastro/avisos-cadastro.queries";
-import { abrirModal, fecharModal } from "@/presentation/lib/modal-por-id";
 
 function ignorarFalhaAoMarcarComoVisto() {}
 

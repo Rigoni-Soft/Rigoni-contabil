@@ -159,7 +159,6 @@ describe("carteira sem Responsável (integração)", () => {
   it("o Líder não resolve o nome de quem é de outro Setor, e o Funcionário não resolve nenhum", async () => {
     const liderSn = await idDe("lider.sn@rigonicontabil.local");
     const liderRh = await idDe("lider.rh@rigonicontabil.local");
-    const funcionarioRh = await idDe("funcionario.rh@rigonicontabil.local");
 
     const doLider = await new SupabaseUsuarioRepository(await comoLiderRh()).listarNomesPorIds([
       liderSn,
