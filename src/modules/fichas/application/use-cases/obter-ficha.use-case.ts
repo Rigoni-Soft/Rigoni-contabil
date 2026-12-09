@@ -1,0 +1,41 @@
+import type { FichaDto } from "@/modules/fichas/application/dtos/ficha.dto";
+import type { ObterFichaPort } from "@/modules/fichas/application/ports/in/obter-ficha.provider";
+import type { FichaRepository } from "@/modules/fichas/application/ports/out/ficha.repository";
+import type { SessaoPort } from "@/modules/fichas/application/ports/out/sessao.provider";
+import type { AppError } from "@/shared/errors/app.error";
+import { ForbiddenError } from "@/shared/errors/forbidden.error";
+import { NotFoundError } from "@/shared/errors/not-found.error";
+import { pode } from "@/shared/kernel/acesso-ao-cliente";
+import { err, ok, type Result } from "@/shared/kernel/result";
+
+export class ObterFicha implements ObterFichaPort {
+  constructor(
+    private readonly sessao: SessaoPort,
+    private readonly fichas: FichaRepository,
+  ) {}
+
+  async execute(fichaId: string): Promise<Result<FichaDto, AppError>> {
+    const ator = await this.sessao.usuarioAtual();
+    if (!ator || !pode(ator, "ver_ficha")) {
+      return err(new ForbiddenError("Você não vê Fichas."));
+    }
+
+    const [lida, linhaDoTempo] = await Promise.all([
+      this.fichas.buscarPorId(fichaId),
+      this.fichas.linhaDoTempo(fichaId),
+    ]);
+    if (!lida.ok) return lida;
+    if (!lida.value) return err(new NotFoundError("Ficha não encontrada."));
+    if (!linhaDoTempo.ok) return linhaDoTempo;
+
+    const ficha = lida.value;
+    return ok({
+      id: ficha.id,
+      tipo: ficha.tipo.valor,
+      estado: ficha.estado.valor,
+      passos: { ...ficha.passos },
+      pendenciasParaEnviar: ficha.pendenciasParaEnviar(),
+      linhaDoTempo: linhaDoTempo.value,
+    });
+  }
+}

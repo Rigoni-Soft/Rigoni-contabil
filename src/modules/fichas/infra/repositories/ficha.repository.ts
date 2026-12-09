@@ -1,0 +1,174 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { z } from "zod";
+
+import type {
+  EventoDaLinhaDoTempoDto,
+  FichaResumoDto,
+  FiltroDeFichasDto,
+} from "@/modules/fichas/application/dtos/ficha.dto";
+import type { FichaRepository } from "@/modules/fichas/application/ports/out/ficha.repository";
+import { Ficha } from "@/modules/fichas/domain/entities/ficha.entity";
+import type { AppError } from "@/shared/errors/app.error";
+import { ConflictError } from "@/shared/errors/conflict.error";
+import { ConsultaError } from "@/shared/errors/consulta.error";
+import { ForbiddenError } from "@/shared/errors/forbidden.error";
+import { NotFoundError } from "@/shared/errors/not-found.error";
+import { PersistenciaError } from "@/shared/errors/persistencia.error";
+import { ValidationError } from "@/shared/errors/validation.error";
+import { err, ok, type Result } from "@/shared/kernel/result";
+
+const LIMITE_DA_LISTA = 200;
+const PG_SEM_PERMISSAO = "42501";
+const PG_NAO_ENCONTRADO = "P0002";
+const PG_ESTADO_INVALIDO = "55000";
+const PG_VIOLACAO_DE_CHECK = "23514";
+
+const passoRowSchema = z.object({
+  passo: z.string(),
+  dados: z.record(z.string(), z.unknown()),
+});
+
+const fichaRowSchema = z.object({
+  id: z.string(),
+  tipo: z.string(),
+  estado: z.string(),
+  criada_por: z.string(),
+  ficha_passos: z.array(passoRowSchema),
+});
+
+const resumoRowSchema = z.object({
+  id: z.string(),
+  tipo: z.string(),
+  estado: z.string(),
+  criada_em: z.string(),
+  atualizada_em: z.string(),
+  ficha_passos: z.array(passoRowSchema),
+});
+
+const eventoRowSchema = z.object({
+  id: z.string(),
+  evento: z.string(),
+  ator_nome: z.string(),
+  motivo: z.string().nullable(),
+  criado_em: z.string(),
+});
+
+type ErroDoBanco = { code?: string; message: string };
+
+function nomeDaEmpresa(passos: z.infer<typeof passoRowSchema>[]): string | null {
+  const razaoSocial = passos.find((passo) => passo.passo === "empresa")?.dados.razaoSocial;
+  const primeiro = Array.isArray(razaoSocial) ? razaoSocial[0] : null;
+  return typeof primeiro === "string" && primeiro.trim() !== "" ? primeiro : null;
+}
+
+function erroDaEscrita(error: ErroDoBanco): AppError {
+  if (error.code === PG_SEM_PERMISSAO)
+    return new ForbiddenError("Você não pode fazer isso na Ficha.");
+  if (error.code === PG_NAO_ENCONTRADO) return new NotFoundError("Ficha não encontrada.");
+  if (error.code === PG_ESTADO_INVALIDO) {
+    return new ConflictError("A Ficha já foi enviada e não aceita mais alteração.");
+  }
+  if (error.code === PG_VIOLACAO_DE_CHECK) return new ValidationError(error.message);
+  return new PersistenciaError("Não foi possível salvar a Ficha. Tente novamente.");
+}
+
+export class SupabaseFichaRepository implements FichaRepository {
+  constructor(private readonly supabase: SupabaseClient) {}
+
+  async criar(ficha: Ficha): Promise<Result<void, AppError>> {
+    const { error } = await this.supabase.rpc("criar_ficha", {
+      p_id: ficha.id,
+      p_tipo: ficha.tipo.valor,
+    });
+    return error ? err(erroDaEscrita(error)) : ok(undefined);
+  }
+
+  async buscarPorId(id: string): Promise<Result<Ficha | null, AppError>> {
+    const { data, error } = await this.supabase
+      .from("fichas")
+      .select("id, tipo, estado, criada_por, ficha_passos(passo, dados)")
+      .eq("id", id)
+      .maybeSingle();
+    if (error) return err(new ConsultaError(`Erro ao buscar a Ficha: ${error.message}`));
+    if (!data) return ok(null);
+
+    const linha = fichaRowSchema.parse(data);
+    const passos = Object.fromEntries(linha.ficha_passos.map((p) => [p.passo, p.dados]));
+    const ficha = Ficha.builder()
+      .restaurar({
+        id: linha.id,
+        tipo: linha.tipo,
+        estado: linha.estado,
+        criadaPor: linha.criada_por,
+        passos,
+      })
+      .build();
+    return ficha.ok ? ok(ficha.value) : err(ficha.error);
+  }
+
+  async salvarPasso(
+    fichaId: string,
+    passo: string,
+    dados: Record<string, unknown>,
+  ): Promise<Result<void, AppError>> {
+    const { error } = await this.supabase.rpc("salvar_passo_da_ficha", {
+      p_ficha_id: fichaId,
+      p_passo: passo,
+      p_dados: dados,
+    });
+    return error ? err(erroDaEscrita(error)) : ok(undefined);
+  }
+
+  async enviar(fichaId: string): Promise<Result<void, AppError>> {
+    const { error } = await this.supabase.rpc("enviar_ficha", { p_ficha_id: fichaId });
+    return error ? err(erroDaEscrita(error)) : ok(undefined);
+  }
+
+  async listar(filtro: FiltroDeFichasDto): Promise<Result<FichaResumoDto[], AppError>> {
+    let consulta = this.supabase
+      .from("fichas")
+      .select("id, tipo, estado, criada_em, atualizada_em, ficha_passos(passo, dados)")
+      .eq("ficha_passos.passo", "empresa")
+      .order("criada_em", { ascending: false })
+      .limit(LIMITE_DA_LISTA);
+    if (filtro.tipo) consulta = consulta.eq("tipo", filtro.tipo);
+    if (filtro.estado) consulta = consulta.eq("estado", filtro.estado);
+
+    const { data, error } = await consulta;
+    if (error) return err(new ConsultaError(`Erro ao listar as Fichas: ${error.message}`));
+    return ok(
+      z
+        .array(resumoRowSchema)
+        .parse(data)
+        .map((linha) => ({
+          id: linha.id,
+          tipo: linha.tipo,
+          estado: linha.estado,
+          nome: nomeDaEmpresa(linha.ficha_passos),
+          criadaEm: linha.criada_em,
+          atualizadaEm: linha.atualizada_em,
+        })),
+    );
+  }
+
+  async linhaDoTempo(fichaId: string): Promise<Result<EventoDaLinhaDoTempoDto[], AppError>> {
+    const { data, error } = await this.supabase
+      .from("ficha_linha_do_tempo")
+      .select("id, evento, ator_nome, motivo, criado_em")
+      .eq("ficha_id", fichaId)
+      .order("criado_em", { ascending: true });
+    if (error) return err(new ConsultaError(`Erro ao ler a linha do tempo: ${error.message}`));
+    return ok(
+      z
+        .array(eventoRowSchema)
+        .parse(data)
+        .map((linha) => ({
+          id: linha.id,
+          evento: linha.evento,
+          atorNome: linha.ator_nome,
+          motivo: linha.motivo,
+          criadoEm: linha.criado_em,
+        })),
+    );
+  }
+}

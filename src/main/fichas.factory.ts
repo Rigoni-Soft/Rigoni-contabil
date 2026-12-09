@@ -1,0 +1,82 @@
+import "server-only";
+
+import type { SupabaseClient } from "@supabase/supabase-js";
+
+import { createSupabaseServer } from "@/main/supabase-server.factory";
+import type { ConsultarCepPort } from "@/modules/fichas/application/ports/in/consultar-cep.provider";
+import type { CriarFichaDeAberturaPort } from "@/modules/fichas/application/ports/in/criar-ficha-de-abertura.provider";
+import type { EnviarFichaPort } from "@/modules/fichas/application/ports/in/enviar-ficha.provider";
+import type { ListarFichasPort } from "@/modules/fichas/application/ports/in/listar-fichas.provider";
+import type { ObterFichaPort } from "@/modules/fichas/application/ports/in/obter-ficha.provider";
+import type { SalvarPassoDaFichaPort } from "@/modules/fichas/application/ports/in/salvar-passo-da-ficha.provider";
+import type { SessaoPort } from "@/modules/fichas/application/ports/out/sessao.provider";
+import { ConsultarCep } from "@/modules/fichas/application/use-cases/consultar-cep.use-case";
+import { CriarFichaDeAbertura } from "@/modules/fichas/application/use-cases/criar-ficha-de-abertura.use-case";
+import { EnviarFicha } from "@/modules/fichas/application/use-cases/enviar-ficha.use-case";
+import { ListarFichas } from "@/modules/fichas/application/use-cases/listar-fichas.use-case";
+import { ObterFicha } from "@/modules/fichas/application/use-cases/obter-ficha.use-case";
+import { SalvarPassoDaFicha } from "@/modules/fichas/application/use-cases/salvar-passo-da-ficha.use-case";
+import { ConsultorDeCepHttpGateway } from "@/modules/fichas/infra/gateways/consultor-de-cep-http.gateway";
+import { NotificadorNuloGateway } from "@/modules/fichas/infra/gateways/notificador-nulo.gateway";
+import { SupabaseFichaRepository } from "@/modules/fichas/infra/repositories/ficha.repository";
+import { ObterSessao } from "@/modules/usuarios/application/use-cases/obter-sessao.use-case";
+import { ConsoleRegistroDeErrosGateway as ConsoleUsuarios } from "@/modules/usuarios/infra/gateways/console-registro-de-erros.gateway";
+import { SupabaseSessaoGateway } from "@/modules/usuarios/infra/gateways/supabase-sessao.gateway";
+import { SupabaseUsuarioRepository } from "@/modules/usuarios/infra/repositories/usuario.repository";
+
+const CEP_PRINCIPAL = "https://brasilapi.com.br/api/cep/v2";
+const CEP_RESERVA = "https://viacep.com.br/ws";
+
+function sessaoViaUsuarios(supabase: SupabaseClient): SessaoPort {
+  const obterSessao = new ObterSessao(
+    new SupabaseSessaoGateway(supabase),
+    new SupabaseUsuarioRepository(supabase),
+    new ConsoleUsuarios(),
+  );
+  return {
+    usuarioAtual: async () => {
+      const usuario = await obterSessao.execute();
+      return usuario ? { id: usuario.id, papel: usuario.papel, setor: usuario.setor } : null;
+    },
+  };
+}
+
+export async function makeCriarFichaDeAbertura(): Promise<CriarFichaDeAberturaPort> {
+  const supabase = await createSupabaseServer();
+  return new CriarFichaDeAbertura(
+    sessaoViaUsuarios(supabase),
+    new SupabaseFichaRepository(supabase),
+  );
+}
+
+export async function makeSalvarPassoDaFicha(): Promise<SalvarPassoDaFichaPort> {
+  const supabase = await createSupabaseServer();
+  return new SalvarPassoDaFicha(sessaoViaUsuarios(supabase), new SupabaseFichaRepository(supabase));
+}
+
+export async function makeEnviarFicha(): Promise<EnviarFichaPort> {
+  const supabase = await createSupabaseServer();
+  return new EnviarFicha(
+    sessaoViaUsuarios(supabase),
+    new SupabaseFichaRepository(supabase),
+    new NotificadorNuloGateway(),
+  );
+}
+
+export async function makeListarFichas(): Promise<ListarFichasPort> {
+  const supabase = await createSupabaseServer();
+  return new ListarFichas(sessaoViaUsuarios(supabase), new SupabaseFichaRepository(supabase));
+}
+
+export async function makeObterFicha(): Promise<ObterFichaPort> {
+  const supabase = await createSupabaseServer();
+  return new ObterFicha(sessaoViaUsuarios(supabase), new SupabaseFichaRepository(supabase));
+}
+
+export async function makeConsultarCep(): Promise<ConsultarCepPort> {
+  const supabase = await createSupabaseServer();
+  return new ConsultarCep(
+    sessaoViaUsuarios(supabase),
+    new ConsultorDeCepHttpGateway(CEP_PRINCIPAL, CEP_RESERVA),
+  );
+}
