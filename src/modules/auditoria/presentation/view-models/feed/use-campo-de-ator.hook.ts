@@ -1,11 +1,11 @@
 import { useState } from "react";
 
+import { useTermoDeBuscaAdiado } from "@/presentation/view-models/busca/use-termo-de-busca-adiado.hook";
 import {
   atorParaOpcao,
   orientacaoDoTermo,
 } from "@/modules/auditoria/presentation/view-models/feed/feed.presenter";
 import { useBuscarAtores } from "@/modules/auditoria/presentation/view-models/feed/feed.queries";
-import { useTermoDeBuscaAdiado } from "@/presentation/view-models/busca/use-termo-de-busca-adiado.hook";
 import { contarCaracteres, TAMANHO_MINIMO_DO_TERMO_DE_BUSCA } from "@/shared/kernel/texto";
 
 const ID_DO_CAMPO = "ator-busca";

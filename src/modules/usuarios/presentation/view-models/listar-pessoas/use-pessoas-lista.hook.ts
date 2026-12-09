@@ -1,14 +1,14 @@
 import { useState } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 
+import { useTermoDeBuscaAdiado } from "@/presentation/view-models/busca/use-termo-de-busca-adiado.hook";
 import type { PessoaListadaDto } from "@/modules/usuarios/application/dtos/usuario.dto";
 import { listarPessoasAction } from "@/modules/usuarios/presentation/view-models/listar-pessoas/listar-pessoas.actions";
 import { pessoasKeys } from "@/modules/usuarios/presentation/view-models/listar-pessoas/listar-pessoas.queries";
 import {
-  type FiltroDePessoas,
   listarPessoasSchema,
+  type FiltroDePessoas,
 } from "@/modules/usuarios/presentation/view-models/listar-pessoas/listar-pessoas.schema";
-import { useTermoDeBuscaAdiado } from "@/presentation/view-models/busca/use-termo-de-busca-adiado.hook";
 
 const ERRO_DA_LISTA = "Não foi possível carregar as pessoas. Tente novamente.";
 
