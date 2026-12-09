@@ -1,10 +1,9 @@
 import { redirect } from "next/navigation";
 
-import { Pilha } from "@/presentation/components/atoms/caixa.component";
 import { CampoResponsavel } from "@/presentation/components/molecules/campo-responsavel.component";
-import { FaixaSemResponsavel } from "@/presentation/components/molecules/faixa-sem-responsavel.component";
 import { FalhaDeCarga } from "@/presentation/components/molecules/falha-de-carga.component";
 import { CartaoDosDadosDoCliente } from "@/presentation/components/organisms/cartao-dos-dados-do-cliente.component";
+import { FaixasSemResponsavel } from "@/presentation/components/organisms/faixas-sem-responsavel.component";
 import { EditarCadastroOperacionalPage } from "@/presentation/components/pages/editar-cadastro-operacional.page";
 import {
   carregarRotulosDeSetor,
@@ -192,13 +191,7 @@ async function faixasSemResponsavel(sessao: Sessao, clienteId: string) {
     carregarRotulosDeSetor(),
   ]);
   if (!setores?.ok || setores.value.length === 0) return undefined;
-  return (
-    <Pilha espaco={2}>
-      {setores.value.map((setor) => (
-        <FaixaSemResponsavel key={setor} setor={rotuloDoSetor(rotulos, setor)} />
-      ))}
-    </Pilha>
-  );
+  return <FaixasSemResponsavel setores={setores.value.map((s) => rotuloDoSetor(rotulos, s))} />;
 }
 
 function tituloDaPagina(readOnly: boolean) {
