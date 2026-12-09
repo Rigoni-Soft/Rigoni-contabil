@@ -1,12 +1,12 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
-import { SinoAvisosContainer } from "./sino-avisos.container";
+import { SinoNotificacoesContainer } from "./sino-notificacoes.container";
 
 const aoAbrir = jest.fn();
 const aoFechar = jest.fn();
 const aoSelecionar = jest.fn();
-const AVISO = {
+const NOTIFICACAO = {
   id: "a1",
   titulo: "Novo Cliente no Cadastro operacional",
   quando: "22/10/2026, 12:30",
@@ -14,11 +14,11 @@ const AVISO = {
   href: "/clientes/c1",
 };
 
-jest.mock("./use-sino-avisos.hook", () => ({
-  useSinoAvisos: () => ({
+jest.mock("./use-sino-notificacoes.hook", () => ({
+  useSinoNotificacoes: () => ({
     contador: 2,
     anuncio: "",
-    avisos: [AVISO],
+    notificacoes: [NOTIFICACAO],
     estado: "pronto",
     temMais: false,
     carregandoMais: false,
@@ -30,19 +30,19 @@ jest.mock("./use-sino-avisos.hook", () => ({
   }),
 }));
 
-describe("SinoAvisosContainer", () => {
+describe("SinoNotificacoesContainer", () => {
   it("entrega à View o que o hook devolve e liga as ações do usuário ao hook", async () => {
-    render(<SinoAvisosContainer usuarioId="u1" />);
+    render(<SinoNotificacoesContainer usuarioId="u1" />);
     document.querySelector("dialog")?.setAttribute("open", "");
 
-    expect(screen.getByTestId("selo-avisos")).toHaveTextContent("2");
-    await userEvent.click(screen.getByRole("button", { name: /Avisos de cadastro, 2/ }));
+    expect(screen.getByTestId("selo-notificacoes")).toHaveTextContent("2");
+    await userEvent.click(screen.getByRole("button", { name: /Notificações, 2/ }));
     expect(aoAbrir).toHaveBeenCalledTimes(1);
 
     await userEvent.click(screen.getByRole("button", { name: /Novo Cliente/ }));
-    expect(aoSelecionar).toHaveBeenCalledWith(AVISO);
+    expect(aoSelecionar).toHaveBeenCalledWith(NOTIFICACAO);
 
-    await userEvent.click(screen.getByRole("button", { name: "Fechar avisos" }));
+    await userEvent.click(screen.getByRole("button", { name: "Fechar notificações" }));
     expect(aoFechar).toHaveBeenCalledTimes(1);
   });
 });

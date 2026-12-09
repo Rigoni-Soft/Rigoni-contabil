@@ -3,7 +3,7 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 
 import type { NotificacaoDto } from "@/modules/notificacoes/application/dtos/notificacao.dto";
 
-import { useSinoAvisos } from "./use-sino-avisos.hook";
+import { useSinoNotificacoes } from "./use-sino-notificacoes.hook";
 
 const push = jest.fn();
 let pathname = "/";
@@ -15,13 +15,13 @@ jest.mock("next/navigation", () => ({
 const contarMock = jest.fn();
 const listarMock = jest.fn();
 const marcarMock = jest.fn();
-jest.mock("./avisos-cadastro.actions", () => ({
-  contarAvisosNaoVistosAction: () => contarMock(),
-  listarAvisosCadastroAction: (cursor: unknown) => listarMock(cursor),
-  marcarAvisoVistoAction: (id: string) => marcarMock(id),
+jest.mock("./notificacoes.actions", () => ({
+  contarNotificacoesNaoVistasAction: () => contarMock(),
+  listarNotificacoesAction: (cursor: unknown) => listarMock(cursor),
+  marcarNotificacaoVistaAction: (id: string) => marcarMock(id),
 }));
 
-const aviso = (id: string, vistoEm: string | null = null): NotificacaoDto => ({
+const notificacao = (id: string, vistoEm: string | null = null): NotificacaoDto => ({
   id,
   tipo: "novo_cliente",
   clienteId: `c-${id}`,
@@ -31,11 +31,11 @@ const aviso = (id: string, vistoEm: string | null = null): NotificacaoDto => ({
   criadoEm: "2026-10-22T15:30:00.000Z",
   vistoEm,
   titulo: "Notificação",
-  href: "/",
+  href: `/clientes/c-${id}`,
 });
 
 function renderizar(usuarioId = "user-a", client = new QueryClient()) {
-  return renderHook(() => useSinoAvisos("painel", usuarioId), {
+  return renderHook(() => useSinoNotificacoes("painel", usuarioId), {
     wrapper: ({ children }) => (
       <QueryClientProvider client={client}>{children}</QueryClientProvider>
     ),
@@ -44,7 +44,7 @@ function renderizar(usuarioId = "user-a", client = new QueryClient()) {
 
 let modal: HTMLDialogElement;
 
-describe("useSinoAvisos", () => {
+describe("useSinoNotificacoes", () => {
   beforeEach(() => {
     jest.resetAllMocks();
     document.body.innerHTML = '<dialog id="painel"></dialog>';
@@ -111,34 +111,40 @@ describe("useSinoAvisos", () => {
   it("abrir carrega a primeira página; 'carregar mais' usa o cursor da página anterior", async () => {
     const cursor = { visto: false, criadoEm: "2026-10-22T15:30:00.000Z", id: "a1" };
     listarMock
-      .mockResolvedValueOnce({ ok: true, data: { itens: [aviso("a1")], proximoCursor: cursor } })
       .mockResolvedValueOnce({
         ok: true,
-        data: { itens: [aviso("a2", "2026-10-22T16:00:00.000Z")], proximoCursor: null },
+        data: { itens: [notificacao("a1")], proximoCursor: cursor },
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        data: { itens: [notificacao("a2", "2026-10-22T16:00:00.000Z")], proximoCursor: null },
       });
     const { result } = renderizar();
 
     act(() => result.current.aoAbrir());
-    await waitFor(() => expect(result.current.avisos).toHaveLength(1));
+    await waitFor(() => expect(result.current.notificacoes).toHaveLength(1));
     expect(listarMock).toHaveBeenCalledWith(null);
     expect(result.current.temMais).toBe(true);
     expect(marcarMock).not.toHaveBeenCalled();
 
     act(() => result.current.aoCarregarMais());
-    await waitFor(() => expect(result.current.avisos).toHaveLength(2));
+    await waitFor(() => expect(result.current.notificacoes).toHaveLength(2));
     expect(listarMock).toHaveBeenLastCalledWith(cursor);
-    expect(result.current.avisos[1].visto).toBe(true);
+    expect(result.current.notificacoes[1].visto).toBe(true);
     expect(result.current.temMais).toBe(false);
   });
 
-  it("clicar num aviso não visto marca como visto, navega ao Cliente e relê o contador", async () => {
-    listarMock.mockResolvedValue({ ok: true, data: { itens: [aviso("a1")], proximoCursor: null } });
+  it("clicar num notificacao não visto marca como visto, navega ao Cliente e relê o contador", async () => {
+    listarMock.mockResolvedValue({
+      ok: true,
+      data: { itens: [notificacao("a1")], proximoCursor: null },
+    });
     const { result } = renderizar();
     act(() => result.current.aoAbrir());
-    await waitFor(() => expect(result.current.avisos).toHaveLength(1));
+    await waitFor(() => expect(result.current.notificacoes).toHaveLength(1));
     contarMock.mockResolvedValue({ ok: true, data: 1 });
 
-    await act(() => result.current.aoSelecionar(result.current.avisos[0]));
+    await act(() => result.current.aoSelecionar(result.current.notificacoes[0]));
 
     expect(marcarMock).toHaveBeenCalledWith("a1");
     expect(push).toHaveBeenCalledWith("/clientes/c-a1");
@@ -146,27 +152,33 @@ describe("useSinoAvisos", () => {
   });
 
   it("rejeição de transporte ao marcar visto não impede a navegação nem vira rejeição não tratada (R171-03)", async () => {
-    listarMock.mockResolvedValue({ ok: true, data: { itens: [aviso("a1")], proximoCursor: null } });
+    listarMock.mockResolvedValue({
+      ok: true,
+      data: { itens: [notificacao("a1")], proximoCursor: null },
+    });
     marcarMock.mockRejectedValue(new TypeError("Failed to fetch"));
     const { result } = renderizar();
     act(() => result.current.aoAbrir());
-    await waitFor(() => expect(result.current.avisos).toHaveLength(1));
+    await waitFor(() => expect(result.current.notificacoes).toHaveLength(1));
 
-    await act(() => result.current.aoSelecionar(result.current.avisos[0]));
+    await act(() => result.current.aoSelecionar(result.current.notificacoes[0]));
 
     expect(push).toHaveBeenCalledWith("/clientes/c-a1");
     expect(modal.close).toHaveBeenCalled();
-    expect(result.current.avisos[0].visto).toBe(false);
+    expect(result.current.notificacoes[0].visto).toBe(false);
   });
 
   it("marcação com resultado de erro também navega", async () => {
-    listarMock.mockResolvedValue({ ok: true, data: { itens: [aviso("a1")], proximoCursor: null } });
+    listarMock.mockResolvedValue({
+      ok: true,
+      data: { itens: [notificacao("a1")], proximoCursor: null },
+    });
     marcarMock.mockResolvedValue({ ok: false, error: { code: "INTERNAL", message: "x" } });
     const { result } = renderizar();
     act(() => result.current.aoAbrir());
-    await waitFor(() => expect(result.current.avisos).toHaveLength(1));
+    await waitFor(() => expect(result.current.notificacoes).toHaveLength(1));
 
-    await act(() => result.current.aoSelecionar(result.current.avisos[0]));
+    await act(() => result.current.aoSelecionar(result.current.notificacoes[0]));
 
     expect(push).toHaveBeenCalledWith("/clientes/c-a1");
   });
@@ -175,12 +187,12 @@ describe("useSinoAvisos", () => {
     const client = new QueryClient();
     listarMock.mockResolvedValue({
       ok: true,
-      data: { itens: [aviso("aviso-A")], proximoCursor: null },
+      data: { itens: [notificacao("notificacao-A")], proximoCursor: null },
     });
     const a = renderizar("user-a", client);
     await waitFor(() => expect(a.result.current.contador).toBe(2));
     act(() => a.result.current.aoAbrir());
-    await waitFor(() => expect(a.result.current.avisos).toHaveLength(1));
+    await waitFor(() => expect(a.result.current.notificacoes).toHaveLength(1));
     a.unmount();
 
     contarMock.mockResolvedValue({ ok: true, data: 0 });
@@ -190,23 +202,23 @@ describe("useSinoAvisos", () => {
 
     expect(b.result.current.contador).toBe(0);
     act(() => b.result.current.aoAbrir());
-    expect(b.result.current.avisos).toHaveLength(0);
+    expect(b.result.current.notificacoes).toHaveLength(0);
     await act(async () => falhar({ ok: false, error: { code: "INTERNAL", message: "x" } }));
     await waitFor(() => expect(b.result.current.estado).toBe("erro"));
-    expect(b.result.current.avisos).toHaveLength(0);
+    expect(b.result.current.notificacoes).toHaveLength(0);
     expect(b.result.current.contador).toBe(0);
   });
 
-  it("clicar num aviso já visto só navega", async () => {
+  it("clicar num notificacao já visto só navega", async () => {
     listarMock.mockResolvedValue({
       ok: true,
-      data: { itens: [aviso("a1", "2026-10-22T16:00:00.000Z")], proximoCursor: null },
+      data: { itens: [notificacao("a1", "2026-10-22T16:00:00.000Z")], proximoCursor: null },
     });
     const { result } = renderizar();
     act(() => result.current.aoAbrir());
-    await waitFor(() => expect(result.current.avisos).toHaveLength(1));
+    await waitFor(() => expect(result.current.notificacoes).toHaveLength(1));
 
-    await act(() => result.current.aoSelecionar(result.current.avisos[0]));
+    await act(() => result.current.aoSelecionar(result.current.notificacoes[0]));
 
     expect(marcarMock).not.toHaveBeenCalled();
     expect(push).toHaveBeenCalledWith("/clientes/c-a1");
@@ -217,12 +229,15 @@ describe("useSinoAvisos", () => {
     const { result } = renderizar();
     act(() => result.current.aoAbrir());
     await waitFor(() => expect(result.current.estado).toBe("erro"));
-    listarMock.mockResolvedValue({ ok: true, data: { itens: [aviso("a1")], proximoCursor: null } });
+    listarMock.mockResolvedValue({
+      ok: true,
+      data: { itens: [notificacao("a1")], proximoCursor: null },
+    });
 
     act(() => result.current.aoTentarDeNovo());
 
     await waitFor(() => expect(result.current.estado).toBe("pronto"));
-    expect(result.current.avisos).toHaveLength(1);
+    expect(result.current.notificacoes).toHaveLength(1);
   });
 
   it("anuncia só quando o contador sobe depois da primeira leitura", async () => {
@@ -239,7 +254,7 @@ describe("useSinoAvisos", () => {
       await act(async () => {
         await jest.advanceTimersByTimeAsync(30_001);
       });
-      expect(result.current.anuncio).toBe("3 avisos de cadastro não vistos");
+      expect(result.current.anuncio).toBe("3 notificações não vistas");
 
       contarMock.mockResolvedValue({ ok: true, data: 1 });
       await act(async () => {
@@ -252,7 +267,10 @@ describe("useSinoAvisos", () => {
   });
 
   it("abrir o sino abre o modal uma vez só; fechar e selecionar o fecham", async () => {
-    listarMock.mockResolvedValue({ ok: true, data: { itens: [aviso("a1")], proximoCursor: null } });
+    listarMock.mockResolvedValue({
+      ok: true,
+      data: { itens: [notificacao("a1")], proximoCursor: null },
+    });
     const { result } = renderizar();
 
     act(() => result.current.aoAbrir());
@@ -263,8 +281,8 @@ describe("useSinoAvisos", () => {
     expect(modal.close).toHaveBeenCalledTimes(1);
 
     act(() => result.current.aoAbrir());
-    await waitFor(() => expect(result.current.avisos).toHaveLength(1));
-    await act(() => result.current.aoSelecionar(result.current.avisos[0]));
+    await waitFor(() => expect(result.current.notificacoes).toHaveLength(1));
+    await act(() => result.current.aoSelecionar(result.current.notificacoes[0]));
     expect(modal.close).toHaveBeenCalledTimes(2);
   });
 });

@@ -2,10 +2,10 @@ import { ForbiddenError } from "@/shared/errors/forbidden.error";
 import { err, ok } from "@/shared/kernel/result";
 
 import {
-  contarAvisosNaoVistosAction,
-  listarAvisosCadastroAction,
-  marcarAvisoVistoAction,
-} from "./avisos-cadastro.actions";
+  contarNotificacoesNaoVistasAction,
+  listarNotificacoesAction,
+  marcarNotificacaoVistaAction,
+} from "./notificacoes.actions";
 
 const listarMock = jest.fn();
 const contarMock = jest.fn();
@@ -26,13 +26,13 @@ beforeEach(() => {
   marcarMock.mockReset();
 });
 
-describe("listarAvisosCadastroAction", () => {
+describe("listarNotificacoesAction", () => {
   it.each([
     ["cursor sem id", { visto: false, criadoEm: CURSOR.criadoEm }],
     ["cursor com data inválida", { ...CURSOR, criadoEm: "ontem" }],
     ["cursor com id inválido", { ...CURSOR, id: "x" }],
   ])("%s: VALIDATION_ERROR, sem chamar o caso de uso", async (_nome, cursor) => {
-    const resultado = await listarAvisosCadastroAction(cursor);
+    const resultado = await listarNotificacoesAction(cursor);
 
     expect(resultado).toMatchObject({ ok: false, error: { code: "VALIDATION_ERROR" } });
     expect(listarMock).not.toHaveBeenCalled();
@@ -42,7 +42,7 @@ describe("listarAvisosCadastroAction", () => {
     const pagina = { itens: [], proximoCursor: null };
     listarMock.mockResolvedValue(ok(pagina));
 
-    const resultado = await listarAvisosCadastroAction(undefined);
+    const resultado = await listarNotificacoesAction(undefined);
 
     expect(resultado).toEqual({ ok: true, data: pagina });
     expect(listarMock).toHaveBeenCalledWith(null);
@@ -51,7 +51,7 @@ describe("listarAvisosCadastroAction", () => {
   it("repassa o cursor válido", async () => {
     listarMock.mockResolvedValue(ok({ itens: [], proximoCursor: null }));
 
-    await listarAvisosCadastroAction(CURSOR);
+    await listarNotificacoesAction(CURSOR);
 
     expect(listarMock).toHaveBeenCalledWith(CURSOR);
   });
@@ -59,41 +59,41 @@ describe("listarAvisosCadastroAction", () => {
   it("devolve o erro do caso de uso (sem sessão)", async () => {
     listarMock.mockResolvedValue(err(new ForbiddenError("Faça login.")));
 
-    const resultado = await listarAvisosCadastroAction(undefined);
+    const resultado = await listarNotificacoesAction(undefined);
 
     expect(resultado).toMatchObject({ ok: false, error: { code: "FORBIDDEN" } });
   });
 });
 
-describe("contarAvisosNaoVistosAction", () => {
+describe("contarNotificacoesNaoVistasAction", () => {
   it("devolve a contagem", async () => {
     contarMock.mockResolvedValue(ok(3));
 
-    expect(await contarAvisosNaoVistosAction()).toEqual({ ok: true, data: 3 });
+    expect(await contarNotificacoesNaoVistasAction()).toEqual({ ok: true, data: 3 });
   });
 
   it("devolve o erro do caso de uso (sem sessão)", async () => {
     contarMock.mockResolvedValue(err(new ForbiddenError("Faça login.")));
 
-    expect(await contarAvisosNaoVistosAction()).toMatchObject({
+    expect(await contarNotificacoesNaoVistasAction()).toMatchObject({
       ok: false,
       error: { code: "FORBIDDEN" },
     });
   });
 });
 
-describe("marcarAvisoVistoAction", () => {
+describe("marcarNotificacaoVistaAction", () => {
   it("recusa id inválido sem chamar o caso de uso", async () => {
-    const resultado = await marcarAvisoVistoAction("não-e-uuid");
+    const resultado = await marcarNotificacaoVistaAction("não-e-uuid");
 
     expect(resultado).toMatchObject({ ok: false, error: { code: "VALIDATION_ERROR" } });
     expect(marcarMock).not.toHaveBeenCalled();
   });
 
-  it("marca o aviso e devolve sucesso", async () => {
+  it("marca o notificacao e devolve sucesso", async () => {
     marcarMock.mockResolvedValue(ok(undefined));
 
-    const resultado = await marcarAvisoVistoAction(AVISO_ID);
+    const resultado = await marcarNotificacaoVistaAction(AVISO_ID);
 
     expect(resultado.ok).toBe(true);
     expect(marcarMock).toHaveBeenCalledWith(AVISO_ID);
@@ -102,7 +102,7 @@ describe("marcarAvisoVistoAction", () => {
   it("devolve o erro do caso de uso (sem sessão)", async () => {
     marcarMock.mockResolvedValue(err(new ForbiddenError("Faça login.")));
 
-    expect(await marcarAvisoVistoAction(AVISO_ID)).toMatchObject({
+    expect(await marcarNotificacaoVistaAction(AVISO_ID)).toMatchObject({
       ok: false,
       error: { code: "FORBIDDEN" },
     });

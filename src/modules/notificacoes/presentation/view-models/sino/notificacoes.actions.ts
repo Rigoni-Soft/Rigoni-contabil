@@ -19,7 +19,7 @@ const cursorSchema = z
   })
   .nullish();
 
-export async function listarAvisosCadastroAction(
+export async function listarNotificacoesAction(
   cursor: unknown,
 ): Promise<ActionResult<PaginaDeNotificacoes>> {
   const parsed = cursorSchema.safeParse(cursor);
@@ -38,15 +38,17 @@ export async function listarAvisosCadastroAction(
   return toActionResult(await listar.execute(parsed.data ?? null));
 }
 
-export async function contarAvisosNaoVistosAction(): Promise<ActionResult<number>> {
+export async function contarNotificacoesNaoVistasAction(): Promise<ActionResult<number>> {
   const contar = await makeContarNotificacoesNaoVistas();
   return toActionResult(await contar.execute());
 }
 
-export async function marcarAvisoVistoAction(avisoId: unknown): Promise<ActionResult<void>> {
-  const parsed = z.guid().safeParse(avisoId);
+export async function marcarNotificacaoVistaAction(
+  notificacaoId: unknown,
+): Promise<ActionResult<void>> {
+  const parsed = z.guid().safeParse(notificacaoId);
   if (!parsed.success) {
-    return { ok: false, error: { code: "VALIDATION_ERROR", message: "Aviso inválido." } };
+    return { ok: false, error: { code: "VALIDATION_ERROR", message: "Notificação inválida." } };
   }
 
   const marcar = await makeMarcarNotificacaoVista();

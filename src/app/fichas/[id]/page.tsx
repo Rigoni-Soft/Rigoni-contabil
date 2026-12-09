@@ -4,12 +4,12 @@ import { FalhaDeCarga } from "@/presentation/components/molecules/falha-de-carga
 import { LinhaDoTempoDaFicha } from "@/presentation/components/organisms/linha-do-tempo-da-ficha.component";
 import { FichaPage } from "@/presentation/components/pages/ficha.page";
 import { FichasPage } from "@/presentation/components/pages/fichas.page";
+import { CabecalhoDoShellContainer } from "@/presentation/view-models/shell/cabecalho-do-shell.container";
 import {
   carregarSetoresDaNavegacao,
   exigirSessao,
 } from "@/presentation/view-models/shell/shell.server";
 import { ShellNavContainer } from "@/modules/atendimento/presentation/view-models/atendimento-central/shell-nav.container";
-import { CabecalhoDoShellContainer } from "@/modules/clientes/presentation/view-models/avisos-cadastro/cabecalho-do-shell.container";
 import { FichaProviderContainer } from "@/modules/fichas/presentation/view-models/ficha/ficha-provider.container";
 import {
   eventosDaFicha,
@@ -19,6 +19,7 @@ import { carregarFicha } from "@/modules/fichas/presentation/view-models/ficha/f
 import { PassoDaFichaContainer } from "@/modules/fichas/presentation/view-models/ficha/passo-da-ficha.container";
 import { TrilhaDaFichaContainer } from "@/modules/fichas/presentation/view-models/ficha/trilha-da-ficha.container";
 import { ROTA_FICHAS } from "@/modules/fichas/presentation/view-models/lista-de-fichas/lista-de-fichas.presenter";
+import { SinoNotificacoesContainer } from "@/modules/notificacoes/presentation/view-models/sino/sino-notificacoes.container";
 import { pode } from "@/shared/kernel/acesso-ao-cliente";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -32,7 +33,12 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   const ficha = await carregarFicha(id);
   if (!ficha.ok && ficha.error.code === "NOT_FOUND") notFound();
 
-  const header = <CabecalhoDoShellContainer sessao={sessao} />;
+  const header = (
+    <CabecalhoDoShellContainer
+      sessao={sessao}
+      sino={<SinoNotificacoesContainer usuarioId={sessao.id} />}
+    />
+  );
   const nav = <ShellNavContainer setores={navegacao} />;
   if (!ficha.ok) {
     return (

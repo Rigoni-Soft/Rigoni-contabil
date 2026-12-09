@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
-import { SinoAvisos } from "./sino-avisos.component";
+import { SinoNotificacoes } from "./sino-notificacoes.component";
 
 const NAO_VISTO = {
   id: "a1",
@@ -12,7 +12,7 @@ const NAO_VISTO = {
 };
 const VISTO = { ...NAO_VISTO, id: "a2", titulo: "Nova Alteração contratual", visto: true };
 
-function renderizar(props: Partial<React.ComponentProps<typeof SinoAvisos>> = {}) {
+function renderizar(props: Partial<React.ComponentProps<typeof SinoNotificacoes>> = {}) {
   const callbacks = {
     aoAbrir: jest.fn(),
     aoFechar: jest.fn(),
@@ -21,11 +21,11 @@ function renderizar(props: Partial<React.ComponentProps<typeof SinoAvisos>> = {}
     aoTentarDeNovo: jest.fn(),
   };
   render(
-    <SinoAvisos
-      painelId="avisos"
+    <SinoNotificacoes
+      painelId="notificacoes"
       contador={0}
       anuncio=""
-      avisos={[]}
+      notificacoes={[]}
       estado="pronto"
       temMais={false}
       carregandoMais={false}
@@ -37,40 +37,38 @@ function renderizar(props: Partial<React.ComponentProps<typeof SinoAvisos>> = {}
   return callbacks;
 }
 
-describe("SinoAvisos", () => {
-  it("sem avisos não vistos: sem selo e sem destaque", () => {
+describe("SinoNotificacoes", () => {
+  it("sem notificacoes não vistos: sem selo e sem destaque", () => {
     renderizar();
 
-    expect(screen.getByRole("button", { name: "Avisos de cadastro" })).toBeInTheDocument();
-    expect(screen.queryByTestId("selo-avisos")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Notificações" })).toBeInTheDocument();
+    expect(screen.queryByTestId("selo-notificacoes")).not.toBeInTheDocument();
   });
 
   it("com não vistos: selo com o contador, nome acessível com a quantidade e destaque", () => {
     renderizar({ contador: 3 });
 
-    expect(
-      screen.getByRole("button", { name: "Avisos de cadastro, 3 não vistos" }),
-    ).toBeInTheDocument();
-    expect(screen.getByTestId("selo-avisos")).toHaveTextContent("3");
+    expect(screen.getByRole("button", { name: "Notificações, 3 não vistas" })).toBeInTheDocument();
+    expect(screen.getByTestId("selo-notificacoes")).toHaveTextContent("3");
   });
 
   it("contador acima de 99 vira 99+", () => {
     renderizar({ contador: 250 });
 
-    expect(screen.getByTestId("selo-avisos")).toHaveTextContent("99+");
+    expect(screen.getByTestId("selo-notificacoes")).toHaveTextContent("99+");
   });
 
   it("abrir o sino só avisa o Container; não marca nada", async () => {
     const { aoAbrir, aoSelecionar } = renderizar({ contador: 1 });
 
-    await userEvent.click(screen.getByRole("button", { name: /Avisos de cadastro, 1/ }));
+    await userEvent.click(screen.getByRole("button", { name: /Notificações, 1/ }));
 
     expect(aoAbrir).toHaveBeenCalledTimes(1);
     expect(aoSelecionar).not.toHaveBeenCalled();
   });
 
   it("lista: não visto em destaque, visto esmaecido com selo 'visto'", () => {
-    renderizar({ contador: 1, avisos: [NAO_VISTO, VISTO] });
+    renderizar({ contador: 1, notificacoes: [NAO_VISTO, VISTO] });
 
     const naoVisto = screen.getByRole("button", { name: /Novo Cliente no Cadastro operacional/ });
     const visto = screen.getByRole("button", { name: /Nova Alteração contratual/ });
@@ -81,7 +79,7 @@ describe("SinoAvisos", () => {
   });
 
   it("clicar no aviso entrega o aviso ao Container", async () => {
-    const { aoSelecionar } = renderizar({ contador: 1, avisos: [NAO_VISTO] });
+    const { aoSelecionar } = renderizar({ contador: 1, notificacoes: [NAO_VISTO] });
 
     await userEvent.click(screen.getByRole("button", { name: /Novo Cliente/ }));
 
@@ -89,7 +87,7 @@ describe("SinoAvisos", () => {
   });
 
   it("'Carregar mais' só aparece com próxima página e chama o Container", async () => {
-    const { aoCarregarMais } = renderizar({ avisos: [NAO_VISTO], temMais: true });
+    const { aoCarregarMais } = renderizar({ notificacoes: [NAO_VISTO], temMais: true });
 
     await userEvent.click(screen.getByRole("button", { name: "Carregar mais" }));
 
@@ -97,7 +95,7 @@ describe("SinoAvisos", () => {
   });
 
   it("sem próxima página não há 'Carregar mais'", () => {
-    renderizar({ avisos: [NAO_VISTO] });
+    renderizar({ notificacoes: [NAO_VISTO] });
 
     expect(screen.queryByRole("button", { name: "Carregar mais" })).not.toBeInTheDocument();
   });
@@ -105,13 +103,13 @@ describe("SinoAvisos", () => {
   it("lista vazia tem mensagem própria", () => {
     renderizar();
 
-    expect(screen.getByText("Nenhum aviso de cadastro.")).toBeInTheDocument();
+    expect(screen.getByText("Nenhuma notificação.")).toBeInTheDocument();
   });
 
   it("o anúncio recebido é lido pela região de status", () => {
-    renderizar({ contador: 3, anuncio: "3 avisos de cadastro não vistos" });
+    renderizar({ contador: 3, anuncio: "3 notificações não vistas" });
 
-    expect(screen.getByRole("status")).toHaveTextContent("3 avisos de cadastro não vistos");
+    expect(screen.getByRole("status")).toHaveTextContent("3 notificações não vistas");
   });
 
   it("sem anúncio a região de status fica vazia", () => {
@@ -123,13 +121,13 @@ describe("SinoAvisos", () => {
   it("o modal se nomeia pelo título", () => {
     renderizar();
 
-    expect(screen.getByRole("dialog", { name: "Avisos de cadastro" })).toBeInTheDocument();
+    expect(screen.getByRole("dialog", { name: "Notificações" })).toBeInTheDocument();
   });
 
   it("o botão Fechar chama o Container", async () => {
     const { aoFechar } = renderizar();
 
-    await userEvent.click(screen.getByRole("button", { name: "Fechar avisos" }));
+    await userEvent.click(screen.getByRole("button", { name: "Fechar notificações" }));
 
     expect(aoFechar).toHaveBeenCalledTimes(1);
   });
@@ -149,9 +147,11 @@ describe("SinoAvisos", () => {
   });
 
   it("erro de leitura avisa sem apagar o que já estava na lista", () => {
-    renderizar({ avisos: [NAO_VISTO], estado: "erro" });
+    renderizar({ notificacoes: [NAO_VISTO], estado: "erro" });
 
-    expect(screen.getByRole("alert")).toHaveTextContent("Não foi possível carregar os avisos.");
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "Não foi possível carregar as notificações.",
+    );
     expect(screen.getByRole("button", { name: /Novo Cliente/ })).toBeInTheDocument();
   });
 });

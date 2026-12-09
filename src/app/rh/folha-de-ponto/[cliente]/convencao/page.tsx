@@ -4,8 +4,9 @@ import { CartaoDaTela } from "@/presentation/components/molecules/cartao-da-tela
 import { HistoricoDeConvencoes } from "@/presentation/components/organisms/historico-de-convencoes.component";
 import { RegrasAplicadas } from "@/presentation/components/organisms/regras-aplicadas.component";
 import { AcompanhamentoMensalPage } from "@/presentation/components/pages/acompanhamento-mensal.page";
+import { CabecalhoDoShellContainer } from "@/presentation/view-models/shell/cabecalho-do-shell.container";
 import { exigirSessao } from "@/presentation/view-models/shell/shell.server";
-import { CabecalhoDoShellContainer } from "@/modules/clientes/presentation/view-models/avisos-cadastro/cabecalho-do-shell.container";
+import { SinoNotificacoesContainer } from "@/modules/notificacoes/presentation/view-models/sino/sino-notificacoes.container";
 import { AjustesDoClienteNaConvencaoContainer } from "@/modules/rh/presentation/view-models/convencao/ajustes-do-cliente-na-convencao.container";
 import {
   convencaoEscolhida,
@@ -35,7 +36,12 @@ export default async function Page({ params, searchParams }: Props) {
 
   return (
     <AcompanhamentoMensalPage
-      header={<CabecalhoDoShellContainer sessao={sessao} />}
+      header={
+        <CabecalhoDoShellContainer
+          sessao={sessao}
+          sino={<SinoNotificacoesContainer usuarioId={sessao.id} />}
+        />
+      }
       largura="cadastro"
       titulo="Convenção coletiva"
       tituloDaFalha="Não foi possível carregar a convenção coletiva"

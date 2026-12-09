@@ -1,8 +1,9 @@
 import { redirect } from "next/navigation";
 
 import { TrocarSenhaPage } from "@/presentation/components/pages/trocar-senha.page";
+import { CabecalhoDoShellContainer } from "@/presentation/view-models/shell/cabecalho-do-shell.container";
 import { carregarSessao } from "@/presentation/view-models/shell/shell.server";
-import { CabecalhoDoShellContainer } from "@/modules/clientes/presentation/view-models/avisos-cadastro/cabecalho-do-shell.container";
+import { SinoNotificacoesContainer } from "@/modules/notificacoes/presentation/view-models/sino/sino-notificacoes.container";
 import { TrocarSenhaContainer } from "@/modules/usuarios/presentation/view-models/trocar-senha/trocar-senha.container";
 
 export default async function Page() {
@@ -12,7 +13,12 @@ export default async function Page() {
 
   return (
     <TrocarSenhaPage
-      header={<CabecalhoDoShellContainer sessao={sessao} />}
+      header={
+        <CabecalhoDoShellContainer
+          sessao={sessao}
+          sino={<SinoNotificacoesContainer usuarioId={sessao.id} />}
+        />
+      }
       formulario={<TrocarSenhaContainer />}
     />
   );

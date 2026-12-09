@@ -3,29 +3,29 @@ import { usePathname, useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 
 import { abrirModal, fecharModal } from "@/presentation/lib/modal-por-id";
-import { marcarAvisoVistoAction } from "@/modules/clientes/presentation/view-models/avisos-cadastro/avisos-cadastro.actions";
+import { marcarNotificacaoVistaAction } from "@/modules/notificacoes/presentation/view-models/sino/notificacoes.actions";
 import {
-  anuncioDeAvisos,
-  avisoCadastroParaView,
-  type AvisoDeCadastro,
-} from "@/modules/clientes/presentation/view-models/avisos-cadastro/avisos-cadastro.presenter";
+  anuncioDeNotificacoes,
+  notificacaoParaView,
+  type NotificacaoDoSino,
+} from "@/modules/notificacoes/presentation/view-models/sino/notificacoes.presenter";
 import {
-  avisosCadastroKeys,
-  useContadorAvisosQuery,
-  useListaAvisosQuery,
-} from "@/modules/clientes/presentation/view-models/avisos-cadastro/avisos-cadastro.queries";
+  notificacoesKeys,
+  useContadorDeNotificacoesQuery,
+  useListaDeNotificacoesQuery,
+} from "@/modules/notificacoes/presentation/view-models/sino/notificacoes.queries";
 
-function ignorarFalhaAoMarcarComoVisto() {}
+function ignorarFalhaAoMarcarComoVista() {}
 
-export function useSinoAvisos(painelId: string, usuarioId: string) {
+export function useSinoNotificacoes(painelId: string, usuarioId: string) {
   const router = useRouter();
   const pathname = usePathname();
   const queryClient = useQueryClient();
   const [abriu, setAbriu] = useState(false);
   const [anuncio, setAnuncio] = useState("");
   const contadorAnterior = useRef<number | null>(null);
-  const contador = useContadorAvisosQuery(usuarioId);
-  const lista = useListaAvisosQuery(usuarioId, abriu);
+  const contador = useContadorDeNotificacoesQuery(usuarioId);
+  const lista = useListaDeNotificacoesQuery(usuarioId, abriu);
   const { refetch: recontar } = contador;
 
   useEffect(() => {
@@ -38,13 +38,15 @@ export function useSinoAvisos(painelId: string, usuarioId: string) {
     const antes = contadorAnterior.current;
     contadorAnterior.current = naoVistos;
     if (antes === null) return;
-    setAnuncio(naoVistos > antes ? anuncioDeAvisos(naoVistos) : "");
+    setAnuncio(naoVistos > antes ? anuncioDeNotificacoes(naoVistos) : "");
   }, [naoVistos]);
 
   return {
     contador: contador.data ?? 0,
     anuncio,
-    avisos: (lista.data?.pages ?? []).flatMap((pagina) => pagina.itens.map(avisoCadastroParaView)),
+    notificacoes: (lista.data?.pages ?? []).flatMap((pagina) =>
+      pagina.itens.map(notificacaoParaView),
+    ),
     estado: lista.isError
       ? ("erro" as const)
       : lista.isPending
@@ -60,17 +62,17 @@ export function useSinoAvisos(painelId: string, usuarioId: string) {
     aoFechar: () => fecharModal(painelId),
     aoCarregarMais: () => void lista.fetchNextPage(),
     aoTentarDeNovo: () => void lista.refetch(),
-    aoSelecionar: async (aviso: AvisoDeCadastro) => {
+    aoSelecionar: async (notificacao: NotificacaoDoSino) => {
       fecharModal(painelId);
-      if (!aviso.visto) {
+      if (!notificacao.visto) {
         try {
-          await marcarAvisoVistoAction(aviso.id);
+          await marcarNotificacaoVistaAction(notificacao.id);
         } catch {
-          ignorarFalhaAoMarcarComoVisto();
+          ignorarFalhaAoMarcarComoVista();
         }
       }
-      router.push(aviso.href);
-      await queryClient.invalidateQueries({ queryKey: avisosCadastroKeys.todos(usuarioId) });
+      router.push(notificacao.href);
+      await queryClient.invalidateQueries({ queryKey: notificacoesKeys.todos(usuarioId) });
     },
   };
 }

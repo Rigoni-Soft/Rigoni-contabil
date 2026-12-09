@@ -2,7 +2,7 @@ import { Caixa } from "@/presentation/components/atoms/caixa.component";
 import { Texto } from "@/presentation/components/atoms/texto.component";
 import { cn } from "@/presentation/lib/utils";
 
-export type AvisoDeCadastro = {
+export type NotificacaoDoSino = {
   id: string;
   titulo: string;
   quando: string;
@@ -10,26 +10,26 @@ export type AvisoDeCadastro = {
   href: string;
 };
 
-type ItemDeAvisoProps = {
-  aviso: AvisoDeCadastro;
-  aoSelecionar: (aviso: AvisoDeCadastro) => void;
+type ItemDeNotificacaoProps = {
+  notificacao: NotificacaoDoSino;
+  aoSelecionar: (notificacao: NotificacaoDoSino) => void;
 };
 
-export function ItemDeAviso({ aviso, aoSelecionar }: ItemDeAvisoProps) {
+export function ItemDeNotificacao({ notificacao, aoSelecionar }: ItemDeNotificacaoProps) {
   return (
     <Caixa
       como="button"
       type="button"
-      data-visto={aviso.visto}
-      onClick={() => aoSelecionar(aviso)}
+      data-visto={notificacao.visto}
+      onClick={() => aoSelecionar(notificacao)}
       className={cn(
         "flex min-h-11 w-full items-center justify-between gap-3 rounded-md border px-3 py-2 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring",
-        aviso.visto
+        notificacao.visto
           ? "border-input bg-transparent text-muted-foreground"
           : "border-primary bg-accent font-medium text-foreground",
       )}
     >
-      {!aviso.visto && (
+      {!notificacao.visto && (
         <Caixa
           como="span"
           aria-hidden="true"
@@ -37,7 +37,7 @@ export function ItemDeAviso({ aviso, aoSelecionar }: ItemDeAvisoProps) {
         />
       )}
       <Caixa como="span" className="min-w-0 flex-1">
-        {!aviso.visto && (
+        {!notificacao.visto && (
           <Texto variante="somenteLeitor" como="span">
             novo:{" "}
           </Texto>
@@ -45,16 +45,16 @@ export function ItemDeAviso({ aviso, aoSelecionar }: ItemDeAvisoProps) {
         <Texto
           como="span"
           variante="corpo"
-          title={aviso.titulo}
+          title={notificacao.titulo}
           className="line-clamp-3 block text-inherit"
         >
-          {aviso.titulo}
+          {notificacao.titulo}
         </Texto>
         <Texto como="span" variante="nota" className="block">
-          {aviso.quando}
+          {notificacao.quando}
         </Texto>
       </Caixa>
-      {aviso.visto && (
+      {notificacao.visto && (
         <Texto como="span" variante="rotulo" className="shrink-0 uppercase">
           visto
         </Texto>

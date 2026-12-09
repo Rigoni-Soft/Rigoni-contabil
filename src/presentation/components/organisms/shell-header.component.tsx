@@ -20,7 +20,7 @@ type ShellHeaderProps = {
   setorRotulo: string;
   comAvatar?: boolean;
   avatarAtualizadoEm?: string | null;
-  avisos: React.ReactNode;
+  sino: React.ReactNode;
   sair: React.ReactNode;
 };
 
@@ -44,7 +44,7 @@ export function ShellHeader({
   setorRotulo,
   comAvatar = true,
   avatarAtualizadoEm = null,
-  avisos,
+  sino,
   sair,
 }: ShellHeaderProps) {
   const { descricao: escopo, logo } = escopoDoUsuario({ papel, setor, setorRotulo });
@@ -83,7 +83,7 @@ export function ShellHeader({
       </Linha>
 
       <Linha alinhar="centro" espaco={1} className="shrink-0 sm:max-w-full lg:shrink-0">
-        {papel !== "admin" && avisos}
+        {papel !== "admin" && sino}
         <BotaoDoMenu alvoId={ID_DO_MENU} className="sm:hidden" />
         <Caixa id={ID_DO_MENU} popover="auto" className={MENU}>
           {rotuloCadastrar && (

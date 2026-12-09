@@ -1,10 +1,11 @@
 import { ShellHeader } from "@/presentation/components/organisms/shell-header.component";
 import { LogoutButtonContainer } from "@/presentation/view-models/shell/logout-button.container";
-import { SinoAvisosContainer } from "@/modules/clientes/presentation/view-models/avisos-cadastro/sino-avisos.container";
 
 export function CabecalhoDoShellContainer({
   sessao,
+  sino,
 }: {
+  sino: React.ReactNode;
   sessao: {
     id: string;
     nome: string;
@@ -24,7 +25,7 @@ export function CabecalhoDoShellContainer({
       comAvatar={!sessao.precisaTrocarSenha}
       avatarAtualizadoEm={sessao.avatarAtualizadoEm}
       sair={<LogoutButtonContainer />}
-      avisos={<SinoAvisosContainer usuarioId={sessao.id} />}
+      sino={sino}
     />
   );
 }

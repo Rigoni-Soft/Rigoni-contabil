@@ -5,12 +5,12 @@ import { FalhaDeCarga } from "@/presentation/components/molecules/falha-de-carga
 import { CartaoDosDadosDoCliente } from "@/presentation/components/organisms/cartao-dos-dados-do-cliente.component";
 import { FaixasSemResponsavel } from "@/presentation/components/organisms/faixas-sem-responsavel.component";
 import { EditarCadastroOperacionalPage } from "@/presentation/components/pages/editar-cadastro-operacional.page";
+import { CabecalhoDoShellContainer } from "@/presentation/view-models/shell/cabecalho-do-shell.container";
 import {
   carregarRotulosDeSetor,
   exigirSessao,
 } from "@/presentation/view-models/shell/shell.server";
 import { AnexarAlteracaoContratualContainer } from "@/modules/clientes/presentation/view-models/anexar-alteracao-contratual/anexar-alteracao-contratual.container";
-import { CabecalhoDoShellContainer } from "@/modules/clientes/presentation/view-models/avisos-cadastro/cabecalho-do-shell.container";
 import { composicaoDoCadastro } from "@/modules/clientes/presentation/view-models/cadastro-do-cliente/composicao-do-cadastro.presenter";
 import { carregarSetoresSemResponsavel } from "@/modules/clientes/presentation/view-models/carteira-sem-responsavel/carteira-sem-responsavel.server";
 import { EditarCadastroOperacionalContainer } from "@/modules/clientes/presentation/view-models/editar-cadastro-operacional/editar-cadastro-operacional.container";
@@ -29,6 +29,7 @@ import { carregarResponsavelDoSetor } from "@/modules/clientes/presentation/view
 import { DocumentoContratualDoClienteContainer } from "@/modules/clientes/presentation/view-models/visualizar-documento-contratual/documento-contratual-do-cliente.container";
 import { alteracaoEmFocoDaUrl } from "@/modules/clientes/presentation/view-models/visualizar-documento-contratual/documentos-contratuais.presenter";
 import { carregarDocumentosContratuais } from "@/modules/clientes/presentation/view-models/visualizar-documento-contratual/visualizar-documento-contratual.server";
+import { SinoNotificacoesContainer } from "@/modules/notificacoes/presentation/view-models/sino/sino-notificacoes.container";
 import { AcompanhamentoDoClienteContainer } from "@/modules/rh/presentation/view-models/acompanhamento-mensal/acompanhamento-do-cliente.container";
 import { servicosDoCliente } from "@/modules/rh/presentation/view-models/acompanhamento-mensal/acompanhamento-mensal.presenter";
 import { carregarAcompanhamentoMensal } from "@/modules/rh/presentation/view-models/acompanhamento-mensal/acompanhamento-mensal.server";
@@ -155,7 +156,12 @@ async function cadastroDoAdm(
 
   return (
     <EditarCadastroOperacionalPage
-      header={<CabecalhoDoShellContainer sessao={sessao} />}
+      header={
+        <CabecalhoDoShellContainer
+          sessao={sessao}
+          sino={<SinoNotificacoesContainer usuarioId={sessao.id} />}
+        />
+      }
       titulo={tituloDaPagina(false)}
       voltarHref={hrefSeguro(voltarPara)}
       alteracoesContratuais={
@@ -217,7 +223,12 @@ export default async function Page({ params, searchParams }: Props) {
   if (carregado && !carregado.ok) {
     return (
       <EditarCadastroOperacionalPage
-        header={<CabecalhoDoShellContainer sessao={sessao} />}
+        header={
+          <CabecalhoDoShellContainer
+            sessao={sessao}
+            sino={<SinoNotificacoesContainer usuarioId={sessao.id} />}
+          />
+        }
         titulo="Não foi possível carregar o cliente"
         voltarHref={hrefSeguro(voltarPara)}
         formulario={
@@ -277,7 +288,12 @@ export default async function Page({ params, searchParams }: Props) {
 
   return (
     <EditarCadastroOperacionalPage
-      header={<CabecalhoDoShellContainer sessao={sessao} />}
+      header={
+        <CabecalhoDoShellContainer
+          sessao={sessao}
+          sino={<SinoNotificacoesContainer usuarioId={sessao.id} />}
+        />
+      }
       titulo={tituloDaPagina(readOnly)}
       voltarHref={hrefSeguro(voltarPara)}
       alteracoesContratuais={
