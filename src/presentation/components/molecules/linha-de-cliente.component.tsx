@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { Caixa, Linha } from "@/presentation/components/atoms/caixa.component";
+import { SetaDeAcao } from "@/presentation/components/atoms/seta-de-acao.component";
 import { Texto } from "@/presentation/components/atoms/texto.component";
 
 type LinhaDeClienteProps = {
@@ -35,10 +36,8 @@ export function LinhaDeCliente({
           <Texto variante="apoio">{cnpj}</Texto>
         </Caixa>
         <Texto como="span" variante="apoio" className="shrink-0">
-          {acao}{" "}
-          <Texto como="span" variante="apoio" aria-hidden="true">
-            →
-          </Texto>
+          {acao}
+          <SetaDeAcao />
         </Texto>
       </Linha>
       {detalhes && <Caixa className="px-4 pt-1 pb-3">{detalhes}</Caixa>}

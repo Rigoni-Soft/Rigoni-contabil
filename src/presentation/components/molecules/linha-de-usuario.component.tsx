@@ -2,6 +2,7 @@ import Link from "next/link";
 import { AlertTriangle } from "lucide-react";
 
 import { Caixa, Linha } from "@/presentation/components/atoms/caixa.component";
+import { SetaDeAcao } from "@/presentation/components/atoms/seta-de-acao.component";
 import { Texto } from "@/presentation/components/atoms/texto.component";
 import { cn } from "@/presentation/lib/utils";
 
@@ -53,10 +54,8 @@ export function LinhaDeUsuario({
         )}
         {href && (
           <Texto variante="apoio" como="span">
-            Ver pessoa{" "}
-            <Texto como="span" variante="apoio" aria-hidden="true">
-              →
-            </Texto>
+            Ver pessoa
+            <SetaDeAcao />
           </Texto>
         )}
       </Linha>
