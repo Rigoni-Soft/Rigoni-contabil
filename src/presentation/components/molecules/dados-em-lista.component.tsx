@@ -3,7 +3,7 @@ import { Fragment } from "react";
 import { Caixa, Grade } from "@/presentation/components/atoms/caixa.component";
 import { cn } from "@/presentation/lib/utils";
 
-type DadoEmLista = { rotulo: string; valor: string };
+type DadoEmLista = { rotulo: string; valor: string | number };
 
 type DadosEmListaProps = {
   dados: DadoEmLista[];

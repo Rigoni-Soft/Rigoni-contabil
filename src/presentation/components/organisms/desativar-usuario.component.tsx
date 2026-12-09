@@ -4,7 +4,7 @@ import {
   ConfirmacaoEmModal,
   type ConfirmacaoEmModalProps,
 } from "@/presentation/components/molecules/confirmacao-em-modal.component";
-import { ContagensDoBloqueio } from "@/presentation/components/molecules/contagens-do-bloqueio.component";
+import { DadosEmLista } from "@/presentation/components/molecules/dados-em-lista.component";
 
 type DesativarUsuarioProps = Pick<
   ConfirmacaoEmModalProps,
@@ -36,13 +36,10 @@ export function DesativarUsuario({
     >
       <Texto variante="corpo">{nome} deixa de acessar o sistema. O histórico é preservado.</Texto>
       {contagens && (
-        <ContagensDoBloqueio
-          contagens={[
-            { rotulo: "Clientes que ficam sem responsável", quantidade: contagens.clientesSoltos },
-            {
-              rotulo: "Atendimentos devolvidos à espera",
-              quantidade: contagens.atendimentosDevolvidos,
-            },
+        <DadosEmLista
+          dados={[
+            { rotulo: "Clientes que ficam sem responsável", valor: contagens.clientesSoltos },
+            { rotulo: "Atendimentos devolvidos à espera", valor: contagens.atendimentosDevolvidos },
           ]}
         />
       )}

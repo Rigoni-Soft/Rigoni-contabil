@@ -1,6 +1,7 @@
 import { Caixa, Grade, Linha, Pilha } from "@/presentation/components/atoms/caixa.component";
 import { LinkDeAcao } from "@/presentation/components/atoms/link-de-acao.component";
 import { Texto } from "@/presentation/components/atoms/texto.component";
+import { DadosEmLista } from "@/presentation/components/molecules/dados-em-lista.component";
 import { ListaDeClientes } from "@/presentation/components/molecules/lista-de-clientes.component";
 import {
   SeloDeParcelamento,
@@ -24,23 +25,14 @@ type Props = {
 };
 
 function Retirada({ desde, por }: NonNullable<Cliente["retirada"]>) {
-  const dados = [
-    ["Sem responsável desde", desde],
-    ["Retirado por", por],
-  ];
   return (
-    <Grade como="dl" colunas="1>2" espaco={2}>
-      {dados.map(([rotulo, valor]) => (
-        <Linha key={rotulo} espaco={2} quebra>
-          <Texto como="dt" variante="apoio">
-            {rotulo}
-          </Texto>
-          <Texto como="dd" variante="corpo" className="tabular-nums">
-            {valor}
-          </Texto>
-        </Linha>
-      ))}
-    </Grade>
+    <DadosEmLista
+      dados={[
+        { rotulo: "Sem responsável desde", valor: desde },
+        { rotulo: "Retirado por", valor: por },
+      ]}
+      className="tabular-nums"
+    />
   );
 }
 
@@ -50,19 +42,13 @@ function Paginacao({
   base,
 }: NonNullable<Props["paginacao"]> & { base: string }) {
   return (
-    <Linha como="nav" aria-label="Páginas" justificar="entre" alinhar="centro" espaco={3}>
-      {pagina > 1 ? (
-        <LinkDeAcao href={`${base}?pagina=${pagina - 1}`}>Anterior</LinkDeAcao>
-      ) : (
-        <Caixa como="span" />
-      )}
-      <Texto variante="apoio">
+    <Linha como="nav" aria-label="Páginas" alinhar="centro" espaco={3}>
+      {pagina > 1 && <LinkDeAcao href={`${base}?pagina=${pagina - 1}`}>Anterior</LinkDeAcao>}
+      <Texto variante="apoio" className="mx-auto">
         Página {pagina} de {totalDePaginas}
       </Texto>
-      {pagina < totalDePaginas ? (
+      {pagina < totalDePaginas && (
         <LinkDeAcao href={`${base}?pagina=${pagina + 1}`}>Próxima</LinkDeAcao>
-      ) : (
-        <Caixa como="span" />
       )}
     </Linha>
   );
