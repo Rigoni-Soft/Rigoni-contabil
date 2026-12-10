@@ -3,7 +3,7 @@ import { SETOR_ADM, SETOR_RH, SETOR_SN, SETOR_SOCIETARIO, SETOR_TRIBUTARIO } fro
 
 export type AtorDoAcesso = { papel: string; setor: string; setorEhRecepcao?: boolean };
 
-export type ClienteDoAcesso = {
+type ClienteDoAcesso = {
   setoresEmQueSouResponsavel?: readonly string[];
   setorDoParcelamento?: string;
 };

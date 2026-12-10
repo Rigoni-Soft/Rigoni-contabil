@@ -1,6 +1,6 @@
 import type { TipoDeNotificacaoValor } from "@/modules/notificacoes/domain/value-objects/tipo-de-notificacao.vo";
 
-export type TipoDeNotificacao = TipoDeNotificacaoValor;
+type TipoDeNotificacao = TipoDeNotificacaoValor;
 
 export type NotificacaoDto = {
   id: string;

@@ -300,5 +300,3 @@ export function trilhaDoAssistente(
     pendente: id === PASSO_DA_REVISAO ? pendencias.length > 0 : comPendencia.has(id),
   }));
 }
-
-export const rotuloDoPasso = (passo: PassoDoAssistente): string => ROTULOS[passo];

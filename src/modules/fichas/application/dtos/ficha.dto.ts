@@ -1,4 +1,4 @@
-export type DadosDoPassoDto = Record<string, unknown>;
+type DadosDoPassoDto = Record<string, unknown>;
 
 export type EventoDaLinhaDoTempoDto = {
   id: string;

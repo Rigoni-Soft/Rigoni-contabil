@@ -9,7 +9,7 @@ import { Button } from "@/presentation/components/ui/button";
 import { focarNoProximoQuadro } from "@/presentation/lib/focar-no-proximo-quadro";
 
 export type ContatoDaFicha = { nome: string; telefone: string; email: string };
-export type ValoresDoPassoContatos = { contatos: ContatoDaFicha[] };
+type ValoresDoPassoContatos = { contatos: ContatoDaFicha[] };
 
 type PassoContatosProps = {
   valores: ValoresDoPassoContatos;

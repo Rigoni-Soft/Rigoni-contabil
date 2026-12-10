@@ -18,7 +18,7 @@ export type SocioDaFicha = {
   participacao: string;
   administrador: boolean;
 };
-export type ValoresDoPassoSocios = { socios: SocioDaFicha[] };
+type ValoresDoPassoSocios = { socios: SocioDaFicha[] };
 
 type PassoSociosProps = {
   valores: ValoresDoPassoSocios;

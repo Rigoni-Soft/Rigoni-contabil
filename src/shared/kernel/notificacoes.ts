@@ -7,7 +7,7 @@ export type NotificacaoParaApresentar = {
   setor: string | null;
 };
 
-export type AtorDaNotificacao = { papel: string; setor: string };
+type AtorDaNotificacao = { papel: string; setor: string };
 
 export type ApresentacaoDaNotificacao = { titulo: string; href: string };
 
