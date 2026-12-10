@@ -27,7 +27,7 @@ export function PassoDaFichaContainer() {
 
   return (
     <Pilha espaco={4}>
-      {!revisao && (
+      {!revisao ? (
         <Caixa como="fieldset" disabled={ficha.enviada} className="min-w-0">
           {passoAtual === "empresa" && (
             <PassoEmpresa
@@ -72,8 +72,7 @@ export function PassoDaFichaContainer() {
             />
           )}
         </Caixa>
-      )}
-      {revisao && (
+      ) : (
         <PendenciasDaFicha
           pendencias={ficha.pendencias}
           enviada={ficha.enviada}

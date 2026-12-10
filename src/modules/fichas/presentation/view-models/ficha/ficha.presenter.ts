@@ -42,7 +42,7 @@ const ROTULOS: Record<PassoDoAssistente, string> = {
   contatos: "Contatos",
   socios: "Sócios",
   valores: "Valores",
-  revisao: "Revisão",
+  [PASSO_DA_REVISAO]: "Revisão",
 };
 
 const ORDEM: PassoDoAssistente[] = [
@@ -52,7 +52,7 @@ const ORDEM: PassoDoAssistente[] = [
   "contatos",
   "socios",
   "valores",
-  "revisao",
+  PASSO_DA_REVISAO,
 ];
 
 export const REGIMES_DA_FICHA: Array<[string, string]> = REGIMES.map((regime) => [
