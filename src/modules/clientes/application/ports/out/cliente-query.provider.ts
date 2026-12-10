@@ -38,7 +38,7 @@ export type CadastroRhClienteDto = SugestaoClienteDto &
 
 export type ResponsavelOpcaoDto = { id: string; nome: string };
 
-export type SugestaoClienteDto = { id: string; empresa: string; cnpj: string };
+type SugestaoClienteDto ={ id: string; empresa: string; cnpj: string };
 
 export type ClienteDaBuscaDto = SugestaoClienteDto & {
   situacao: SituacaoDoCliente;

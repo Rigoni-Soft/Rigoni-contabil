@@ -66,7 +66,7 @@ export const TAMANHO_MAXIMO_DO_DOCUMENTO = 10 * 1024 * 1024;
 export const TAMANHO_MAXIMO_DOS_DOCUMENTOS_DA_FICHA = 50 * 1024 * 1024;
 export const TAMANHO_MAXIMO_DO_ROTULO = 80;
 
-export const EXTENSAO_POR_TIPO_DE_DOCUMENTO: Readonly<Record<string, string>> = {
+const EXTENSAO_POR_TIPO_DE_DOCUMENTO: Readonly<Record<string, string>> = {
   "application/pdf": "pdf",
   "application/msword": "doc",
   "application/vnd.openxmlformats-officedocument.wordprocessingml.document": "docx",
