@@ -185,7 +185,8 @@ export function dadosIniciais(passos: FichaDto["passos"]): DadosDaFicha {
       })),
     },
     socios: {
-      socios: lista(passos.socios?.socios).map((socio) => ({
+      socios: lista(passos.socios?.socios).map((socio, indice) => ({
+        id: texto(socio.id) || String(indice),
         tipo: socio.tipo === "pj" ? "pj" : "pf",
         nome: texto(socio.nome),
         identificacao: texto(socio.identificacao),

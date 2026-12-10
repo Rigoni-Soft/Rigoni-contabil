@@ -29,9 +29,9 @@ export type AcoesDeDocumento = {
   removivel: boolean;
 };
 
-export function sociosParaDocumento(socios: { nome: string }[]): SocioParaDocumento[] {
+export function sociosParaDocumento(socios: { id: string; nome: string }[]): SocioParaDocumento[] {
   return socios.map((socio, indice) => ({
-    ref: String(indice),
+    ref: socio.id,
     nome: socio.nome.trim() || `Sócio ${indice + 1}`,
   }));
 }

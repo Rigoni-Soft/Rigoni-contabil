@@ -28,10 +28,15 @@ function acoes(parcial: Partial<AcoesDeDocumento> = {}): AcoesDeDocumento {
 }
 
 describe("sociosParaDocumento", () => {
-  it("usa o índice como referência e dá nome ao sócio sem nome", () => {
-    expect(sociosParaDocumento([{ nome: "Ana" }, { nome: "  " }])).toEqual([
-      { ref: "0", nome: "Ana" },
-      { ref: "1", nome: "Sócio 2" },
+  it("usa o id do sócio como referência e dá nome ao sócio sem nome", () => {
+    expect(
+      sociosParaDocumento([
+        { id: "a1", nome: "Ana" },
+        { id: "b2", nome: "  " },
+      ]),
+    ).toEqual([
+      { ref: "a1", nome: "Ana" },
+      { ref: "b2", nome: "Sócio 2" },
     ]);
   });
 });

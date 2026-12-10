@@ -28,12 +28,21 @@ describe("ficha.presenter", () => {
     expect(dados.contatos.contatos).toEqual([]);
   });
 
+  it("mantém o id do sócio salvo e dá o índice como id ao sócio antigo, sem id", () => {
+    const dados = dadosIniciais({
+      socios: { socios: [{ id: "abc", nome: "A" }, { nome: "B" }] },
+    });
+
+    expect(dados.socios.socios.map((socio) => socio.id)).toEqual(["abc", "1"]);
+  });
+
   it("prepara o que vai ao servidor: sem opções vazias, só dígitos e números", () => {
     const dados = dadosIniciais({});
     dados.empresa.razaoSocial = ["A Ltda", " ", ""];
     dados.endereco.cep = "01310-100";
     dados.socios.socios = [
       {
+        id: "s1",
         tipo: "pf",
         nome: "M",
         identificacao: "529.982.247-25",
@@ -70,7 +79,14 @@ describe("ficha.presenter", () => {
     const dados = dadosIniciais({});
     dados.empresa.email = "sem-arroba";
     dados.socios.socios = [
-      { tipo: "pf", nome: "A", identificacao: "", participacao: "30", administrador: false },
+      {
+        id: "s1",
+        tipo: "pf",
+        nome: "A",
+        identificacao: "",
+        participacao: "30",
+        administrador: false,
+      },
     ];
 
     const pendencias = pendenciasDaFicha(dados);
@@ -106,7 +122,14 @@ describe("ficha.presenter", () => {
     };
     dados.contatos.contatos = [{ nome: "", telefone: "11999990000", email: "" }];
     dados.socios.socios = [
-      { tipo: "pf", nome: "A", identificacao: "", participacao: "100", administrador: true },
+      {
+        id: "s1",
+        tipo: "pf",
+        nome: "A",
+        identificacao: "",
+        participacao: "100",
+        administrador: true,
+      },
     ];
 
     expect(pendenciasDaFicha(dados)).toEqual([]);

@@ -12,6 +12,7 @@ import {
 } from "@/presentation/components/molecules/lista-repetivel.component";
 
 export type SocioDaFicha = {
+  id: string;
   tipo: string;
   nome: string;
   identificacao: string;
@@ -42,6 +43,7 @@ const TIPOS_DE_SOCIO = [
 ];
 
 const SOCIO_NOVO: SocioDaFicha = {
+  id: "",
   tipo: "pf",
   nome: "",
   identificacao: "",
@@ -52,7 +54,8 @@ const SOCIO_NOVO: SocioDaFicha = {
 export function PassoSocios({ valores, aoMudar, documentos }: PassoSociosProps) {
   const lista = {
     itens: valores.socios,
-    aoMudar,
+    aoMudar: (socios: SocioDaFicha[]) =>
+      aoMudar(socios.map((socio) => (socio.id ? socio : { ...socio, id: crypto.randomUUID() }))),
     novo: SOCIO_NOVO,
     idBase: "ficha-socio",
     campoInicial: "tipo",

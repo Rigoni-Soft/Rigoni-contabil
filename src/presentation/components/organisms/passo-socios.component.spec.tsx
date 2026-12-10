@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { PassoSocios } from "./passo-socios.component";
 
 const SOCIO = {
+  id: "s1",
   tipo: "pf",
   nome: "Maria",
   identificacao: "",
@@ -19,7 +20,14 @@ describe("PassoSocios", () => {
     await userEvent.click(screen.getByRole("button", { name: "Adicionar sócio" }));
 
     expect(aoMudar).toHaveBeenCalledWith([
-      { tipo: "pf", nome: "", identificacao: "", participacao: "", administrador: false },
+      {
+        id: expect.any(String),
+        tipo: "pf",
+        nome: "",
+        identificacao: "",
+        participacao: "",
+        administrador: false,
+      },
     ]);
   });
 

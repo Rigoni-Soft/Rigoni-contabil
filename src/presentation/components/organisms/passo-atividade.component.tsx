@@ -10,6 +10,7 @@ import {
 import { Button } from "@/presentation/components/ui/button";
 import { Input } from "@/presentation/components/ui/input";
 import { Label } from "@/presentation/components/ui/label";
+import { contarCaracteres, TAMANHO_MINIMO_DO_TERMO_DE_BUSCA } from "@/shared/kernel/texto";
 
 type PassoAtividadeProps = {
   termo: string;
@@ -69,7 +70,7 @@ export function PassoAtividade({
           <Input
             id="ficha-atividade-busca"
             value={termo}
-            placeholder="Digite ao menos 3 caracteres"
+            placeholder={`Digite ao menos ${TAMANHO_MINIMO_DO_TERMO_DE_BUSCA} caracteres`}
             aria-invalid={erro ? true : undefined}
             aria-describedby={erro ? "ficha-atividade-erro" : undefined}
             onChange={(evento) => aoMudarTermo(evento.target.value)}
@@ -85,11 +86,14 @@ export function PassoAtividade({
           </Texto>
         )}
         {erro && <AvisoDeStatus id="ficha-atividade-erro" tipo="erro" legivel texto={erro} />}
-        {!buscando && !erro && termo.trim().length >= 3 && resultados.length === 0 && (
-          <Texto variante="apoio" role="status">
-            Nenhuma atividade encontrada.
-          </Texto>
-        )}
+        {!buscando &&
+          !erro &&
+          contarCaracteres(termo.trim()) >= TAMANHO_MINIMO_DO_TERMO_DE_BUSCA &&
+          resultados.length === 0 && (
+            <Texto variante="apoio" role="status">
+              Nenhuma atividade encontrada.
+            </Texto>
+          )}
 
         {resultados.length > 0 && (
           <ListaComDivisores>

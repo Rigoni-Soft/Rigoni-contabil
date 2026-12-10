@@ -30,6 +30,8 @@ CREATE OR REPLACE VIEW public.clientes_basico WITH (security_invoker='false') AS
    FROM public.clientes
   WHERE public.pode_ver_cliente(id);
 
+REVOKE ALL ON FUNCTION public.situacao_do_cliente(date, date) FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION public.situacao(public.clientes) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.situacao_do_cliente(date, date) TO authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.situacao(public.clientes) TO authenticated, service_role;
 
