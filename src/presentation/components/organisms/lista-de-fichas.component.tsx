@@ -8,6 +8,8 @@ import {
   LinhaDeFicha,
   type LinhaDeFichaProps,
 } from "@/presentation/components/molecules/linha-de-ficha.component";
+import { Input } from "@/presentation/components/ui/input";
+import { Label } from "@/presentation/components/ui/label";
 
 type FichaListada = LinhaDeFichaProps & { id: string };
 
@@ -19,6 +21,8 @@ type ListaDeFichasProps = {
   estado: string;
   aoMudarTipo: (tipo: string) => void;
   aoMudarEstado: (estado: string) => void;
+  termo: string;
+  aoMudarTermo: (termo: string) => void;
   buscando: boolean;
   erro?: string;
 };
@@ -37,11 +41,22 @@ export function ListaDeFichas({
   estado,
   aoMudarTipo,
   aoMudarEstado,
+  termo,
+  aoMudarTermo,
   buscando,
   erro,
 }: ListaDeFichasProps) {
   return (
     <Pilha espaco={3}>
+      <Pilha espaco={1}>
+        <Label htmlFor="fichas-busca">Buscar Ficha</Label>
+        <Input
+          id="fichas-busca"
+          value={termo}
+          placeholder="Nome da empresa (ao menos 3 caracteres)"
+          onChange={(evento) => aoMudarTermo(evento.target.value)}
+        />
+      </Pilha>
       <Grade colunas="1>2>4" className="gap-3">
         <CampoSelect
           id="fichas-tipo"

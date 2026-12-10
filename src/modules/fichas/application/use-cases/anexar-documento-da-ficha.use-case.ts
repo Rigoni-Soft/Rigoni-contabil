@@ -32,21 +32,23 @@ function identificar(
   socioRef: string | undefined,
   rotulo: string | undefined,
 ): Result<Identificacao, ValidationError> {
-  const socio = socioRef?.trim() ?? "";
-  const rotuloLivre = rotulo?.trim() ?? "";
-  if (ehCategoriaDoSocio(categoria)) {
-    if (socio === "" || socio.length > TAMANHO_MAXIMO_DA_REFERENCIA_DO_SOCIO) {
-      return err(new ValidationError("Informe de qual sócio é o documento."));
-    }
-    return ok({ socioRef: socio, rotulo: null });
-  }
-  if (categoria === CATEGORIA_OUTROS) {
-    if (rotuloLivre === "" || rotuloLivre.length > TAMANHO_MAXIMO_DO_ROTULO) {
-      return err(new ValidationError("Dê um nome ao documento (até 80 caracteres)."));
-    }
-    return ok({ socioRef: null, rotulo: rotuloLivre });
-  }
+  if (ehCategoriaDoSocio(categoria)) return identificarDoSocio(socioRef?.trim() ?? "");
+  if (categoria === CATEGORIA_OUTROS) return identificarOutros(rotulo?.trim() ?? "");
   return ok({ socioRef: null, rotulo: null });
+}
+
+function identificarDoSocio(socio: string): Result<Identificacao, ValidationError> {
+  if (socio === "" || socio.length > TAMANHO_MAXIMO_DA_REFERENCIA_DO_SOCIO) {
+    return err(new ValidationError("Informe de qual sócio é o documento."));
+  }
+  return ok({ socioRef: socio, rotulo: null });
+}
+
+function identificarOutros(rotulo: string): Result<Identificacao, ValidationError> {
+  if (rotulo === "" || rotulo.length > TAMANHO_MAXIMO_DO_ROTULO) {
+    return err(new ValidationError("Dê um nome ao documento (até 80 caracteres)."));
+  }
+  return ok({ socioRef: null, rotulo });
 }
 
 export class AnexarDocumentoDaFicha implements AnexarDocumentoDaFichaPort {

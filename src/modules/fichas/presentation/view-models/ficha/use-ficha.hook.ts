@@ -25,6 +25,7 @@ import {
   type PassoComDados,
   type PassoDoAssistente,
 } from "./ficha.presenter";
+import { useAtividadesDaFicha } from "./use-atividades-da-ficha.hook";
 
 export type FichaDoAssistente = {
   id: string | null;
@@ -73,6 +74,8 @@ export function useFicha({ id, estado, passos, veValores }: FichaDoAssistente) {
     window.history.replaceState(null, "", hrefDaFicha(criada.data.id));
     return criada.data.id;
   };
+
+  const atividades = useAtividadesDaFicha({ passos, garantirFicha });
 
   const salvarSujos = async (): Promise<string | null> => {
     if (sujos.size === 0) return fichaId;
@@ -168,6 +171,7 @@ export function useFicha({ id, estado, passos, veValores }: FichaDoAssistente) {
   return {
     dados,
     mudar,
+    atividades,
     errosDaEmpresa: errosDaEmpresa(dados.empresa, tocados),
     aoSairDoCampo: (campo: CampoObrigatorioDaEmpresa) =>
       setTocados((atual) => new Set(atual).add(campo)),

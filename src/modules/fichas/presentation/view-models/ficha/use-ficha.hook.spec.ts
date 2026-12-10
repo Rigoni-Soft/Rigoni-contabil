@@ -1,3 +1,5 @@
+import { createElement, type ReactNode } from "react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, renderHook } from "@testing-library/react";
 
 import {
@@ -17,10 +19,18 @@ jest.mock("@/modules/fichas/presentation/view-models/fichas/fichas.actions", () 
   criarFichaDeAberturaAction: jest.fn(),
   enviarFichaAction: jest.fn(),
   salvarPassoDaFichaAction: jest.fn(),
+  buscarAtividadesAction: jest.fn(),
+  atribuirAtividadeAction: jest.fn(),
+  removerAtividadeAction: jest.fn(),
 }));
 
 const FICHA: FichaDoAssistente = { id: "f1", estado: "rascunho", passos: {}, veValores: true };
-const montar = (ficha = FICHA) => renderHook(() => useFicha(ficha));
+function montar(ficha = FICHA) {
+  const cliente = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const wrapper = ({ children }: { children: ReactNode }) =>
+    createElement(QueryClientProvider, { client: cliente }, children);
+  return renderHook(() => useFicha(ficha), { wrapper });
+}
 
 beforeEach(() => {
   refresh.mockReset();
@@ -134,7 +144,7 @@ describe("useFicha", () => {
 
     await act(() => result.current.aoAvancar?.());
 
-    expect(result.current.passoAtual).toBe("endereco");
+    expect(result.current.passoAtual).toBe("atividade");
     expect(result.current.pendencias.map((p) => p.passoId)).toContain("empresa");
   });
 

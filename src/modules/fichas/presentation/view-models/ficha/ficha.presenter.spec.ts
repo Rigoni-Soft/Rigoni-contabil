@@ -120,6 +120,7 @@ describe("ficha.presenter", () => {
 
     expect(trilha.map((p) => p.id)).toEqual([
       "empresa",
+      "atividade",
       "endereco",
       "imovel",
       "contatos",

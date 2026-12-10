@@ -22,7 +22,14 @@ import { REGIME_LABEL, REGIMES } from "@/shared/kernel/regimes";
 export const PASSO_DA_REVISAO = "revisao";
 
 export type PassoDoAssistente =
-  "empresa" | "endereco" | "imovel" | "contatos" | "socios" | "valores" | typeof PASSO_DA_REVISAO;
+  | "empresa"
+  | "atividade"
+  | "endereco"
+  | "imovel"
+  | "contatos"
+  | "socios"
+  | "valores"
+  | typeof PASSO_DA_REVISAO;
 
 export type DadosDaFicha = {
   empresa: ValoresDoPassoEmpresa;
@@ -37,6 +44,7 @@ export type PassoComDados = keyof DadosDaFicha;
 
 const ROTULOS: Record<PassoDoAssistente, string> = {
   empresa: "Empresa",
+  atividade: "Atividade",
   endereco: "Endereço",
   imovel: "Imóvel e áreas",
   contatos: "Contatos",
@@ -47,6 +55,7 @@ const ROTULOS: Record<PassoDoAssistente, string> = {
 
 const ORDEM: PassoDoAssistente[] = [
   "empresa",
+  "atividade",
   "endereco",
   "imovel",
   "contatos",

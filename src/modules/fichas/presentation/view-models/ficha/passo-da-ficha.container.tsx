@@ -3,6 +3,7 @@
 import { AvisoDeStatus } from "@/presentation/components/atoms/aviso-de-status.component";
 import { Caixa, Pilha } from "@/presentation/components/atoms/caixa.component";
 import { NavegacaoDoPasso } from "@/presentation/components/molecules/navegacao-do-passo.component";
+import { PassoAtividade } from "@/presentation/components/organisms/passo-atividade.component";
 import { PassoContatos } from "@/presentation/components/organisms/passo-contatos.component";
 import { PassoEmpresa } from "@/presentation/components/organisms/passo-empresa.component";
 import { PassoEndereco } from "@/presentation/components/organisms/passo-endereco.component";
@@ -39,6 +40,7 @@ export function PassoDaFichaContainer() {
               aoMudar={(parcial) => mudar("empresa", parcial)}
             />
           )}
+          {passoAtual === "atividade" && <PassoAtividade {...ficha.atividades} />}
           {passoAtual === "endereco" && (
             <PassoEndereco
               valores={dados.endereco}

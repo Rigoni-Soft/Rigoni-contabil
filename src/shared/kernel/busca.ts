@@ -15,6 +15,8 @@ export type ItemDaBusca = {
   dados?: Readonly<Record<string, string>>;
 };
 
+export type GrupoDaBusca = { tipo: string; itens: ItemDaBusca[]; temMais: boolean };
+
 export interface FonteDeBuscaPort {
   readonly tipo: string;
   buscar(consulta: ConsultaDeBusca): Promise<Result<ItemDaBusca[], AppError>>;

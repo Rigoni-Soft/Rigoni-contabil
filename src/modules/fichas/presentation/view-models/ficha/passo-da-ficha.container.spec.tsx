@@ -34,6 +34,37 @@ function montar(parcial: Partial<FichaDoContexto> = {}) {
 }
 
 describe("PassoDaFichaContainer", () => {
+  it("no passo Atividade mostra a busca e as atividades escolhidas", () => {
+    montar({
+      passoAtual: "atividade",
+      atividades: {
+        termo: "",
+        aoMudarTermo: jest.fn(),
+        buscando: false,
+        resultados: [],
+        escolhidas: [
+          {
+            cnae: "4721102",
+            cnaeFormatado: "4721-1/02",
+            descricao: "Padaria e confeitaria",
+            regime: "Simples Nacional",
+            anexos: ["I"],
+            fatorR: false,
+            principal: true,
+          },
+        ],
+        ocupado: false,
+        erro: undefined,
+        aoDefinirPrincipal: jest.fn(),
+        aoAdicionarSecundaria: jest.fn(),
+        aoRemover: jest.fn(),
+      },
+    });
+
+    expect(screen.getByLabelText("Descrição ou CNAE")).toBeInTheDocument();
+    expect(screen.getByText("Padaria e confeitaria")).toBeInTheDocument();
+  });
+
   it("mostra o passo atual e digitar o altera pelo hook, sem botão Salvar", async () => {
     const valor = montar();
 

@@ -115,3 +115,15 @@ export const listarFichasSchema = z.object({
 });
 
 export const consultarCepSchema = z.object({ cep: z.string().regex(/^\d{5}-?\d{3}$/) });
+
+const cnae = z.string().regex(/^\d{7}$/);
+
+export const buscarNaAbaSchema = z.object({ termo: z.string().max(100) });
+
+export const atribuirAtividadeSchema = z.object({
+  fichaId: z.guid(),
+  cnae,
+  principal: z.boolean(),
+});
+
+export const removerAtividadeSchema = z.object({ fichaId: z.guid(), cnae });
