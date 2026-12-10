@@ -65,6 +65,95 @@ describe("PassoDaFichaContainer", () => {
     expect(screen.getByText("Padaria e confeitaria")).toBeInTheDocument();
   });
 
+  it("no passo Atividade, buscar, definir principal, adicionar e remover chamam o hook", async () => {
+    const atividade = {
+      cnae: "4721102",
+      cnaeFormatado: "4721-1/02",
+      descricao: "Padaria e confeitaria",
+      regime: "Simples Nacional",
+      anexos: ["I"],
+      fatorR: false,
+    };
+    const atividades = {
+      termo: "",
+      aoMudarTermo: jest.fn(),
+      buscando: false,
+      resultados: [atividade],
+      escolhidas: [{ ...atividade, cnae: "7020400", descricao: "Consultoria", principal: true }],
+      ocupado: false,
+      erro: undefined,
+      aoDefinirPrincipal: jest.fn(),
+      aoAdicionarSecundaria: jest.fn(),
+      aoRemover: jest.fn(),
+    };
+    montar({ passoAtual: "atividade", atividades });
+    const usuario = userEvent.setup();
+
+    await usuario.type(screen.getByLabelText("Descrição ou CNAE"), "p");
+    await usuario.click(screen.getByRole("button", { name: /^Definir como principal/ }));
+    await usuario.click(screen.getByRole("button", { name: /^Adicionar como secundária/ }));
+    await usuario.click(screen.getByRole("button", { name: /^Remover/ }));
+
+    expect(atividades.aoMudarTermo).toHaveBeenCalledWith("p");
+    expect(atividades.aoDefinirPrincipal).toHaveBeenCalledWith("4721102");
+    expect(atividades.aoAdicionarSecundaria).toHaveBeenCalledWith("4721102");
+    expect(atividades.aoRemover).toHaveBeenCalledWith("7020400");
+  });
+
+  it("no passo Documentos, mostra os grupos, anexa pelo hook e registra o certificado", async () => {
+    const aoEscolher = jest.fn();
+    const aoEscolherAvulso = jest.fn();
+    const valor = montar({
+      passoAtual: "documentos",
+      documentos: {
+        grupos: [
+          {
+            titulo: "Documentos da empresa",
+            linhas: [
+              { chave: "contrato_social", rotulo: "Contrato social", anteriores: [], aoEscolher },
+            ],
+          },
+        ],
+        avulso: {
+          linhas: [],
+          rotulo: "Laudo",
+          aoMudarRotulo: jest.fn(),
+          aoEscolher: aoEscolherAvulso,
+        },
+        ocupado: false,
+        erro: undefined,
+      },
+    } as unknown as Partial<FichaDoContexto>);
+    const usuario = userEvent.setup();
+    const arquivo = new File(["x"], "contrato.pdf", { type: "application/pdf" });
+
+    expect(screen.getByRole("heading", { name: "Documentos" })).toBeInTheDocument();
+    expect(screen.getByText("Documentos da empresa")).toBeInTheDocument();
+    await usuario.upload(screen.getByLabelText("Anexar Contrato social"), arquivo);
+    await usuario.upload(screen.getByLabelText("Anexar documento em Outros"), arquivo);
+    await usuario.click(screen.getByLabelText("A empresa tem certificado digital"));
+
+    expect(aoEscolher).toHaveBeenCalledWith(arquivo);
+    expect(aoEscolherAvulso).toHaveBeenCalledWith(arquivo);
+    expect(valor.mudar).toHaveBeenCalledWith("documentos", {
+      certificadoDigital: { tem: true, validade: "" },
+    });
+  });
+
+  it("no passo Documentos, o erro do hook aparece como alerta", () => {
+    montar({
+      passoAtual: "documentos",
+      documentos: {
+        grupos: [],
+        avulso: { linhas: [], rotulo: "", aoMudarRotulo: jest.fn(), aoEscolher: jest.fn() },
+        ocupado: false,
+        erro: "Arquivo grande demais.",
+      },
+    } as unknown as Partial<FichaDoContexto>);
+
+    expect(screen.getByRole("alert")).toHaveTextContent("Arquivo grande demais.");
+  });
+
   it("mostra o passo atual e digitar o altera pelo hook, sem botão Salvar", async () => {
     const valor = montar();
 
