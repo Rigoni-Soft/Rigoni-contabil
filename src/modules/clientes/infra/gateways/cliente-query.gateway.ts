@@ -5,11 +5,11 @@ import type { DadosDoClienteDto } from "@/modules/clientes/application/dtos/dado
 import type {
   CadastroOperacionalClienteDto,
   CadastroRhClienteDto,
+  ClienteDaBuscaDto,
   ClienteQueryPort,
   DestinosDoSetorDto,
   ResponsavelOpcaoDto,
   ResumoOperacionalRow,
-  SugestaoClienteDto,
 } from "@/modules/clientes/application/ports/out/cliente-query.provider";
 import {
   operacionalUnico,
@@ -34,6 +34,7 @@ import { ConsultaError } from "@/shared/errors/consulta.error";
 import { primeiroDiaDoMesAtual } from "@/shared/kernel/mes-atual";
 import { err, ok, type Result } from "@/shared/kernel/result";
 import { SETOR_RH, SETOR_SN, type SetorSlug } from "@/shared/kernel/setores";
+import { SITUACOES_DO_CLIENTE } from "@/shared/kernel/situacao-do-cliente";
 import { porOrdemDosTiposDeEnvio } from "@/shared/kernel/tipo-de-envio";
 
 const cadastroRhSchema = z.object({
@@ -128,6 +129,14 @@ type ResumoOperacionalRowDb = {
 
 const REGIMES_COM_CADASTRO_OPERACIONAL = ["simples_nacional", "mei"];
 const LIMITE_DE_SUGESTOES = 10;
+
+const clienteDaBuscaRowSchema = z.object({
+  id: z.string(),
+  empresa: z.string(),
+  cnpj: z.string(),
+  situacao: z.enum(SITUACOES_DO_CLIENTE),
+  data_inicio_responsabilidade: z.string().nullable(),
+});
 
 const escaparParaFiltroOr = (termo: string) => termo.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
 
@@ -316,9 +325,13 @@ export class SupabaseClienteQueryGateway implements ClienteQueryPort {
   async buscarPorTermo(
     termo: string,
     apenasSnMei: boolean,
-  ): Promise<Result<SugestaoClienteDto[], AppError>> {
+    inativos = false,
+  ): Promise<Result<ClienteDaBuscaDto[], AppError>> {
     const valor = escaparParaFiltroOr(`%${termo}%`);
-    let query = this.supabase.from("clientes_basico").select("id, empresa, cnpj");
+    const base = this.supabase
+      .from("clientes_basico")
+      .select("id, empresa, cnpj, situacao, data_inicio_responsabilidade");
+    let query = inativos ? base.eq("situacao", "encerrado") : base.neq("situacao", "encerrado");
     if (apenasSnMei) query = query.in("regime", REGIMES_COM_CADASTRO_OPERACIONAL);
     const { data, error } = await query
       .or(`cnpj.ilike."${valor}",empresa.ilike."${valor}"`)
@@ -326,7 +339,15 @@ export class SupabaseClienteQueryGateway implements ClienteQueryPort {
       .limit(LIMITE_DE_SUGESTOES);
 
     if (error) return err(new ConsultaError(`Erro ao buscar clientes: ${error.message}`));
-    return ok((data as SugestaoClienteDto[]) ?? []);
+    const lidas = z.array(clienteDaBuscaRowSchema).safeParse(data ?? []);
+    if (!lidas.success)
+      return err(new ConsultaError("Erro ao buscar clientes: formato inesperado."));
+    return ok(
+      lidas.data.map(({ data_inicio_responsabilidade: iniciaEm, ...cliente }) => ({
+        ...cliente,
+        iniciaEm,
+      })),
+    );
   }
 
   async listarResumoOperacional(): Promise<Result<ResumoOperacionalRow[], AppError>> {
@@ -334,6 +355,7 @@ export class SupabaseClienteQueryGateway implements ClienteQueryPort {
     const { data, error } = await this.supabase
       .from("clientes_basico")
       .select(SELECT_RESUMO)
+      .eq("situacao", "ativo")
       .eq("cliente_atividades_mensais.ano_mes", anoMesAtual)
       .eq("cliente_responsaveis.setor", SETOR_SN)
       .eq("cliente_parcelamentos.setor", SETOR_SN)

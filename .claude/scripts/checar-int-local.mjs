@@ -9,6 +9,7 @@ import { join } from "node:path";
 import { createClient } from "@supabase/supabase-js";
 
 import { avisoDeMigracoes, migracoesPendentes } from "./migracoes-locais.mjs";
+import { avisoDeSupabaseInacessivel } from "./sonda-supabase.mjs";
 
 const SUITES_DE_STORAGE = [
   "avatar-storage-politica.gateway.test.ts",
@@ -23,6 +24,7 @@ const SUITES_DE_STORAGE = [
   "documentos-contratuais-cliente.gateway.test.ts",
   "supabase-documentos-contratuais.gateway.test.ts",
   "acesso-ao-cliente-paridade-storage.gateway.test.ts",
+  "supabase-arquivo-da-ficha-storage.gateway.test.ts",
 ];
 
 // O Jest e este script leem o mesmo .env.local (o que já estiver no ambiente tem prioridade).
@@ -54,6 +56,12 @@ async function clientesAcumulados() {
   if (!supabase) return 0;
   const { count } = await supabase.from("clientes").select("id", { count: "exact", head: true });
   return count ?? 0;
+}
+
+const inacessivel = await avisoDeSupabaseInacessivel(process.env.NEXT_PUBLIC_SUPABASE_URL);
+if (inacessivel) {
+  console.error(`check:int-local: ${inacessivel}`);
+  process.exit(1);
 }
 
 const migracoesAtrasadas = avisoDeMigracoes(migracoesPendentes());

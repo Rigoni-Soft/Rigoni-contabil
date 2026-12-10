@@ -1170,6 +1170,14 @@ que não atribui, vê uma por Setor em que falta ("… no Setor Contábil", `Fai
   obrigatória), data, Regime e porte. No endereço, o CEP busca ao sair do campo ou pelo botão "Buscar CEP"; se a consulta
   falhar, um aviso diz para preencher à mão e os campos seguem editáveis. Contatos e sócios são listas repetíveis (`ListaRepetivel`: "+ Adicionar
   contato", "+ Adicionar sócio", lixeira por linha); `EspacadorDeRotulo` alinha o botão de ação à linha dos campos.
+- **Atividade e Documentos** (`PassoAtividade`, `PassoDocumentos`): o mesmo `CartaoDoPasso` sem colunas. Na Atividade, a busca
+  por descrição ou CNAE lista `ResultadoDeAtividade` (descrição em destaque, CNAE e `EtiquetaDeEnquadramento` com Regime, Anexo,
+  Fator R, Principal e Secundária, as duas últimas também nos resultados da busca já escolhidos; o enquadramento é sugestão, nunca decisão) com "Definir como principal" e "Adicionar como secundária"
+  em contorno e "Remover" destrutivo; "Fechar busca" (ghost, ao lado do rótulo, só com termo) e a tecla Esc limpam o termo e recolhem os resultados sem mexer nas escolhidas. Os documentos de cada sócio (RG e CPF, certidão, título, comprovante, CNH) são anexados no passo Sócios, num grupo "Documentos de <nome>" abaixo da lista; o passo Documentos fica só com os da empresa, "Outros" e o certificado. Cada grupo é um `GrupoDeDocumentos` (título h3 e a lista de linhas, com os campos de "Outros" como filhos). Nos Documentos, cada `LinhaDeDocumento` mostra o rótulo, "Anexado: nome · versão · tamanho · data" ou
+  "Pendente", o `BotaoDeArquivo` ("Anexar" ou "Anexar nova versão") e a lixeira destrutiva; `HistoricoDeVersoes` lista as
+  versões anteriores em texto de apoio. `EtiquetaDeEnquadramento` e `SeloDeSituacao` são o mesmo chip neutro (pílula com
+  borda, fundo `muted`, texto `muted-foreground`, sempre com texto): o primeiro rotula o enquadramento fiscal, o segundo a
+  situação do Cliente na busca ("Inativo", "Inicia em dd/mm"), sem cor própria para não competir com os estados de sucesso e falha.
 - **Navegação** (`NavegacaoDoPasso`): "Anterior" em contorno e "Próximo" na cor primária; a validação não trava o Próximo.
   "Salvando o rascunho…" vai numa região `role="status"`.
 - **Revisão** (último passo da trilha, na mesma tela do assistente: troca o cartão do passo pelas pendências e o

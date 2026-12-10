@@ -1,7 +1,10 @@
+import { AvisoDeStatus } from "@/presentation/components/atoms/aviso-de-status.component";
 import { CaixaDeMarcacao } from "@/presentation/components/atoms/caixa-de-marcacao.component";
+import { Pilha } from "@/presentation/components/atoms/caixa.component";
 import { CampoDeOpcoes } from "@/presentation/components/molecules/campo-de-opcoes.component";
 import { CampoDeTexto } from "@/presentation/components/molecules/campo-de-texto.component";
 import { CartaoDoPasso } from "@/presentation/components/molecules/cartao-do-passo.component";
+import { GrupoDeDocumentos } from "@/presentation/components/molecules/grupo-de-documentos.component";
 import {
   BotaoAdicionarItem,
   CelulaDeAcoes,
@@ -9,6 +12,7 @@ import {
 } from "@/presentation/components/molecules/lista-repetivel.component";
 
 export type SocioDaFicha = {
+  id: string;
   tipo: string;
   nome: string;
   identificacao: string;
@@ -17,9 +21,17 @@ export type SocioDaFicha = {
 };
 type ValoresDoPassoSocios = { socios: SocioDaFicha[] };
 
+type DocumentosDosSocios = {
+  grupos: GrupoDeDocumentos[];
+  aceitar: string;
+  ocupado: boolean;
+  erro?: string;
+};
+
 type PassoSociosProps = {
   valores: ValoresDoPassoSocios;
   aoMudar: (socios: SocioDaFicha[]) => void;
+  documentos?: DocumentosDosSocios;
 };
 
 const CAMPO_DO_SOCIO = "min-w-[8rem] flex-1 gap-1";
@@ -31,6 +43,7 @@ const TIPOS_DE_SOCIO = [
 ];
 
 const SOCIO_NOVO: SocioDaFicha = {
+  id: "",
   tipo: "pf",
   nome: "",
   identificacao: "",
@@ -38,10 +51,11 @@ const SOCIO_NOVO: SocioDaFicha = {
   administrador: false,
 };
 
-export function PassoSocios({ valores, aoMudar }: PassoSociosProps) {
+export function PassoSocios({ valores, aoMudar, documentos }: PassoSociosProps) {
   const lista = {
     itens: valores.socios,
-    aoMudar,
+    aoMudar: (socios: SocioDaFicha[]) =>
+      aoMudar(socios.map((socio) => (socio.id ? socio : { ...socio, id: crypto.randomUUID() }))),
     novo: SOCIO_NOVO,
     idBase: "ficha-socio",
     campoInicial: "tipo",
@@ -104,6 +118,19 @@ export function PassoSocios({ valores, aoMudar }: PassoSociosProps) {
           </>
         )}
       />
+      {documentos && documentos.grupos.length > 0 && (
+        <Pilha espaco={4} className="mt-6">
+          {documentos.erro && <AvisoDeStatus tipo="erro" legivel texto={documentos.erro} />}
+          {documentos.grupos.map((grupo) => (
+            <GrupoDeDocumentos
+              key={grupo.linhas[0]?.chave ?? grupo.titulo}
+              {...grupo}
+              aceitar={documentos.aceitar}
+              ocupado={documentos.ocupado}
+            />
+          ))}
+        </Pilha>
+      )}
     </CartaoDoPasso>
   );
 }

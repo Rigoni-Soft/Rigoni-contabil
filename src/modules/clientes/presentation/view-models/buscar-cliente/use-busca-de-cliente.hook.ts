@@ -29,6 +29,8 @@ export function useBuscaDeCliente({
   const {
     termo,
     setTermo,
+    inativos,
+    setInativos,
     buscando,
     sugestoesVisiveis,
     clienteSelecionado,
@@ -99,12 +101,16 @@ export function useBuscaDeCliente({
     busca: {
       termo,
       onTermoChange: setTermo,
+      inativos,
+      onInativosChange: setInativos,
       onKeyDown: aoTeclar,
       buscando,
       sugestoes: sugestoesVisiveis.map((sugestao) => ({
         id: sugestao.id,
         empresa: sugestao.empresa,
         cnpj: formatarCnpj(sugestao.cnpj),
+        situacao: sugestao.situacao,
+        iniciaEm: sugestao.iniciaEm,
       })),
       indiceAtivo: indiceAtivoValido,
       onDestacar: setIndiceAtivo,

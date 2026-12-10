@@ -52,11 +52,23 @@ describe("schemas das Server Actions da Ficha", () => {
     expect(enviarFichaSchema.safeParse({ fichaId: "1" }).success).toBe(false);
   });
 
+  it("o certificado digital é só um registro: tem ou não e a validade, nunca o arquivo", () => {
+    const certificado = { tem: true, validade: "2027-03-01" };
+    const salvar = (dados: unknown) =>
+      salvarPassoSchema.safeParse({ fichaId: FICHA, passo: "documentos", dados });
+
+    expect(salvar({ certificadoDigital: certificado }).success).toBe(true);
+    expect(salvar({ certificadoDigital: { tem: false, validade: "" } }).success).toBe(true);
+    expect(salvar({ certificadoDigital: { tem: true, validade: "amanhã" } }).success).toBe(false);
+    const gravado = salvar({ certificadoDigital: certificado, senha: "123" });
+    expect(gravado.success && gravado.data.dados).toEqual({ certificadoDigital: certificado });
+  });
+
   it("recusa dado livre grande demais", () => {
     const grande = { texto: "x".repeat(25_000) };
 
     expect(
-      salvarPassoSchema.safeParse({ fichaId: FICHA, passo: "documentos", dados: grande }).success,
+      salvarPassoSchema.safeParse({ fichaId: FICHA, passo: "imovel", dados: grande }).success,
     ).toBe(false);
   });
 

@@ -1,20 +1,19 @@
 import { CheckCircle2, Clock, type LucideIcon } from "lucide-react";
 
-import { Texto } from "@/presentation/components/atoms/texto.component";
-import { cn } from "@/presentation/lib/utils";
+import { Etiqueta } from "@/presentation/components/atoms/etiqueta.component";
 
 export type SeloDoParcelamento = "quitado" | "enviado" | "pendente";
 
 const SELO: Record<SeloDoParcelamento, { rotulo: string; classes: string; Icone?: LucideIcon }> = {
-  quitado: { rotulo: "Quitado", classes: "border-border text-muted-foreground" },
+  quitado: { rotulo: "Quitado", classes: "bg-transparent" },
   enviado: {
     rotulo: "Enviado no mês",
-    classes: "border-primary text-primary",
+    classes: "border-primary bg-transparent text-primary",
     Icone: CheckCircle2,
   },
   pendente: {
     rotulo: "Pendente no mês",
-    classes: "border-border bg-muted text-foreground",
+    classes: "text-foreground",
     Icone: Clock,
   },
 };
@@ -22,16 +21,9 @@ const SELO: Record<SeloDoParcelamento, { rotulo: string; classes: string; Icone?
 export function SeloDeParcelamento({ selo }: { selo: SeloDoParcelamento }) {
   const { rotulo, classes, Icone } = SELO[selo];
   return (
-    <Texto
-      variante="nota"
-      como="span"
-      className={cn(
-        "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-medium",
-        classes,
-      )}
-    >
+    <Etiqueta className={classes}>
       {Icone && <Icone className="size-3" aria-hidden="true" />}
       {rotulo}
-    </Texto>
+    </Etiqueta>
   );
 }

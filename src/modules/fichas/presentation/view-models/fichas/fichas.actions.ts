@@ -1,28 +1,44 @@
 "use server";
 
+import { makeBuscarAtividade, makeBuscarFicha } from "@/main/busca.factory";
 import {
+  makeAnexarDocumentoDaFicha,
+  makeAtribuirAtividadeDaFicha,
   makeConsultarCep,
   makeCriarFichaDeAbertura,
   makeEnviarFicha,
+  makeListarDocumentosDaFicha,
   makeListarFichas,
   makeObterFicha,
+  makeRemoverAtividadeDaFicha,
+  makeRemoverDocumentoDaFicha,
   makeSalvarPassoDaFicha,
 } from "@/main/fichas.factory";
 import type {
+  DocumentosDaFichaDto,
   EnderecoPorCepDto,
   FichaDto,
   FichaResumoDto,
 } from "@/modules/fichas/application/dtos/ficha.dto";
+import type { AnexarDocumentoDaFichaOutput } from "@/modules/fichas/application/ports/in/anexar-documento-da-ficha.provider";
+import type { AtribuirAtividadeDaFichaOutput } from "@/modules/fichas/application/ports/in/atribuir-atividade-da-ficha.provider";
 import type { CriarFichaDeAberturaOutput } from "@/modules/fichas/application/ports/in/criar-ficha-de-abertura.provider";
 import type { SalvarPassoDaFichaOutput } from "@/modules/fichas/application/ports/in/salvar-passo-da-ficha.provider";
 import {
+  anexarDocumentoSchema,
+  atribuirAtividadeSchema,
+  buscarNaAbaSchema,
   consultarCepSchema,
   enviarFichaSchema,
+  listarDocumentosSchema,
   listarFichasSchema,
   obterFichaSchema,
+  removerAtividadeSchema,
+  removerDocumentoSchema,
   salvarPassoSchema,
 } from "@/modules/fichas/presentation/view-models/fichas/fichas.schema";
 import type { ActionResult } from "@/shared/dtos/action-result.dto";
+import type { GrupoDaBusca } from "@/shared/kernel/busca";
 import { toActionResult } from "@/shared/kernel/to-action-result";
 
 const entradaInvalida = {
@@ -67,4 +83,57 @@ export async function consultarCepAction(input: unknown): Promise<ActionResult<E
   const parsed = consultarCepSchema.safeParse(input);
   if (!parsed.success) return entradaInvalida;
   return toActionResult(await (await makeConsultarCep()).execute(parsed.data.cep));
+}
+
+export async function listarDocumentosAction(
+  input: unknown,
+): Promise<ActionResult<DocumentosDaFichaDto>> {
+  const parsed = listarDocumentosSchema.safeParse(input);
+  if (!parsed.success) return entradaInvalida;
+  return toActionResult(await (await makeListarDocumentosDaFicha()).execute(parsed.data.fichaId));
+}
+
+export async function anexarDocumentoAction(
+  formData: FormData,
+): Promise<ActionResult<AnexarDocumentoDaFichaOutput>> {
+  const parsed = anexarDocumentoSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return entradaInvalida;
+  return toActionResult(await (await makeAnexarDocumentoDaFicha()).execute(parsed.data));
+}
+
+export async function removerDocumentoAction(input: unknown): Promise<ActionResult<null>> {
+  const parsed = removerDocumentoSchema.safeParse(input);
+  if (!parsed.success) return entradaInvalida;
+  const resultado = await (await makeRemoverDocumentoDaFicha()).execute(parsed.data);
+  return resultado.ok ? { ok: true, data: null } : toActionResult(resultado);
+}
+
+export async function buscarAtividadesAction(
+  input: unknown,
+): Promise<ActionResult<GrupoDaBusca[]>> {
+  const parsed = buscarNaAbaSchema.safeParse(input);
+  if (!parsed.success) return entradaInvalida;
+  return toActionResult(await (await makeBuscarAtividade()).execute(parsed.data.termo));
+}
+
+export async function buscarFichasAction(input: unknown): Promise<ActionResult<GrupoDaBusca[]>> {
+  const parsed = buscarNaAbaSchema.safeParse(input);
+  if (!parsed.success) return entradaInvalida;
+  return toActionResult(await (await makeBuscarFicha()).execute(parsed.data.termo));
+}
+
+export async function atribuirAtividadeAction(
+  input: unknown,
+): Promise<ActionResult<AtribuirAtividadeDaFichaOutput>> {
+  const parsed = atribuirAtividadeSchema.safeParse(input);
+  if (!parsed.success) return entradaInvalida;
+  return toActionResult(await (await makeAtribuirAtividadeDaFicha()).execute(parsed.data));
+}
+
+export async function removerAtividadeAction(
+  input: unknown,
+): Promise<ActionResult<AtribuirAtividadeDaFichaOutput>> {
+  const parsed = removerAtividadeSchema.safeParse(input);
+  if (!parsed.success) return entradaInvalida;
+  return toActionResult(await (await makeRemoverAtividadeDaFicha()).execute(parsed.data));
 }

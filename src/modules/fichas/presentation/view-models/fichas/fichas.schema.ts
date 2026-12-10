@@ -55,6 +55,7 @@ const socios = z
       .array(
         z
           .object({
+            id: texto(64),
             tipo: z.enum(["pf", "pj"]),
             nome: texto(200),
             identificacao: texto(18),
@@ -76,6 +77,14 @@ const valores = z
   })
   .partial();
 
+const documentos = z
+  .object({
+    certificadoDigital: z
+      .object({ tem: z.boolean(), validade: z.union([z.literal(""), z.iso.date()]) })
+      .partial(),
+  })
+  .partial();
+
 const livre = z
   .record(z.string(), z.unknown())
   .refine((dados) => JSON.stringify(dados).length <= 20_000, {
@@ -93,7 +102,7 @@ export const salvarPassoSchema = z.discriminatedUnion("passo", [
   doPasso("valores", valores),
   doPasso("atividade", livre),
   doPasso("imovel", livre),
-  doPasso("documentos", livre),
+  doPasso("documentos", documentos),
 ]);
 
 export const enviarFichaSchema = z.object({ fichaId: z.guid() });
@@ -106,3 +115,27 @@ export const listarFichasSchema = z.object({
 });
 
 export const consultarCepSchema = z.object({ cep: z.string().regex(/^\d{5}-?\d{3}$/) });
+
+const cnae = z.string().regex(/^\d{7}$/);
+
+export const buscarNaAbaSchema = z.object({ termo: z.string().max(100) });
+
+export const atribuirAtividadeSchema = z.object({
+  fichaId: z.guid(),
+  cnae,
+  principal: z.boolean(),
+});
+
+export const removerAtividadeSchema = z.object({ fichaId: z.guid(), cnae });
+
+export const listarDocumentosSchema = z.object({ fichaId: z.guid() });
+
+export const removerDocumentoSchema = z.object({ fichaId: z.guid(), documentoId: z.guid() });
+
+export const anexarDocumentoSchema = z.object({
+  fichaId: z.guid(),
+  categoria: z.string().min(1).max(64),
+  socioRef: z.string().max(64).optional(),
+  rotulo: z.string().max(80).optional(),
+  arquivo: z.instanceof(File),
+});

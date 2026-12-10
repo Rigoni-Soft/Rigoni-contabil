@@ -45,6 +45,16 @@ describe("mesesDaJanelaDeAtraso", () => {
     );
   });
 
+  it("início retroativo: não conta atraso de competência anterior ao mês de início", () => {
+    const meses = mesesDaJanelaDeAtraso("das_simples", EM_DEZEMBRO, "2026-09-20");
+
+    expect(meses.map((m) => m.competencia)).toEqual(["2026-10", "2026-09"]);
+  });
+
+  it("sem data de início (legado), a janela inteira vale", () => {
+    expect(mesesDaJanelaDeAtraso("das_simples", EM_DEZEMBRO, null)).toHaveLength(12);
+  });
+
   it("o mês corrente é o de Brasília, não o UTC", () => {
     const viradaEmUtc = new Date("2027-01-01T01:00:00Z");
 

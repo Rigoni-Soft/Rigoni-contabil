@@ -61,6 +61,24 @@ describe("BuscarClienteContainer", () => {
     expect(buscarClientesActionMock).not.toHaveBeenCalled();
   });
 
+  it("marcar 'Só inativos' refaz a busca pedindo os inativos", async () => {
+    buscarClientesActionMock.mockResolvedValue({ ok: true, data: [] });
+    const usuario = userEvent.setup({ delay: null });
+    renderComQueryClient();
+
+    await usuario.type(screen.getByLabelText(/empresa ou cnpj/i), "Pão");
+    await usuario.click(screen.getByRole("checkbox", { name: "Só inativos" }));
+    await act(async () => {
+      jest.advanceTimersByTime(300);
+    });
+
+    expect(buscarClientesActionMock).toHaveBeenLastCalledWith({
+      termo: "Pão",
+      apenasSnMei: false,
+      inativos: true,
+    });
+  });
+
   it("digitar 3+ caracteres chama buscarClientesAction após o debounce", async () => {
     buscarClientesActionMock.mockResolvedValue({ ok: true, data: [] });
     const usuario = userEvent.setup({ delay: null });
@@ -71,7 +89,11 @@ describe("BuscarClienteContainer", () => {
       jest.advanceTimersByTime(300);
     });
 
-    expect(buscarClientesActionMock).toHaveBeenCalledWith({ termo: "Pão", apenasSnMei: false });
+    expect(buscarClientesActionMock).toHaveBeenCalledWith({
+      termo: "Pão",
+      apenasSnMei: false,
+      inativos: false,
+    });
   });
 
   it("com apenasSnMei=true (busca do dashboard do SN), repassa a flag pra action", async () => {
@@ -94,7 +116,11 @@ describe("BuscarClienteContainer", () => {
       jest.advanceTimersByTime(300);
     });
 
-    expect(buscarClientesActionMock).toHaveBeenCalledWith({ termo: "Pão", apenasSnMei: true });
+    expect(buscarClientesActionMock).toHaveBeenCalledWith({
+      termo: "Pão",
+      apenasSnMei: true,
+      inativos: false,
+    });
   });
 
   it("mostra 'Buscando…' enquanto a query está em andamento", async () => {

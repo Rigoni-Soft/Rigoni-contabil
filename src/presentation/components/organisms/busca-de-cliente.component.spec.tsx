@@ -7,9 +7,19 @@ import { PainelDoCliente } from "./painel-do-cliente.component";
 const BASE = {
   termo: "pad",
   onTermoChange: jest.fn(),
+  inativos: false,
+  onInativosChange: jest.fn(),
   onKeyDown: jest.fn(),
   buscando: false,
-  sugestoes: [{ id: "1", empresa: "Padaria", cnpj: "11.444.777/0001-61" }],
+  sugestoes: [
+    {
+      id: "1",
+      empresa: "Padaria",
+      cnpj: "11.444.777/0001-61",
+      situacao: "ativo" as const,
+      iniciaEm: null,
+    },
+  ],
   indiceAtivo: 0,
   onDestacar: jest.fn(),
   onSelecionar: jest.fn(),
@@ -30,6 +40,34 @@ describe("BuscaDeCliente", () => {
     await userEvent.setup().click(screen.getByRole("option", { name: /Padaria/ }));
 
     expect(aoSelecionar).toHaveBeenCalledWith("1");
+  });
+
+  it("marca o de início futuro e o inativo com selo, e o ativo sem selo", () => {
+    const sugestoes = [
+      ...BASE.sugestoes,
+      {
+        id: "2",
+        empresa: "Mercearia",
+        cnpj: "1",
+        situacao: "a_iniciar" as const,
+        iniciaEm: "2027-03-05",
+      },
+      { id: "3", empresa: "Oficina", cnpj: "2", situacao: "encerrado" as const, iniciaEm: null },
+    ];
+    render(<BuscaDeCliente {...BASE} sugestoes={sugestoes} />);
+
+    expect(screen.getByText("Inicia em 05/03")).toBeInTheDocument();
+    expect(screen.getByText("Inativo")).toBeInTheDocument();
+    expect(screen.getByRole("option", { name: /Padaria/ })).not.toHaveTextContent(/Inicia|Inativo/);
+  });
+
+  it("o filtro 'Só inativos' entrega a marcação", async () => {
+    const aoMudar = jest.fn();
+    render(<BuscaDeCliente {...BASE} onInativosChange={aoMudar} />);
+
+    await userEvent.setup().click(screen.getByRole("checkbox", { name: "Só inativos" }));
+
+    expect(aoMudar).toHaveBeenCalledWith(true);
   });
 
   it("buscando mostra o aviso e não a lista", () => {

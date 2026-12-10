@@ -1,17 +1,26 @@
 import { useState } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 
+import { useTermoDeBuscaAdiado } from "@/presentation/view-models/busca/use-termo-de-busca-adiado.hook";
 import type { FichaResumoDto } from "@/modules/fichas/application/dtos/ficha.dto";
-import { listarFichasAction } from "@/modules/fichas/presentation/view-models/fichas/fichas.actions";
+import {
+  buscarFichasAction,
+  listarFichasAction,
+} from "@/modules/fichas/presentation/view-models/fichas/fichas.actions";
+import { TAMANHO_MINIMO_DO_TERMO_DE_BUSCA } from "@/shared/kernel/texto";
 
-import { fichasDaLista } from "./lista-de-fichas.presenter";
+import { fichasDaBusca, fichasDaLista } from "./lista-de-fichas.presenter";
 import { fichasKeys, type FiltroDeFichas } from "./lista-de-fichas.queries";
 
 const ERRO_DA_LISTA = "Não foi possível carregar as Fichas. Tente novamente.";
+const ERRO_DA_BUSCA = "Não foi possível buscar as Fichas. Tente novamente.";
 
 export function useListaDeFichas(iniciais: FichaResumoDto[]) {
   const [tipo, aoMudarTipo] = useState("");
   const [estado, aoMudarEstado] = useState("");
+  const [termo, aoMudarTermo] = useState("");
+  const termoAdiado = useTermoDeBuscaAdiado(termo);
+  const buscandoPorTermo = termoAdiado.length >= TAMANHO_MINIMO_DO_TERMO_DE_BUSCA;
 
   const filtro: FiltroDeFichas = { tipo: tipo || undefined, estado: estado || undefined };
   const semFiltro = !filtro.tipo && !filtro.estado;
@@ -28,13 +37,32 @@ export function useListaDeFichas(iniciais: FichaResumoDto[]) {
     staleTime: 30_000,
   });
 
+  const busca = useQuery({
+    queryKey: fichasKeys.busca(termoAdiado),
+    queryFn: async () => {
+      const resultado = await buscarFichasAction({ termo: termoAdiado });
+      if (!resultado.ok) throw new Error(resultado.error.message);
+      return resultado.data[0]?.itens ?? [];
+    },
+    enabled: buscandoPorTermo,
+    staleTime: 30_000,
+  });
+
   return {
-    fichas: fichasDaLista(consulta.data ?? []),
+    fichas: buscandoPorTermo ? fichasDaBusca(busca.data ?? []) : fichasDaLista(consulta.data ?? []),
     tipo,
     estado,
+    termo,
     aoMudarTipo,
     aoMudarEstado,
-    buscando: consulta.isFetching && (consulta.isPlaceholderData || !consulta.data),
-    erro: consulta.isError ? ERRO_DA_LISTA : undefined,
+    aoMudarTermo,
+    buscando: buscandoPorTermo
+      ? busca.isFetching
+      : consulta.isFetching && (consulta.isPlaceholderData || !consulta.data),
+    erro: (buscandoPorTermo ? busca : consulta).isError
+      ? buscandoPorTermo
+        ? ERRO_DA_BUSCA
+        : ERRO_DA_LISTA
+      : undefined,
   };
 }

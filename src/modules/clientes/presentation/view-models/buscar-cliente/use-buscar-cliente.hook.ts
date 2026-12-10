@@ -20,11 +20,12 @@ export function useBuscarCliente({
   apenasSnMei = false,
 }: EntradaDaBusca) {
   const [termo, setTermo] = useState("");
+  const [inativos, setInativos] = useState(false);
   const termoDebounced = useTermoDeBuscaAdiado(termo);
   const [clienteSelecionado, setClienteSelecionado] =
     useState<CadastroOperacionalClienteDto | null>(null);
 
-  const query = useBuscarClientes(termoDebounced, apenasSnMei);
+  const query = useBuscarClientes(termoDebounced, apenasSnMei, inativos);
 
   const selecionarCliente = async (id: string) => {
     const resultado = await carregarCadastroOperacionalAction(id);
@@ -37,6 +38,8 @@ export function useBuscarCliente({
   return {
     termo,
     setTermo,
+    inativos,
+    setInativos,
     buscando: query.isFetching,
     sugestoesVisiveis: query.data ?? [],
     clienteSelecionado,

@@ -35,3 +35,53 @@ export type EnderecoPorCepDto = {
 };
 
 export type FiltroDeFichasDto = { tipo?: string; estado?: string };
+
+export type DocumentoDaFichaDto = {
+  id: string;
+  categoria: string;
+  socioRef: string | null;
+  rotulo: string | null;
+  versao: number;
+  nomeDoArquivo: string;
+  tipoMime: string;
+  tamanhoEmBytes: number;
+  enviadoEm: string;
+};
+
+export type PendenciaDeDocumentoDto = {
+  categoria: string;
+  socioRef: string | null;
+  socioNome: string | null;
+};
+
+export type DocumentosDaFichaDto = {
+  documentos: DocumentoDaFichaDto[];
+  pendencias: PendenciaDeDocumentoDto[];
+};
+
+export type AtividadeSugeridaDto = { cnae: string; descricao: string };
+
+export type ConsultaDeCnpjDto = {
+  cnpj: string;
+  razaoSocial: string;
+  nomeFantasia: string | null;
+  porte: string | null;
+  situacaoCadastral: string | null;
+  dataDeAbertura: string | null;
+  telefone: string | null;
+  email: string | null;
+  endereco: {
+    cep: string;
+    logradouro: string;
+    numero: string;
+    complemento: string;
+    bairro: string;
+    cidade: string;
+    uf: string;
+  };
+  atividadePrincipal: AtividadeSugeridaDto | null;
+  atividadesSecundarias: AtividadeSugeridaDto[];
+  nomesDosSocios: string[];
+  inscricaoEstadual: string | null;
+  consultadoEm: string;
+};

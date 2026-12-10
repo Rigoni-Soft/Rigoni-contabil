@@ -1,0 +1,33 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
+
+import type { ArquivoDaFichaStorage } from "@/modules/fichas/application/ports/out/arquivo-da-ficha.provider";
+import type { AppError } from "@/shared/errors/app.error";
+import { PersistenciaError } from "@/shared/errors/persistencia.error";
+import { err, ok, type Result } from "@/shared/kernel/result";
+
+const BUCKET_DAS_FICHAS = "fichas";
+
+export class SupabaseArquivoDaFichaStorageGateway implements ArquivoDaFichaStorage {
+  constructor(private readonly supabase: SupabaseClient) {}
+
+  async enviar(caminho: string, arquivo: File): Promise<Result<void, AppError>> {
+    const { error } = await this.supabase.storage.from(BUCKET_DAS_FICHAS).upload(caminho, arquivo);
+    if (error) {
+      return err(new PersistenciaError(`Não foi possível enviar o arquivo: ${error.message}`));
+    }
+    return ok(undefined);
+  }
+
+  async remover(caminhos: string[]): Promise<Result<void, AppError>> {
+    if (caminhos.length === 0) return ok(undefined);
+    const { data, error } = await this.supabase.storage.from(BUCKET_DAS_FICHAS).remove(caminhos);
+    if (error || data?.length !== caminhos.length) {
+      return err(
+        new PersistenciaError(
+          `Não foi possível remover o arquivo: ${error?.message ?? "nem todos removidos"}`,
+        ),
+      );
+    }
+    return ok(undefined);
+  }
+}

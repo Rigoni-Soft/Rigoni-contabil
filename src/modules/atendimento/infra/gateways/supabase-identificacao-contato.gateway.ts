@@ -47,6 +47,7 @@ export class SupabaseIdentificacaoContatoGateway implements IdentificacaoContato
       .from("clientes")
       .select("id")
       .eq("cnpj", cnpj)
+      .eq("situacao", "ativo")
       .maybeSingle();
     if (error) return err(new ServicoExternoError("Falha ao consultar o CNPJ."));
     return ok(data !== null);

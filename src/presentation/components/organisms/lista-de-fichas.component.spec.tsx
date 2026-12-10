@@ -10,6 +10,8 @@ const base = {
   estado: "",
   aoMudarTipo: jest.fn(),
   aoMudarEstado: jest.fn(),
+  termo: "",
+  aoMudarTermo: jest.fn(),
   buscando: false,
 };
 
@@ -53,6 +55,15 @@ describe("ListaDeFichas", () => {
 
     expect(aoMudarTipo).toHaveBeenCalledWith("abertura");
     expect(aoMudarEstado).toHaveBeenCalledWith("rascunho");
+  });
+
+  it("a busca por termo avisa o ViewModel", async () => {
+    const aoMudarTermo = jest.fn();
+    render(<ListaDeFichas {...base} fichas={[]} aoMudarTermo={aoMudarTermo} />);
+
+    await userEvent.type(screen.getByLabelText("Buscar Ficha"), "p");
+
+    expect(aoMudarTermo).toHaveBeenCalledWith("p");
   });
 
   it("mostra o erro no lugar da contagem", () => {

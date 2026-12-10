@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { PassoSocios } from "./passo-socios.component";
 
 const SOCIO = {
+  id: "s1",
   tipo: "pf",
   nome: "Maria",
   identificacao: "",
@@ -19,7 +20,14 @@ describe("PassoSocios", () => {
     await userEvent.click(screen.getByRole("button", { name: "Adicionar sócio" }));
 
     expect(aoMudar).toHaveBeenCalledWith([
-      { tipo: "pf", nome: "", identificacao: "", participacao: "", administrador: false },
+      {
+        id: expect.any(String),
+        tipo: "pf",
+        nome: "",
+        identificacao: "",
+        participacao: "",
+        administrador: false,
+      },
     ]);
   });
 
@@ -33,6 +41,57 @@ describe("PassoSocios", () => {
 
     rerender(<PassoSocios valores={{ socios: [{ ...SOCIO, tipo: "pj" }] }} aoMudar={aoMudar} />);
     expect(screen.getByLabelText("CNPJ")).toBeInTheDocument();
+  });
+
+  it("mostra os documentos de cada sócio abaixo da lista e entrega o arquivo escolhido", async () => {
+    const aoEscolher = jest.fn();
+    const arquivo = new File(["x"], "rg.pdf", { type: "application/pdf" });
+    render(
+      <PassoSocios
+        valores={{ socios: [SOCIO] }}
+        aoMudar={jest.fn()}
+        documentos={{
+          aceitar: ".pdf",
+          ocupado: false,
+          grupos: [
+            {
+              titulo: "Documentos de Maria",
+              linhas: [{ chave: "rg_e_cpf-0", rotulo: "RG e CPF", anteriores: [], aoEscolher }],
+            },
+          ],
+        }}
+      />,
+    );
+
+    expect(screen.getByRole("heading", { name: "Documentos de Maria" })).toBeInTheDocument();
+    expect(screen.getByText("Pendente")).toBeInTheDocument();
+    await userEvent.upload(screen.getByLabelText("Anexar RG e CPF"), arquivo);
+    expect(aoEscolher).toHaveBeenCalledWith(arquivo);
+  });
+
+  it("sem sócio, não há documentos de sócio; o erro de anexo aparece", () => {
+    const { rerender } = render(
+      <PassoSocios
+        valores={{ socios: [] }}
+        aoMudar={jest.fn()}
+        documentos={{ aceitar: ".pdf", ocupado: false, grupos: [] }}
+      />,
+    );
+    expect(screen.queryByText(/Documentos de/)).not.toBeInTheDocument();
+
+    rerender(
+      <PassoSocios
+        valores={{ socios: [SOCIO] }}
+        aoMudar={jest.fn()}
+        documentos={{
+          aceitar: ".pdf",
+          ocupado: false,
+          erro: "O arquivo está vazio.",
+          grupos: [{ titulo: "Documentos de Maria", linhas: [] }],
+        }}
+      />,
+    );
+    expect(screen.getByText("O arquivo está vazio.")).toBeInTheDocument();
   });
 
   it("marcar administrador e remover", async () => {

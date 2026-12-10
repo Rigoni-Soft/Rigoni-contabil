@@ -132,6 +132,7 @@ describe("SupabaseIdentificacaoContatoGateway", () => {
     const consulta = {
       select: () => consulta,
       eq: () => consulta,
+      neq: () => consulta,
       maybeSingle: async () => ({ data: null, error: { message: "boom" } }),
     };
     const fake = { from: () => consulta } as unknown as SupabaseClient;

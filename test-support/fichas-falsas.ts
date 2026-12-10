@@ -1,7 +1,14 @@
 import type {
+  DocumentoDaFichaDto,
   EventoDaLinhaDoTempoDto,
   FichaResumoDto,
 } from "@/modules/fichas/application/dtos/ficha.dto";
+import type { ArquivoDaFichaStorage } from "@/modules/fichas/application/ports/out/arquivo-da-ficha.provider";
+import type { AtividadeRepository } from "@/modules/fichas/application/ports/out/atividade.repository";
+import type {
+  DocumentoDaFichaRepository,
+  NovoDocumentoDaFicha,
+} from "@/modules/fichas/application/ports/out/documento-da-ficha.repository";
 import type { FichaRepository } from "@/modules/fichas/application/ports/out/ficha.repository";
 import type {
   EventoDeFicha,
@@ -12,6 +19,7 @@ import type {
   SessaoPort,
 } from "@/modules/fichas/application/ports/out/sessao.provider";
 import { Ficha } from "@/modules/fichas/domain/entities/ficha.entity";
+import type { AtividadeDaTabela } from "@/modules/fichas/domain/services/atividades-da-ficha.service";
 import type { AppError } from "@/shared/errors/app.error";
 import { err, ok, type Result } from "@/shared/kernel/result";
 
@@ -44,6 +52,7 @@ export const sessaoDe = (ator: AtorDaSessaoDto | null): SessaoPort => ({
 export class FichaRepositoryEmMemoria implements FichaRepository {
   readonly fichas = new Map<string, Ficha>();
   readonly passosGravados: { fichaId: string; passo: string }[] = [];
+  readonly dadosGravados: Record<string, unknown>[] = [];
   readonly enviadas: string[] = [];
   falhaAoGravar: AppError | null = null;
 
@@ -57,9 +66,14 @@ export class FichaRepositoryEmMemoria implements FichaRepository {
     return ok(this.fichas.get(id) ?? null);
   }
 
-  async salvarPasso(fichaId: string, passo: string): Promise<Result<void, AppError>> {
+  async salvarPasso(
+    fichaId: string,
+    passo: string,
+    dados: Record<string, unknown> = {},
+  ): Promise<Result<void, AppError>> {
     if (this.falhaAoGravar) return err(this.falhaAoGravar);
     this.passosGravados.push({ fichaId, passo });
+    this.dadosGravados.push(dados);
     return ok(undefined);
   }
 
@@ -106,6 +120,88 @@ export function fichaDeAbertura(
   if (!construida.ok) throw new Error(construida.error.message);
   return construida.value;
 }
+
+export const ODONTOLOGIA: AtividadeDaTabela = {
+  cnae: "8630504",
+  descricao: "Atividade odontológica",
+  regimePossivel: "simples_nacional",
+  anexos: ["III", "V"],
+  elegivelFatorR: true,
+};
+
+export const ADVOCACIA: AtividadeDaTabela = {
+  cnae: "6911701",
+  descricao: "Serviços advocatícios",
+  regimePossivel: "simples_nacional",
+  anexos: ["IV"],
+  elegivelFatorR: false,
+};
+
+export class AtividadeRepositoryEmMemoria implements AtividadeRepository {
+  constructor(private readonly tabela: AtividadeDaTabela[] = [ODONTOLOGIA, ADVOCACIA]) {}
+
+  async buscarPorCnae(cnae: string): Promise<Result<AtividadeDaTabela | null, AppError>> {
+    return ok(this.tabela.find((atividade) => atividade.cnae === cnae) ?? null);
+  }
+}
+
+export class DocumentoDaFichaRepositoryEmMemoria implements DocumentoDaFichaRepository {
+  readonly documentos: DocumentoDaFichaDto[] = [];
+  readonly caminhos = new Map<string, string>();
+  falhaAoRegistrar: AppError | null = null;
+
+  async listar(): Promise<Result<DocumentoDaFichaDto[], AppError>> {
+    return ok([...this.documentos]);
+  }
+
+  async registrar(documento: NovoDocumentoDaFicha): Promise<Result<{ versao: number }, AppError>> {
+    if (this.falhaAoRegistrar) return err(this.falhaAoRegistrar);
+    const versao =
+      this.documentos.filter(
+        (doc) =>
+          doc.categoria === documento.categoria &&
+          doc.socioRef === documento.socioRef &&
+          doc.rotulo === documento.rotulo,
+      ).length + 1;
+    this.documentos.push({
+      id: documento.id,
+      categoria: documento.categoria,
+      socioRef: documento.socioRef,
+      rotulo: documento.rotulo,
+      versao,
+      nomeDoArquivo: documento.nomeDoArquivo,
+      tipoMime: documento.tipoMime,
+      tamanhoEmBytes: documento.tamanhoEmBytes,
+      enviadoEm: "2026-12-10T10:00:00Z",
+    });
+    this.caminhos.set(documento.id, documento.caminho);
+    return ok({ versao });
+  }
+
+  async remover(documentoId: string): Promise<Result<{ caminho: string }, AppError>> {
+    const indice = this.documentos.findIndex((doc) => doc.id === documentoId);
+    this.documentos.splice(indice, 1);
+    return ok({ caminho: this.caminhos.get(documentoId) ?? "" });
+  }
+}
+
+export class ArquivoDaFichaStorageEmMemoria implements ArquivoDaFichaStorage {
+  readonly enviados: string[] = [];
+  readonly removidos: string[] = [];
+
+  async enviar(caminho: string): Promise<Result<void, AppError>> {
+    this.enviados.push(caminho);
+    return ok(undefined);
+  }
+
+  async remover(caminhos: string[]): Promise<Result<void, AppError>> {
+    this.removidos.push(...caminhos);
+    return ok(undefined);
+  }
+}
+
+export const arquivoDeTeste = (nome = "rg.pdf", tipo = "application/pdf", bytes = 2048): File =>
+  new File([new Uint8Array(bytes)], nome, { type: tipo });
 
 export const EMPRESA_COMPLETA = {
   razaoSocial: ["Padaria Pão Quente Ltda", "Pão Quente Comércio Ltda"],

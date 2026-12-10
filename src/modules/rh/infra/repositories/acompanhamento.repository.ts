@@ -99,6 +99,7 @@ export class SupabaseAcompanhamentoRepository implements AcompanhamentoRepositor
           this.supabase
             .from("clientes_basico")
             .select("id, empresa, cnpj")
+            .eq("situacao", "ativo")
             .order("id")
             .range(de, ate),
         ),

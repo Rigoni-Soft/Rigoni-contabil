@@ -63,6 +63,7 @@ export class SupabaseCarteiraDoSetorGateway implements CarteiraDoSetorQueryPort 
         .select(
           "id, empresa, cnpj, cliente_responsaveis(responsavel_id, responsavel:perfis!responsavel_id(nome)), cliente_parcelamentos(codigo, interno, situacao, parcelas_restantes, cliente_parcelamento_envios(parcela))",
         )
+        .eq("situacao", "ativo")
         .eq("cliente_responsaveis.setor", setor)
         .eq("cliente_parcelamentos.setor", setor)
         .eq("cliente_parcelamentos.cliente_parcelamento_envios.parcela", parcelaDoMesAtual())
