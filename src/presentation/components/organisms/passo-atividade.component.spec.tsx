@@ -124,6 +124,19 @@ describe("PassoAtividade", () => {
     expect(screen.getByLabelText("Descrição ou CNAE")).toBeInvalid();
   });
 
+  it("na busca, o resultado já escolhido leva a etiqueta da sua escolha", () => {
+    montar({
+      escolhidas: [
+        { ...PADARIA, principal: true },
+        { ...CONSULTORIA, principal: false },
+      ],
+    });
+
+    const lista = screen.getAllByRole("list")[0];
+    expect(within(lista).getByText("Principal")).toBeInTheDocument();
+    expect(within(lista).getByText("Secundária")).toBeInTheDocument();
+  });
+
   it("busca de 3 ou mais caracteres sem retorno avisa que nada foi encontrado", () => {
     montar({ termo: "xyz", resultados: [] });
 

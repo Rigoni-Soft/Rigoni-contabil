@@ -77,8 +77,9 @@ export function PassoAtividade({
             {resultados.map((atividade) => (
               <Caixa como="li" key={atividade.cnae}>
                 <ResultadoDeAtividade
-                  atividade={atividade}
+                  atividade={{ ...atividade, principal: atividade.cnae === principal?.cnae }}
                   ocupado={ocupado}
+                  escolhida={jaEscolhida(atividade.cnae)}
                   aoDefinirPrincipal={
                     atividade.cnae === principal?.cnae
                       ? undefined

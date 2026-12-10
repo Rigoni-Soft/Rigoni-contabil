@@ -1172,7 +1172,7 @@ que não atribui, vê uma por Setor em que falta ("… no Setor Contábil", `Fai
   contato", "+ Adicionar sócio", lixeira por linha); `EspacadorDeRotulo` alinha o botão de ação à linha dos campos.
 - **Atividade e Documentos** (`PassoAtividade`, `PassoDocumentos`): o mesmo `CartaoDoPasso` sem colunas. Na Atividade, a busca
   por descrição ou CNAE lista `ResultadoDeAtividade` (descrição em destaque, CNAE e `EtiquetaDeEnquadramento` com Regime, Anexo,
-  Fator R e Principal; o enquadramento é sugestão, nunca decisão) com "Definir como principal" e "Adicionar como secundária"
+  Fator R, Principal e Secundária, as duas últimas também nos resultados da busca já escolhidos; o enquadramento é sugestão, nunca decisão) com "Definir como principal" e "Adicionar como secundária"
   em contorno e "Remover" destrutivo. Nos Documentos, cada `LinhaDeDocumento` mostra o rótulo, "Anexado: nome · versão · tamanho · data" ou
   "Pendente", o `BotaoDeArquivo` ("Anexar" ou "Anexar nova versão") e a lixeira destrutiva; `HistoricoDeVersoes` lista as
   versões anteriores em texto de apoio. `EtiquetaDeEnquadramento` e `SeloDeSituacao` são o mesmo chip neutro (pílula com
