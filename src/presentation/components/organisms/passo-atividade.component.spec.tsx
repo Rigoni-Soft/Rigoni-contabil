@@ -157,6 +157,15 @@ describe("PassoAtividade", () => {
     expect(props.aoFecharBusca).toHaveBeenCalledTimes(2);
   });
 
+  it("'Fechar busca' devolve o foco ao campo de busca", async () => {
+    const usuario = userEvent.setup();
+    montar({ termo: "padaria" });
+
+    await usuario.click(screen.getByRole("button", { name: "Fechar busca" }));
+
+    expect(screen.getByLabelText("Descrição ou CNAE")).toHaveFocus();
+  });
+
   it("sem termo não há 'Fechar busca'", () => {
     montar({ termo: "" });
     expect(screen.queryByRole("button", { name: "Fechar busca" })).not.toBeInTheDocument();

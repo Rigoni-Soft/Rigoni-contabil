@@ -122,7 +122,7 @@ export function PassoSocios({ valores, aoMudar, documentos }: PassoSociosProps) 
         <Pilha espaco={4} className="mt-6">
           {documentos.erro && <AvisoDeStatus tipo="erro" legivel texto={documentos.erro} />}
           {documentos.grupos.map(({ titulo, linhas }) => (
-            <Pilha espaco={2} key={titulo}>
+            <Pilha espaco={2} key={linhas[0]?.chave ?? titulo}>
               <Texto como="h3" variante="destaque">
                 {titulo}
               </Texto>

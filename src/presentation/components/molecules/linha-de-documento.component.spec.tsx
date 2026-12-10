@@ -19,6 +19,24 @@ describe("LinhaDeDocumento", () => {
     expect(screen.queryByRole("button", { name: /Remover/ })).not.toBeInTheDocument();
   });
 
+  it("com rótulo acessível, Anexar e Remover nomeiam de quem é o documento", () => {
+    render(
+      <LinhaDeDocumento
+        linha={{
+          ...LINHA,
+          rotuloAcessivel: "CNH de Ana",
+          atual: { id: "d1", versao: 1, nome: "cnh.pdf", quando: "10/12/2026", tamanho: "1 KB" },
+          aoRemover: jest.fn(),
+        }}
+        aceitar=".pdf"
+        ocupado={false}
+      />,
+    );
+
+    expect(screen.getByLabelText("Anexar nova versão de CNH de Ana")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Remover CNH de Ana" })).toBeInTheDocument();
+  });
+
   it("escolher o arquivo entrega o File", async () => {
     const aoEscolher = jest.fn();
     render(<LinhaDeDocumento linha={{ ...LINHA, aoEscolher }} aceitar=".pdf" ocupado={false} />);

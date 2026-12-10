@@ -53,7 +53,15 @@ export function PassoAtividade({
           <Linha alinhar="centro" justificar="entre" espaco={2} quebra>
             <Label htmlFor="ficha-atividade-busca">Descrição ou CNAE</Label>
             {termo !== "" && (
-              <Button type="button" variant="ghost" size="sm" onClick={aoFecharBusca}>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  aoFecharBusca();
+                  document.getElementById("ficha-atividade-busca")?.focus();
+                }}
+              >
                 Fechar busca
               </Button>
             )}

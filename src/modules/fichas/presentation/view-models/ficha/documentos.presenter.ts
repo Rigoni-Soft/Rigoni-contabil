@@ -72,11 +72,13 @@ function linhaDe(
   versoes: DocumentoDaFichaDto[] | undefined,
   acoes: AcoesDeDocumento,
   anexar: (arquivo: File) => void,
+  rotuloAcessivel?: string,
 ): LinhaDoDocumento {
   const atual = versoes?.at(-1);
   return {
     chave,
     rotulo,
+    rotuloAcessivel,
     atual: atual && versaoDe(atual),
     anteriores: (versoes ?? []).slice(0, -1).map(versaoDe),
     aoEscolher: anexar,
@@ -112,6 +114,7 @@ export function documentosDaFicha(
         porChave.get(chaveDe(categoria, socio.ref, null)),
         acoes,
         (arquivo) => acoes.anexar(categoria, arquivo, { socioRef: socio.ref }),
+        `${ROTULO_DA_CATEGORIA[categoria]} de ${socio.nome}`,
       ),
     ),
   }));

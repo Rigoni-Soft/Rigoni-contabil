@@ -10,6 +10,7 @@ import { Button } from "@/presentation/components/ui/button";
 export type LinhaDoDocumento = {
   chave: string;
   rotulo: string;
+  rotuloAcessivel?: string;
   atual?: VersaoDeDocumento;
   anteriores: VersaoDeDocumento[];
   aoEscolher: (arquivo: File) => void;
@@ -24,6 +25,7 @@ type LinhaDeDocumentoProps = {
 
 export function LinhaDeDocumento({ linha, aceitar, ocupado }: LinhaDeDocumentoProps) {
   const { chave, rotulo, atual, anteriores, aoEscolher, aoRemover } = linha;
+  const nomeDoItem = linha.rotuloAcessivel ?? rotulo;
   return (
     <Pilha espaco={1} className="px-3 py-2">
       <Linha alinhar="centro" justificar="entre" espaco={3} quebra>
@@ -43,7 +45,7 @@ export function LinhaDeDocumento({ linha, aceitar, ocupado }: LinhaDeDocumentoPr
           <BotaoDeArquivo
             id={`ficha-documento-${chave}`}
             rotulo={atual ? "Anexar nova versão" : "Anexar"}
-            rotuloAcessivel={`${atual ? "Anexar nova versão de" : "Anexar"} ${rotulo}`}
+            rotuloAcessivel={`${atual ? "Anexar nova versão de" : "Anexar"} ${nomeDoItem}`}
             aceitar={aceitar}
             ocupado={ocupado}
             onEscolher={aoEscolher}
@@ -54,7 +56,7 @@ export function LinhaDeDocumento({ linha, aceitar, ocupado }: LinhaDeDocumentoPr
               variant="destructive"
               size="sm"
               disabled={ocupado}
-              aria-label={`Remover ${rotulo}`}
+              aria-label={`Remover ${nomeDoItem}`}
               className="shrink-0"
               onClick={aoRemover}
             >
