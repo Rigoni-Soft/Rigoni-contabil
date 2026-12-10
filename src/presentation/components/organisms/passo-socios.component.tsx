@@ -1,18 +1,15 @@
 import { AvisoDeStatus } from "@/presentation/components/atoms/aviso-de-status.component";
 import { CaixaDeMarcacao } from "@/presentation/components/atoms/caixa-de-marcacao.component";
-import { Caixa, Pilha } from "@/presentation/components/atoms/caixa.component";
-import { ListaComDivisores } from "@/presentation/components/atoms/lista-com-divisores.component";
-import { Texto } from "@/presentation/components/atoms/texto.component";
+import { Pilha } from "@/presentation/components/atoms/caixa.component";
 import { CampoDeOpcoes } from "@/presentation/components/molecules/campo-de-opcoes.component";
 import { CampoDeTexto } from "@/presentation/components/molecules/campo-de-texto.component";
 import { CartaoDoPasso } from "@/presentation/components/molecules/cartao-do-passo.component";
-import { LinhaDeDocumento } from "@/presentation/components/molecules/linha-de-documento.component";
+import { GrupoDeDocumentos } from "@/presentation/components/molecules/grupo-de-documentos.component";
 import {
   BotaoAdicionarItem,
   CelulaDeAcoes,
   ListaRepetivel,
 } from "@/presentation/components/molecules/lista-repetivel.component";
-import type { GrupoDeDocumentos } from "@/presentation/components/organisms/passo-documentos.component";
 
 export type SocioDaFicha = {
   tipo: string;
@@ -121,23 +118,13 @@ export function PassoSocios({ valores, aoMudar, documentos }: PassoSociosProps) 
       {documentos && documentos.grupos.length > 0 && (
         <Pilha espaco={4} className="mt-6">
           {documentos.erro && <AvisoDeStatus tipo="erro" legivel texto={documentos.erro} />}
-          {documentos.grupos.map(({ titulo, linhas }) => (
-            <Pilha espaco={2} key={linhas[0]?.chave ?? titulo}>
-              <Texto como="h3" variante="destaque">
-                {titulo}
-              </Texto>
-              <ListaComDivisores>
-                {linhas.map((linha) => (
-                  <Caixa como="li" key={linha.chave}>
-                    <LinhaDeDocumento
-                      linha={linha}
-                      aceitar={documentos.aceitar}
-                      ocupado={documentos.ocupado}
-                    />
-                  </Caixa>
-                ))}
-              </ListaComDivisores>
-            </Pilha>
+          {documentos.grupos.map((grupo) => (
+            <GrupoDeDocumentos
+              key={grupo.linhas[0]?.chave ?? grupo.titulo}
+              {...grupo}
+              aceitar={documentos.aceitar}
+              ocupado={documentos.ocupado}
+            />
           ))}
         </Pilha>
       )}

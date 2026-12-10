@@ -1,17 +1,12 @@
 import { AvisoDeStatus } from "@/presentation/components/atoms/aviso-de-status.component";
 import { BotaoDeArquivo } from "@/presentation/components/atoms/botao-de-arquivo.component";
 import { CaixaDeMarcacao } from "@/presentation/components/atoms/caixa-de-marcacao.component";
-import { Caixa, Pilha } from "@/presentation/components/atoms/caixa.component";
-import { ListaComDivisores } from "@/presentation/components/atoms/lista-com-divisores.component";
+import { Pilha } from "@/presentation/components/atoms/caixa.component";
 import { Texto } from "@/presentation/components/atoms/texto.component";
 import { CampoDeTexto } from "@/presentation/components/molecules/campo-de-texto.component";
 import { CartaoDoPasso } from "@/presentation/components/molecules/cartao-do-passo.component";
-import {
-  LinhaDeDocumento,
-  type LinhaDoDocumento,
-} from "@/presentation/components/molecules/linha-de-documento.component";
-
-export type GrupoDeDocumentos = { titulo: string; linhas: LinhaDoDocumento[] };
+import { GrupoDeDocumentos } from "@/presentation/components/molecules/grupo-de-documentos.component";
+import type { LinhaDoDocumento } from "@/presentation/components/molecules/linha-de-documento.component";
 
 export type ValoresDoPassoDocumentos = {
   certificadoDigital: { tem: boolean; validade: string };
@@ -60,34 +55,16 @@ export function PassoDocumentos({
         </Texto>
         {erro && <AvisoDeStatus tipo="erro" legivel texto={erro} />}
 
-        {grupos.map(({ titulo, linhas }) => (
-          <Pilha espaco={2} key={titulo}>
-            <Texto como="h3" variante="destaque">
-              {titulo}
-            </Texto>
-            <ListaComDivisores>
-              {linhas.map((linha) => (
-                <Caixa como="li" key={linha.chave}>
-                  <LinhaDeDocumento linha={linha} aceitar={aceitar} ocupado={ocupado} />
-                </Caixa>
-              ))}
-            </ListaComDivisores>
-          </Pilha>
+        {grupos.map((grupo) => (
+          <GrupoDeDocumentos key={grupo.titulo} {...grupo} aceitar={aceitar} ocupado={ocupado} />
         ))}
 
-        <Pilha espaco={2}>
-          <Texto como="h3" variante="destaque">
-            Outros
-          </Texto>
-          {avulso.linhas.length > 0 && (
-            <ListaComDivisores>
-              {avulso.linhas.map((linha) => (
-                <Caixa como="li" key={linha.chave}>
-                  <LinhaDeDocumento linha={linha} aceitar={aceitar} ocupado={ocupado} />
-                </Caixa>
-              ))}
-            </ListaComDivisores>
-          )}
+        <GrupoDeDocumentos
+          titulo="Outros"
+          linhas={avulso.linhas}
+          aceitar={aceitar}
+          ocupado={ocupado}
+        >
           <CampoDeTexto
             id="ficha-documento-outros-rotulo"
             rotulo="Nome do documento"
@@ -103,7 +80,7 @@ export function PassoDocumentos({
             ocupado={ocupado || avulso.rotulo.trim() === ""}
             onEscolher={avulso.aoEscolher}
           />
-        </Pilha>
+        </GrupoDeDocumentos>
 
         <Pilha espaco={2}>
           <Texto como="h3" variante="destaque">
