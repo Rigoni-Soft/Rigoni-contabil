@@ -47,9 +47,7 @@ export function ResultadoDeAtividade({
           )}
           {fatorR && <EtiquetaDeEnquadramento>Fator R</EtiquetaDeEnquadramento>}
           {principal && <EtiquetaDeEnquadramento>Principal</EtiquetaDeEnquadramento>}
-          {escolhida && !principal && (
-            <EtiquetaDeEnquadramento>Secundária</EtiquetaDeEnquadramento>
-          )}
+          {escolhida && !principal && <EtiquetaDeEnquadramento>Secundária</EtiquetaDeEnquadramento>}
         </Linha>
       </Pilha>
       <Caixa className="flex flex-wrap gap-2">
