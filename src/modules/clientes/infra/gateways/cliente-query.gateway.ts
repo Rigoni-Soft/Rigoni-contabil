@@ -318,7 +318,10 @@ export class SupabaseClienteQueryGateway implements ClienteQueryPort {
     apenasSnMei: boolean,
   ): Promise<Result<SugestaoClienteDto[], AppError>> {
     const valor = escaparParaFiltroOr(`%${termo}%`);
-    let query = this.supabase.from("clientes_basico").select("id, empresa, cnpj");
+    let query = this.supabase
+      .from("clientes_basico")
+      .select("id, empresa, cnpj")
+      .neq("situacao", "encerrado");
     if (apenasSnMei) query = query.in("regime", REGIMES_COM_CADASTRO_OPERACIONAL);
     const { data, error } = await query
       .or(`cnpj.ilike."${valor}",empresa.ilike."${valor}"`)
@@ -334,6 +337,7 @@ export class SupabaseClienteQueryGateway implements ClienteQueryPort {
     const { data, error } = await this.supabase
       .from("clientes_basico")
       .select(SELECT_RESUMO)
+      .neq("situacao", "encerrado")
       .eq("cliente_atividades_mensais.ano_mes", anoMesAtual)
       .eq("cliente_responsaveis.setor", SETOR_SN)
       .eq("cliente_parcelamentos.setor", SETOR_SN)
