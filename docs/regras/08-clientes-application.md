@@ -62,7 +62,7 @@ Onde vive: domain/value-objects/contato.vo, use-cases/definir-tipos-de-envio-do-
 Ordem: alterações do maior nº para o menor, contrato social por último (primeiro = vigente). Nome exibido sem prefixo "{nº}-". Lista vazia = sem acesso ou sem documentos. Tamanho e data futura são barrados pelo schema da Server Action. Nº repetido volta ValidationError no campo numero.
 Onde vive: ports/in/documentos-contratuais-cliente.provider, use-cases/listar-documentos-contratuais-cliente, anexar-alteracao-contratual.
 
-## Avisos de cadastro
+## Notificações do sino
 Cada usuário só vê e marca os próprios (RLS); marcar é idempotente. Ordem: não vistos primeiro, depois do mais novo; 30 por página, buscando um a mais para saber se há próxima.
 Onde vive: `modules/notificacoes` (use-cases/listar-notificacoes, marcar-notificacao-vista).
 

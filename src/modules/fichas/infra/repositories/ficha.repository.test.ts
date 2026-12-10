@@ -83,6 +83,20 @@ describe("criar, salvar passo e enviar", () => {
     expect(!enviada.ok && enviada.error).toBeInstanceOf(ValidationError);
   });
 
+  it.each([
+    ["nome só de espaços", { razaoSocial: ["   "] }],
+    ["data só de espaços", { data: "  " }],
+    ["Regime fora da lista", { regime: "outro" }],
+  ])("enviar com %s é recusado pelo banco", async (_nome, parcial) => {
+    const { id } = await criarFichaComo("Admin");
+    const admin = await repositorioDe("Admin");
+    await admin.salvarPasso(id, "empresa", { ...EMPRESA_COMPLETA, ...parcial });
+
+    const enviada = await admin.enviar(id);
+
+    expect(!enviada.ok && enviada.error).toBeInstanceOf(ValidationError);
+  });
+
   it("enviar com os mínimos muda o estado e registra a linha do tempo e a auditoria", async () => {
     const { id } = await criarFichaComo("Admin");
     const admin = await repositorioDe("Admin");

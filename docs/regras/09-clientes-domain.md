@@ -15,7 +15,7 @@ O leitor lê a camada de texto do PDF direto, sem API externa: o dado fiscal nã
 Onde vive: src/modules/clientes/infra/gateways/leitor-de-guia-de-parcela-*.gateway.ts e leitor-de-parcelamento-*.gateway.ts (MARCADOR_DE_FALHA, MARCADOR_SEM_CODIGO, MARCADOR_DE_CNPJ_DE_OUTRA_EMPRESA, MARCADOR_DE_GUIA)
 
 ## Leituras de banco: row inválida e sessão do usuário
-Rows de RPC e de select embutido são validadas por zod e falham alto se o banco divergir (arquitetura.md 3.9). Os gateways de avisos e documentos contratuais usam a sessão do usuário: a RLS de avisos_cadastro limita aos avisos de quem logou; a RPC e a policy de storage.objects aplicam pode_ver_cliente + Setor SN.
+Rows de RPC e de select embutido são validadas por zod e falham alto se o banco divergir (arquitetura.md 3.9). Os gateways de avisos e documentos contratuais usam a sessão do usuário: a RLS de notificacoes limita às notificações de quem logou; a RPC e a policy de storage.objects aplicam pode_ver_cliente + Setor SN.
 Onde vive: `modules/notificacoes` (notificacoes.gateway.ts), documentos-contratuais-cliente.gateway.ts
 
 ## Confidencialidade da leitura de Clientes

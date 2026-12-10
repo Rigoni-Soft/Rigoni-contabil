@@ -137,9 +137,9 @@ begin
   if v_ficha.tipo = 'abertura' then
     select dados into v_empresa from public.ficha_passos where ficha_id = p_ficha_id and passo = 'empresa';
     if v_empresa is null
-       or coalesce(v_empresa -> 'razaoSocial' ->> 0, '') = ''
-       or coalesce(v_empresa ->> 'data', '') = ''
-       or coalesce(v_empresa ->> 'regime', '') = '' then
+       or btrim(coalesce(v_empresa -> 'razaoSocial' ->> 0, '')) = ''
+       or btrim(coalesce(v_empresa ->> 'data', '')) = ''
+       or coalesce(v_empresa ->> 'regime', '') <> all (enum_range(null::public.regime)::text[]) then
       raise exception 'faltam o nome, a data e o Regime' using errcode = '23514';
     end if;
   end if;
