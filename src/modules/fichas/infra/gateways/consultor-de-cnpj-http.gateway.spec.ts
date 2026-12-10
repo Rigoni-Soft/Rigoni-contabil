@@ -10,7 +10,7 @@ const AGORA = new Date("2026-12-10T15:00:00.000Z");
 const json = (corpo: unknown, status = 200) => ({
   ok: status < 300,
   status,
-  json: async () => corpo,
+  text: async () => JSON.stringify(corpo),
 });
 
 const DA_PRINCIPAL = {
@@ -152,6 +152,16 @@ describe("ConsultorDeCnpjHttpGateway", () => {
   it("usa a reserva também quando a principal devolve algo ilegível", async () => {
     const { consultor } = gateway((url) =>
       daPrincipal(url) ? json({ inesperado: true }) : json(DA_RESERVA),
+    );
+
+    const resultado = await consultor.consultar(CNPJ);
+
+    expect(resultado.ok && resultado.value.razaoSocial).toBe("PADARIA PAO QUENTE LTDA");
+  });
+
+  it("usa a reserva quando a principal devolve um corpo grande demais", async () => {
+    const { consultor } = gateway((url) =>
+      daPrincipal(url) ? json({ lixo: "x".repeat(300 * 1024) }) : json(DA_RESERVA),
     );
 
     const resultado = await consultor.consultar(CNPJ);

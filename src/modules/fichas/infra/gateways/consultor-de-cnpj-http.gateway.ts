@@ -11,7 +11,14 @@ import { ServicoExternoError } from "@/shared/errors/servico-externo.error";
 import { err, ok, type Result } from "@/shared/kernel/result";
 
 const TIMEOUT_MS = 8_000;
+const TAMANHO_MAXIMO_DO_CORPO = 256 * 1024;
 const MENSAGEM_DE_FALHA = "Não foi possível consultar o CNPJ agora. Preencha os dados à mão.";
+
+async function lerCorpo(resposta: Response): Promise<unknown> {
+  const corpo = await resposta.text();
+  if (corpo.length > TAMANHO_MAXIMO_DO_CORPO) throw new Error("Resposta grande demais.");
+  return JSON.parse(corpo);
+}
 
 const texto = z.union([z.string(), z.number()]).nullish();
 
@@ -203,7 +210,7 @@ export class ConsultorDeCnpjHttpGateway implements ConsultorDeCnpjPort {
         return err(new NotFoundError("CNPJ não encontrado."));
       }
       if (!resposta.ok) return err(new ServicoExternoError(MENSAGEM_DE_FALHA));
-      const dados = principalSchema.safeParse(await resposta.json());
+      const dados = principalSchema.safeParse(await lerCorpo(resposta));
       if (!dados.success) return err(new ServicoExternoError(MENSAGEM_DE_FALHA));
       return ok(doPrincipal(dados.data, consultadoEm));
     } catch {
@@ -218,7 +225,7 @@ export class ConsultorDeCnpjHttpGateway implements ConsultorDeCnpjPort {
       });
       if (resposta.status === 404) return err(new NotFoundError("CNPJ não encontrado."));
       if (!resposta.ok) return err(new ServicoExternoError(MENSAGEM_DE_FALHA));
-      const dados = reservaSchema.safeParse(await resposta.json());
+      const dados = reservaSchema.safeParse(await lerCorpo(resposta));
       if (!dados.success) return err(new ServicoExternoError(MENSAGEM_DE_FALHA));
       return ok(daReserva(dados.data, consultadoEm));
     } catch {
