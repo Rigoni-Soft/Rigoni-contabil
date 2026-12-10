@@ -1,8 +1,5 @@
 import { execFileSync } from "node:child_process";
 
-// docs/testes.md §1.2 e §4.3: mudança de comportamento visível pede um *.e2e.ts no mesmo diff,
-// porque o --only-changed seleciona arquivo de teste alterado, não código alterado.
-// Vale para commit feat/fix que mexe em tela (.tsx de src, fora de spec); refactor, style e test ficam de fora.
 const COMMIT_DE_COMPORTAMENTO = /^(feat|fix)(\([^)]*\))?!?:/;
 const TELA = /^src\/.+\.tsx$/;
 const SPEC = /\.spec\.tsx$/;

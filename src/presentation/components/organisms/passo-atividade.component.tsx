@@ -11,8 +11,6 @@ import { Button } from "@/presentation/components/ui/button";
 import { Input } from "@/presentation/components/ui/input";
 import { Label } from "@/presentation/components/ui/label";
 
-export type { AtividadeDoPasso };
-
 type PassoAtividadeProps = {
   termo: string;
   aoMudarTermo: (termo: string) => void;

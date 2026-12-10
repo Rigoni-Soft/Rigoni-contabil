@@ -1,7 +1,9 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
-import { PassoDocumentos, type LinhaDoDocumento } from "./passo-documentos.component";
+import type { LinhaDoDocumento } from "@/presentation/components/molecules/linha-de-documento.component";
+
+import { PassoDocumentos } from "./passo-documentos.component";
 
 const PENDENTE: LinhaDoDocumento = {
   chave: "contrato_social",

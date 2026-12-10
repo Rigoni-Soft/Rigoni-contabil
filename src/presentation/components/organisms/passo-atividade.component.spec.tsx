@@ -1,7 +1,9 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
-import { PassoAtividade, type AtividadeDoPasso } from "./passo-atividade.component";
+import type { AtividadeDoPasso } from "@/presentation/components/molecules/resultado-de-atividade.component";
+
+import { PassoAtividade } from "./passo-atividade.component";
 
 const PADARIA: AtividadeDoPasso = {
   cnae: "4721102",

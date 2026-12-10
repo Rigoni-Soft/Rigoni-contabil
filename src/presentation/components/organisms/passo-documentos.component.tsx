@@ -11,8 +11,6 @@ import {
   type LinhaDoDocumento,
 } from "@/presentation/components/molecules/linha-de-documento.component";
 
-export type { LinhaDoDocumento };
-
 export type GrupoDeDocumentos = { titulo: string; linhas: LinhaDoDocumento[] };
 
 export type ValoresDoPassoDocumentos = {
