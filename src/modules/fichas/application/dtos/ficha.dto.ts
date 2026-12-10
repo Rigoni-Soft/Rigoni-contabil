@@ -35,3 +35,26 @@ export type EnderecoPorCepDto = {
 };
 
 export type FiltroDeFichasDto = { tipo?: string; estado?: string };
+
+export type DocumentoDaFichaDto = {
+  id: string;
+  categoria: string;
+  socioRef: string | null;
+  rotulo: string | null;
+  versao: number;
+  nomeDoArquivo: string;
+  tipoMime: string;
+  tamanhoEmBytes: number;
+  enviadoEm: string;
+};
+
+export type PendenciaDeDocumentoDto = {
+  categoria: string;
+  socioRef: string | null;
+  socioNome: string | null;
+};
+
+export type DocumentosDaFichaDto = {
+  documentos: DocumentoDaFichaDto[];
+  pendencias: PendenciaDeDocumentoDto[];
+};

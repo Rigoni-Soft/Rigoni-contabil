@@ -48,7 +48,7 @@ Prioridade, nesta ordem, **sem intercalar**: (A) a **Ficha de ponta a ponta**, d
 
 - [ ] **A4: Documentos da Ficha** (spec #372; depende de A1; 2 tickets)
   - Nota: Paralela à A3: só dependem da A1.
-    - [ ] #458 (backend): Documentos da Ficha: bucket, categorias, limites e versões (espera #454)
+    - [x] #458 (backend): Documentos da Ficha: bucket, categorias, limites e versões (espera #454)
     - [ ] #459 (frontend): Passo Documentos da Ficha (espera #455, #458)
 
 - [ ] **A5: Cliente ativo pelas datas** (spec #372; depende de A1; 2 tickets)

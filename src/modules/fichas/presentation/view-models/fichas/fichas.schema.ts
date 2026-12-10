@@ -55,6 +55,7 @@ const socios = z
       .array(
         z
           .object({
+            id: texto(64),
             tipo: z.enum(["pf", "pj"]),
             nome: texto(200),
             identificacao: texto(18),
@@ -76,6 +77,14 @@ const valores = z
   })
   .partial();
 
+const documentos = z
+  .object({
+    certificadoDigital: z
+      .object({ tem: z.boolean(), validade: z.union([z.literal(""), z.iso.date()]) })
+      .partial(),
+  })
+  .partial();
+
 const livre = z
   .record(z.string(), z.unknown())
   .refine((dados) => JSON.stringify(dados).length <= 20_000, {
@@ -93,7 +102,7 @@ export const salvarPassoSchema = z.discriminatedUnion("passo", [
   doPasso("valores", valores),
   doPasso("atividade", livre),
   doPasso("imovel", livre),
-  doPasso("documentos", livre),
+  doPasso("documentos", documentos),
 ]);
 
 export const enviarFichaSchema = z.object({ fichaId: z.guid() });
