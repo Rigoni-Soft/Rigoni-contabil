@@ -1,8 +1,8 @@
 import type {
   CadastroOperacionalClienteDto,
+  ClienteDaBuscaDto,
   ClienteQueryPort,
   ResumoOperacionalRow,
-  SugestaoClienteDto,
 } from "@/modules/clientes/application/ports/out/cliente-query.provider";
 import type { RelogioPort } from "@/modules/clientes/application/ports/out/relogio.provider";
 import type { SessaoPort } from "@/modules/clientes/application/ports/out/sessao.provider";
@@ -21,7 +21,7 @@ class ClienteQueryPortFalso implements ClienteQueryPort {
   > {
     return ok(null);
   }
-  async buscarPorTermo(): Promise<Result<SugestaoClienteDto[], AppError>> {
+  async buscarPorTermo(): Promise<Result<ClienteDaBuscaDto[], AppError>> {
     return ok([]);
   }
   async listarResumoOperacional(): Promise<Result<ResumoOperacionalRow[], AppError>> {

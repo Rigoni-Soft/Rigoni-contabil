@@ -109,31 +109,45 @@ describe("Cliente ativo pelas datas de início e fim (integração)", () => {
     });
   });
 
-  it("a lista da carteira esconde o encerrado e mantém o de início futuro", async () => {
+  it("a lista da carteira só traz o Cliente ativo (nem o futuro nem o encerrado)", async () => {
     const gateway = new SupabaseCarteiraDoSetorGateway(await comoAdmin());
     const lidas = await gateway.listar("simples_nacional");
 
     expect(lidas.ok).toBe(true);
     if (!lidas.ok) return;
-    expect(dosMeus(lidas.value.map((l) => l.clienteId))).toEqual([...NAO_ENCERRADOS].sort());
+    expect(dosMeus(lidas.value.map((l) => l.clienteId))).toEqual([...ATIVOS].sort());
   });
 
-  it("a busca esconde o encerrado", async () => {
+  it("a busca esconde o encerrado e marca o de início futuro", async () => {
     const gateway = new SupabaseClienteQueryGateway(await comoAdmin());
     const lidas = await gateway.buscarPorTermo(`Situação ${marca}`, false);
 
     expect(lidas.ok).toBe(true);
     if (!lidas.ok) return;
     expect(dosMeus(lidas.value.map((l) => l.id))).toEqual([...NAO_ENCERRADOS].sort());
+    expect(lidas.value.find((l) => l.id === ids.futuro)).toMatchObject({
+      situacao: "a_iniciar",
+      iniciaEm: datas.futuro.inicio,
+    });
   });
 
-  it("o resumo operacional (contagens) esconde o encerrado", async () => {
+  it("o filtro de inativos traz só o encerrado, com a situação", async () => {
+    const gateway = new SupabaseClienteQueryGateway(await comoAdmin());
+    const lidas = await gateway.buscarPorTermo(`Situação ${marca}`, false, true);
+
+    expect(lidas.ok).toBe(true);
+    if (!lidas.ok) return;
+    expect(dosMeus(lidas.value.map((l) => l.id))).toEqual([ids.encerrado]);
+    expect(lidas.value[0].situacao).toBe("encerrado");
+  });
+
+  it("o resumo operacional (contagens) só conta o Cliente ativo", async () => {
     const gateway = new SupabaseClienteQueryGateway(await comoAdmin());
     const lidas = await gateway.listarResumoOperacional();
 
     expect(lidas.ok).toBe(true);
     if (!lidas.ok) return;
-    expect(dosMeus(lidas.value.map((l) => l.clienteId))).toEqual([...NAO_ENCERRADOS].sort());
+    expect(dosMeus(lidas.value.map((l) => l.clienteId))).toEqual([...ATIVOS].sort());
   });
 
   it("a fila de quem está sem Responsável esconde o encerrado", async () => {

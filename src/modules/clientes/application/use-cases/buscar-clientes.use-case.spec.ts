@@ -1,8 +1,8 @@
 import type {
   CadastroOperacionalClienteDto,
+  ClienteDaBuscaDto,
   ClienteQueryPort,
   ResumoOperacionalRow,
-  SugestaoClienteDto,
 } from "@/modules/clientes/application/ports/out/cliente-query.provider";
 import type { SessaoPort } from "@/modules/clientes/application/ports/out/sessao.provider";
 import type { AppError } from "@/shared/errors/app.error";
@@ -10,17 +10,20 @@ import { ok, type Result } from "@/shared/kernel/result";
 
 import { BuscarClientes } from "./buscar-clientes.use-case";
 
-const SUGESTOES: SugestaoClienteDto[] = [
+const SUGESTOES: ClienteDaBuscaDto[] = [
   {
     id: "11111111-1111-1111-1111-111111111111",
     empresa: "Padaria Pão Quente Ltda",
     cnpj: "11444777000161",
+    situacao: "ativo",
+    iniciaEm: null,
   },
 ];
 
 class ClienteQueryPortFalso implements ClienteQueryPort {
   apenasSnMeiRecebido: boolean | null = null;
-  constructor(private sugestoes: SugestaoClienteDto[]) {}
+  inativosRecebido: boolean | null = null;
+  constructor(private sugestoes: ClienteDaBuscaDto[]) {}
   async buscarCadastroOperacional(): Promise<
     Result<CadastroOperacionalClienteDto | null, AppError>
   > {
@@ -29,8 +32,10 @@ class ClienteQueryPortFalso implements ClienteQueryPort {
   async buscarPorTermo(
     _termo: string,
     apenasSnMei: boolean,
-  ): Promise<Result<SugestaoClienteDto[], AppError>> {
+    inativos?: boolean,
+  ): Promise<Result<ClienteDaBuscaDto[], AppError>> {
     this.apenasSnMeiRecebido = apenasSnMei;
+    this.inativosRecebido = inativos ?? null;
     return ok(this.sugestoes);
   }
   async listarResumoOperacional(): Promise<Result<ResumoOperacionalRow[], AppError>> {
@@ -89,5 +94,16 @@ describe("BuscarClientes", () => {
     await new BuscarClientes(COM_SESSAO, query).execute("Pão Quente", true);
 
     expect(query.apenasSnMeiRecebido).toBe(true);
+  });
+
+  it("não busca inativos por padrão e repassa o filtro quando pedido", async () => {
+    const query = new ClienteQueryPortFalso(SUGESTOES);
+    const buscar = new BuscarClientes(COM_SESSAO, query);
+
+    await buscar.execute("Pão Quente", false);
+    expect(query.inativosRecebido).toBe(false);
+
+    await buscar.execute("Pão Quente", false, true);
+    expect(query.inativosRecebido).toBe(true);
   });
 });

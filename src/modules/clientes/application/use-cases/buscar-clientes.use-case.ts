@@ -1,6 +1,6 @@
 import type {
+  ClienteDaBuscaDto,
   ClienteQueryPort,
-  SugestaoClienteDto,
 } from "@/modules/clientes/application/ports/out/cliente-query.provider";
 import type { SessaoPort } from "@/modules/clientes/application/ports/out/sessao.provider";
 import type { AppError } from "@/shared/errors/app.error";
@@ -16,10 +16,11 @@ export class BuscarClientes {
   async execute(
     termo: string,
     apenasSnMei: boolean,
-  ): Promise<Result<SugestaoClienteDto[], AppError>> {
+    inativos = false,
+  ): Promise<Result<ClienteDaBuscaDto[], AppError>> {
     if (!(await this.sessao.usuarioAtual())) {
       return err(new ForbiddenError("Faça login para buscar clientes."));
     }
-    return this.query.buscarPorTermo(termo, apenasSnMei);
+    return this.query.buscarPorTermo(termo, apenasSnMei, inativos);
   }
 }

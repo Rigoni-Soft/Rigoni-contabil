@@ -8,7 +8,7 @@ import {
 } from "@/main/clientes.factory";
 import type {
   CadastroOperacionalClienteDto,
-  SugestaoClienteDto,
+  ClienteDaBuscaDto,
 } from "@/modules/clientes/application/ports/out/cliente-query.provider";
 import { buscarClienteSchema } from "@/modules/clientes/presentation/view-models/buscar-cliente/buscar-cliente.schema";
 import type { ActionResult } from "@/shared/dtos/action-result.dto";
@@ -16,7 +16,7 @@ import { toActionResult } from "@/shared/kernel/to-action-result";
 
 export async function buscarClientesAction(
   input: unknown,
-): Promise<ActionResult<SugestaoClienteDto[]>> {
+): Promise<ActionResult<ClienteDaBuscaDto[]>> {
   const parsed = buscarClienteSchema.safeParse(input);
   if (!parsed.success) {
     return {
@@ -30,7 +30,9 @@ export async function buscarClientesAction(
   }
 
   const buscar = await makeBuscarClientes();
-  return toActionResult(await buscar.execute(parsed.data.termo, parsed.data.apenasSnMei));
+  return toActionResult(
+    await buscar.execute(parsed.data.termo, parsed.data.apenasSnMei, parsed.data.inativos),
+  );
 }
 
 export async function carregarCadastroOperacionalAction(
