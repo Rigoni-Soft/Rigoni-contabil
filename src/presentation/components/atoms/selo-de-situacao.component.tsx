@@ -1,4 +1,4 @@
-import { EtiquetaDeEnquadramento } from "@/presentation/components/atoms/etiqueta-de-enquadramento.component";
+import { Etiqueta } from "@/presentation/components/atoms/etiqueta.component";
 import { cn } from "@/presentation/lib/utils";
 import {
   rotuloDoSeloDeSituacao,
@@ -14,9 +14,5 @@ type SeloDeSituacaoProps = {
 export function SeloDeSituacao({ situacao, iniciaEm, className }: SeloDeSituacaoProps) {
   const rotulo = rotuloDoSeloDeSituacao(situacao, iniciaEm);
   if (!rotulo) return null;
-  return (
-    <EtiquetaDeEnquadramento className={cn("shrink-0", className)}>
-      {rotulo}
-    </EtiquetaDeEnquadramento>
-  );
+  return <Etiqueta className={cn("shrink-0", className)}>{rotulo}</Etiqueta>;
 }
