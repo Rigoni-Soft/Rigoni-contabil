@@ -13,16 +13,27 @@ export type ValoresDoPassoEmpresa = {
   email: string;
 };
 
+type CampoObrigatorio = "razaoSocial" | "data" | "regime";
+
 type PassoEmpresaProps = {
   valores: ValoresDoPassoEmpresa;
   regimes: Array<[valor: string, rotulo: string]>;
   portes: Array<[valor: string, rotulo: string]>;
   aoMudar: (parcial: Partial<ValoresDoPassoEmpresa>) => void;
+  erros?: Partial<Record<CampoObrigatorio, string>>;
+  aoSair?: (campo: CampoObrigatorio) => void;
 };
 
 const ROTULOS_DAS_OPCOES = ["Razão social, 1ª opção", "2ª opção", "3ª opção"];
 
-export function PassoEmpresa({ valores, regimes, portes, aoMudar }: PassoEmpresaProps) {
+export function PassoEmpresa({
+  valores,
+  regimes,
+  portes,
+  aoMudar,
+  erros = {},
+  aoSair,
+}: PassoEmpresaProps) {
   const mudarOpcao = (indice: number, texto: string) => {
     const opcoes = ROTULOS_DAS_OPCOES.map((_, i) => valores.razaoSocial[i] ?? "");
     opcoes[indice] = texto;
@@ -39,6 +50,8 @@ export function PassoEmpresa({ valores, regimes, portes, aoMudar }: PassoEmpresa
           id={`ficha-razao-social-${indice + 1}`}
           rotulo={rotulo}
           obrigatorio={indice === 0}
+          erro={indice === 0 ? erros.razaoSocial : undefined}
+          onBlur={indice === 0 ? () => aoSair?.("razaoSocial") : undefined}
           maxLength={200}
           value={valores.razaoSocial[indice] ?? ""}
           onChange={(evento) => mudarOpcao(indice, evento.target.value)}
@@ -49,6 +62,8 @@ export function PassoEmpresa({ valores, regimes, portes, aoMudar }: PassoEmpresa
         id="ficha-data"
         rotulo="Data de início"
         obrigatorio
+        erro={erros.data}
+        onBlur={() => aoSair?.("data")}
         type="date"
         value={valores.data}
         onChange={(evento) => aoMudar({ data: evento.target.value })}
@@ -57,6 +72,8 @@ export function PassoEmpresa({ valores, regimes, portes, aoMudar }: PassoEmpresa
         id="ficha-regime"
         rotulo="Regime"
         obrigatorio
+        erro={erros.regime}
+        onBlur={() => aoSair?.("regime")}
         value={valores.regime}
         onChange={(evento) => aoMudar({ regime: evento.target.value })}
       >

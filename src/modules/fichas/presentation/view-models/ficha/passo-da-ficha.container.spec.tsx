@@ -42,6 +42,19 @@ describe("PassoDaFichaContainer", () => {
     expect(screen.getByRole("button", { name: "Próximo" })).toBeInTheDocument();
   });
 
+  it("campo obrigatório vazio mostra o erro ao sair dele, ligado ao campo, sem travar o Próximo", async () => {
+    montar();
+    const nome = screen.getByLabelText(/Razão social, 1ª opção/);
+
+    expect(nome).not.toBeInvalid();
+    await userEvent.click(nome);
+    await userEvent.tab();
+
+    expect(nome).toBeInvalid();
+    expect(nome).toHaveAccessibleDescription("Informe o nome da empresa.");
+    expect(screen.getByRole("button", { name: "Próximo" })).toBeEnabled();
+  });
+
   it("o CEP é buscado pelo hook no passo Endereço", async () => {
     const valor = montar({ passoAtual: "endereco" });
 

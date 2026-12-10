@@ -224,11 +224,31 @@ export function dadosParaSalvar(
 
 const EMAIL = /^[^@\s]+@[^@\s]+$/;
 
+const MENSAGEM_NOME = "Informe o nome da empresa.";
+const MENSAGEM_DATA = "Informe a data.";
+const MENSAGEM_REGIME = "Informe o Regime.";
+
+export type CampoObrigatorioDaEmpresa = "razaoSocial" | "data" | "regime";
+export type ErrosDaEmpresa = Partial<Record<CampoObrigatorioDaEmpresa, string>>;
+
+export function errosDaEmpresa(
+  empresa: DadosDaFicha["empresa"],
+  tocados: ReadonlySet<CampoObrigatorioDaEmpresa>,
+): ErrosDaEmpresa {
+  const erros: ErrosDaEmpresa = {};
+  if (tocados.has("razaoSocial") && !empresa.razaoSocial[0]?.trim()) {
+    erros.razaoSocial = MENSAGEM_NOME;
+  }
+  if (tocados.has("data") && !empresa.data) erros.data = MENSAGEM_DATA;
+  if (tocados.has("regime") && !empresa.regime) erros.regime = MENSAGEM_REGIME;
+  return erros;
+}
+
 function pendenciasDaEmpresa({ empresa }: DadosDaFicha): string[] {
   const pendencias: string[] = [];
-  if (!empresa.razaoSocial[0]?.trim()) pendencias.push("Informe o nome da empresa.");
-  if (!empresa.data) pendencias.push("Informe a data.");
-  if (!empresa.regime) pendencias.push("Informe o Regime.");
+  if (!empresa.razaoSocial[0]?.trim()) pendencias.push(MENSAGEM_NOME);
+  if (!empresa.data) pendencias.push(MENSAGEM_DATA);
+  if (!empresa.regime) pendencias.push(MENSAGEM_REGIME);
   if (empresa.email && !EMAIL.test(empresa.email)) pendencias.push("O e-mail está inválido.");
   return pendencias;
 }
