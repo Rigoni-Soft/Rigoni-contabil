@@ -89,11 +89,11 @@ GRANT ALL ON TABLE public.cliente_socios, public.cliente_atividades, public.clie
     TO service_role;
 
 CREATE POLICY cliente_socios_select ON public.cliente_socios FOR SELECT TO authenticated
-    USING (public.pode_acao_da_ficha('ver_ficha'));
+    USING (public.pode_acao_da_ficha('ver_ficha') AND public.pode_ver_cliente(cliente_id));
 CREATE POLICY cliente_atividades_select ON public.cliente_atividades FOR SELECT TO authenticated
     USING (public.pode_ver_atividade_do_cliente(cliente_id));
 CREATE POLICY cliente_valores_select ON public.cliente_valores FOR SELECT TO authenticated
-    USING (public.pode_acao_da_ficha('ver_valores_da_ficha'));
+    USING (public.pode_acao_da_ficha('ver_valores_da_ficha') AND public.pode_ver_cliente(cliente_id));
 
 CREATE FUNCTION public.gravar_cliente_da_ficha(p_id uuid, p_dados jsonb) RETURNS void
     LANGUAGE plpgsql SECURITY DEFINER

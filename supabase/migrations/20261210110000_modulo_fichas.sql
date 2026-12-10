@@ -66,10 +66,16 @@ CREATE FUNCTION public.registrar_transicao_da_ficha(p_ficha_id uuid, p_evento te
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO 'public'
     AS $$
+declare
+  v_linhas integer;
 begin
   insert into public.ficha_linha_do_tempo (ficha_id, evento, ator_id, ator_nome, motivo)
   select p_ficha_id, p_evento, auth.uid(), perfis.nome, p_motivo
     from public.perfis where perfis.id = auth.uid();
+  get diagnostics v_linhas = row_count;
+  if v_linhas = 0 then
+    raise exception 'sem Perfil para registrar a transição da Ficha' using errcode = '42501';
+  end if;
   insert into public.registros_auditoria (id, ator, setor, acao, alvo, resultado)
   values (gen_random_uuid(), auth.uid(), public.meu_setor(), 'ficha.' || p_evento, p_ficha_id::text, 'sucesso');
 end;

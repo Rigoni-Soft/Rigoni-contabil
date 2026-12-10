@@ -28,6 +28,8 @@ const PG_SEM_PERMISSAO = "42501";
 const PG_NAO_ENCONTRADO = "P0002";
 const PG_ESTADO_INVALIDO = "55000";
 const PG_VIOLACAO_DE_CHECK = "23514";
+const FORMATO_INESPERADO = "A Ficha veio num formato inesperado.";
+const FALTAM_OS_MINIMOS = "faltam o nome, a data e o Regime";
 
 type ErroDoBanco = { code?: string; message: string };
 
@@ -44,7 +46,13 @@ function erroDaEscrita(error: ErroDoBanco): AppError {
   if (error.code === PG_ESTADO_INVALIDO) {
     return new ConflictError("A Ficha já foi enviada e não aceita mais alteração.");
   }
-  if (error.code === PG_VIOLACAO_DE_CHECK) return new ValidationError(error.message);
+  if (error.code === PG_VIOLACAO_DE_CHECK) {
+    return new ValidationError(
+      error.message === FALTAM_OS_MINIMOS
+        ? "Faltam nome, data e Regime."
+        : "Os dados do passo não são válidos.",
+    );
+  }
   return new PersistenciaError("Não foi possível salvar a Ficha. Tente novamente.");
 }
 
@@ -68,7 +76,9 @@ export class SupabaseFichaRepository implements FichaRepository {
     if (error) return err(new ConsultaError(`Erro ao buscar a Ficha: ${error.message}`));
     if (!data) return ok(null);
 
-    const linha = fichaRowSchema.parse(data);
+    const lida = fichaRowSchema.safeParse(data);
+    if (!lida.success) return err(new ConsultaError(FORMATO_INESPERADO));
+    const linha = lida.data;
     const passos = Object.fromEntries(linha.ficha_passos.map((p) => [p.passo, p.dados]));
     const ficha = Ficha.builder()
       .restaurar({
@@ -112,18 +122,17 @@ export class SupabaseFichaRepository implements FichaRepository {
 
     const { data, error } = await consulta;
     if (error) return err(new ConsultaError(`Erro ao listar as Fichas: ${error.message}`));
+    const lidas = z.array(resumoRowSchema).safeParse(data);
+    if (!lidas.success) return err(new ConsultaError(FORMATO_INESPERADO));
     return ok(
-      z
-        .array(resumoRowSchema)
-        .parse(data)
-        .map((linha) => ({
-          id: linha.id,
-          tipo: linha.tipo,
-          estado: linha.estado,
-          nome: nomeDaEmpresa(linha.ficha_passos),
-          criadaEm: linha.criada_em,
-          atualizadaEm: linha.atualizada_em,
-        })),
+      lidas.data.map((linha) => ({
+        id: linha.id,
+        tipo: linha.tipo,
+        estado: linha.estado,
+        nome: nomeDaEmpresa(linha.ficha_passos),
+        criadaEm: linha.criada_em,
+        atualizadaEm: linha.atualizada_em,
+      })),
     );
   }
 
@@ -134,17 +143,16 @@ export class SupabaseFichaRepository implements FichaRepository {
       .eq("ficha_id", fichaId)
       .order("criado_em", { ascending: true });
     if (error) return err(new ConsultaError(`Erro ao ler a linha do tempo: ${error.message}`));
+    const lidos = z.array(eventoRowSchema).safeParse(data);
+    if (!lidos.success) return err(new ConsultaError(FORMATO_INESPERADO));
     return ok(
-      z
-        .array(eventoRowSchema)
-        .parse(data)
-        .map((linha) => ({
-          id: linha.id,
-          evento: linha.evento,
-          atorNome: linha.ator_nome,
-          motivo: linha.motivo,
-          criadoEm: linha.criado_em,
-        })),
+      lidos.data.map((linha) => ({
+        id: linha.id,
+        evento: linha.evento,
+        atorNome: linha.ator_nome,
+        motivo: linha.motivo,
+        criadoEm: linha.criado_em,
+      })),
     );
   }
 }
