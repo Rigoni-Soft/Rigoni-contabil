@@ -38,7 +38,7 @@ export function sociosParaDocumento(socios: { nome: string }[]): SocioParaDocume
   }));
 }
 
-export function formatarTamanho(bytes: number): string {
+function formatarTamanho(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
   return `${(bytes / (1024 * 1024)).toFixed(1).replace(".", ",")} MB`;
