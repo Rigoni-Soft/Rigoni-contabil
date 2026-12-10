@@ -68,6 +68,8 @@ export function PassoDocumentos({
           <CampoDeTexto
             id="ficha-documento-outros-rotulo"
             rotulo="Nome do documento"
+            obrigatorio
+            ajuda={avulso.rotulo.trim() === "" ? "Preencha o nome para anexar." : undefined}
             maxLength={80}
             value={avulso.rotulo}
             onChange={(evento) => avulso.aoMudarRotulo(evento.target.value)}
@@ -76,6 +78,9 @@ export function PassoDocumentos({
             id="ficha-documento-outros"
             rotulo="Anexar em Outros"
             rotuloAcessivel="Anexar documento em Outros"
+            descritoPor={
+              avulso.rotulo.trim() === "" ? "ficha-documento-outros-rotulo-ajuda" : undefined
+            }
             aceitar={aceitar}
             ocupado={ocupado || avulso.rotulo.trim() === ""}
             onEscolher={avulso.aoEscolher}

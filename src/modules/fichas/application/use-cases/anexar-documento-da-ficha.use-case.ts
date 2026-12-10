@@ -13,6 +13,7 @@ import { ForbiddenError } from "@/shared/errors/forbidden.error";
 import { NotFoundError } from "@/shared/errors/not-found.error";
 import { ValidationError } from "@/shared/errors/validation.error";
 import { pode } from "@/shared/kernel/acesso-ao-cliente";
+import { normalizarMime } from "@/shared/kernel/anexo";
 import {
   CATEGORIA_OUTROS,
   ehCategoriaDeDocumento,
@@ -100,13 +101,18 @@ export class AnexarDocumentoDaFicha implements AnexarDocumentoDaFichaPort {
       ...identificacao.value,
       caminho,
       nomeDoArquivo: input.arquivo.name,
-      tipoMime: input.arquivo.type.split(";")[0].trim().toLowerCase(),
+      tipoMime: normalizarMime(input.arquivo.type),
       tamanhoEmBytes: input.arquivo.size,
     });
     if (!registrado.ok) {
-      await this.arquivos.remover([caminho]);
+      await this.descartarOrfao(caminho);
       return registrado;
     }
     return ok({ id, versao: registrado.value.versao });
+  }
+
+  private async descartarOrfao(caminho: string): Promise<void> {
+    const removido = await this.arquivos.remover([caminho]);
+    if (!removido.ok) console.error("Arquivo da Ficha ficou sem registro:", caminho);
   }
 }

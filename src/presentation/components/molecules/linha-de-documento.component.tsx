@@ -1,11 +1,11 @@
 import { BotaoDeArquivo } from "@/presentation/components/atoms/botao-de-arquivo.component";
+import { BotaoExcluir } from "@/presentation/components/atoms/botoes-de-acao.component";
 import { Linha, Pilha } from "@/presentation/components/atoms/caixa.component";
 import { Texto } from "@/presentation/components/atoms/texto.component";
 import {
   HistoricoDeVersoes,
   type VersaoDeDocumento,
 } from "@/presentation/components/molecules/historico-de-versoes.component";
-import { Button } from "@/presentation/components/ui/button";
 
 export type LinhaDoDocumento = {
   chave: string;
@@ -51,17 +51,13 @@ export function LinhaDeDocumento({ linha, aceitar, ocupado }: LinhaDeDocumentoPr
             onEscolher={aoEscolher}
           />
           {aoRemover && atual && (
-            <Button
-              type="button"
-              variant="destructive"
-              size="sm"
-              disabled={ocupado}
+            <BotaoExcluir
+              tamanho="sm"
+              ocupado={ocupado}
               aria-label={`Remover ${nomeDoItem}`}
               className="shrink-0"
               onClick={aoRemover}
-            >
-              Remover
-            </Button>
+            />
           )}
         </Linha>
       </Linha>

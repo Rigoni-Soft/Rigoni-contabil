@@ -1,4 +1,11 @@
 import type { AtorDoAcesso } from "@/shared/kernel/acesso-ao-cliente";
+import {
+  ANEXO_TAMANHO_MAXIMO,
+  ANEXO_TAMANHO_RECUSADO,
+  normalizarMime,
+} from "@/shared/kernel/anexo";
+import { PAPEL_ADMIN } from "@/shared/kernel/papeis";
+import { SETOR_ADM, SETOR_SOCIETARIO } from "@/shared/kernel/setores";
 
 export const CATEGORIAS_DA_EMPRESA = [
   "contrato_social",
@@ -62,7 +69,7 @@ const DA_EMPRESA_QUE_JA_EXISTE: readonly CategoriaDeDocumento[] = [
   "documento_de_mudanca_de_escritorio",
 ];
 
-export const TAMANHO_MAXIMO_DO_DOCUMENTO = 10 * 1024 * 1024;
+export const TAMANHO_MAXIMO_DO_DOCUMENTO = ANEXO_TAMANHO_MAXIMO;
 export const TAMANHO_MAXIMO_DOS_DOCUMENTOS_DA_FICHA = 50 * 1024 * 1024;
 export const TAMANHO_MAXIMO_DO_ROTULO = 80;
 
@@ -76,7 +83,7 @@ const EXTENSAO_POR_TIPO_DE_DOCUMENTO: Readonly<Record<string, string>> = {
 
 export const DOCUMENTO_TIPO_RECUSADO = "Envie PDF, DOC, DOCX, JPEG ou PNG.";
 export const DOCUMENTO_VAZIO_RECUSADO = "O arquivo está vazio.";
-export const DOCUMENTO_TAMANHO_RECUSADO = "O arquivo aceita até 10 MB.";
+export const DOCUMENTO_TAMANHO_RECUSADO = ANEXO_TAMANHO_RECUSADO;
 export const DOCUMENTOS_DA_FICHA_TAMANHO_RECUSADO = "A Ficha aceita até 50 MB de documentos.";
 
 export function ehCategoriaDeDocumento(valor: string): valor is CategoriaDeDocumento {
@@ -92,7 +99,7 @@ export function validarDocumentoDaFicha(
   bytes: number,
   bytesJaNaFicha: number,
 ): { extensao: string; erro?: undefined } | { extensao?: undefined; erro: string } {
-  const extensao = EXTENSAO_POR_TIPO_DE_DOCUMENTO[tipoMime.split(";")[0].trim().toLowerCase()];
+  const extensao = EXTENSAO_POR_TIPO_DE_DOCUMENTO[normalizarMime(tipoMime)];
   if (!extensao) return { erro: DOCUMENTO_TIPO_RECUSADO };
   if (bytes === 0) return { erro: DOCUMENTO_VAZIO_RECUSADO };
   if (bytes > TAMANHO_MAXIMO_DO_DOCUMENTO) return { erro: DOCUMENTO_TAMANHO_RECUSADO };
@@ -107,8 +114,8 @@ export function podeAnexarDocumentoNaFicha(
   categoria: CategoriaDeDocumento,
   tipoDeFicha: string,
 ): boolean {
-  if (ator.setor === "societario") return true;
-  if (ator.papel !== "admin" && ator.setor !== "administrativo") return false;
+  if (ator.setor === SETOR_SOCIETARIO) return true;
+  if (ator.papel !== PAPEL_ADMIN && ator.setor !== SETOR_ADM) return false;
   if (ehCategoriaDoSocio(categoria) || categoria === CATEGORIA_OUTROS) return true;
   return DA_EMPRESA_QUE_JA_EXISTE.includes(categoria) && tipoDeFicha !== "abertura";
 }

@@ -80,20 +80,16 @@ export function PassoAtividade({
           />
         </Pilha>
 
-        {buscando && (
-          <Texto variante="apoio" role="status">
-            Buscando…
-          </Texto>
-        )}
+        <Texto variante="apoio" role="status">
+          {buscando
+            ? "Buscando…"
+            : !erro &&
+                contarCaracteres(termo.trim()) >= TAMANHO_MINIMO_DO_TERMO_DE_BUSCA &&
+                resultados.length === 0
+              ? "Nenhuma atividade encontrada."
+              : ""}
+        </Texto>
         {erro && <AvisoDeStatus id="ficha-atividade-erro" tipo="erro" legivel texto={erro} />}
-        {!buscando &&
-          !erro &&
-          contarCaracteres(termo.trim()) >= TAMANHO_MINIMO_DO_TERMO_DE_BUSCA &&
-          resultados.length === 0 && (
-            <Texto variante="apoio" role="status">
-              Nenhuma atividade encontrada.
-            </Texto>
-          )}
 
         {resultados.length > 0 && (
           <ListaComDivisores>

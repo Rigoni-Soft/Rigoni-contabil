@@ -90,7 +90,7 @@ describe("PassoDocumentos", () => {
       "aria-disabled",
       "true",
     );
-    await userEvent.setup().type(screen.getByLabelText("Nome do documento"), "A");
+    await userEvent.setup().type(screen.getByLabelText(/Nome do documento/), "A");
 
     expect(avulso.aoMudarRotulo).toHaveBeenCalledWith("A");
   });

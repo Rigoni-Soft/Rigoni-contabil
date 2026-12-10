@@ -6,6 +6,7 @@ import { ForbiddenError } from "@/shared/errors/forbidden.error";
 import { NotFoundError } from "@/shared/errors/not-found.error";
 import { PersistenciaError } from "@/shared/errors/persistencia.error";
 import { ValidationError } from "@/shared/errors/validation.error";
+import { err } from "@/shared/kernel/result";
 
 import {
   ArquivoDaFichaStorageEmMemoria,
@@ -181,6 +182,19 @@ describe("AnexarDocumentoDaFicha", () => {
 
     expect(resultado.ok).toBe(false);
     expect(arquivos.removidos).toEqual(arquivos.enviados);
+  });
+
+  it("se o banco recusa o registro e o arquivo não sai do bucket, deixa rastro no log", async () => {
+    const { anexar, documentos, arquivos } = cenario();
+    documentos.falhaAoRegistrar = new PersistenciaError("falhou");
+    arquivos.remover = async () => err(new PersistenciaError("storage fora"));
+    const log = jest.spyOn(console, "error").mockImplementation(() => undefined);
+
+    const resultado = await anexar.execute(rgDaMaria());
+
+    expect(resultado.ok).toBe(false);
+    expect(log).toHaveBeenCalledWith("Arquivo da Ficha ficou sem registro:", expect.any(String));
+    log.mockRestore();
   });
 
   it("Ficha inexistente", async () => {

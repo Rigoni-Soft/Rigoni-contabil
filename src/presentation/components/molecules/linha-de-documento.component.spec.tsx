@@ -60,6 +60,9 @@ describe("LinhaDeDocumento", () => {
       />,
     );
 
-    expect(screen.getByRole("button", { name: "Remover CNH" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Remover CNH" })).toHaveAttribute(
+      "aria-disabled",
+      "true",
+    );
   });
 });

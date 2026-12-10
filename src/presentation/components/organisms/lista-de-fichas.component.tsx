@@ -3,13 +3,13 @@ import { Grade, Pilha } from "@/presentation/components/atoms/caixa.component";
 import { ListaComDivisores } from "@/presentation/components/atoms/lista-com-divisores.component";
 import { Opcao } from "@/presentation/components/atoms/opcao.component";
 import { Texto } from "@/presentation/components/atoms/texto.component";
+import { CampoDeTexto } from "@/presentation/components/molecules/campo-de-texto.component";
 import { CampoSelect } from "@/presentation/components/molecules/campo-select.component";
 import {
   LinhaDeFicha,
   type LinhaDeFichaProps,
 } from "@/presentation/components/molecules/linha-de-ficha.component";
-import { Input } from "@/presentation/components/ui/input";
-import { Label } from "@/presentation/components/ui/label";
+import { TAMANHO_MINIMO_DO_TERMO_DE_BUSCA } from "@/shared/kernel/texto";
 
 type FichaListada = LinhaDeFichaProps & { id: string };
 
@@ -48,15 +48,13 @@ export function ListaDeFichas({
 }: ListaDeFichasProps) {
   return (
     <Pilha espaco={3}>
-      <Pilha espaco={1}>
-        <Label htmlFor="fichas-busca">Buscar Ficha</Label>
-        <Input
-          id="fichas-busca"
-          value={termo}
-          placeholder="Nome da empresa (ao menos 3 caracteres)"
-          onChange={(evento) => aoMudarTermo(evento.target.value)}
-        />
-      </Pilha>
+      <CampoDeTexto
+        id="fichas-busca"
+        rotulo="Buscar Ficha"
+        value={termo}
+        placeholder={`Nome da empresa (ao menos ${TAMANHO_MINIMO_DO_TERMO_DE_BUSCA} caracteres)`}
+        onChange={(evento) => aoMudarTermo(evento.target.value)}
+      />
       <Grade colunas="1>2>4" className="gap-3">
         <CampoSelect
           id="fichas-tipo"

@@ -1,5 +1,6 @@
+import { BotaoExcluir } from "@/presentation/components/atoms/botoes-de-acao.component";
 import { Caixa, Linha, Pilha } from "@/presentation/components/atoms/caixa.component";
-import { EtiquetaDeEnquadramento } from "@/presentation/components/atoms/etiqueta-de-enquadramento.component";
+import { Etiqueta } from "@/presentation/components/atoms/etiqueta.component";
 import { Texto } from "@/presentation/components/atoms/texto.component";
 import { Button } from "@/presentation/components/ui/button";
 
@@ -41,13 +42,11 @@ export function ResultadoDeAtividade({
           <Texto como="span" variante="apoio" className="tabular-nums">
             {cnaeFormatado}
           </Texto>
-          <EtiquetaDeEnquadramento>{regime}</EtiquetaDeEnquadramento>
-          {anexos.length > 0 && (
-            <EtiquetaDeEnquadramento>Anexo {anexos.join(", ")}</EtiquetaDeEnquadramento>
-          )}
-          {fatorR && <EtiquetaDeEnquadramento>Fator R</EtiquetaDeEnquadramento>}
-          {principal && <EtiquetaDeEnquadramento>Principal</EtiquetaDeEnquadramento>}
-          {escolhida && !principal && <EtiquetaDeEnquadramento>Secundária</EtiquetaDeEnquadramento>}
+          <Etiqueta>{regime}</Etiqueta>
+          {anexos.length > 0 && <Etiqueta>Anexo {anexos.join(", ")}</Etiqueta>}
+          {fatorR && <Etiqueta>Fator R</Etiqueta>}
+          {principal && <Etiqueta>Principal</Etiqueta>}
+          {escolhida && !principal && <Etiqueta>Secundária</Etiqueta>}
         </Linha>
       </Pilha>
       <Caixa className="flex flex-wrap gap-2">
@@ -76,16 +75,12 @@ export function ResultadoDeAtividade({
           </Button>
         )}
         {aoRemover && (
-          <Button
-            type="button"
-            variant="destructive"
-            size="sm"
-            disabled={ocupado}
+          <BotaoExcluir
+            tamanho="sm"
+            ocupado={ocupado}
             aria-label={`Remover ${descricao}`}
             onClick={aoRemover}
-          >
-            Remover
-          </Button>
+          />
         )}
       </Caixa>
     </Linha>
