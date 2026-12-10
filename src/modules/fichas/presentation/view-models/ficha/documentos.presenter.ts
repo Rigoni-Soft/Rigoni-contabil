@@ -1,8 +1,6 @@
 import type { VersaoDeDocumento } from "@/presentation/components/molecules/historico-de-versoes.component";
-import type {
-  GrupoDeDocumentos,
-  LinhaDoDocumento,
-} from "@/presentation/components/organisms/passo-documentos.component";
+import type { LinhaDoDocumento } from "@/presentation/components/molecules/linha-de-documento.component";
+import type { GrupoDeDocumentos } from "@/presentation/components/organisms/passo-documentos.component";
 import type { PendenciaDoPasso } from "@/presentation/components/organisms/pendencias-da-ficha.component";
 import type {
   DocumentoDaFichaDto,

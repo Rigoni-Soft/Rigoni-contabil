@@ -1,4 +1,4 @@
-import type { AtividadeDoPasso } from "@/presentation/components/organisms/passo-atividade.component";
+import type { AtividadeDoPasso } from "@/presentation/components/molecules/resultado-de-atividade.component";
 import type { FichaDto } from "@/modules/fichas/application/dtos/ficha.dto";
 import type { ItemDaBusca } from "@/shared/kernel/busca";
 import { formatarCnae } from "@/shared/kernel/cnae";
