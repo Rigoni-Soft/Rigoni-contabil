@@ -67,11 +67,23 @@ export function PassoDaFichaContainer() {
             />
           )}
           {passoAtual === "socios" && (
-            <PassoSocios valores={dados.socios} aoMudar={(socios) => mudar("socios", { socios })} />
+            <PassoSocios
+              valores={dados.socios}
+              aoMudar={(socios) => mudar("socios", { socios })}
+              documentos={{
+                grupos: ficha.documentos.gruposDosSocios,
+                aceitar: ACEITAR_DOCUMENTO,
+                ocupado: ficha.documentos.ocupado,
+                erro: ficha.documentos.erro,
+              }}
+            />
           )}
           {passoAtual === "documentos" && (
             <PassoDocumentos
-              {...ficha.documentos}
+              grupos={ficha.documentos.grupos}
+              avulso={ficha.documentos.avulso}
+              ocupado={ficha.documentos.ocupado}
+              erro={ficha.documentos.erro}
               aceitar={ACEITAR_DOCUMENTO}
               valores={dados.documentos}
               aoMudar={(parcial) => mudar("documentos", parcial)}

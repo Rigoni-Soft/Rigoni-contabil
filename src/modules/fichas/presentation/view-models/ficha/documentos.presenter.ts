@@ -88,7 +88,7 @@ export function documentosDaFicha(
   docs: DocumentoDaFichaDto[],
   socios: SocioParaDocumento[],
   acoes: AcoesDeDocumento,
-): { grupos: GrupoDeDocumentos[]; avulsos: LinhaDoDocumento[] } {
+): { grupos: GrupoDeDocumentos[]; socios: GrupoDeDocumentos[]; avulsos: LinhaDoDocumento[] } {
   const porChave = versoesPorChave(docs);
 
   const daEmpresa: GrupoDeDocumentos = {
@@ -133,20 +133,28 @@ export function documentosDaFicha(
     ),
   );
 
-  return { grupos: [daEmpresa, ...dosSocios], avulsos };
+  return { grupos: [daEmpresa], socios: dosSocios, avulsos };
 }
 
-export function pendenciaDeDocumentos(
-  pendencias: PendenciaDeDocumentoDto[],
-): PendenciaDoPasso | undefined {
-  if (pendencias.length === 0) return undefined;
-  return {
-    passoId: "documentos",
-    rotulo: "Documentos",
-    mensagens: pendencias.map(({ categoria, socioNome }) =>
-      socioNome
-        ? `Falta ${rotuloDaCategoria(categoria)} de ${socioNome}.`
-        : `Falta ${rotuloDaCategoria(categoria)}.`,
-    ),
-  };
+export function pendenciasDeDocumentos(pendencias: PendenciaDeDocumentoDto[]): PendenciaDoPasso[] {
+  const daEmpresa = pendencias.filter(({ socioNome }) => !socioNome);
+  const dosSocios = pendencias.filter(({ socioNome }) => socioNome);
+  const resultado: PendenciaDoPasso[] = [];
+  if (daEmpresa.length > 0) {
+    resultado.push({
+      passoId: "documentos",
+      rotulo: "Documentos",
+      mensagens: daEmpresa.map(({ categoria }) => `Falta ${rotuloDaCategoria(categoria)}.`),
+    });
+  }
+  if (dosSocios.length > 0) {
+    resultado.push({
+      passoId: "socios",
+      rotulo: "Sócios",
+      mensagens: dosSocios.map(
+        ({ categoria, socioNome }) => `Falta ${rotuloDaCategoria(categoria)} de ${socioNome}.`,
+      ),
+    });
+  }
+  return resultado;
 }

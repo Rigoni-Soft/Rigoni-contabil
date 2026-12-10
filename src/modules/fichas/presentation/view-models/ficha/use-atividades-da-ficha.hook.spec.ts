@@ -110,6 +110,16 @@ describe("useAtividadesDaFicha", () => {
     expect(result.current.resultados).toEqual([]);
   });
 
+  it("fechar a busca limpa o termo e some com os resultados, sem tocar nas escolhidas", () => {
+    const { result } = montar();
+
+    act(() => result.current.aoMudarTermo("padaria"));
+    act(() => result.current.aoFecharBusca());
+
+    expect(result.current.termo).toBe("");
+    expect(result.current.resultados).toEqual([]);
+  });
+
   it("definir a principal grava na Ficha e passa a valer a lista devolvida pelo servidor", async () => {
     jest
       .mocked(atribuirAtividadeAction)

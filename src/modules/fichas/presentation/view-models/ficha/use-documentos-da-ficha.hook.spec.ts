@@ -70,10 +70,8 @@ describe("useDocumentosDaFicha", () => {
 
     await waitFor(() => expect(linhaDaEmpresa(result, "alvara")?.atual?.nome).toBe("alvara.pdf"));
     expect(linhaDaEmpresa(result, "contrato_social")?.atual).toBeUndefined();
-    expect(result.current.grupos.map((g) => g.titulo)).toEqual([
-      "Documentos da empresa",
-      "Documentos de Maria",
-    ]);
+    expect(result.current.grupos.map((g) => g.titulo)).toEqual(["Documentos da empresa"]);
+    expect(result.current.gruposDosSocios.map((g) => g.titulo)).toEqual(["Documentos de Maria"]);
     expect(linhaDaEmpresa(result, "alvara")?.atual?.tamanho).toBe("2 KB");
   });
 
@@ -107,7 +105,7 @@ describe("useDocumentosDaFicha", () => {
   it("documento de sócio leva a referência do sócio", async () => {
     const { result } = montar();
 
-    await act(async () => result.current.grupos[1].linhas[0].aoEscolher(PDF));
+    await act(async () => result.current.gruposDosSocios[0].linhas[0].aoEscolher(PDF));
 
     const formulario = jest.mocked(anexarDocumentoAction).mock.calls[0][0];
     expect(formulario.get("categoria")).toBe("rg_e_cpf");
@@ -204,12 +202,11 @@ describe("useDocumentosDaFicha", () => {
     });
     const { result } = montar();
 
-    await waitFor(() => expect(result.current.pendencia).toBeDefined());
-    expect(result.current.pendencia).toEqual({
-      passoId: "documentos",
-      rotulo: "Documentos",
-      mensagens: ["Falta RG e CPF de Maria.", "Falta Cartão CNPJ."],
-    });
+    await waitFor(() => expect(result.current.pendencias).toHaveLength(2));
+    expect(result.current.pendencias).toEqual([
+      { passoId: "documentos", rotulo: "Documentos", mensagens: ["Falta Cartão CNPJ."] },
+      { passoId: "socios", rotulo: "Sócios", mensagens: ["Falta RG e CPF de Maria."] },
+    ]);
   });
 
   it("sem Ficha ainda, não lista; ao anexar a Ficha é criada antes", async () => {

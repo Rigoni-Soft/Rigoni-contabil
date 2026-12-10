@@ -24,6 +24,7 @@ function montar(parcial: Partial<React.ComponentProps<typeof PassoAtividade>> = 
   const props = {
     termo: "",
     aoMudarTermo: jest.fn(),
+    aoFecharBusca: jest.fn(),
     buscando: false,
     resultados: [PADARIA, CONSULTORIA],
     escolhidas: [],
@@ -141,6 +142,22 @@ describe("PassoAtividade", () => {
     montar({ termo: "xyz", resultados: [] });
 
     expect(screen.getByRole("status")).toHaveTextContent("Nenhuma atividade encontrada.");
+  });
+
+  it("com termo, 'Fechar busca' e a tecla Esc fecham a busca; sem termo, o botão não aparece", async () => {
+    const usuario = userEvent.setup();
+    const props = montar({ termo: "padaria" });
+
+    await usuario.click(screen.getByRole("button", { name: "Fechar busca" }));
+    expect(props.aoFecharBusca).toHaveBeenCalledTimes(1);
+
+    await usuario.type(screen.getByLabelText("Descrição ou CNAE"), "{Escape}");
+    expect(props.aoFecharBusca).toHaveBeenCalledTimes(2);
+  });
+
+  it("sem termo não há 'Fechar busca'", () => {
+    montar({ termo: "" });
+    expect(screen.queryByRole("button", { name: "Fechar busca" })).not.toBeInTheDocument();
   });
 
   it("termo curto ou busca em andamento não diz que nada foi encontrado", () => {

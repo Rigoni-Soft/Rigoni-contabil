@@ -3,7 +3,7 @@ import { CATEGORIAS_DA_EMPRESA, CATEGORIAS_DO_SOCIO } from "@/shared/kernel/docu
 
 import {
   documentosDaFicha,
-  pendenciaDeDocumentos,
+  pendenciasDeDocumentos,
   sociosParaDocumento,
   type AcoesDeDocumento,
 } from "./documentos.presenter";
@@ -37,12 +37,13 @@ describe("sociosParaDocumento", () => {
 });
 
 describe("documentosDaFicha", () => {
-  it("monta o grupo da empresa e um grupo por sócio, com uma linha por categoria", () => {
-    const { grupos } = documentosDaFicha([], [{ ref: "0", nome: "Ana" }], acoes());
+  it("monta o grupo da empresa e, à parte, um grupo por sócio, com uma linha por categoria", () => {
+    const { grupos, socios } = documentosDaFicha([], [{ ref: "0", nome: "Ana" }], acoes());
 
-    expect(grupos.map((g) => g.titulo)).toEqual(["Documentos da empresa", "Documentos de Ana"]);
+    expect(grupos.map((g) => g.titulo)).toEqual(["Documentos da empresa"]);
+    expect(socios.map((g) => g.titulo)).toEqual(["Documentos de Ana"]);
     expect(grupos[0].linhas).toHaveLength(CATEGORIAS_DA_EMPRESA.length);
-    expect(grupos[1].linhas).toHaveLength(CATEGORIAS_DO_SOCIO.length);
+    expect(socios[0].linhas).toHaveLength(CATEGORIAS_DO_SOCIO.length);
     expect(grupos[0].linhas[0]).toMatchObject({ rotulo: "Contrato social", atual: undefined });
   });
 
@@ -72,7 +73,7 @@ describe("documentosDaFicha", () => {
   });
 
   it("separa por sócio: o documento de um sócio não aparece na linha do outro", () => {
-    const { grupos } = documentosDaFicha(
+    const { socios } = documentosDaFicha(
       [documento({ id: "rg0", categoria: "rg_e_cpf", socioRef: "0" })],
       [
         { ref: "0", nome: "Ana" },
@@ -81,18 +82,22 @@ describe("documentosDaFicha", () => {
       acoes(),
     );
 
-    const rg = (indice: number) => grupos[indice].linhas.find((l) => l.rotulo === "RG e CPF");
-    expect(rg(1)?.atual?.id).toBe("rg0");
-    expect(rg(2)?.atual).toBeUndefined();
+    const rg = (indice: number) => socios[indice].linhas.find((l) => l.rotulo === "RG e CPF");
+    expect(rg(0)?.atual?.id).toBe("rg0");
+    expect(rg(1)?.atual).toBeUndefined();
   });
 
   it("anexar entrega a categoria, o arquivo e o sócio de cada linha", () => {
     const anexar = jest.fn();
     const arquivo = new File(["x"], "a.pdf");
-    const { grupos } = documentosDaFicha([], [{ ref: "0", nome: "Ana" }], acoes({ anexar }));
+    const { grupos, socios } = documentosDaFicha(
+      [],
+      [{ ref: "0", nome: "Ana" }],
+      acoes({ anexar }),
+    );
 
     grupos[0].linhas[0].aoEscolher(arquivo);
-    grupos[1].linhas[0].aoEscolher(arquivo);
+    socios[0].linhas[0].aoEscolher(arquivo);
 
     expect(anexar).toHaveBeenNthCalledWith(1, "contrato_social", arquivo);
     expect(anexar).toHaveBeenNthCalledWith(2, "rg_e_cpf", arquivo, { socioRef: "0" });
@@ -133,19 +138,18 @@ describe("documentosDaFicha", () => {
 
 describe("pendenciaDeDocumentos", () => {
   it("sem pendência, nada a mostrar", () => {
-    expect(pendenciaDeDocumentos([])).toBeUndefined();
+    expect(pendenciasDeDocumentos([])).toEqual([]);
   });
 
-  it("lista o que falta, com o nome do sócio quando é de sócio", () => {
+  it("lista o que falta da empresa em Documentos e o de sócio em Sócios, com o nome", () => {
     expect(
-      pendenciaDeDocumentos([
+      pendenciasDeDocumentos([
         { categoria: "cartao_cnpj", socioRef: null, socioNome: null },
         { categoria: "rg_e_cpf", socioRef: "0", socioNome: "Ana" },
       ]),
-    ).toEqual({
-      passoId: "documentos",
-      rotulo: "Documentos",
-      mensagens: ["Falta Cartão CNPJ.", "Falta RG e CPF de Ana."],
-    });
+    ).toEqual([
+      { passoId: "documentos", rotulo: "Documentos", mensagens: ["Falta Cartão CNPJ."] },
+      { passoId: "socios", rotulo: "Sócios", mensagens: ["Falta RG e CPF de Ana."] },
+    ]);
   });
 });

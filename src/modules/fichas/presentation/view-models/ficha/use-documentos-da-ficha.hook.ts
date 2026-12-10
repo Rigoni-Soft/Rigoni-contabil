@@ -10,7 +10,7 @@ import { validarDocumentoDaFicha } from "@/shared/kernel/documentos-da-ficha";
 
 import {
   documentosDaFicha,
-  pendenciaDeDocumentos,
+  pendenciasDeDocumentos,
   type SocioParaDocumento,
 } from "./documentos.presenter";
 
@@ -96,7 +96,11 @@ export function useDocumentosDaFicha({ fichaId, estado, socios, garantirFicha }:
       return resultado.ok ? undefined : resultado.error.message;
     });
 
-  const { grupos, avulsos } = documentosDaFicha(documentos, socios, {
+  const {
+    grupos,
+    socios: gruposDosSocios,
+    avulsos,
+  } = documentosDaFicha(documentos, socios, {
     anexar,
     remover,
     removivel: !ESTADOS_SEM_REMOCAO.includes(estado),
@@ -104,6 +108,7 @@ export function useDocumentosDaFicha({ fichaId, estado, socios, garantirFicha }:
 
   return {
     grupos,
+    gruposDosSocios,
     avulso: {
       linhas: avulsos,
       rotulo: rotuloAvulso,
@@ -115,6 +120,6 @@ export function useDocumentosDaFicha({ fichaId, estado, socios, garantirFicha }:
     },
     ocupado,
     erro: erro ?? (consulta.isError ? ERRO_AO_LISTAR : undefined),
-    pendencia: pendenciaDeDocumentos(consulta.data?.pendencias ?? []),
+    pendencias: pendenciasDeDocumentos(consulta.data?.pendencias ?? []),
   };
 }

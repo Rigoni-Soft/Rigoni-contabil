@@ -1,12 +1,18 @@
+import { AvisoDeStatus } from "@/presentation/components/atoms/aviso-de-status.component";
 import { CaixaDeMarcacao } from "@/presentation/components/atoms/caixa-de-marcacao.component";
+import { Caixa, Pilha } from "@/presentation/components/atoms/caixa.component";
+import { ListaComDivisores } from "@/presentation/components/atoms/lista-com-divisores.component";
+import { Texto } from "@/presentation/components/atoms/texto.component";
 import { CampoDeOpcoes } from "@/presentation/components/molecules/campo-de-opcoes.component";
 import { CampoDeTexto } from "@/presentation/components/molecules/campo-de-texto.component";
 import { CartaoDoPasso } from "@/presentation/components/molecules/cartao-do-passo.component";
+import { LinhaDeDocumento } from "@/presentation/components/molecules/linha-de-documento.component";
 import {
   BotaoAdicionarItem,
   CelulaDeAcoes,
   ListaRepetivel,
 } from "@/presentation/components/molecules/lista-repetivel.component";
+import type { GrupoDeDocumentos } from "@/presentation/components/organisms/passo-documentos.component";
 
 export type SocioDaFicha = {
   tipo: string;
@@ -17,9 +23,17 @@ export type SocioDaFicha = {
 };
 type ValoresDoPassoSocios = { socios: SocioDaFicha[] };
 
+type DocumentosDosSocios = {
+  grupos: GrupoDeDocumentos[];
+  aceitar: string;
+  ocupado: boolean;
+  erro?: string;
+};
+
 type PassoSociosProps = {
   valores: ValoresDoPassoSocios;
   aoMudar: (socios: SocioDaFicha[]) => void;
+  documentos?: DocumentosDosSocios;
 };
 
 const CAMPO_DO_SOCIO = "min-w-[8rem] flex-1 gap-1";
@@ -38,7 +52,7 @@ const SOCIO_NOVO: SocioDaFicha = {
   administrador: false,
 };
 
-export function PassoSocios({ valores, aoMudar }: PassoSociosProps) {
+export function PassoSocios({ valores, aoMudar, documentos }: PassoSociosProps) {
   const lista = {
     itens: valores.socios,
     aoMudar,
@@ -104,6 +118,29 @@ export function PassoSocios({ valores, aoMudar }: PassoSociosProps) {
           </>
         )}
       />
+      {documentos && documentos.grupos.length > 0 && (
+        <Pilha espaco={4} className="mt-6">
+          {documentos.erro && <AvisoDeStatus tipo="erro" legivel texto={documentos.erro} />}
+          {documentos.grupos.map(({ titulo, linhas }) => (
+            <Pilha espaco={2} key={titulo}>
+              <Texto como="h3" variante="destaque">
+                {titulo}
+              </Texto>
+              <ListaComDivisores>
+                {linhas.map((linha) => (
+                  <Caixa como="li" key={linha.chave}>
+                    <LinhaDeDocumento
+                      linha={linha}
+                      aceitar={documentos.aceitar}
+                      ocupado={documentos.ocupado}
+                    />
+                  </Caixa>
+                ))}
+              </ListaComDivisores>
+            </Pilha>
+          ))}
+        </Pilha>
+      )}
     </CartaoDoPasso>
   );
 }

@@ -73,6 +73,7 @@ export function useAtividadesDaFicha({ passos, garantirFicha }: EntradaDoHook) {
   return {
     termo,
     aoMudarTermo: setTermo,
+    aoFecharBusca: () => setTermo(""),
     buscando: busca.isFetching,
     resultados: termoAdiado.length >= TAMANHO_MINIMO_DO_TERMO_DE_BUSCA ? (busca.data ?? []) : [],
     escolhidas,

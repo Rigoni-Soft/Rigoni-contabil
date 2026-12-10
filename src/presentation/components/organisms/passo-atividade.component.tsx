@@ -1,5 +1,5 @@
 import { AvisoDeStatus } from "@/presentation/components/atoms/aviso-de-status.component";
-import { Caixa, Pilha } from "@/presentation/components/atoms/caixa.component";
+import { Caixa, Linha, Pilha } from "@/presentation/components/atoms/caixa.component";
 import { ListaComDivisores } from "@/presentation/components/atoms/lista-com-divisores.component";
 import { Texto } from "@/presentation/components/atoms/texto.component";
 import { CartaoDoPasso } from "@/presentation/components/molecules/cartao-do-passo.component";
@@ -7,6 +7,7 @@ import {
   ResultadoDeAtividade,
   type AtividadeDoPasso,
 } from "@/presentation/components/molecules/resultado-de-atividade.component";
+import { Button } from "@/presentation/components/ui/button";
 import { Input } from "@/presentation/components/ui/input";
 import { Label } from "@/presentation/components/ui/label";
 
@@ -15,6 +16,7 @@ export type { AtividadeDoPasso };
 type PassoAtividadeProps = {
   termo: string;
   aoMudarTermo: (termo: string) => void;
+  aoFecharBusca: () => void;
   buscando: boolean;
   resultados: AtividadeDoPasso[];
   escolhidas: AtividadeDoPasso[];
@@ -28,6 +30,7 @@ type PassoAtividadeProps = {
 export function PassoAtividade({
   termo,
   aoMudarTermo,
+  aoFecharBusca,
   buscando,
   resultados,
   escolhidas,
@@ -49,7 +52,14 @@ export function PassoAtividade({
     >
       <Pilha espaco={4}>
         <Pilha espaco={1}>
-          <Label htmlFor="ficha-atividade-busca">Descrição ou CNAE</Label>
+          <Linha alinhar="centro" justificar="entre" espaco={2} quebra>
+            <Label htmlFor="ficha-atividade-busca">Descrição ou CNAE</Label>
+            {termo !== "" && (
+              <Button type="button" variant="ghost" size="sm" onClick={aoFecharBusca}>
+                Fechar busca
+              </Button>
+            )}
+          </Linha>
           <Input
             id="ficha-atividade-busca"
             value={termo}
@@ -57,6 +67,9 @@ export function PassoAtividade({
             aria-invalid={erro ? true : undefined}
             aria-describedby={erro ? "ficha-atividade-erro" : undefined}
             onChange={(evento) => aoMudarTermo(evento.target.value)}
+            onKeyDown={(evento) => {
+              if (evento.key === "Escape" && termo !== "") aoFecharBusca();
+            }}
           />
         </Pilha>
 

@@ -83,10 +83,7 @@ export function useFicha({ id, estado, passos, veValores }: FichaDoAssistente) {
     socios: sociosParaDocumento(dados.socios.socios),
     garantirFicha,
   });
-  const pendencias = [
-    ...pendenciasDaFicha(dados),
-    ...(documentos.pendencia ? [documentos.pendencia] : []),
-  ];
+  const pendencias = [...pendenciasDaFicha(dados), ...documentos.pendencias];
 
   const salvarSujos = async (): Promise<string | null> => {
     if (sujos.size === 0) return fichaId;

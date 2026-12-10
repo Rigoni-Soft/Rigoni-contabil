@@ -13,6 +13,7 @@ function montar(parcial: Partial<FichaDoContexto> = {}) {
     aoSairDoCampo: jest.fn(),
     passoAtual: "empresa",
     pendencias: [],
+    documentos: { grupos: [], gruposDosSocios: [], ocupado: false, erro: undefined },
     podeEnviar: false,
     enviando: false,
     enviada: false,
@@ -40,6 +41,7 @@ describe("PassoDaFichaContainer", () => {
       atividades: {
         termo: "",
         aoMudarTermo: jest.fn(),
+        aoFecharBusca: jest.fn(),
         buscando: false,
         resultados: [],
         escolhidas: [
@@ -77,6 +79,7 @@ describe("PassoDaFichaContainer", () => {
     const atividades = {
       termo: "",
       aoMudarTermo: jest.fn(),
+      aoFecharBusca: jest.fn(),
       buscando: false,
       resultados: [atividade],
       escolhidas: [{ ...atividade, cnae: "7020400", descricao: "Consultoria", principal: true }],
@@ -138,6 +141,29 @@ describe("PassoDaFichaContainer", () => {
     expect(valor.mudar).toHaveBeenCalledWith("documentos", {
       certificadoDigital: { tem: true, validade: "" },
     });
+  });
+
+  it("no passo Sócios, os documentos do sócio são anexados ali e não no passo Documentos", async () => {
+    const aoEscolher = jest.fn();
+    montar({
+      passoAtual: "socios",
+      documentos: {
+        grupos: [],
+        gruposDosSocios: [
+          {
+            titulo: "Documentos de Maria",
+            linhas: [{ chave: "rg_e_cpf-0", rotulo: "RG e CPF", anteriores: [], aoEscolher }],
+          },
+        ],
+        ocupado: false,
+        erro: undefined,
+      },
+    } as unknown as Partial<FichaDoContexto>);
+    const arquivo = new File(["x"], "rg.pdf", { type: "application/pdf" });
+
+    expect(screen.getByRole("heading", { name: "Documentos de Maria" })).toBeInTheDocument();
+    await userEvent.setup().upload(screen.getByLabelText("Anexar RG e CPF"), arquivo);
+    expect(aoEscolher).toHaveBeenCalledWith(arquivo);
   });
 
   it("no passo Documentos, o erro do hook aparece como alerta", () => {

@@ -4,13 +4,13 @@ import { login } from "./support/criar-cliente";
 const ADM = ["funcionario.adm@rigonicontabil.local", "func123"] as const;
 
 const PDF = (conteudo: string) => ({
-  name: "contrato-social.pdf",
+  name: "rg-e-cpf.pdf",
   mimeType: "application/pdf",
   buffer: Buffer.from(`%PDF-1.4 ${conteudo}`),
 });
 
 test.describe("Ficha de abertura: passos Atividade e Documentos", () => {
-  test("o ADM escolhe a atividade principal e anexa o contrato social com versão nova", async ({
+  test("o ADM escolhe a atividade principal e anexa o RG e CPF do sócio, com versão nova, no passo Sócios", async ({
     page,
   }) => {
     test.setTimeout(180_000);
@@ -39,20 +39,25 @@ test.describe("Ficha de abertura: passos Atividade e Documentos", () => {
     await page.getByLabel("Descrição ou CNAE").fill("zzzzzzzz");
     await expect(page.getByText("Nenhuma atividade encontrada.")).toBeVisible();
 
-    await page.getByRole("button", { name: /Documentos/ }).click();
-    await expect(page.getByRole("heading", { name: "Documentos", exact: true })).toBeVisible();
+    await page.getByRole("button", { name: /Sócios/ }).click();
+    await expect(page.getByRole("heading", { name: "Sócios", exact: true })).toBeVisible();
+    await page.getByRole("button", { name: "Adicionar sócio" }).click();
+    await page.getByLabel("Nome", { exact: true }).fill("Carlos Pereira");
+    await expect(page.getByRole("heading", { name: "Documentos de Carlos Pereira" })).toBeVisible();
 
-    const anexar = page.getByLabel("Anexar Contrato social");
-    await anexar.setInputFiles(PDF("versao um"));
-    await expect(page.getByText(/Anexado: contrato-social\.pdf · versão 1/)).toBeVisible();
+    await page.getByLabel("Anexar RG e CPF").setInputFiles(PDF("versao um"));
+    await expect(page.getByText(/Anexado: rg-e-cpf\.pdf · versão 1/)).toBeVisible();
 
-    await page
-      .getByLabel("Anexar nova versão de Contrato social")
-      .setInputFiles(PDF("versao dois"));
-    await expect(page.getByText(/Anexado: contrato-social\.pdf · versão 2/)).toBeVisible();
+    await page.getByLabel("Anexar nova versão de RG e CPF").setInputFiles(PDF("versao dois"));
+    await expect(page.getByText(/Anexado: rg-e-cpf\.pdf · versão 2/)).toBeVisible();
     await expect(page.getByText("Versões anteriores")).toBeVisible();
 
     await page.reload();
-    await expect(page.getByText(/Anexado: contrato-social\.pdf · versão 2/)).toBeVisible();
+    await page.getByRole("button", { name: /Sócios/ }).click();
+    await expect(page.getByText(/Anexado: rg-e-cpf\.pdf · versão 2/)).toBeVisible();
+
+    await page.getByRole("button", { name: /Documentos/ }).click();
+    await expect(page.getByRole("heading", { name: "Documentos", exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Documentos de Carlos Pereira" })).toBeHidden();
   });
 });
