@@ -2,12 +2,16 @@ import { createElement, type ReactNode } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, renderHook, waitFor } from "@testing-library/react";
 
-import { listarFichasAction } from "@/modules/fichas/presentation/view-models/fichas/fichas.actions";
+import {
+  buscarFichasAction,
+  listarFichasAction,
+} from "@/modules/fichas/presentation/view-models/fichas/fichas.actions";
 
 import { useListaDeFichas } from "./use-lista-de-fichas.hook";
 
 jest.mock("@/modules/fichas/presentation/view-models/fichas/fichas.actions", () => ({
   listarFichasAction: jest.fn(),
+  buscarFichasAction: jest.fn(),
 }));
 
 const FICHA = {
@@ -28,6 +32,7 @@ function montar() {
 
 beforeEach(() => {
   jest.mocked(listarFichasAction).mockReset().mockResolvedValue({ ok: true, data: [] });
+  jest.mocked(buscarFichasAction).mockReset().mockResolvedValue({ ok: true, data: [] });
 });
 
 describe("useListaDeFichas", () => {
@@ -47,6 +52,41 @@ describe("useListaDeFichas", () => {
     await waitFor(() =>
       expect(listarFichasAction).toHaveBeenLastCalledWith({ tipo: "baixa", estado: "rascunho" }),
     );
+  });
+
+  it("buscar por termo troca a lista pelos resultados da busca de Ficha", async () => {
+    jest.mocked(buscarFichasAction).mockResolvedValue({
+      ok: true,
+      data: [
+        {
+          tipo: "ficha",
+          temMais: false,
+          itens: [
+            { id: "f9", titulo: "Mercearia Ltda", dados: { tipo: "baixa", estado: "enviada" } },
+          ],
+        },
+      ],
+    });
+    const { result } = montar();
+
+    act(() => result.current.aoMudarTermo("mercearia"));
+
+    await waitFor(() => expect(result.current.fichas.map((f) => f.id)).toEqual(["f9"]));
+    expect(buscarFichasAction).toHaveBeenCalledWith({ termo: "mercearia" });
+    expect(result.current.fichas[0]).toMatchObject({
+      nome: "Mercearia Ltda",
+      tipo: "Baixa",
+      estado: "Enviada",
+    });
+  });
+
+  it("termo curto mantém a lista e não busca", () => {
+    const { result } = montar();
+
+    act(() => result.current.aoMudarTermo("me"));
+
+    expect(buscarFichasAction).not.toHaveBeenCalled();
+    expect(result.current.fichas).toHaveLength(1);
   });
 
   it("falha na consulta mostra o erro", async () => {

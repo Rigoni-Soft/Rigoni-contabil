@@ -43,12 +43,12 @@ Prioridade, nesta ordem, **sem intercalar**: (A) a **Ficha de ponta a ponta**, d
 ## Rodada 2 (4 PRs em paralelo, 7 tickets): Ficha
 
 - [ ] **A3: Atividades da Ficha** (spec #372; depende de A1; 2 tickets)
-  - [ ] #456 (backend): Tabela de atividades com carga inicial e as fontes de busca "atividade" e "ficha" (espera #454)
+  - [x] #456 (backend): Tabela de atividades com carga inicial e as fontes de busca "atividade" e "ficha" (espera #454)
   - [ ] #457 (frontend): Passo Atividade da Ficha e busca de Ficha na aba (espera #455, #456)
 
 - [ ] **A4: Documentos da Ficha** (spec #372; depende de A1; 2 tickets)
   - Nota: Paralela à A3: só dependem da A1.
-    - [ ] #458 (backend): Documentos da Ficha: bucket, categorias, limites e versões (espera #454)
+    - [x] #458 (backend): Documentos da Ficha: bucket, categorias, limites e versões (espera #454)
     - [ ] #459 (frontend): Passo Documentos da Ficha (espera #455, #458)
 
 - [ ] **A5: Cliente ativo pelas datas** (spec #372; depende de A1; 2 tickets)

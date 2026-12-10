@@ -10,7 +10,7 @@ export type LinhaDeFichaProps = {
   nome: string;
   tipo: string;
   estado: string;
-  atualizadaEm: string;
+  atualizadaEm?: string;
 };
 
 export function LinhaDeFicha({ href, nome, tipo, estado, atualizadaEm }: LinhaDeFichaProps) {
@@ -18,7 +18,7 @@ export function LinhaDeFicha({ href, nome, tipo, estado, atualizadaEm }: LinhaDe
     <LinhaDeLista
       href={href}
       nome={nome}
-      apoio={`${tipo} · atualizada em ${atualizadaEm}`}
+      apoio={atualizadaEm ? `${tipo} · atualizada em ${atualizadaEm}` : tipo}
       acao="Abrir"
       selos={
         <Texto

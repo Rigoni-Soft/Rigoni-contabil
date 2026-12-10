@@ -37,6 +37,7 @@ export class SupabaseContatoUraGateway implements ContatoUraPort {
       .from("clientes")
       .select("id, empresa, cnpj")
       .eq("cnpj", cnpj)
+      .eq("situacao", "ativo")
       .maybeSingle();
     if (error) return err(new ServicoExternoError("Falha ao consultar o Cliente."));
     if (!data) return ok(null);

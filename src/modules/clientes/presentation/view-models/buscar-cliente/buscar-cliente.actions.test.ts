@@ -29,7 +29,7 @@ describe("buscarClientesAction (integração)", () => {
 
     expect(resultado.ok).toBe(true);
     if (resultado.ok) expect(resultado.data).toEqual(sugestoes);
-    expect(buscarExecuteMock).toHaveBeenCalledWith("Pão", true);
+    expect(buscarExecuteMock).toHaveBeenCalledWith("Pão", true, false);
   });
 });
 

@@ -97,6 +97,16 @@ Há **duas execuções**, com objetivos diferentes:
 
 Todo `*.e2e.ts` entra na suíte da regressão completa e ali permanece.
 
+**Seletor de título e de texto nos e2e.** `getByRole("heading", { name: "Atividade" })` e `getByText("Principal")` casam por substring, sem diferenciar maiúsculas: com "Atividade principal" na mesma tela o Playwright acusa mais de um elemento (strict mode). Quando o texto é prefixo ou parte de outro título ou rótulo da tela, use `exact: true` (ou uma regex ancorada). Sem esse risco, o nome simples basta; o ESLint não sabe distinguir os dois casos, então não há regra.
+
+**E2E no diff.** `yarn check:e2e-diff <base>` falha quando um commit `feat` ou `fix` muda tela (`.tsx` de `src`, fora de spec) e o diff não traz nenhum `*.e2e.ts`; `refactor`, `style` e `test` ficam de fora. Roda no `ci.yml` (PR) e no `ci:local`.
+
+**Grants em migration.** `yarn check:grants <base>` falha quando uma migration do diff cria função (`CREATE FUNCTION`, fora as de trigger) sem `REVOKE ALL ON FUNCTION ... FROM PUBLIC, anon` no mesmo arquivo (`arquitetura.md`, seção 3.14). Roda no `ci.yml` (PR) e no `ci:local`.
+
+**Tipo nos specs.** O spec de um organismo importa o tipo da molécula que o define, não do organismo: o organismo não reexporta tipo só para o teste.
+
+**Supabase local.** `yarn check:int-local` e `yarn check:e2e-local` sondam o Supabase antes da rodada e saem com a causa quando ele não responde no host (container no ar sem porta publicada: `npx supabase stop` e `npx supabase start`), em vez de estourar o timeout de hook em dezenas de suítes.
+
 **Login nos e2e.** Depois de `login()`, espere `await expect(page).toHaveURL(...)` antes do próximo `goto`: sem isso a sessão ainda não gravou o cookie e a navegação cai em `/login`. Evite deslogar e logar outro papel no mesmo teste (a segunda hidratação do formulário é frágil); um papel por teste, com o estado de partida semeado pelo banco.
 
 ## 5. Ambientes e gitflow

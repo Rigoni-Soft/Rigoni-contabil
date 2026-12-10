@@ -4,6 +4,7 @@ import type { ContatoProps } from "@/modules/clientes/domain/value-objects/conta
 import type { AppError } from "@/shared/errors/app.error";
 import type { Result } from "@/shared/kernel/result";
 import type { SetorSlug } from "@/shared/kernel/setores";
+import type { SituacaoDoCliente } from "@/shared/kernel/situacao-do-cliente";
 
 export type ParcelamentoDto = Omit<ParcelamentoSalvo, "arquivoCaminho"> & { arquivoNome: string };
 
@@ -37,7 +38,12 @@ export type CadastroRhClienteDto = SugestaoClienteDto &
 
 export type ResponsavelOpcaoDto = { id: string; nome: string };
 
-export type SugestaoClienteDto = { id: string; empresa: string; cnpj: string };
+type SugestaoClienteDto = { id: string; empresa: string; cnpj: string };
+
+export type ClienteDaBuscaDto = SugestaoClienteDto & {
+  situacao: SituacaoDoCliente;
+  iniciaEm: string | null;
+};
 
 export type ParcelamentoDoResumo = {
   codigo: string;
@@ -70,7 +76,8 @@ export interface ClienteQueryPort {
   buscarPorTermo(
     termo: string,
     apenasSnMei: boolean,
-  ): Promise<Result<SugestaoClienteDto[], AppError>>;
+    inativos?: boolean,
+  ): Promise<Result<ClienteDaBuscaDto[], AppError>>;
 
   listarResumoOperacional(): Promise<Result<ResumoOperacionalRow[], AppError>>;
 

@@ -1,9 +1,13 @@
-import { act, renderHook } from "@testing-library/react";
+import { createElement, type ReactNode } from "react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { act, renderHook, waitFor } from "@testing-library/react";
 
 import {
+  anexarDocumentoAction,
   consultarCepAction,
   criarFichaDeAberturaAction,
   enviarFichaAction,
+  listarDocumentosAction,
   salvarPassoDaFichaAction,
 } from "@/modules/fichas/presentation/view-models/fichas/fichas.actions";
 
@@ -17,10 +21,21 @@ jest.mock("@/modules/fichas/presentation/view-models/fichas/fichas.actions", () 
   criarFichaDeAberturaAction: jest.fn(),
   enviarFichaAction: jest.fn(),
   salvarPassoDaFichaAction: jest.fn(),
+  listarDocumentosAction: jest.fn(),
+  anexarDocumentoAction: jest.fn(),
+  removerDocumentoAction: jest.fn(),
+  buscarAtividadesAction: jest.fn(),
+  atribuirAtividadeAction: jest.fn(),
+  removerAtividadeAction: jest.fn(),
 }));
 
 const FICHA: FichaDoAssistente = { id: "f1", estado: "rascunho", passos: {}, veValores: true };
-const montar = (ficha = FICHA) => renderHook(() => useFicha(ficha));
+function montar(ficha = FICHA) {
+  const cliente = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const wrapper = ({ children }: { children: ReactNode }) =>
+    createElement(QueryClientProvider, { client: cliente }, children);
+  return renderHook(() => useFicha(ficha), { wrapper });
+}
 
 beforeEach(() => {
   refresh.mockReset();
@@ -30,6 +45,10 @@ beforeEach(() => {
     .mockResolvedValue({ ok: true, data: { pendenciasParaEnviar: [] } });
   jest.mocked(enviarFichaAction).mockReset().mockResolvedValue({ ok: true, data: null });
   jest.mocked(consultarCepAction).mockReset();
+  jest
+    .mocked(listarDocumentosAction)
+    .mockReset()
+    .mockResolvedValue({ ok: true, data: { documentos: [], pendencias: [] } });
   jest
     .mocked(criarFichaDeAberturaAction)
     .mockReset()
@@ -134,7 +153,7 @@ describe("useFicha", () => {
 
     await act(() => result.current.aoAvancar?.());
 
-    expect(result.current.passoAtual).toBe("endereco");
+    expect(result.current.passoAtual).toBe("atividade");
     expect(result.current.pendencias.map((p) => p.passoId)).toContain("empresa");
   });
 
@@ -259,6 +278,61 @@ describe("useFicha", () => {
     expect(result.current.enviada).toBe(false);
     expect(result.current.erro).toBe("Informe a data.");
     expect(refresh).not.toHaveBeenCalled();
+  });
+
+  it("documento pendente aparece nas pendências da revisão, mas não trava o envio", async () => {
+    jest.mocked(listarDocumentosAction).mockResolvedValue({
+      ok: true,
+      data: {
+        documentos: [],
+        pendencias: [{ categoria: "cartao_cnpj", socioRef: null, socioNome: null }],
+      },
+    });
+    const { result } = montar();
+    act(() =>
+      result.current.mudar("empresa", {
+        razaoSocial: ["A Ltda", "", ""],
+        data: "2026-12-15",
+        regime: "simples_nacional",
+      }),
+    );
+
+    await waitFor(() =>
+      expect(result.current.pendencias.map((p) => p.passoId)).toContain("documentos"),
+    );
+    expect(result.current.podeEnviar).toBe(true);
+  });
+
+  it("anexar documento de sócio grava antes os passos pendentes, para o sócio existir no servidor", async () => {
+    jest
+      .mocked(anexarDocumentoAction)
+      .mockResolvedValue({ ok: true, data: { id: "d1", versao: 1 } });
+    const { result } = montar();
+    act(() =>
+      result.current.mudar("socios", {
+        socios: [
+          {
+            id: "s1",
+            tipo: "pf",
+            nome: "Carlos",
+            identificacao: "",
+            participacao: "",
+            administrador: false,
+          },
+        ],
+      }),
+    );
+
+    const arquivo = new File(["x"], "rg.pdf", { type: "application/pdf" });
+    act(() => result.current.documentos.gruposDosSocios[0].linhas[0].aoEscolher(arquivo));
+
+    await waitFor(() => expect(anexarDocumentoAction).toHaveBeenCalled());
+    expect(salvarPassoDaFichaAction).toHaveBeenCalledWith(
+      expect.objectContaining({ fichaId: "f1", passo: "socios" }),
+    );
+    expect(jest.mocked(salvarPassoDaFichaAction).mock.invocationCallOrder[0]).toBeLessThan(
+      jest.mocked(anexarDocumentoAction).mock.invocationCallOrder[0],
+    );
   });
 
   it("os mínimos para enviar são nome, data e Regime", () => {

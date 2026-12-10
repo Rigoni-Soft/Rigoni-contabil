@@ -20,12 +20,17 @@ function mesAbreviado(anoMes: string): string {
   return `${NOME_CURTO_DO_MES.format(Date.UTC(ano, mes - 1)).replace(".", "")}/${ano}`;
 }
 
-export function mesesDaJanelaDeAtraso(tipo: TipoDeGuiaEmAtraso, agora: Date): MesEmAtraso[] {
+export function mesesDaJanelaDeAtraso(
+  tipo: TipoDeGuiaEmAtraso,
+  agora: Date,
+  iniciaEm?: string | null,
+): MesEmAtraso[] {
   const corrente = mesAtual(agora);
+  const mesDeInicio = iniciaEm?.slice(0, 7);
   return Array.from({ length: MESES_DA_JANELA }, (_, indice) => {
     const vencimento = mesVizinho(corrente, -(indice + 1));
     const competencia = mesVizinho(vencimento, -MESES_DA_COMPETENCIA_AO_VENCIMENTO[tipo]);
     const rotulo = `vence em ${mesAbreviado(vencimento)} (competência ${mesAbreviado(competencia)})`;
     return { vencimento, competencia, rotulo };
-  });
+  }).filter((mes) => !mesDeInicio || mes.competencia >= mesDeInicio);
 }

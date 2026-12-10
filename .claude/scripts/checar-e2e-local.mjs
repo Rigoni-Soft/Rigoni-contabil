@@ -10,6 +10,7 @@ import { join } from "node:path";
 import { createClient } from "@supabase/supabase-js";
 
 import { avisoDeMigracoes, migracoesPendentes } from "./migracoes-locais.mjs";
+import { avisoDeSupabaseInacessivel } from "./sonda-supabase.mjs";
 import { veredito } from "./veredito-e2e.mjs";
 
 const AJUDANTE_QUE_SOBE_CONTRATO = "criar-cliente.ts";
@@ -66,6 +67,9 @@ function sair(codigo, mensagem) {
   (codigo === 0 ? console.log : console.error)(`check:e2e-local: ${mensagem}`);
   process.exit(codigo);
 }
+
+const inacessivel = await avisoDeSupabaseInacessivel(process.env.NEXT_PUBLIC_SUPABASE_URL);
+if (inacessivel) sair(SAIDA_FALHA, inacessivel);
 
 if (!(await servidorNoAr())) {
   sair(

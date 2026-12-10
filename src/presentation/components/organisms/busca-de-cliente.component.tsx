@@ -1,14 +1,25 @@
+import { CaixaDeMarcacao } from "@/presentation/components/atoms/caixa-de-marcacao.component";
 import { Caixa, Pilha } from "@/presentation/components/atoms/caixa.component";
+import { SeloDeSituacao } from "@/presentation/components/atoms/selo-de-situacao.component";
 import { Texto } from "@/presentation/components/atoms/texto.component";
 import { Input } from "@/presentation/components/ui/input";
 import { Label } from "@/presentation/components/ui/label";
 import { cn } from "@/presentation/lib/utils";
+import type { SituacaoDoCliente } from "@/shared/kernel/situacao-do-cliente";
 
-type Sugestao = { id: string; empresa: string; cnpj: string };
+type Sugestao = {
+  id: string;
+  empresa: string;
+  cnpj: string;
+  situacao: SituacaoDoCliente;
+  iniciaEm: string | null;
+};
 
 type BuscaDeClienteProps = {
   termo: string;
   onTermoChange: (termo: string) => void;
+  inativos: boolean;
+  onInativosChange: (inativos: boolean) => void;
   onKeyDown: React.KeyboardEventHandler<HTMLInputElement>;
   buscando: boolean;
   sugestoes: Sugestao[];
@@ -29,6 +40,8 @@ function anuncio(buscando: boolean, quantidade: number) {
 export function BuscaDeCliente({
   termo,
   onTermoChange,
+  inativos,
+  onInativosChange,
   onKeyDown,
   buscando,
   sugestoes,
@@ -56,6 +69,11 @@ export function BuscaDeCliente({
           aria-controls={idLista}
           aria-autocomplete="list"
           aria-activedescendant={indiceAtivo !== null ? idOpcao(indiceAtivo) : undefined}
+        />
+        <CaixaDeMarcacao
+          rotulo="Só inativos"
+          checked={inativos}
+          onChange={(evento) => onInativosChange(evento.target.checked)}
         />
       </Pilha>
 
@@ -87,7 +105,8 @@ export function BuscaDeCliente({
               )}
             >
               <Texto como="span" variante="destaque">
-                {sugestao.empresa}
+                {sugestao.empresa}{" "}
+                <SeloDeSituacao situacao={sugestao.situacao} iniciaEm={sugestao.iniciaEm} />
               </Texto>
               <Texto como="span" variante="apoio">
                 {sugestao.cnpj}
