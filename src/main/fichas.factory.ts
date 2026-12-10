@@ -6,6 +6,7 @@ import { createSupabaseServer } from "@/main/supabase-server.factory";
 import type { AnexarDocumentoDaFichaPort } from "@/modules/fichas/application/ports/in/anexar-documento-da-ficha.provider";
 import type { AtribuirAtividadeDaFichaPort } from "@/modules/fichas/application/ports/in/atribuir-atividade-da-ficha.provider";
 import type { ConsultarCepPort } from "@/modules/fichas/application/ports/in/consultar-cep.provider";
+import type { ConsultarCnpjPort } from "@/modules/fichas/application/ports/in/consultar-cnpj.provider";
 import type { CriarFichaDeAberturaPort } from "@/modules/fichas/application/ports/in/criar-ficha-de-abertura.provider";
 import type { EnviarFichaPort } from "@/modules/fichas/application/ports/in/enviar-ficha.provider";
 import type { ListarDocumentosDaFichaPort } from "@/modules/fichas/application/ports/in/listar-documentos-da-ficha.provider";
@@ -18,6 +19,7 @@ import type { SessaoPort } from "@/modules/fichas/application/ports/out/sessao.p
 import { AnexarDocumentoDaFicha } from "@/modules/fichas/application/use-cases/anexar-documento-da-ficha.use-case";
 import { AtribuirAtividadeDaFicha } from "@/modules/fichas/application/use-cases/atribuir-atividade-da-ficha.use-case";
 import { ConsultarCep } from "@/modules/fichas/application/use-cases/consultar-cep.use-case";
+import { ConsultarCnpj } from "@/modules/fichas/application/use-cases/consultar-cnpj.use-case";
 import { CriarFichaDeAbertura } from "@/modules/fichas/application/use-cases/criar-ficha-de-abertura.use-case";
 import { EnviarFicha } from "@/modules/fichas/application/use-cases/enviar-ficha.use-case";
 import { ListarDocumentosDaFicha } from "@/modules/fichas/application/use-cases/listar-documentos-da-ficha.use-case";
@@ -27,6 +29,7 @@ import { RemoverAtividadeDaFicha } from "@/modules/fichas/application/use-cases/
 import { RemoverDocumentoDaFicha } from "@/modules/fichas/application/use-cases/remover-documento-da-ficha.use-case";
 import { SalvarPassoDaFicha } from "@/modules/fichas/application/use-cases/salvar-passo-da-ficha.use-case";
 import { ConsultorDeCepHttpGateway } from "@/modules/fichas/infra/gateways/consultor-de-cep-http.gateway";
+import { ConsultorDeCnpjHttpGateway } from "@/modules/fichas/infra/gateways/consultor-de-cnpj-http.gateway";
 import { NotificadorNuloGateway } from "@/modules/fichas/infra/gateways/notificador-nulo.gateway";
 import { SupabaseArquivoDaFichaStorageGateway } from "@/modules/fichas/infra/gateways/supabase-arquivo-da-ficha-storage.gateway";
 import { SupabaseAtividadeRepository } from "@/modules/fichas/infra/repositories/atividade.repository";
@@ -39,6 +42,8 @@ import { SupabaseUsuarioRepository } from "@/modules/usuarios/infra/repositories
 
 const CEP_PRINCIPAL = "https://brasilapi.com.br/api/cep/v2";
 const CEP_RESERVA = "https://viacep.com.br/ws";
+const CNPJ_PRINCIPAL = "https://brasilapi.com.br/api/cnpj/v1";
+const CNPJ_RESERVA = "https://publica.cnpj.ws/cnpj";
 
 function sessaoViaUsuarios(supabase: SupabaseClient): SessaoPort {
   const obterSessao = new ObterSessao(
@@ -137,5 +142,13 @@ export async function makeConsultarCep(): Promise<ConsultarCepPort> {
   return new ConsultarCep(
     sessaoViaUsuarios(supabase),
     new ConsultorDeCepHttpGateway(CEP_PRINCIPAL, CEP_RESERVA),
+  );
+}
+
+export async function makeConsultarCnpj(): Promise<ConsultarCnpjPort> {
+  const supabase = await createSupabaseServer();
+  return new ConsultarCnpj(
+    sessaoViaUsuarios(supabase),
+    new ConsultorDeCnpjHttpGateway(CNPJ_PRINCIPAL, CNPJ_RESERVA),
   );
 }
