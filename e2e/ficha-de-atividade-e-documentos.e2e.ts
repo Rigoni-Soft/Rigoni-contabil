@@ -24,7 +24,7 @@ test.describe("Ficha de abertura: passos Atividade e Documentos", () => {
       .fill(`Padaria Atividade E2E ${Date.now()} Ltda`);
 
     await page.getByRole("button", { name: /Atividade/ }).click();
-    await expect(page.getByRole("heading", { name: "Atividade" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Atividade", exact: true })).toBeVisible();
     await expect(page).toHaveURL(/\/fichas\/[0-9a-f-]{36}$/);
 
     await page.getByLabel("Descrição ou CNAE").fill("4721102");
@@ -33,14 +33,14 @@ test.describe("Ficha de abertura: passos Atividade e Documentos", () => {
     await resultado.click();
 
     const principal = page.getByRole("heading", { name: "Atividade principal" }).locator("..");
-    await expect(principal.getByText("Principal")).toBeVisible();
+    await expect(principal.getByText("Principal", { exact: true })).toBeVisible();
     await expect(page.getByText("Nenhuma atividade principal escolhida.")).toBeHidden();
 
     await page.getByLabel("Descrição ou CNAE").fill("zzzzzzzz");
     await expect(page.getByText("Nenhuma atividade encontrada.")).toBeVisible();
 
     await page.getByRole("button", { name: /Documentos/ }).click();
-    await expect(page.getByRole("heading", { name: "Documentos" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Documentos", exact: true })).toBeVisible();
 
     const anexar = page.getByLabel("Anexar Contrato social");
     await anexar.setInputFiles(PDF("versao um"));
