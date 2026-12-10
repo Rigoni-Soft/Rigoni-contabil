@@ -124,9 +124,14 @@ describe("ficha.presenter", () => {
       "imovel",
       "contatos",
       "socios",
+      "revisao",
     ]);
     expect(trilha.find((p) => p.id === "endereco")?.atual).toBe(true);
     expect(trilha.find((p) => p.id === "empresa")?.pendente).toBe(true);
+    expect(trilha.find((p) => p.id === "revisao")?.pendente).toBe(true);
+    expect(trilhaDoAssistente(false, "revisao", []).find((p) => p.id === "revisao")?.pendente).toBe(
+      false,
+    );
     expect(passosDoAssistente(true)).toContain("valores");
   });
 

@@ -276,11 +276,11 @@ describe("useFicha", () => {
     expect(result.current.podeEnviar).toBe(true);
   });
 
-  it("Ficha já enviada abre no último passo, onde está o aviso de envio", () => {
-    expect(montar({ ...FICHA, estado: "enviada" }).result.current.passoAtual).toBe("valores");
+  it("Ficha já enviada abre na Revisão, onde está o aviso de envio", () => {
+    expect(montar({ ...FICHA, estado: "enviada" }).result.current.passoAtual).toBe("revisao");
     expect(
       montar({ ...FICHA, estado: "enviada", veValores: false }).result.current.passoAtual,
-    ).toBe("socios");
+    ).toBe("revisao");
   });
 
   it("Ficha já enviada abre sem salvar nem pedir envio", async () => {

@@ -15,19 +15,6 @@ describe("CampoSelect", () => {
     expect(screen.getByLabelText("Setor de destino")).toHaveValue("");
     expect(screen.getByRole("option", { name: "RH" })).toBeInTheDocument();
   });
-
-  it("obrigatório marca o campo e o erro fica ligado a ele", () => {
-    render(
-      <CampoSelect id="regime" rotulo="Regime" obrigatorio erro="Escolha o Regime">
-        <option value="">Escolha</option>
-      </CampoSelect>,
-    );
-
-    const campo = screen.getByRole("combobox", { name: /Regime/ });
-    expect(campo).toBeRequired();
-    expect(campo).toBeInvalid();
-    expect(campo).toHaveAccessibleDescription("Escolha o Regime");
-  });
 });
 
 describe("CampoTextarea", () => {

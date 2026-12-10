@@ -78,10 +78,10 @@ describe("PassoDaFichaContainer", () => {
     expect(screen.getByRole("heading", { name: titulo })).toBeInTheDocument();
   });
 
-  it("no último passo, o Próximo vira Enviar e a pendência leva ao passo", async () => {
+  it("na Revisão, o Próximo vira Enviar e a pendência leva ao passo", async () => {
     const valor = montar({
-      passoAtual: "valores",
-      ehUltimoPasso: true,
+      passoAtual: "revisao",
+      ehRevisao: true,
       aoAvancar: undefined,
       aoVoltar: jest.fn(),
       podeEnviar: true,
@@ -97,17 +97,17 @@ describe("PassoDaFichaContainer", () => {
     expect(valor.enviar).toHaveBeenCalledTimes(1);
   });
 
-  it("no último passo sem pendência, avisa 'Nada pendente.' acima dos botões", () => {
+  it("na Revisão sem pendência, avisa 'Nada pendente.' acima dos botões", () => {
     montar({
-      passoAtual: "socios",
-      ehUltimoPasso: true,
+      passoAtual: "revisao",
+      ehRevisao: true,
       aoAvancar: undefined,
     } as Partial<FichaDoContexto>);
 
     expect(screen.getByText("Nada pendente.")).toBeInTheDocument();
   });
 
-  it("fora do último passo não mostra pendências nem Enviar", () => {
+  it("fora da Revisão não mostra pendências nem Enviar", () => {
     montar({
       pendencias: [{ passoId: "empresa", rotulo: "Empresa", mensagens: ["x"] }],
     } as Partial<FichaDoContexto>);
@@ -116,10 +116,10 @@ describe("PassoDaFichaContainer", () => {
     expect(screen.queryByRole("button", { name: "Enviar" })).not.toBeInTheDocument();
   });
 
-  it("enviada, o último passo avisa e não oferece o Enviar", () => {
+  it("enviada, a Revisão avisa e não oferece o Enviar", () => {
     montar({
-      passoAtual: "valores",
-      ehUltimoPasso: true,
+      passoAtual: "revisao",
+      ehRevisao: true,
       aoAvancar: undefined,
       enviada: true,
     } as Partial<FichaDoContexto>);

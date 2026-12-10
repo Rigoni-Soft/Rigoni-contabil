@@ -1,8 +1,8 @@
 import { Linha, Pilha } from "@/presentation/components/atoms/caixa.component";
+import { EspacadorDeRotulo } from "@/presentation/components/atoms/espacador-de-rotulo.component";
 import { CampoDeTexto } from "@/presentation/components/molecules/campo-de-texto.component";
 import { CartaoDoPasso } from "@/presentation/components/molecules/cartao-do-passo.component";
 import { Button } from "@/presentation/components/ui/button";
-import { Label } from "@/presentation/components/ui/label";
 
 export type ValoresDoPassoEndereco = {
   cep: string;
@@ -52,9 +52,7 @@ export function PassoEndereco({
           onBlur={aoBuscarCep}
         />
         <Pilha espaco="campo" className="min-w-[10rem] flex-1">
-          <Label aria-hidden="true" className="invisible max-sm:hidden">
-            &nbsp;
-          </Label>
+          <EspacadorDeRotulo />
           <Button
             type="button"
             variant="outline"

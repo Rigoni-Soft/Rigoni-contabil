@@ -75,7 +75,6 @@ export function PassoEmpresa({
         onBlur={() => aoSair?.("regime")}
         value={valores.regime}
         onChange={(evento) => aoMudar({ regime: evento.target.value })}
-
         placeholder="Escolha"
         opcoes={regimes.map(([valor, rotulo]) => ({ valor, rotulo }))}
       />
@@ -84,7 +83,6 @@ export function PassoEmpresa({
         rotulo="Porte"
         value={valores.porte}
         onChange={(evento) => aoMudar({ porte: evento.target.value })}
-
         placeholder="Escolha"
         opcoes={portes.map(([valor, rotulo]) => ({ valor, rotulo }))}
       />

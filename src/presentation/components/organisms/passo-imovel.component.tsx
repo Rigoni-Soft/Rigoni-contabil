@@ -37,7 +37,6 @@ export function PassoImovel({
         rotulo="Situação do imóvel"
         value={valores.tipoDoImovel}
         onChange={(evento) => aoMudar({ tipoDoImovel: evento.target.value })}
-
         placeholder="Escolha"
         opcoes={tiposDeImovel.map(([valor, rotulo]) => ({ valor, rotulo }))}
       />
@@ -62,7 +61,6 @@ export function PassoImovel({
         rotulo="Corpo de Bombeiros"
         value={valores.corpoDeBombeiros}
         onChange={(evento) => aoMudar({ corpoDeBombeiros: evento.target.value })}
-
         placeholder="Escolha"
         opcoes={situacoesDoCorpoDeBombeiros.map(([valor, rotulo]) => ({ valor, rotulo }))}
       />

@@ -19,8 +19,10 @@ import {
 } from "@/shared/kernel/minimos-da-ficha";
 import { REGIME_LABEL, REGIMES } from "@/shared/kernel/regimes";
 
+export const PASSO_DA_REVISAO = "revisao";
+
 export type PassoDoAssistente =
-  "empresa" | "endereco" | "imovel" | "contatos" | "socios" | "valores";
+  "empresa" | "endereco" | "imovel" | "contatos" | "socios" | "valores" | typeof PASSO_DA_REVISAO;
 
 export type DadosDaFicha = {
   empresa: ValoresDoPassoEmpresa;
@@ -40,6 +42,7 @@ const ROTULOS: Record<PassoDoAssistente, string> = {
   contatos: "Contatos",
   socios: "Sócios",
   valores: "Valores",
+  revisao: "Revisão",
 };
 
 const ORDEM: PassoDoAssistente[] = [
@@ -49,6 +52,7 @@ const ORDEM: PassoDoAssistente[] = [
   "contatos",
   "socios",
   "valores",
+  "revisao",
 ];
 
 export const REGIMES_DA_FICHA: Array<[string, string]> = REGIMES.map((regime) => [
@@ -299,6 +303,6 @@ export function trilhaDoAssistente(
     id,
     rotulo: ROTULOS[id],
     atual: id === atual,
-    pendente: comPendencia.has(id),
+    pendente: id === PASSO_DA_REVISAO ? pendencias.length > 0 : comPendencia.has(id),
   }));
 }

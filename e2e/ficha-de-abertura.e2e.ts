@@ -32,12 +32,12 @@ test.describe("Ficha de abertura em rascunho", () => {
     await page.reload();
     await expect(page.getByLabel(/Razão social, 1ª opção/)).toHaveValue(razaoSocial);
 
-    await page.getByRole("button", { name: /Valores/ }).click();
+    await page.getByRole("button", { name: /Revisão/ }).click();
     await expect(page.getByText("Informe ao menos um canal de contato")).toBeVisible();
     await page.getByRole("button", { name: "Ir para Contatos" }).click();
     await expect(page.getByRole("heading", { name: "Contatos" })).toBeVisible();
 
-    await page.getByRole("button", { name: /Valores/ }).click();
+    await page.getByRole("button", { name: /Revisão/ }).click();
     await page.getByRole("button", { name: "Enviar" }).click();
     await expect(page.getByText("A Ficha foi enviada.")).toBeVisible();
     await expect(page.getByText("Ficha enviada")).toBeVisible();

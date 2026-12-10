@@ -1169,13 +1169,14 @@ que não atribui, vê uma por Setor em que falta ("… no Setor Contábil", `Fai
   `CampoDeTexto` na malha `1>2>4`. A empresa tem três opções de razão social por preferência (só a primeira
   obrigatória), data, Regime e porte. No endereço, o CEP busca ao sair do campo ou pelo botão "Buscar CEP"; se a consulta
   falhar, um aviso diz para preencher à mão e os campos seguem editáveis. Contatos e sócios são listas repetíveis (`ListaRepetivel`: "+ Adicionar
-  contato", "+ Adicionar sócio", lixeira por linha).
+  contato", "+ Adicionar sócio", lixeira por linha); `EspacadorDeRotulo` alinha o botão de ação à linha dos campos.
 - **Navegação** (`NavegacaoDoPasso`): "Anterior" em contorno e "Próximo" na cor primária; a validação não trava o Próximo.
   "Salvando o rascunho…" vai numa região `role="status"`.
-- **Pendências** (`PendenciasDaFicha`): no último passo, lista por passo o que falta, cada item com "Ir para o passo";
-  sem pendência mostra "Nada pendente." e, enviada, "A Ficha foi enviada.". O "Enviar" (primário) fica na
-  `NavegacaoDoPasso` do último passo, inativo (`aria-disabled`) sem o nome, a data e o Regime. Enviada, a Ficha fica só
-  para leitura (campos desabilitados, sem "Enviar"). `LinhaDoTempoDaFicha` mostra, abaixo do passo, cada evento com autor
+- **Revisão** (último passo da trilha, na mesma tela do assistente: troca o cartão do passo pelas pendências e o
+  "Próximo" pelo "Enviar"): `PendenciasDaFicha` lista por passo o que falta, cada item com "Ir para o passo"; sem
+  pendência mostra "Nada pendente." e, enviada, "A Ficha foi enviada.". O "Enviar" (primário) fica na
+  `NavegacaoDoPasso`, inativo (`aria-disabled`) sem o nome, a data e o Regime; o erro do envio aparece acima dos
+  botões. Enviada, a Ficha fica só para leitura (campos desabilitados, sem "Enviar"). `LinhaDoTempoDaFicha` mostra, abaixo do passo, cada evento com autor
   e data.
 - **Nova ficha** (`/fichas/nova`): o mesmo assistente sem Ficha gravada; o primeiro salvar cria o rascunho.
 

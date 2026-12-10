@@ -23,52 +23,57 @@ import {
 export function PassoDaFichaContainer() {
   const ficha = useFichaDoContexto();
   const { dados, mudar, passoAtual } = ficha;
-  const ultimo = ficha.ehUltimoPasso;
+  const revisao = ficha.ehRevisao;
 
   return (
     <Pilha espaco={4}>
-      <Caixa como="fieldset" disabled={ficha.enviada} className="min-w-0">
-        {passoAtual === "empresa" && (
-          <PassoEmpresa
-            valores={dados.empresa}
-            regimes={REGIMES_DA_FICHA}
-            portes={PORTES}
-            erros={ficha.errosDaEmpresa}
-            aoSair={ficha.aoSairDoCampo}
-            aoMudar={(parcial) => mudar("empresa", parcial)}
-          />
-        )}
-        {passoAtual === "endereco" && (
-          <PassoEndereco
-            valores={dados.endereco}
-            buscandoCep={ficha.buscandoCep}
-            avisoDoCep={ficha.avisoDoCep}
-            aoMudar={(parcial) => mudar("endereco", parcial)}
-            aoBuscarCep={() => void ficha.buscarCep()}
-          />
-        )}
-        {passoAtual === "imovel" && (
-          <PassoImovel
-            valores={dados.imovel}
-            tiposDeImovel={TIPOS_DE_IMOVEL}
-            situacoesDoCorpoDeBombeiros={SITUACOES_DO_CORPO_DE_BOMBEIROS}
-            aoMudar={(parcial) => mudar("imovel", parcial)}
-          />
-        )}
-        {passoAtual === "contatos" && (
-          <PassoContatos
-            valores={dados.contatos}
-            aoMudar={(contatos) => mudar("contatos", { contatos })}
-          />
-        )}
-        {passoAtual === "socios" && (
-          <PassoSocios valores={dados.socios} aoMudar={(socios) => mudar("socios", { socios })} />
-        )}
-        {passoAtual === "valores" && (
-          <PassoValores valores={dados.valores} aoMudar={(parcial) => mudar("valores", parcial)} />
-        )}
-      </Caixa>
-      {ultimo && (
+      {!revisao && (
+        <Caixa como="fieldset" disabled={ficha.enviada} className="min-w-0">
+          {passoAtual === "empresa" && (
+            <PassoEmpresa
+              valores={dados.empresa}
+              regimes={REGIMES_DA_FICHA}
+              portes={PORTES}
+              erros={ficha.errosDaEmpresa}
+              aoSair={ficha.aoSairDoCampo}
+              aoMudar={(parcial) => mudar("empresa", parcial)}
+            />
+          )}
+          {passoAtual === "endereco" && (
+            <PassoEndereco
+              valores={dados.endereco}
+              buscandoCep={ficha.buscandoCep}
+              avisoDoCep={ficha.avisoDoCep}
+              aoMudar={(parcial) => mudar("endereco", parcial)}
+              aoBuscarCep={() => void ficha.buscarCep()}
+            />
+          )}
+          {passoAtual === "imovel" && (
+            <PassoImovel
+              valores={dados.imovel}
+              tiposDeImovel={TIPOS_DE_IMOVEL}
+              situacoesDoCorpoDeBombeiros={SITUACOES_DO_CORPO_DE_BOMBEIROS}
+              aoMudar={(parcial) => mudar("imovel", parcial)}
+            />
+          )}
+          {passoAtual === "contatos" && (
+            <PassoContatos
+              valores={dados.contatos}
+              aoMudar={(contatos) => mudar("contatos", { contatos })}
+            />
+          )}
+          {passoAtual === "socios" && (
+            <PassoSocios valores={dados.socios} aoMudar={(socios) => mudar("socios", { socios })} />
+          )}
+          {passoAtual === "valores" && (
+            <PassoValores
+              valores={dados.valores}
+              aoMudar={(parcial) => mudar("valores", parcial)}
+            />
+          )}
+        </Caixa>
+      )}
+      {revisao && (
         <PendenciasDaFicha
           pendencias={ficha.pendencias}
           enviada={ficha.enviada}
@@ -79,7 +84,7 @@ export function PassoDaFichaContainer() {
       <NavegacaoDoPasso
         aoVoltar={ficha.aoVoltar}
         aoAvancar={ficha.aoAvancar}
-        aoEnviar={ultimo && !ficha.enviada ? () => void ficha.enviar() : undefined}
+        aoEnviar={revisao && !ficha.enviada ? () => void ficha.enviar() : undefined}
         podeEnviar={ficha.podeEnviar}
         enviando={ficha.enviando}
         salvando={ficha.salvando}

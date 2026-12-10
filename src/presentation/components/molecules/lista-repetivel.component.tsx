@@ -3,9 +3,9 @@ import { Plus } from "lucide-react";
 
 import { BotaoExcluir } from "@/presentation/components/atoms/botoes-de-acao.component";
 import { Linha, Pilha } from "@/presentation/components/atoms/caixa.component";
+import { EspacadorDeRotulo } from "@/presentation/components/atoms/espacador-de-rotulo.component";
 import { Texto } from "@/presentation/components/atoms/texto.component";
 import { Button } from "@/presentation/components/ui/button";
-import { Label } from "@/presentation/components/ui/label";
 import { focarNoProximoQuadro } from "@/presentation/lib/focar-no-proximo-quadro";
 
 export const CAMPO_DA_LINHA = "min-w-[10rem] flex-1 gap-1";
@@ -37,9 +37,7 @@ const idDoBotaoAdicionar = (idBase: string) => `${idBase}-adicionar`;
 export function CelulaDeAcoes({ children }: { children: ReactNode }) {
   return (
     <Pilha espaco="campo">
-      <Label aria-hidden="true" className="invisible max-sm:hidden">
-        &nbsp;
-      </Label>
+      <EspacadorDeRotulo />
       <Linha alinhar="centro" espaco={3} className="h-9 pointer-coarse:h-11">
         {children}
       </Linha>
