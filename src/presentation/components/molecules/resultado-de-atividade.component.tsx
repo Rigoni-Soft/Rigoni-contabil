@@ -30,8 +30,8 @@ export function ResultadoDeAtividade({
 }: ResultadoDeAtividadeProps) {
   const { cnaeFormatado, descricao, regime, anexos, fatorR, principal } = atividade;
   return (
-    <Linha alinhar="centro" justificar="entre" espaco={3} className="px-3 py-2">
-      <Pilha espaco={1} className="min-w-0">
+    <Linha alinhar="centro" justificar="entre" espaco={3} quebra className="px-3 py-2">
+      <Pilha espaco={1} className="min-w-0 flex-1 basis-56">
         <Texto como="span" variante="destaque" className="break-words">
           {descricao}
         </Texto>
@@ -47,13 +47,14 @@ export function ResultadoDeAtividade({
           {principal && <EtiquetaDeEnquadramento>Principal</EtiquetaDeEnquadramento>}
         </Linha>
       </Pilha>
-      <Caixa className="flex shrink-0 gap-2">
+      <Caixa className="flex flex-wrap gap-2">
         {aoDefinirPrincipal && (
           <Button
             type="button"
             variant="outline"
             size="sm"
             disabled={ocupado}
+            aria-label={`Definir como principal: ${descricao}`}
             onClick={aoDefinirPrincipal}
           >
             Definir como principal
@@ -65,6 +66,7 @@ export function ResultadoDeAtividade({
             variant="outline"
             size="sm"
             disabled={ocupado}
+            aria-label={`Adicionar como secundária: ${descricao}`}
             onClick={aoAdicionarSecundaria}
           >
             Adicionar como secundária
@@ -76,6 +78,7 @@ export function ResultadoDeAtividade({
             variant="destructive"
             size="sm"
             disabled={ocupado}
+            aria-label={`Remover ${descricao}`}
             onClick={aoRemover}
           >
             Remover

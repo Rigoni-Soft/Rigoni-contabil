@@ -35,9 +35,9 @@ describe("ResultadoDeAtividade", () => {
     render(<ResultadoDeAtividade atividade={ATIVIDADE} aoRemover={aoRemover} />);
 
     expect(
-      screen.queryByRole("button", { name: "Definir como principal" }),
+      screen.queryByRole("button", { name: /^Definir como principal/ }),
     ).not.toBeInTheDocument();
-    await userEvent.setup().click(screen.getByRole("button", { name: "Remover" }));
+    await userEvent.setup().click(screen.getByRole("button", { name: /^Remover/ }));
 
     expect(aoRemover).toHaveBeenCalledTimes(1);
   });
@@ -47,6 +47,6 @@ describe("ResultadoDeAtividade", () => {
       <ResultadoDeAtividade atividade={ATIVIDADE} ocupado aoAdicionarSecundaria={jest.fn()} />,
     );
 
-    expect(screen.getByRole("button", { name: "Adicionar como secundária" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: /^Adicionar como secundária/ })).toBeDisabled();
   });
 });

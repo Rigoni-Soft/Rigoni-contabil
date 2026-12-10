@@ -62,7 +62,7 @@ describe("PassoAtividade", () => {
 
     await userEvent
       .setup()
-      .click(screen.getAllByRole("button", { name: "Definir como principal" })[0]);
+      .click(screen.getAllByRole("button", { name: /^Definir como principal/ })[0]);
 
     expect(aoDefinirPrincipal).toHaveBeenCalledWith("4721102");
   });
@@ -71,8 +71,8 @@ describe("PassoAtividade", () => {
     const { aoAdicionarSecundaria } = montar();
     const usuario = userEvent.setup();
 
-    await usuario.click(screen.getAllByRole("button", { name: "Adicionar como secundária" })[0]);
-    await usuario.click(screen.getAllByRole("button", { name: "Adicionar como secundária" })[1]);
+    await usuario.click(screen.getAllByRole("button", { name: /^Adicionar como secundária/ })[0]);
+    await usuario.click(screen.getAllByRole("button", { name: /^Adicionar como secundária/ })[1]);
 
     expect(aoAdicionarSecundaria).toHaveBeenNthCalledWith(1, "4721102");
     expect(aoAdicionarSecundaria).toHaveBeenNthCalledWith(2, "7020400");
@@ -88,10 +88,10 @@ describe("PassoAtividade", () => {
     expect(within(principal as HTMLElement).getByText("Padaria e confeitaria")).toBeInTheDocument();
     expect(within(principal as HTMLElement).getByText("Principal")).toBeInTheDocument();
     expect(
-      screen.queryByRole("button", { name: "Definir como principal" }),
+      screen.queryByRole("button", { name: /^Definir como principal/ }),
     ).not.toBeInTheDocument();
     expect(
-      screen.queryByRole("button", { name: "Adicionar como secundária" }),
+      screen.queryByRole("button", { name: /^Adicionar como secundária/ }),
     ).not.toBeInTheDocument();
   });
 
@@ -101,7 +101,7 @@ describe("PassoAtividade", () => {
       escolhidas: [{ ...PADARIA, principal: true }, CONSULTORIA],
     });
 
-    await userEvent.setup().click(screen.getAllByRole("button", { name: "Remover" })[1]);
+    await userEvent.setup().click(screen.getAllByRole("button", { name: /^Remover/ })[1]);
 
     expect(aoRemover).toHaveBeenCalledWith("7020400");
   });
@@ -118,5 +118,20 @@ describe("PassoAtividade", () => {
 
     expect(screen.getByText("Buscando…")).toBeInTheDocument();
     expect(screen.getByRole("alert")).toHaveTextContent("Falha ao buscar atividades.");
+    expect(screen.getByLabelText("Descrição ou CNAE")).toHaveAccessibleDescription(
+      "Falha ao buscar atividades.",
+    );
+    expect(screen.getByLabelText("Descrição ou CNAE")).toBeInvalid();
+  });
+
+  it("busca de 3 ou mais caracteres sem retorno avisa que nada foi encontrado", () => {
+    montar({ termo: "xyz", resultados: [] });
+
+    expect(screen.getByRole("status")).toHaveTextContent("Nenhuma atividade encontrada.");
+  });
+
+  it("termo curto ou busca em andamento não diz que nada foi encontrado", () => {
+    montar({ termo: "xy", resultados: [] });
+    expect(screen.queryByText("Nenhuma atividade encontrada.")).not.toBeInTheDocument();
   });
 });

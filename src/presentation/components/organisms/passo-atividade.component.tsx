@@ -1,3 +1,4 @@
+import { AvisoDeStatus } from "@/presentation/components/atoms/aviso-de-status.component";
 import { Caixa, Pilha } from "@/presentation/components/atoms/caixa.component";
 import { ListaComDivisores } from "@/presentation/components/atoms/lista-com-divisores.component";
 import { Texto } from "@/presentation/components/atoms/texto.component";
@@ -53,14 +54,21 @@ export function PassoAtividade({
             id="ficha-atividade-busca"
             value={termo}
             placeholder="Digite ao menos 3 caracteres"
+            aria-invalid={erro ? true : undefined}
+            aria-describedby={erro ? "ficha-atividade-erro" : undefined}
             onChange={(evento) => aoMudarTermo(evento.target.value)}
           />
         </Pilha>
 
-        {buscando && <Texto variante="apoio">Buscando…</Texto>}
-        {erro && (
-          <Texto variante="apoio" role="alert">
-            {erro}
+        {buscando && (
+          <Texto variante="apoio" role="status">
+            Buscando…
+          </Texto>
+        )}
+        {erro && <AvisoDeStatus id="ficha-atividade-erro" tipo="erro" legivel texto={erro} />}
+        {!buscando && !erro && termo.trim().length >= 3 && resultados.length === 0 && (
+          <Texto variante="apoio" role="status">
+            Nenhuma atividade encontrada.
           </Texto>
         )}
 
