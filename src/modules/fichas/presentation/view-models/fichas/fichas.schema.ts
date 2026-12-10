@@ -127,3 +127,15 @@ export const atribuirAtividadeSchema = z.object({
 });
 
 export const removerAtividadeSchema = z.object({ fichaId: z.guid(), cnae });
+
+export const listarDocumentosSchema = z.object({ fichaId: z.guid() });
+
+export const removerDocumentoSchema = z.object({ fichaId: z.guid(), documentoId: z.guid() });
+
+export const anexarDocumentoSchema = z.object({
+  fichaId: z.guid(),
+  categoria: z.string().min(1).max(64),
+  socioRef: z.string().max(64).optional(),
+  rotulo: z.string().max(80).optional(),
+  arquivo: z.instanceof(File),
+});

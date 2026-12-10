@@ -1,11 +1,12 @@
 import { createElement, type ReactNode } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { act, renderHook } from "@testing-library/react";
+import { act, renderHook, waitFor } from "@testing-library/react";
 
 import {
   consultarCepAction,
   criarFichaDeAberturaAction,
   enviarFichaAction,
+  listarDocumentosAction,
   salvarPassoDaFichaAction,
 } from "@/modules/fichas/presentation/view-models/fichas/fichas.actions";
 
@@ -19,6 +20,9 @@ jest.mock("@/modules/fichas/presentation/view-models/fichas/fichas.actions", () 
   criarFichaDeAberturaAction: jest.fn(),
   enviarFichaAction: jest.fn(),
   salvarPassoDaFichaAction: jest.fn(),
+  listarDocumentosAction: jest.fn(),
+  anexarDocumentoAction: jest.fn(),
+  removerDocumentoAction: jest.fn(),
   buscarAtividadesAction: jest.fn(),
   atribuirAtividadeAction: jest.fn(),
   removerAtividadeAction: jest.fn(),
@@ -40,6 +44,10 @@ beforeEach(() => {
     .mockResolvedValue({ ok: true, data: { pendenciasParaEnviar: [] } });
   jest.mocked(enviarFichaAction).mockReset().mockResolvedValue({ ok: true, data: null });
   jest.mocked(consultarCepAction).mockReset();
+  jest
+    .mocked(listarDocumentosAction)
+    .mockReset()
+    .mockResolvedValue({ ok: true, data: { documentos: [], pendencias: [] } });
   jest
     .mocked(criarFichaDeAberturaAction)
     .mockReset()
@@ -269,6 +277,29 @@ describe("useFicha", () => {
     expect(result.current.enviada).toBe(false);
     expect(result.current.erro).toBe("Informe a data.");
     expect(refresh).not.toHaveBeenCalled();
+  });
+
+  it("documento pendente aparece nas pendências da revisão, mas não trava o envio", async () => {
+    jest.mocked(listarDocumentosAction).mockResolvedValue({
+      ok: true,
+      data: {
+        documentos: [],
+        pendencias: [{ categoria: "cartao_cnpj", socioRef: null, socioNome: null }],
+      },
+    });
+    const { result } = montar();
+    act(() =>
+      result.current.mudar("empresa", {
+        razaoSocial: ["A Ltda", "", ""],
+        data: "2026-12-15",
+        regime: "simples_nacional",
+      }),
+    );
+
+    await waitFor(() =>
+      expect(result.current.pendencias.map((p) => p.passoId)).toContain("documentos"),
+    );
+    expect(result.current.podeEnviar).toBe(true);
   });
 
   it("os mínimos para enviar são nome, data e Regime", () => {

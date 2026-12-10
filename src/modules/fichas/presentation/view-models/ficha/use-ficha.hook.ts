@@ -11,6 +11,7 @@ import {
 } from "@/modules/fichas/presentation/view-models/fichas/fichas.actions";
 import { hrefDaFicha } from "@/modules/fichas/presentation/view-models/lista-de-fichas/lista-de-fichas.presenter";
 
+import { sociosParaDocumento } from "./documentos.presenter";
 import {
   dadosIniciais,
   dadosParaSalvar,
@@ -26,6 +27,7 @@ import {
   type PassoDoAssistente,
 } from "./ficha.presenter";
 import { useAtividadesDaFicha } from "./use-atividades-da-ficha.hook";
+import { useDocumentosDaFicha } from "./use-documentos-da-ficha.hook";
 
 export type FichaDoAssistente = {
   id: string | null;
@@ -55,7 +57,6 @@ export function useFicha({ id, estado, passos, veValores }: FichaDoAssistente) {
   const [avisoDoCep, setAvisoDoCep] = useState<string | undefined>();
   const [tocados, setTocados] = useState<ReadonlySet<CampoObrigatorioDaEmpresa>>(new Set());
 
-  const pendencias = pendenciasDaFicha(dados);
   const ordem = passosDoAssistente(veValores);
 
   const mudar = <P extends PassoComDados>(passo: P, parcial: Partial<DadosDaFicha[P]>) => {
@@ -76,6 +77,16 @@ export function useFicha({ id, estado, passos, veValores }: FichaDoAssistente) {
   };
 
   const atividades = useAtividadesDaFicha({ passos, garantirFicha });
+  const documentos = useDocumentosDaFicha({
+    fichaId,
+    estado: enviada && estado === "rascunho" ? "enviada" : estado,
+    socios: sociosParaDocumento(dados.socios.socios),
+    garantirFicha,
+  });
+  const pendencias = [
+    ...pendenciasDaFicha(dados),
+    ...(documentos.pendencia ? [documentos.pendencia] : []),
+  ];
 
   const salvarSujos = async (): Promise<string | null> => {
     if (sujos.size === 0) return fichaId;
@@ -172,6 +183,7 @@ export function useFicha({ id, estado, passos, veValores }: FichaDoAssistente) {
     dados,
     mudar,
     atividades,
+    documentos,
     errosDaEmpresa: errosDaEmpresa(dados.empresa, tocados),
     aoSairDoCampo: (campo: CampoObrigatorioDaEmpresa) =>
       setTocados((atual) => new Set(atual).add(campo)),

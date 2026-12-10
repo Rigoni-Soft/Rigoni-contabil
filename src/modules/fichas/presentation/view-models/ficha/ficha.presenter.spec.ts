@@ -125,6 +125,7 @@ describe("ficha.presenter", () => {
       "imovel",
       "contatos",
       "socios",
+      "documentos",
       "revisao",
     ]);
     expect(trilha.find((p) => p.id === "endereco")?.atual).toBe(true);

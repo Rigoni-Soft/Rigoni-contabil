@@ -1,5 +1,6 @@
 import type { EventoDaFicha } from "@/presentation/components/organisms/linha-do-tempo-da-ficha.component";
 import type { ContatoDaFicha } from "@/presentation/components/organisms/passo-contatos.component";
+import type { ValoresDoPassoDocumentos } from "@/presentation/components/organisms/passo-documentos.component";
 import type { ValoresDoPassoEmpresa } from "@/presentation/components/organisms/passo-empresa.component";
 import type { ValoresDoPassoEndereco } from "@/presentation/components/organisms/passo-endereco.component";
 import type { ValoresDoPassoImovel } from "@/presentation/components/organisms/passo-imovel.component";
@@ -29,6 +30,7 @@ export type PassoDoAssistente =
   | "contatos"
   | "socios"
   | "valores"
+  | "documentos"
   | typeof PASSO_DA_REVISAO;
 
 export type DadosDaFicha = {
@@ -38,6 +40,7 @@ export type DadosDaFicha = {
   contatos: { contatos: ContatoDaFicha[] };
   socios: { socios: SocioDaFicha[] };
   valores: ValoresDoPassoValores;
+  documentos: ValoresDoPassoDocumentos;
 };
 
 export type PassoComDados = keyof DadosDaFicha;
@@ -50,6 +53,7 @@ const ROTULOS: Record<PassoDoAssistente, string> = {
   contatos: "Contatos",
   socios: "Sócios",
   valores: "Valores",
+  documentos: "Documentos",
   [PASSO_DA_REVISAO]: "Revisão",
 };
 
@@ -61,6 +65,7 @@ const ORDEM: PassoDoAssistente[] = [
   "contatos",
   "socios",
   "valores",
+  "documentos",
   PASSO_DA_REVISAO,
 ];
 
@@ -144,6 +149,7 @@ export function dadosIniciais(passos: FichaDto["passos"]): DadosDaFicha {
   const endereco = passos.endereco ?? {};
   const imovel = passos.imovel ?? {};
   const valores = passos.valores ?? {};
+  const certificado = (passos.documentos?.certificadoDigital ?? {}) as Record<string, unknown>;
   const opcoes = Array.isArray(empresa.razaoSocial) ? empresa.razaoSocial.map(texto) : [];
   return {
     empresa: {
@@ -186,6 +192,12 @@ export function dadosIniciais(passos: FichaDto["passos"]): DadosDaFicha {
         participacao: numeroComoTexto(socio.participacao),
         administrador: socio.administrador === true,
       })),
+    },
+    documentos: {
+      certificadoDigital: {
+        tem: certificado.tem === true,
+        validade: texto(certificado.validade),
+      },
     },
     valores: {
       despesasDeAbertura: numeroComoTexto(valores.despesasDeAbertura),

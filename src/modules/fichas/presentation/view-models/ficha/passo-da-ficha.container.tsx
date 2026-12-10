@@ -5,6 +5,7 @@ import { Caixa, Pilha } from "@/presentation/components/atoms/caixa.component";
 import { NavegacaoDoPasso } from "@/presentation/components/molecules/navegacao-do-passo.component";
 import { PassoAtividade } from "@/presentation/components/organisms/passo-atividade.component";
 import { PassoContatos } from "@/presentation/components/organisms/passo-contatos.component";
+import { PassoDocumentos } from "@/presentation/components/organisms/passo-documentos.component";
 import { PassoEmpresa } from "@/presentation/components/organisms/passo-empresa.component";
 import { PassoEndereco } from "@/presentation/components/organisms/passo-endereco.component";
 import { PassoImovel } from "@/presentation/components/organisms/passo-imovel.component";
@@ -12,6 +13,7 @@ import { PassoSocios } from "@/presentation/components/organisms/passo-socios.co
 import { PassoValores } from "@/presentation/components/organisms/passo-valores.component";
 import { PendenciasDaFicha } from "@/presentation/components/organisms/pendencias-da-ficha.component";
 
+import { ACEITAR_DOCUMENTO } from "./documentos.presenter";
 import { useFichaDoContexto } from "./ficha.context";
 import {
   PORTES,
@@ -66,6 +68,14 @@ export function PassoDaFichaContainer() {
           )}
           {passoAtual === "socios" && (
             <PassoSocios valores={dados.socios} aoMudar={(socios) => mudar("socios", { socios })} />
+          )}
+          {passoAtual === "documentos" && (
+            <PassoDocumentos
+              {...ficha.documentos}
+              aceitar={ACEITAR_DOCUMENTO}
+              valores={dados.documentos}
+              aoMudar={(parcial) => mudar("documentos", parcial)}
+            />
           )}
           {passoAtual === "valores" && (
             <PassoValores
