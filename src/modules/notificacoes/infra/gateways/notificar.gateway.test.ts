@@ -178,7 +178,11 @@ describe("notificar: o destinatário pela regra do tipo", () => {
         mensagem: "Você recebeu 3 Clientes",
       },
     ]);
-    await servico.from("notificacoes").delete().eq("tipo", "resumo_de_atribuicao");
+    await servico
+      .from("notificacoes")
+      .delete()
+      .eq("tipo", "resumo_de_atribuicao")
+      .eq("destinatario_id", FUNCIONARIO_SN_ID);
   });
 
   it("quem está desativado não recebe", async () => {

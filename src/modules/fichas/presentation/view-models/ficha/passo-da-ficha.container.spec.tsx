@@ -67,19 +67,15 @@ describe("PassoDaFichaContainer", () => {
     expect(valor.buscarCep).toHaveBeenCalledTimes(1);
   });
 
-  it("os passos de sócios, contatos, imóvel e valores aparecem pelo passo atual", () => {
-    for (const [passo, titulo] of [
-      ["imovel", "Imóvel e áreas"],
-      ["contatos", "Contatos"],
-      ["socios", "Sócios"],
-      ["valores", "Valores"],
-    ]) {
-      const { unmount } = render(<span />);
-      unmount();
-      montar({ passoAtual: passo } as Partial<FichaDoContexto>);
-      expect(screen.getByRole("heading", { name: titulo })).toBeInTheDocument();
-      document.body.innerHTML = "";
-    }
+  it.each([
+    ["imovel", "Imóvel e áreas"],
+    ["contatos", "Contatos"],
+    ["socios", "Sócios"],
+    ["valores", "Valores"],
+  ])("o passo %s aparece pelo passo atual", (passo, titulo) => {
+    montar({ passoAtual: passo } as Partial<FichaDoContexto>);
+
+    expect(screen.getByRole("heading", { name: titulo })).toBeInTheDocument();
   });
 
   it("na revisão, Enviar chama o hook e a pendência leva ao passo", async () => {

@@ -168,7 +168,7 @@ describe("quem pode o quê no banco", () => {
 
     expect(doAdm.ok && doAdm.value?.passos.valores).toEqual({ honorariosMensais: 850 });
     expect(doSocietario.ok && doSocietario.value?.passos.valores).toBeUndefined();
-    expect(doSocietario.ok && doSocietario.value?.passos.empresa).toBeDefined();
+    expect(doSocietario.ok && doSocietario.value?.passos.empresa).toEqual(EMPRESA_COMPLETA);
   });
 
   it.each([
