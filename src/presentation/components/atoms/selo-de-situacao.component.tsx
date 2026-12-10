@@ -1,4 +1,4 @@
-import { Texto } from "@/presentation/components/atoms/texto.component";
+import { EtiquetaDeEnquadramento } from "@/presentation/components/atoms/etiqueta-de-enquadramento.component";
 import { cn } from "@/presentation/lib/utils";
 import {
   rotuloDoSeloDeSituacao,
@@ -15,15 +15,8 @@ export function SeloDeSituacao({ situacao, iniciaEm, className }: SeloDeSituacao
   const rotulo = rotuloDoSeloDeSituacao(situacao, iniciaEm);
   if (!rotulo) return null;
   return (
-    <Texto
-      como="span"
-      variante="nota"
-      className={cn(
-        "inline-flex shrink-0 items-center rounded-full border border-border bg-muted px-2 py-0.5 font-medium text-muted-foreground",
-        className,
-      )}
-    >
+    <EtiquetaDeEnquadramento className={cn("shrink-0", className)}>
       {rotulo}
-    </Texto>
+    </EtiquetaDeEnquadramento>
   );
 }
