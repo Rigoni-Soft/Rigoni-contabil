@@ -1,5 +1,4 @@
-import { AvisoDeStatus } from "@/presentation/components/atoms/aviso-de-status.component";
-import { Pilha } from "@/presentation/components/atoms/caixa.component";
+import { Linha, Pilha } from "@/presentation/components/atoms/caixa.component";
 import { CampoDeTexto } from "@/presentation/components/molecules/campo-de-texto.component";
 import { CartaoDoPasso } from "@/presentation/components/molecules/cartao-do-passo.component";
 import { Button } from "@/presentation/components/ui/button";
@@ -35,35 +34,39 @@ export function PassoEndereco({
       titulo="Endereço"
       apoio="Informe o CEP e busque: logradouro, bairro, cidade e UF vêm preenchidos."
     >
-      <CampoDeTexto
-        id="ficha-cep"
-        rotulo="CEP"
-        inputMode="numeric"
-        maxLength={9}
-        value={valores.cep}
-        onChange={(evento) => aoMudar({ cep: evento.target.value })}
-        onBlur={aoBuscarCep}
-      />
-      <Pilha espaco="campo">
-        <Label aria-hidden="true" className="invisible max-sm:hidden">
-          &nbsp;
-        </Label>
-        <Button
-          type="button"
-          variant="outline"
-          aria-disabled={buscandoCep || undefined}
-          onClick={() => {
-            if (!buscandoCep) aoBuscarCep();
-          }}
-        >
-          {buscandoCep ? "Buscando…" : "Buscar CEP"}
-        </Button>
-      </Pilha>
-      {avisoDoCep && (
-        <Pilha espaco={1} className="sm:col-span-2">
-          <AvisoDeStatus tipo="atencao" legivel texto={avisoDoCep} />
+      <Linha
+        alinhar="inicio"
+        espaco={4}
+        quebra
+        className="sm:col-span-2 lg:col-span-4 lg:max-w-[calc(50%-0.5rem)]"
+      >
+        <CampoDeTexto
+          id="ficha-cep"
+          rotulo="CEP"
+          inputMode="numeric"
+          maxLength={9}
+          erro={avisoDoCep}
+          className="min-w-[10rem] flex-1"
+          value={valores.cep}
+          onChange={(evento) => aoMudar({ cep: evento.target.value })}
+          onBlur={aoBuscarCep}
+        />
+        <Pilha espaco="campo" className="min-w-[10rem] flex-1">
+          <Label aria-hidden="true" className="invisible max-sm:hidden">
+            &nbsp;
+          </Label>
+          <Button
+            type="button"
+            variant="outline"
+            aria-disabled={buscandoCep || undefined}
+            onClick={() => {
+              if (!buscandoCep) aoBuscarCep();
+            }}
+          >
+            {buscandoCep ? "Buscando…" : "Buscar CEP"}
+          </Button>
         </Pilha>
-      )}
+      </Linha>
       <CampoDeTexto
         id="ficha-logradouro"
         rotulo="Logradouro"

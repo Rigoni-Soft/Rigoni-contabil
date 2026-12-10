@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
-import { ListaRepetivel } from "./lista-repetivel.component";
+import { BotaoAdicionarItem, ListaRepetivel } from "./lista-repetivel.component";
 
 type Item = { nome: string };
 
@@ -40,11 +40,27 @@ describe("ListaRepetivel", () => {
   });
 
   it("Adicionar acrescenta um item novo ao fim", async () => {
-    const aoMudar = montar([{ nome: "A" }]);
+    const aoMudar = jest.fn();
+    render(
+      <BotaoAdicionarItem
+        itens={[{ nome: "A" }]}
+        aoMudar={aoMudar}
+        novo={{ nome: "" }}
+        idBase="teste"
+        campoInicial="nome"
+        nomeDoItem="item"
+      />,
+    );
 
     await userEvent.click(screen.getByRole("button", { name: "Adicionar item" }));
 
     expect(aoMudar).toHaveBeenCalledWith([{ nome: "A" }, { nome: "" }]);
+  });
+
+  it("cada item é um grupo nomeado pelo número", () => {
+    montar([{ nome: "A" }, { nome: "B" }]);
+
+    expect(screen.getByRole("group", { name: "Item 2" })).toBeInTheDocument();
   });
 
   it("editar um campo muda só o item da linha", async () => {

@@ -1,10 +1,12 @@
 import { CaixaDeMarcacao } from "@/presentation/components/atoms/caixa-de-marcacao.component";
-import { Linha } from "@/presentation/components/atoms/caixa.component";
-import { Opcao } from "@/presentation/components/atoms/opcao.component";
+import { CampoDeOpcoes } from "@/presentation/components/molecules/campo-de-opcoes.component";
 import { CampoDeTexto } from "@/presentation/components/molecules/campo-de-texto.component";
-import { CampoSelect } from "@/presentation/components/molecules/campo-select.component";
 import { CartaoDoPasso } from "@/presentation/components/molecules/cartao-do-passo.component";
-import { ListaRepetivel } from "@/presentation/components/molecules/lista-repetivel.component";
+import {
+  BotaoAdicionarItem,
+  CelulaDeAcoes,
+  ListaRepetivel,
+} from "@/presentation/components/molecules/lista-repetivel.component";
 
 export type SocioDaFicha = {
   tipo: string;
@@ -20,6 +22,14 @@ type PassoSociosProps = {
   aoMudar: (socios: SocioDaFicha[]) => void;
 };
 
+const CAMPO_DO_SOCIO = "min-w-[8rem] flex-1 gap-1";
+const CAMPO_CURTO = "w-32 flex-none gap-1";
+
+const TIPOS_DE_SOCIO = [
+  { valor: "pf", rotulo: "Pessoa física" },
+  { valor: "pj", rotulo: "Pessoa jurídica" },
+];
+
 const SOCIO_NOVO: SocioDaFicha = {
   tipo: "pf",
   nome: "",
@@ -29,35 +39,39 @@ const SOCIO_NOVO: SocioDaFicha = {
 };
 
 export function PassoSocios({ valores, aoMudar }: PassoSociosProps) {
+  const lista = {
+    itens: valores.socios,
+    aoMudar,
+    novo: SOCIO_NOVO,
+    idBase: "ficha-socio",
+    campoInicial: "tipo",
+    nomeDoItem: "sócio",
+  };
   return (
     <CartaoDoPasso
       titulo="Sócios"
       apoio="Pessoa física ou jurídica, com a participação no capital."
       colunas={false}
+      acao={<BotaoAdicionarItem {...lista} />}
     >
       <ListaRepetivel
-        itens={valores.socios}
-        aoMudar={aoMudar}
-        novo={SOCIO_NOVO}
-        idBase="ficha-socio"
-        campoInicial="tipo"
-        nomeDoItem="sócio"
+        {...lista}
         vazio="Nenhum sócio informado."
         linha={({ item, idDoCampo, mudar, remover }) => (
           <>
-            <CampoSelect
+            <CampoDeOpcoes
               id={idDoCampo("tipo")}
               rotulo="Tipo"
+              className={CAMPO_DO_SOCIO}
               value={item.tipo}
               onChange={(evento) => mudar({ tipo: evento.target.value })}
-            >
-              <Opcao value="pf">Pessoa física</Opcao>
-              <Opcao value="pj">Pessoa jurídica</Opcao>
-            </CampoSelect>
+              opcoes={TIPOS_DE_SOCIO}
+            />
             <CampoDeTexto
               id={idDoCampo("nome")}
               rotulo="Nome"
               maxLength={200}
+              className={CAMPO_DO_SOCIO}
               value={item.nome}
               onChange={(evento) => mudar({ nome: evento.target.value })}
             />
@@ -66,6 +80,7 @@ export function PassoSocios({ valores, aoMudar }: PassoSociosProps) {
               rotulo={item.tipo === "pj" ? "CNPJ" : "CPF"}
               inputMode="numeric"
               maxLength={18}
+              className={CAMPO_DO_SOCIO}
               value={item.identificacao}
               onChange={(evento) => mudar({ identificacao: evento.target.value })}
             />
@@ -74,17 +89,18 @@ export function PassoSocios({ valores, aoMudar }: PassoSociosProps) {
               rotulo="Participação (%)"
               inputMode="decimal"
               maxLength={6}
+              className={CAMPO_CURTO}
               value={item.participacao}
               onChange={(evento) => mudar({ participacao: evento.target.value })}
             />
-            <Linha alinhar="centro" espaco={3} className="sm:col-span-2 lg:col-span-4">
+            <CelulaDeAcoes>
               <CaixaDeMarcacao
                 rotulo="Administrador"
                 checked={item.administrador}
                 onChange={(evento) => mudar({ administrador: evento.target.checked })}
               />
               {remover}
-            </Linha>
+            </CelulaDeAcoes>
           </>
         )}
       />

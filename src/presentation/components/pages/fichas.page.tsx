@@ -18,7 +18,7 @@ export function FichasPage({ header, nav, acao, conteudo }: FichasPageProps) {
       cabecalho={
         <Linha alinhar="centro" justificar="entre" espaco={4} quebra className="mb-6">
           <Texto como="h1" variante="tela">
-            Fichas
+            Formulários
           </Texto>
           {acao}
         </Linha>

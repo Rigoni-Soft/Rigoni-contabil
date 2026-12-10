@@ -5,7 +5,7 @@ import type { ValoresDoPassoEndereco } from "@/presentation/components/organisms
 import type { ValoresDoPassoImovel } from "@/presentation/components/organisms/passo-imovel.component";
 import type { SocioDaFicha } from "@/presentation/components/organisms/passo-socios.component";
 import type { ValoresDoPassoValores } from "@/presentation/components/organisms/passo-valores.component";
-import type { PendenciaDoPasso } from "@/presentation/components/organisms/revisao-da-ficha.component";
+import type { PendenciaDoPasso } from "@/presentation/components/organisms/pendencias-da-ficha.component";
 import type { PassoDaTrilhaItem } from "@/presentation/components/organisms/trilha-de-passos.component";
 import type {
   EventoDaLinhaDoTempoDto,
@@ -19,10 +19,8 @@ import {
 } from "@/shared/kernel/minimos-da-ficha";
 import { REGIME_LABEL, REGIMES } from "@/shared/kernel/regimes";
 
-export const PASSO_DA_REVISAO = "revisao";
-
 export type PassoDoAssistente =
-  "empresa" | "endereco" | "imovel" | "contatos" | "socios" | "valores" | typeof PASSO_DA_REVISAO;
+  "empresa" | "endereco" | "imovel" | "contatos" | "socios" | "valores";
 
 export type DadosDaFicha = {
   empresa: ValoresDoPassoEmpresa;
@@ -42,7 +40,6 @@ const ROTULOS: Record<PassoDoAssistente, string> = {
   contatos: "Contatos",
   socios: "Sócios",
   valores: "Valores",
-  revisao: "Revisão",
 };
 
 const ORDEM: PassoDoAssistente[] = [
@@ -52,7 +49,6 @@ const ORDEM: PassoDoAssistente[] = [
   "contatos",
   "socios",
   "valores",
-  "revisao",
 ];
 
 export const REGIMES_DA_FICHA: Array<[string, string]> = REGIMES.map((regime) => [
@@ -303,6 +299,6 @@ export function trilhaDoAssistente(
     id,
     rotulo: ROTULOS[id],
     atual: id === atual,
-    pendente: id === PASSO_DA_REVISAO ? pendencias.length > 0 : comPendencia.has(id),
+    pendente: comPendencia.has(id),
   }));
 }

@@ -21,7 +21,7 @@ export class ListarFichas implements ListarFichasPort {
   async execute(filtro: FiltroDeFichasDto): Promise<Result<FichaResumoDto[], AppError>> {
     const ator = await this.sessao.usuarioAtual();
     if (!ator || !pode(ator, "ver_ficha")) {
-      return err(new ForbiddenError("Você não vê Fichas."));
+      return err(new ForbiddenError("Você não vê Formulários."));
     }
     const tipo = filtro.tipo ? TipoDeFicha.criar(filtro.tipo) : null;
     if (tipo && !tipo.ok) return tipo;

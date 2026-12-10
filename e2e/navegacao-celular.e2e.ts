@@ -48,7 +48,6 @@ test.describe("Navegação no celular", () => {
     for (const nome of [
       "Cadastrar Líder",
       "Cadastrar Cliente",
-      "Fichas",
       "Usuários",
       "Feriados",
       "Meu perfil",
@@ -60,6 +59,7 @@ test.describe("Navegação no celular", () => {
     await expect(page.getByRole("combobox", { name: "Ir para o Setor" })).toBeHidden();
     await expect(page.getByRole("link", { name: "RH", exact: true })).toBeVisible();
     await expect(page.getByRole("link", { name: "Atendimento", exact: true })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Formulários", exact: true })).toBeVisible();
 
     await page.getByRole("link", { name: "Simples Nacional", exact: true }).click();
     await expect(page).toHaveURL("/simples-nacional");

@@ -61,7 +61,7 @@ describe("ObterFicha", () => {
     });
   });
 
-  it("recusa a Ficha inexistente e quem não vê Fichas", async () => {
+  it("recusa a Ficha inexistente e quem não vê Formulários", async () => {
     const inexistente = await new ObterFicha(sessaoDe(ADMIN), comUmaFicha()).execute("outra");
     const recepcao = await new ObterFicha(sessaoDe(FUNCIONARIO_RECEPCAO), comUmaFicha()).execute(
       "ficha-1",

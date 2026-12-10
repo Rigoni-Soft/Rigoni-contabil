@@ -4,8 +4,10 @@ import {
   rotuloDoEstado,
   rotuloDoTipo,
 } from "@/modules/fichas/presentation/view-models/ficha/ficha.presenter";
+import { ROTA_FICHAS } from "@/shared/kernel/rotas";
 
-export const ROTA_FICHAS = "/fichas";
+export { ROTA_FICHAS };
+export const ROTA_NOVA_FICHA = `${ROTA_FICHAS}/nova`;
 
 export const hrefDaFicha = (id: string): string => `${ROTA_FICHAS}/${id}`;
 

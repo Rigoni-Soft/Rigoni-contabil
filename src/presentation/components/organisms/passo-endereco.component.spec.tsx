@@ -56,7 +56,9 @@ describe("PassoEndereco", () => {
       "aria-disabled",
       "true",
     );
-    expect(screen.getByRole("status")).toHaveTextContent("Preencha o endereço à mão");
+    expect(screen.getByLabelText("CEP")).toHaveAccessibleDescription(
+      "Não foi possível consultar o CEP agora. Preencha o endereço à mão.",
+    );
     await userEvent.type(screen.getByLabelText("Logradouro"), "R");
     expect(aoMudar).toHaveBeenCalledWith({ logradouro: "R" });
   });

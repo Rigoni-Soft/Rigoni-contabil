@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 
+import { AcaoDeNovaFicha } from "@/presentation/components/molecules/acao-de-nova-ficha.component";
 import { FalhaDeCarga } from "@/presentation/components/molecules/falha-de-carga.component";
 import { FichasPage } from "@/presentation/components/pages/fichas.page";
 import { CabecalhoDoShellContainer } from "@/presentation/view-models/shell/cabecalho-do-shell.container";
@@ -11,7 +12,6 @@ import { ShellNavContainer } from "@/modules/atendimento/presentation/view-model
 import { ListaDeFichasContainer } from "@/modules/fichas/presentation/view-models/lista-de-fichas/lista-de-fichas.container";
 import { ROTA_FICHAS } from "@/modules/fichas/presentation/view-models/lista-de-fichas/lista-de-fichas.presenter";
 import { carregarFichas } from "@/modules/fichas/presentation/view-models/lista-de-fichas/lista-de-fichas.server";
-import { NovaFichaContainer } from "@/modules/fichas/presentation/view-models/lista-de-fichas/nova-ficha.container";
 import { SinoNotificacoesContainer } from "@/modules/notificacoes/presentation/view-models/sino/sino-notificacoes.container";
 import { pode } from "@/shared/kernel/acesso-ao-cliente";
 
@@ -30,13 +30,13 @@ export default async function Page() {
         />
       }
       nav={<ShellNavContainer setores={navegacao} />}
-      acao={pode(sessao, "criar_ficha_de_abertura") ? <NovaFichaContainer /> : null}
+      acao={pode(sessao, "criar_ficha_de_abertura") ? <AcaoDeNovaFicha /> : null}
       conteudo={
         fichas.ok ? (
           <ListaDeFichasContainer iniciais={fichas.value} />
         ) : (
           <FalhaDeCarga
-            texto="Não foi possível carregar as Fichas. Tente novamente."
+            texto="Não foi possível carregar os Formulários. Tente novamente."
             tentarNovamenteHref={ROTA_FICHAS}
           />
         )

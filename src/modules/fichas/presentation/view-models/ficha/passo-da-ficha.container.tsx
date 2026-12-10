@@ -9,11 +9,10 @@ import { PassoEndereco } from "@/presentation/components/organisms/passo-enderec
 import { PassoImovel } from "@/presentation/components/organisms/passo-imovel.component";
 import { PassoSocios } from "@/presentation/components/organisms/passo-socios.component";
 import { PassoValores } from "@/presentation/components/organisms/passo-valores.component";
-import { RevisaoDaFicha } from "@/presentation/components/organisms/revisao-da-ficha.component";
+import { PendenciasDaFicha } from "@/presentation/components/organisms/pendencias-da-ficha.component";
 
 import { useFichaDoContexto } from "./ficha.context";
 import {
-  PASSO_DA_REVISAO,
   PORTES,
   REGIMES_DA_FICHA,
   SITUACOES_DO_CORPO_DE_BOMBEIROS,
@@ -24,28 +23,7 @@ import {
 export function PassoDaFichaContainer() {
   const ficha = useFichaDoContexto();
   const { dados, mudar, passoAtual } = ficha;
-  const navegacao = (
-    <NavegacaoDoPasso
-      aoVoltar={ficha.aoVoltar}
-      aoAvancar={ficha.aoAvancar}
-      salvando={ficha.salvando}
-    />
-  );
-
-  if (passoAtual === PASSO_DA_REVISAO) {
-    return (
-      <RevisaoDaFicha
-        pendencias={ficha.pendencias}
-        podeEnviar={ficha.podeEnviar}
-        enviando={ficha.enviando}
-        enviada={ficha.enviada}
-        erro={ficha.erro}
-        aoIrParaPasso={(passoId) => void ficha.irPara(passoId as PassoDoAssistente)}
-        aoEnviar={() => void ficha.enviar()}
-        aoVoltar={() => ficha.aoVoltar?.()}
-      />
-    );
-  }
+  const ultimo = ficha.ehUltimoPasso;
 
   return (
     <Pilha espaco={4}>
@@ -90,8 +68,22 @@ export function PassoDaFichaContainer() {
           <PassoValores valores={dados.valores} aoMudar={(parcial) => mudar("valores", parcial)} />
         )}
       </Caixa>
+      {ultimo && (
+        <PendenciasDaFicha
+          pendencias={ficha.pendencias}
+          enviada={ficha.enviada}
+          aoIrParaPasso={(passoId) => void ficha.irPara(passoId as PassoDoAssistente)}
+        />
+      )}
       {ficha.erro && <AvisoDeStatus tipo="erro" legivel texto={ficha.erro} />}
-      {navegacao}
+      <NavegacaoDoPasso
+        aoVoltar={ficha.aoVoltar}
+        aoAvancar={ficha.aoAvancar}
+        aoEnviar={ultimo && !ficha.enviada ? () => void ficha.enviar() : undefined}
+        podeEnviar={ficha.podeEnviar}
+        enviando={ficha.enviando}
+        salvando={ficha.salvando}
+      />
     </Pilha>
   );
 }

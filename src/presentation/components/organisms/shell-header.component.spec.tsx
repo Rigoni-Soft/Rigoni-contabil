@@ -198,27 +198,19 @@ describe("ShellHeader", () => {
     );
   });
 
-  it("Admin, ADM e Societário veem 'Fichas'; os demais Setores não", () => {
-    const base = { nome: "Ana", sino: <button>Notificações</button>, sair: <button>Sair</button> };
-    const { rerender } = render(
-      <ShellHeader {...base} papel="admin" setor="administrativo" setorRotulo="ADM" />,
+  it("não tem 'Formulários' no menu do cabeçalho", () => {
+    render(
+      <ShellHeader
+        nome="Ana"
+        sino={<button>Notificações</button>}
+        sair={<button>Sair</button>}
+        papel="admin"
+        setor="administrativo"
+        setorRotulo="ADM"
+      />,
     );
-    expect(screen.getByRole("link", { name: "Fichas" })).toHaveAttribute("href", "/fichas");
 
-    rerender(
-      <ShellHeader {...base} papel="lider_setor" setor="administrativo" setorRotulo="ADM" />,
-    );
-    expect(screen.getByRole("link", { name: "Fichas" })).toBeInTheDocument();
-
-    rerender(
-      <ShellHeader {...base} papel="funcionario" setor="societario" setorRotulo="Societário" />,
-    );
-    expect(screen.getByRole("link", { name: "Fichas" })).toBeInTheDocument();
-
-    for (const setor of ["simples_nacional", "tributario", "recepcao", "rh"]) {
-      rerender(<ShellHeader {...base} papel="lider_setor" setor={setor} setorRotulo={setor} />);
-      expect(screen.queryByRole("link", { name: "Fichas" })).not.toBeInTheDocument();
-    }
+    expect(screen.queryByRole("link", { name: "Formulários" })).not.toBeInTheDocument();
   });
 
   it("Líder e Funcionário não veem 'Cadastrar Cliente' (só Admin, #33)", () => {
@@ -337,13 +329,7 @@ describe("ShellHeader", () => {
 
     it("as ações por Papel moram no menu: Admin tem as do Admin, Líder cadastra Funcionário", () => {
       const { rerender } = render(<ShellHeader {...base} papel="admin" />);
-      for (const nome of [
-        "Cadastrar Líder",
-        "Cadastrar Cliente",
-        "Fichas",
-        "Usuários",
-        "Feriados",
-      ]) {
+      for (const nome of ["Cadastrar Líder", "Cadastrar Cliente", "Usuários", "Feriados"]) {
         expect(screen.getByRole("link", { name: nome })).toBeInTheDocument();
       }
 

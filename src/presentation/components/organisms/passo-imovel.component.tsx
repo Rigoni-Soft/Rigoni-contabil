@@ -1,6 +1,5 @@
-import { Opcao } from "@/presentation/components/atoms/opcao.component";
+import { CampoDeOpcoes } from "@/presentation/components/molecules/campo-de-opcoes.component";
 import { CampoDeTexto } from "@/presentation/components/molecules/campo-de-texto.component";
-import { CampoSelect } from "@/presentation/components/molecules/campo-select.component";
 import { CartaoDoPasso } from "@/presentation/components/molecules/cartao-do-passo.component";
 
 export type ValoresDoPassoImovel = {
@@ -33,19 +32,15 @@ export function PassoImovel({
         value={valores.inscricaoImobiliaria}
         onChange={(evento) => aoMudar({ inscricaoImobiliaria: evento.target.value })}
       />
-      <CampoSelect
+      <CampoDeOpcoes
         id="ficha-tipo-do-imovel"
         rotulo="Situação do imóvel"
         value={valores.tipoDoImovel}
         onChange={(evento) => aoMudar({ tipoDoImovel: evento.target.value })}
-      >
-        <Opcao value="">Escolha</Opcao>
-        {tiposDeImovel.map(([valor, rotulo]) => (
-          <Opcao key={valor} value={valor}>
-            {rotulo}
-          </Opcao>
-        ))}
-      </CampoSelect>
+
+        placeholder="Escolha"
+        opcoes={tiposDeImovel.map(([valor, rotulo]) => ({ valor, rotulo }))}
+      />
       <CampoDeTexto
         id="ficha-area-total"
         rotulo="Área total (m²)"
@@ -62,19 +57,15 @@ export function PassoImovel({
         value={valores.areaDoEstabelecimento}
         onChange={(evento) => aoMudar({ areaDoEstabelecimento: evento.target.value })}
       />
-      <CampoSelect
+      <CampoDeOpcoes
         id="ficha-corpo-de-bombeiros"
         rotulo="Corpo de Bombeiros"
         value={valores.corpoDeBombeiros}
         onChange={(evento) => aoMudar({ corpoDeBombeiros: evento.target.value })}
-      >
-        <Opcao value="">Escolha</Opcao>
-        {situacoesDoCorpoDeBombeiros.map(([valor, rotulo]) => (
-          <Opcao key={valor} value={valor}>
-            {rotulo}
-          </Opcao>
-        ))}
-      </CampoSelect>
+
+        placeholder="Escolha"
+        opcoes={situacoesDoCorpoDeBombeiros.map(([valor, rotulo]) => ({ valor, rotulo }))}
+      />
     </CartaoDoPasso>
   );
 }

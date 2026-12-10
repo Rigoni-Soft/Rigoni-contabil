@@ -9,6 +9,7 @@ import {
 import { ShellNavContainer } from "@/modules/atendimento/presentation/view-models/atendimento-central/shell-nav.container";
 import { BuscarClienteContainer } from "@/modules/clientes/presentation/view-models/buscar-cliente/buscar-cliente.container";
 import { SinoNotificacoesContainer } from "@/modules/notificacoes/presentation/view-models/sino/sino-notificacoes.container";
+import { pode } from "@/shared/kernel/acesso-ao-cliente";
 import { escopoDoUsuario } from "@/shared/kernel/escopo-do-usuario";
 
 export default async function Home() {
@@ -27,6 +28,7 @@ export default async function Home() {
         />
       }
       nav={<ShellNavContainer setores={setores} />}
+      comFormularios={pode(sessao, "ver_ficha")}
       busca={
         <BuscarClienteContainer
           papel={sessao.papel}

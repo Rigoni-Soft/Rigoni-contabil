@@ -12,11 +12,10 @@ test.describe("Ficha de abertura em rascunho", () => {
     await expect(page).toHaveURL("/administrativo");
 
     await page.goto("/fichas");
-    await expect(page.getByRole("heading", { name: "Fichas", level: 1 })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Formulários", level: 1 })).toBeVisible();
 
-    await page.getByRole("button", { name: "Nova Ficha de abertura" }).click();
-    await expect(page).toHaveURL(/\/fichas\/[0-9a-f-]{36}$/);
-    const urlDaFicha = page.url();
+    await page.getByRole("link", { name: "Nova Ficha de abertura" }).click();
+    await expect(page).toHaveURL(/\/fichas\/nova$/);
     await expect(page.getByRole("heading", { name: "Ficha de abertura" })).toBeVisible();
 
     const razaoSocial = `Padaria E2E ${Date.now()} Ltda`;
@@ -26,17 +25,19 @@ test.describe("Ficha de abertura em rascunho", () => {
 
     await page.getByRole("button", { name: /Endereço/ }).click();
     await expect(page.getByRole("heading", { name: "Endereço" })).toBeVisible();
+    await expect(page).toHaveURL(/\/fichas\/[0-9a-f-]{36}$/);
+    const urlDaFicha = page.url();
     await page.getByLabel("Cidade").fill("Santos");
 
     await page.reload();
     await expect(page.getByLabel(/Razão social, 1ª opção/)).toHaveValue(razaoSocial);
 
-    await page.getByRole("button", { name: /Revisão/ }).click();
+    await page.getByRole("button", { name: /Valores/ }).click();
     await expect(page.getByText("Informe ao menos um canal de contato")).toBeVisible();
     await page.getByRole("button", { name: "Ir para Contatos" }).click();
     await expect(page.getByRole("heading", { name: "Contatos" })).toBeVisible();
 
-    await page.getByRole("button", { name: /Revisão/ }).click();
+    await page.getByRole("button", { name: /Valores/ }).click();
     await page.getByRole("button", { name: "Enviar" }).click();
     await expect(page.getByText("A Ficha foi enviada.")).toBeVisible();
     await expect(page.getByText("Ficha enviada")).toBeVisible();

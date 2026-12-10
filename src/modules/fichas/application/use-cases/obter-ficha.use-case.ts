@@ -17,7 +17,7 @@ export class ObterFicha implements ObterFichaPort {
   async execute(fichaId: string): Promise<Result<FichaDto, AppError>> {
     const ator = await this.sessao.usuarioAtual();
     if (!ator || !pode(ator, "ver_ficha")) {
-      return err(new ForbiddenError("Você não vê Fichas."));
+      return err(new ForbiddenError("Você não vê Formulários."));
     }
 
     const [lida, linhaDoTempo] = await Promise.all([

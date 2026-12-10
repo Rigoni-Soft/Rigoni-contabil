@@ -2,22 +2,24 @@ import { act, renderHook } from "@testing-library/react";
 
 import {
   consultarCepAction,
+  criarFichaDeAberturaAction,
   enviarFichaAction,
   salvarPassoDaFichaAction,
 } from "@/modules/fichas/presentation/view-models/fichas/fichas.actions";
 
-import { useFicha } from "./use-ficha.hook";
+import { useFicha, type FichaDoAssistente } from "./use-ficha.hook";
 
 const refresh = jest.fn();
 
 jest.mock("next/navigation", () => ({ useRouter: () => ({ refresh }) }));
 jest.mock("@/modules/fichas/presentation/view-models/fichas/fichas.actions", () => ({
   consultarCepAction: jest.fn(),
+  criarFichaDeAberturaAction: jest.fn(),
   enviarFichaAction: jest.fn(),
   salvarPassoDaFichaAction: jest.fn(),
 }));
 
-const FICHA = { id: "f1", estado: "rascunho", passos: {}, veValores: true };
+const FICHA: FichaDoAssistente = { id: "f1", estado: "rascunho", passos: {}, veValores: true };
 const montar = (ficha = FICHA) => renderHook(() => useFicha(ficha));
 
 beforeEach(() => {
@@ -28,6 +30,70 @@ beforeEach(() => {
     .mockResolvedValue({ ok: true, data: { pendenciasParaEnviar: [] } });
   jest.mocked(enviarFichaAction).mockReset().mockResolvedValue({ ok: true, data: null });
   jest.mocked(consultarCepAction).mockReset();
+  jest
+    .mocked(criarFichaDeAberturaAction)
+    .mockReset()
+    .mockResolvedValue({ ok: true, data: { id: "nova-id" } });
+});
+
+describe("useFicha — Ficha ainda não gravada", () => {
+  const SEM_FICHA = { ...FICHA, id: null };
+
+  it("navegar entre passos sem digitar nada não cria Ficha nem grava passo", async () => {
+    const { result } = montar(SEM_FICHA);
+
+    await act(() => result.current.irPara("endereco"));
+    await act(() => result.current.irPara("socios"));
+
+    expect(criarFichaDeAberturaAction).not.toHaveBeenCalled();
+    expect(salvarPassoDaFichaAction).not.toHaveBeenCalled();
+    expect(result.current.passoAtual).toBe("socios");
+  });
+
+  it("o primeiro passo salvo cria a Ficha, grava o passo e põe o endereço dela na barra", async () => {
+    const replaceState = jest.spyOn(window.history, "replaceState");
+    const { result } = montar(SEM_FICHA);
+    act(() => result.current.mudar("empresa", { nomeFantasia: "Pão Quente" }));
+
+    await act(() => result.current.irPara("endereco"));
+
+    expect(criarFichaDeAberturaAction).toHaveBeenCalledTimes(1);
+    expect(salvarPassoDaFichaAction).toHaveBeenCalledWith(
+      expect.objectContaining({ fichaId: "nova-id", passo: "empresa" }),
+    );
+    expect(replaceState).toHaveBeenCalledWith(null, "", "/fichas/nova-id");
+    expect(result.current.passoAtual).toBe("endereco");
+    replaceState.mockRestore();
+  });
+
+  it("os passos seguintes reaproveitam a Ficha criada", async () => {
+    const { result } = montar(SEM_FICHA);
+    act(() => result.current.mudar("empresa", { porte: "me" }));
+    await act(() => result.current.irPara("endereco"));
+    act(() => result.current.mudar("endereco", { cidade: "Santos" }));
+
+    await act(() => result.current.irPara("imovel"));
+
+    expect(criarFichaDeAberturaAction).toHaveBeenCalledTimes(1);
+    expect(salvarPassoDaFichaAction).toHaveBeenLastCalledWith(
+      expect.objectContaining({ fichaId: "nova-id", passo: "endereco" }),
+    );
+  });
+
+  it("falha ao criar a Ficha mantém o passo, diz o erro e não grava passo", async () => {
+    jest.mocked(criarFichaDeAberturaAction).mockResolvedValue({
+      ok: false,
+      error: { code: "X", message: "Não foi possível criar." },
+    });
+    const { result } = montar(SEM_FICHA);
+    act(() => result.current.mudar("empresa", { porte: "me" }));
+
+    await act(() => result.current.irPara("endereco"));
+
+    expect(result.current.passoAtual).toBe("empresa");
+    expect(result.current.erro).toBe("Não foi possível criar.");
+    expect(salvarPassoDaFichaAction).not.toHaveBeenCalled();
+  });
 });
 
 describe("useFicha", () => {
@@ -208,6 +274,13 @@ describe("useFicha", () => {
     );
 
     expect(result.current.podeEnviar).toBe(true);
+  });
+
+  it("Ficha já enviada abre no último passo, onde está o aviso de envio", () => {
+    expect(montar({ ...FICHA, estado: "enviada" }).result.current.passoAtual).toBe("valores");
+    expect(
+      montar({ ...FICHA, estado: "enviada", veValores: false }).result.current.passoAtual,
+    ).toBe("socios");
   });
 
   it("Ficha já enviada abre sem salvar nem pedir envio", async () => {

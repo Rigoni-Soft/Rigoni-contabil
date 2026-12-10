@@ -5,15 +5,16 @@ import { mensagemDaFalha } from "@/presentation/lib/mensagem-da-falha";
 import type { FichaDto } from "@/modules/fichas/application/dtos/ficha.dto";
 import {
   consultarCepAction,
+  criarFichaDeAberturaAction,
   enviarFichaAction,
   salvarPassoDaFichaAction,
 } from "@/modules/fichas/presentation/view-models/fichas/fichas.actions";
+import { hrefDaFicha } from "@/modules/fichas/presentation/view-models/lista-de-fichas/lista-de-fichas.presenter";
 
 import {
   dadosIniciais,
   dadosParaSalvar,
   errosDaEmpresa,
-  PASSO_DA_REVISAO,
   passosDoAssistente,
   pendenciasDaFicha,
   podeEnviar,
@@ -25,7 +26,7 @@ import {
 } from "./ficha.presenter";
 
 export type FichaDoAssistente = {
-  id: string;
+  id: string | null;
   estado: string;
   passos: FichaDto["passos"];
   veValores: boolean;
@@ -37,8 +38,12 @@ const AVISO_DO_CEP = "Não foi possível consultar o CEP agora. Preencha o ender
 
 export function useFicha({ id, estado, passos, veValores }: FichaDoAssistente) {
   const router = useRouter();
+  const [idCriado, setIdCriado] = useState<string | null>(null);
+  const fichaId = idCriado ?? id;
   const [dados, setDados] = useState<DadosDaFicha>(() => dadosIniciais(passos));
-  const [passoAtual, setPassoAtual] = useState<PassoDoAssistente>("empresa");
+  const [passoAtual, setPassoAtual] = useState<PassoDoAssistente>(
+    () => (estado === "rascunho" ? "empresa" : passosDoAssistente(veValores).at(-1)) ?? "empresa",
+  );
   const [sujos, setSujos] = useState<ReadonlySet<PassoComDados>>(new Set());
   const [salvando, setSalvando] = useState(false);
   const [enviando, setEnviando] = useState(false);
@@ -56,20 +61,35 @@ export function useFicha({ id, estado, passos, veValores }: FichaDoAssistente) {
     setSujos((atual) => new Set(atual).add(passo));
   };
 
-  const salvarSujos = async (): Promise<boolean> => {
+  const garantirFicha = async (): Promise<string | null> => {
+    if (fichaId) return fichaId;
+    const criada = await criarFichaDeAberturaAction();
+    if (!criada.ok) {
+      setErro(criada.error.message || ERRO_AO_SALVAR);
+      return null;
+    }
+    setIdCriado(criada.data.id);
+    window.history.replaceState(null, "", hrefDaFicha(criada.data.id));
+    return criada.data.id;
+  };
+
+  const salvarSujos = async (): Promise<string | null> => {
+    if (sujos.size === 0) return fichaId;
+    const alvo = await garantirFicha();
+    if (!alvo) return null;
     for (const passo of sujos) {
       const resultado = await salvarPassoDaFichaAction({
-        fichaId: id,
+        fichaId: alvo,
         passo,
         dados: dadosParaSalvar(passo, dados),
       });
       if (!resultado.ok) {
         setErro(resultado.error.message || ERRO_AO_SALVAR);
-        return false;
+        return null;
       }
     }
     setSujos(new Set());
-    return true;
+    return alvo;
   };
 
   const executar = async <T>(
@@ -127,8 +147,12 @@ export function useFicha({ id, estado, passos, veValores }: FichaDoAssistente) {
 
   const enviar = async () => {
     const enviadaAgora = await executar(setEnviando, async () => {
-      if (!(await salvarSujos())) return false;
-      const resultado = await enviarFichaAction({ fichaId: id });
+      const alvo = await salvarSujos();
+      if (!alvo) {
+        setErro((atual) => atual ?? ERRO_AO_ENVIAR);
+        return false;
+      }
+      const resultado = await enviarFichaAction({ fichaId: alvo });
       if (!resultado.ok) {
         setErro(resultado.error.message || ERRO_AO_ENVIAR);
         return false;
@@ -150,7 +174,7 @@ export function useFicha({ id, estado, passos, veValores }: FichaDoAssistente) {
     trilha: trilhaDoAssistente(veValores, passoAtual, pendencias),
     pendencias,
     podeEnviar: podeEnviar(dados),
-    ehRevisao: passoAtual === PASSO_DA_REVISAO,
+    ehUltimoPasso: proximo === undefined,
     irPara,
     aoVoltar: anterior ? () => void irPara(anterior) : undefined,
     aoAvancar: proximo ? () => void irPara(proximo) : undefined,

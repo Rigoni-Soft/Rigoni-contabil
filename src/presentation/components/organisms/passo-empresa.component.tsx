@@ -1,6 +1,5 @@
-import { Opcao } from "@/presentation/components/atoms/opcao.component";
+import { CampoDeOpcoes } from "@/presentation/components/molecules/campo-de-opcoes.component";
 import { CampoDeTexto } from "@/presentation/components/molecules/campo-de-texto.component";
-import { CampoSelect } from "@/presentation/components/molecules/campo-select.component";
 import { CartaoDoPasso } from "@/presentation/components/molecules/cartao-do-passo.component";
 
 export type ValoresDoPassoEmpresa = {
@@ -68,7 +67,7 @@ export function PassoEmpresa({
         value={valores.data}
         onChange={(evento) => aoMudar({ data: evento.target.value })}
       />
-      <CampoSelect
+      <CampoDeOpcoes
         id="ficha-regime"
         rotulo="Regime"
         obrigatorio
@@ -76,27 +75,19 @@ export function PassoEmpresa({
         onBlur={() => aoSair?.("regime")}
         value={valores.regime}
         onChange={(evento) => aoMudar({ regime: evento.target.value })}
-      >
-        <Opcao value="">Escolha</Opcao>
-        {regimes.map(([valor, rotulo]) => (
-          <Opcao key={valor} value={valor}>
-            {rotulo}
-          </Opcao>
-        ))}
-      </CampoSelect>
-      <CampoSelect
+
+        placeholder="Escolha"
+        opcoes={regimes.map(([valor, rotulo]) => ({ valor, rotulo }))}
+      />
+      <CampoDeOpcoes
         id="ficha-porte"
         rotulo="Porte"
         value={valores.porte}
         onChange={(evento) => aoMudar({ porte: evento.target.value })}
-      >
-        <Opcao value="">Escolha</Opcao>
-        {portes.map(([valor, rotulo]) => (
-          <Opcao key={valor} value={valor}>
-            {rotulo}
-          </Opcao>
-        ))}
-      </CampoSelect>
+
+        placeholder="Escolha"
+        opcoes={portes.map(([valor, rotulo]) => ({ valor, rotulo }))}
+      />
       <CampoDeTexto
         id="ficha-nome-fantasia"
         rotulo="Nome fantasia"

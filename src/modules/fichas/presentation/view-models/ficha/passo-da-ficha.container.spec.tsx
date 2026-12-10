@@ -78,18 +78,54 @@ describe("PassoDaFichaContainer", () => {
     expect(screen.getByRole("heading", { name: titulo })).toBeInTheDocument();
   });
 
-  it("na revisão, Enviar chama o hook e a pendência leva ao passo", async () => {
+  it("no último passo, o Próximo vira Enviar e a pendência leva ao passo", async () => {
     const valor = montar({
-      passoAtual: "revisao",
+      passoAtual: "valores",
+      ehUltimoPasso: true,
+      aoAvancar: undefined,
+      aoVoltar: jest.fn(),
       podeEnviar: true,
       pendencias: [{ passoId: "contatos", rotulo: "Contatos", mensagens: ["Informe um canal."] }],
     } as Partial<FichaDoContexto>);
 
+    expect(screen.queryByRole("button", { name: "Próximo" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Anterior" })).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Ir para Contatos" }));
     await userEvent.click(screen.getByRole("button", { name: "Enviar" }));
 
     expect(valor.irPara).toHaveBeenCalledWith("contatos");
     expect(valor.enviar).toHaveBeenCalledTimes(1);
+  });
+
+  it("no último passo sem pendência, avisa 'Nada pendente.' acima dos botões", () => {
+    montar({
+      passoAtual: "socios",
+      ehUltimoPasso: true,
+      aoAvancar: undefined,
+    } as Partial<FichaDoContexto>);
+
+    expect(screen.getByText("Nada pendente.")).toBeInTheDocument();
+  });
+
+  it("fora do último passo não mostra pendências nem Enviar", () => {
+    montar({
+      pendencias: [{ passoId: "empresa", rotulo: "Empresa", mensagens: ["x"] }],
+    } as Partial<FichaDoContexto>);
+
+    expect(screen.queryByText("Nada pendente.")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Enviar" })).not.toBeInTheDocument();
+  });
+
+  it("enviada, o último passo avisa e não oferece o Enviar", () => {
+    montar({
+      passoAtual: "valores",
+      ehUltimoPasso: true,
+      aoAvancar: undefined,
+      enviada: true,
+    } as Partial<FichaDoContexto>);
+
+    expect(screen.getByText("A Ficha foi enviada.")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Enviar" })).not.toBeInTheDocument();
   });
 
   it("enviada, os campos ficam desabilitados", () => {
