@@ -1150,8 +1150,9 @@ que não atribui, vê uma por Setor em que falta ("… no Setor Contábil", `Fai
 
 ### Fichas: lista e assistente da abertura (#455)
 
-- **Entrada.** O item "Fichas" (ícone `ClipboardList`) mora no menu do `ShellHeader`, para quem a política deixa ver
-  Ficha (Admin, ADM e Societário); não é chip da barra dos Setores. O "Cadastrar Cliente" do Admin segue ao lado até a
+- **Entrada.** O link "Formulários" (`LinkDeAcao` numa `nav` com `aria-label="Formulários"`, acima da busca) mora na
+  home e no resumo do ADM, só para quem a política deixa ver Ficha (Admin, ADM e Societário); o `ShellHeader` não tem
+  mais o item "Fichas" e a barra dos Setores não ganha chip. O "Cadastrar Cliente" do Admin segue ao lado até a
   gravação antiga sair.
 - **Lista** (`/fichas`, `FichasPage`, largura `conteudo`): título "Fichas" e, à direita, o botão `ghost` `sm` com "+"
   (`AcaoDeNovaFicha`, "Nova Ficha de abertura", só para quem cria; em andamento fica `aria-disabled`). `ListaDeFichas`:
