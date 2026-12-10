@@ -35,6 +35,10 @@ jobs:
         if: github.event_name == 'pull_request'
         env:
           BASE_REF: ${{ github.base_ref }}
+      - run: yarn check:catch-hooks "$BASE_REF"
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
       - run: yarn check:specs
       - run: yarn check:design-doc "$BASE_REF"
         if: github.event_name == 'pull_request'

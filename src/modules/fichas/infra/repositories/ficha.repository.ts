@@ -11,8 +11,8 @@ import { Ficha } from "@/modules/fichas/domain/entities/ficha.entity";
 import {
   eventoRowSchema,
   fichaRowSchema,
-  passoRowSchema,
   resumoRowSchema,
+  type passoRowSchema,
 } from "@/modules/fichas/infra/dtos/ficha-row.dto";
 import type { AppError } from "@/shared/errors/app.error";
 import { ConflictError } from "@/shared/errors/conflict.error";
