@@ -43,5 +43,17 @@ for (const caminho of faltando)
   console.error(
     `${caminho}: ${paraPascal(caminho)} não aparece no DESIGN.md (o que é e quando usar)`,
   );
-if (faltando.length > 0) process.exit(1);
-console.log(`DESIGN.md cobre os ${novos.length} componentes novos`);
+
+const apagados = git("diff", "--diff-filter=D", "--name-only", `${base}...HEAD`)
+  .split(/\r?\n/)
+  .filter((caminho) => PASTA.test(caminho) && !NAO_E_COMPONENTE.test(caminho));
+const velhos = apagados.filter((caminho) =>
+  new RegExp(`\\b${paraPascal(caminho)}\\b`).test(design),
+);
+
+for (const caminho of velhos)
+  console.error(
+    `${caminho}: ${paraPascal(caminho)} foi apagado no diff e o DESIGN.md ainda o cita (remova ou troque pelo substituto)`,
+  );
+if (faltando.length > 0 || velhos.length > 0) process.exit(1);
+console.log(`DESIGN.md cobre os ${novos.length} componentes novos e não cita nenhum apagado`);

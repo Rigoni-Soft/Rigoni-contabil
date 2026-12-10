@@ -2,12 +2,13 @@ import { notFound, redirect } from "next/navigation";
 
 import { DetalheDoFuncionarioRh } from "@/presentation/components/organisms/detalhe-do-funcionario-rh.component";
 import { AcompanhamentoMensalPage } from "@/presentation/components/pages/acompanhamento-mensal.page";
+import { CabecalhoDoShellContainer } from "@/presentation/view-models/shell/cabecalho-do-shell.container";
 import {
   carregarSetoresDaNavegacao,
   exigirSessao,
 } from "@/presentation/view-models/shell/shell.server";
 import { ShellNavContainer } from "@/modules/atendimento/presentation/view-models/atendimento-central/shell-nav.container";
-import { CabecalhoDoShellContainer } from "@/modules/clientes/presentation/view-models/avisos-cadastro/cabecalho-do-shell.container";
+import { SinoNotificacoesContainer } from "@/modules/notificacoes/presentation/view-models/sino/sino-notificacoes.container";
 import { propsDoDetalhe } from "@/modules/rh/presentation/view-models/acompanhamento-funcionarios/acompanhamento-funcionarios.presenter";
 import { carregarAcompanhamentoFuncionarios } from "@/modules/rh/presentation/view-models/acompanhamento-funcionarios/acompanhamento-funcionarios.server";
 import { configuracoesDoRh } from "@/modules/rh/presentation/view-models/resumo-rh/resumo-rh.presenter";
@@ -31,7 +32,12 @@ export default async function Page({ params, searchParams }: Props) {
 
   return (
     <AcompanhamentoMensalPage
-      header={<CabecalhoDoShellContainer sessao={sessao} />}
+      header={
+        <CabecalhoDoShellContainer
+          sessao={sessao}
+          sino={<SinoNotificacoesContainer usuarioId={sessao.id} />}
+        />
+      }
       nav={
         <ShellNavContainer
           setores={setores}

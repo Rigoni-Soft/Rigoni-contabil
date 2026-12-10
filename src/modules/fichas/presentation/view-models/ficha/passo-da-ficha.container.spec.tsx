@@ -1,0 +1,142 @@
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+
+import { FichaContext, type FichaDoContexto } from "./ficha.context";
+import { dadosIniciais } from "./ficha.presenter";
+import { PassoDaFichaContainer } from "./passo-da-ficha.container";
+
+function montar(parcial: Partial<FichaDoContexto> = {}) {
+  const valor = {
+    dados: dadosIniciais({}),
+    mudar: jest.fn(),
+    errosDaEmpresa: {},
+    aoSairDoCampo: jest.fn(),
+    passoAtual: "empresa",
+    pendencias: [],
+    podeEnviar: false,
+    enviando: false,
+    enviada: false,
+    salvando: false,
+    buscandoCep: false,
+    aoVoltar: undefined,
+    aoAvancar: jest.fn(),
+    irPara: jest.fn(),
+    enviar: jest.fn(),
+    buscarCep: jest.fn(),
+    ...parcial,
+  } as unknown as FichaDoContexto;
+  render(
+    <FichaContext value={valor}>
+      <PassoDaFichaContainer />
+    </FichaContext>,
+  );
+  return valor;
+}
+
+describe("PassoDaFichaContainer", () => {
+  it("mostra o passo atual e digitar o altera pelo hook, sem botão Salvar", async () => {
+    const valor = montar();
+
+    await userEvent.type(screen.getByLabelText(/Razão social, 1ª opção/), "A");
+
+    expect(valor.mudar).toHaveBeenCalledWith("empresa", { razaoSocial: ["A", "", ""] });
+    expect(screen.queryByRole("button", { name: "Salvar" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Próximo" })).toBeInTheDocument();
+  });
+
+  it("sair de um campo obrigatório avisa o hook, e o erro do hook fica ligado ao campo sem travar o Próximo", async () => {
+    const valor = montar({
+      errosDaEmpresa: { razaoSocial: "Informe o nome da empresa." },
+    } as Partial<FichaDoContexto>);
+    const nome = screen.getByLabelText(/Razão social, 1ª opção/);
+
+    await userEvent.click(nome);
+    await userEvent.tab();
+
+    expect(valor.aoSairDoCampo).toHaveBeenCalledWith("razaoSocial");
+    expect(nome).toBeInvalid();
+    expect(nome).toHaveAccessibleDescription("Informe o nome da empresa.");
+    expect(screen.getByRole("button", { name: "Próximo" })).toBeEnabled();
+  });
+
+  it("o CEP é buscado pelo hook no passo Endereço", async () => {
+    const valor = montar({ passoAtual: "endereco" });
+
+    await userEvent.click(screen.getByRole("button", { name: "Buscar CEP" }));
+
+    expect(valor.buscarCep).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ["imovel", "Imóvel e áreas"],
+    ["contatos", "Contatos"],
+    ["socios", "Sócios"],
+    ["valores", "Valores"],
+  ])("o passo %s aparece pelo passo atual", (passo, titulo) => {
+    montar({ passoAtual: passo } as Partial<FichaDoContexto>);
+
+    expect(screen.getByRole("heading", { name: titulo })).toBeInTheDocument();
+  });
+
+  it("na Revisão, o Próximo vira Enviar e a pendência leva ao passo", async () => {
+    const valor = montar({
+      passoAtual: "revisao",
+      ehRevisao: true,
+      aoAvancar: undefined,
+      aoVoltar: jest.fn(),
+      podeEnviar: true,
+      pendencias: [{ passoId: "contatos", rotulo: "Contatos", mensagens: ["Informe um canal."] }],
+    } as Partial<FichaDoContexto>);
+
+    expect(screen.queryByRole("button", { name: "Próximo" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Anterior" })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Ir para Contatos" }));
+    await userEvent.click(screen.getByRole("button", { name: "Enviar" }));
+
+    expect(valor.irPara).toHaveBeenCalledWith("contatos");
+    expect(valor.enviar).toHaveBeenCalledTimes(1);
+  });
+
+  it("na Revisão sem pendência, avisa 'Nada pendente.' acima dos botões", () => {
+    montar({
+      passoAtual: "revisao",
+      ehRevisao: true,
+      aoAvancar: undefined,
+    } as Partial<FichaDoContexto>);
+
+    expect(screen.getByText("Nada pendente.")).toBeInTheDocument();
+  });
+
+  it("fora da Revisão não mostra pendências nem Enviar", () => {
+    montar({
+      pendencias: [{ passoId: "empresa", rotulo: "Empresa", mensagens: ["x"] }],
+    } as Partial<FichaDoContexto>);
+
+    expect(screen.queryByText("Nada pendente.")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Enviar" })).not.toBeInTheDocument();
+  });
+
+  it("enviada, a Revisão avisa e não oferece o Enviar", () => {
+    montar({
+      passoAtual: "revisao",
+      ehRevisao: true,
+      aoAvancar: undefined,
+      enviada: true,
+    } as Partial<FichaDoContexto>);
+
+    expect(screen.getByText("A Ficha foi enviada.")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Enviar" })).not.toBeInTheDocument();
+  });
+
+  it("enviada, os campos ficam desabilitados", () => {
+    montar({ enviada: true });
+
+    expect(screen.getByLabelText(/Razão social, 1ª opção/)).toBeDisabled();
+  });
+
+  it("mostra o erro do hook", () => {
+    montar({ erro: "Não foi possível salvar o rascunho." });
+
+    expect(screen.getByRole("alert")).toHaveTextContent("Não foi possível salvar o rascunho.");
+  });
+});

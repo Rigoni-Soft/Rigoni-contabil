@@ -141,7 +141,7 @@ describe("RH: busca por atribuição e Responsável do RH (integração)", () =>
         { slug: "avisos", rotulo: "Avisos" },
       ],
     });
-    expect(presumido.ok && presumido.value?.empresa).toBeDefined();
+    expect(presumido.ok && presumido.value?.empresa).toEqual(expect.any(String));
   });
 
   it("o cadastro e a carteira do RH trazem só os Parcelamentos do RH, com o status do mês", async () => {

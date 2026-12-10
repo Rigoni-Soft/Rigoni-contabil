@@ -1,0 +1,114 @@
+import type {
+  EventoDaLinhaDoTempoDto,
+  FichaResumoDto,
+} from "@/modules/fichas/application/dtos/ficha.dto";
+import type { FichaRepository } from "@/modules/fichas/application/ports/out/ficha.repository";
+import type {
+  EventoDeFicha,
+  NotificadorPort,
+} from "@/modules/fichas/application/ports/out/notificador.provider";
+import type {
+  AtorDaSessaoDto,
+  SessaoPort,
+} from "@/modules/fichas/application/ports/out/sessao.provider";
+import { Ficha } from "@/modules/fichas/domain/entities/ficha.entity";
+import type { AppError } from "@/shared/errors/app.error";
+import { err, ok, type Result } from "@/shared/kernel/result";
+
+export const ADMIN: AtorDaSessaoDto = { id: "admin-1", papel: "admin", setor: "administrativo" };
+export const LIDER_ADM: AtorDaSessaoDto = {
+  id: "adm-1",
+  papel: "lider_setor",
+  setor: "administrativo",
+};
+export const FUNCIONARIO_SOCIETARIO: AtorDaSessaoDto = {
+  id: "soc-1",
+  papel: "funcionario",
+  setor: "societario",
+};
+export const LIDER_SN: AtorDaSessaoDto = {
+  id: "sn-1",
+  papel: "lider_setor",
+  setor: "simples_nacional",
+};
+export const FUNCIONARIO_RECEPCAO: AtorDaSessaoDto = {
+  id: "rec-1",
+  papel: "funcionario",
+  setor: "recepcao",
+};
+
+export const sessaoDe = (ator: AtorDaSessaoDto | null): SessaoPort => ({
+  usuarioAtual: async () => ator,
+});
+
+export class FichaRepositoryEmMemoria implements FichaRepository {
+  readonly fichas = new Map<string, Ficha>();
+  readonly passosGravados: { fichaId: string; passo: string }[] = [];
+  readonly enviadas: string[] = [];
+  falhaAoGravar: AppError | null = null;
+
+  async criar(ficha: Ficha): Promise<Result<void, AppError>> {
+    if (this.falhaAoGravar) return err(this.falhaAoGravar);
+    this.fichas.set(ficha.id, ficha);
+    return ok(undefined);
+  }
+
+  async buscarPorId(id: string): Promise<Result<Ficha | null, AppError>> {
+    return ok(this.fichas.get(id) ?? null);
+  }
+
+  async salvarPasso(fichaId: string, passo: string): Promise<Result<void, AppError>> {
+    if (this.falhaAoGravar) return err(this.falhaAoGravar);
+    this.passosGravados.push({ fichaId, passo });
+    return ok(undefined);
+  }
+
+  async enviar(fichaId: string): Promise<Result<void, AppError>> {
+    if (this.falhaAoGravar) return err(this.falhaAoGravar);
+    this.enviadas.push(fichaId);
+    return ok(undefined);
+  }
+
+  async listar(): Promise<Result<FichaResumoDto[], AppError>> {
+    return ok(
+      [...this.fichas.values()].map((ficha) => ({
+        id: ficha.id,
+        tipo: ficha.tipo.valor,
+        estado: ficha.estado.valor,
+        nome: null,
+        criadaEm: "2026-12-10T10:00:00Z",
+        atualizadaEm: "2026-12-10T10:00:00Z",
+      })),
+    );
+  }
+
+  async linhaDoTempo(): Promise<Result<EventoDaLinhaDoTempoDto[], AppError>> {
+    return ok([]);
+  }
+}
+
+export class NotificadorEspiao implements NotificadorPort {
+  readonly eventos: EventoDeFicha[] = [];
+
+  async notificar(evento: EventoDeFicha): Promise<Result<void, AppError>> {
+    this.eventos.push(evento);
+    return ok(undefined);
+  }
+}
+
+export function fichaDeAbertura(
+  passos: Record<string, Record<string, unknown>> = {},
+  estado = "rascunho",
+): Ficha {
+  const construida = Ficha.builder()
+    .restaurar({ id: "ficha-1", tipo: "abertura", estado, criadaPor: "adm-1", passos })
+    .build();
+  if (!construida.ok) throw new Error(construida.error.message);
+  return construida.value;
+}
+
+export const EMPRESA_COMPLETA = {
+  razaoSocial: ["Padaria Pão Quente Ltda", "Pão Quente Comércio Ltda"],
+  data: "2026-12-15",
+  regime: "simples_nacional",
+};

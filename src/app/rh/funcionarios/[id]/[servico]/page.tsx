@@ -2,8 +2,9 @@ import { notFound, redirect } from "next/navigation";
 
 import { ResumoSetorLista } from "@/presentation/components/organisms/resumo-setor-lista.component";
 import { ResumoSetorListaPage } from "@/presentation/components/pages/resumo-setor-lista.page";
+import { CabecalhoDoShellContainer } from "@/presentation/view-models/shell/cabecalho-do-shell.container";
 import { exigirSessao } from "@/presentation/view-models/shell/shell.server";
-import { CabecalhoDoShellContainer } from "@/modules/clientes/presentation/view-models/avisos-cadastro/cabecalho-do-shell.container";
+import { SinoNotificacoesContainer } from "@/modules/notificacoes/presentation/view-models/sino/sino-notificacoes.container";
 import { tituloDaListaDeFalta } from "@/modules/rh/presentation/view-models/acompanhamento-funcionarios/acompanhamento-funcionarios.presenter";
 import { carregarAcompanhamentoFuncionarios } from "@/modules/rh/presentation/view-models/acompanhamento-funcionarios/acompanhamento-funcionarios.server";
 import { podeVerAcompanhamentoDosFuncionariosRh } from "@/shared/kernel/papeis";
@@ -30,7 +31,12 @@ export default async function Page({ params, searchParams }: Props) {
 
   return (
     <ResumoSetorListaPage
-      header={<CabecalhoDoShellContainer sessao={sessao} />}
+      header={
+        <CabecalhoDoShellContainer
+          sessao={sessao}
+          sino={<SinoNotificacoesContainer usuarioId={sessao.id} />}
+        />
+      }
       titulo={titulo ?? "Não foi possível carregar o acompanhamento do funcionário"}
       voltarHref={ROTA_RH_FUNCIONARIOS}
       erro={dados.ok ? undefined : dados.error.message}

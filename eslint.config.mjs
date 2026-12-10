@@ -27,6 +27,12 @@ const SLICE_DE_LINHAS_NOVAS = {
   selector: "CallExpression[callee.property.name='slice'][arguments.0.name=/^antes/]",
   message: "Separe as linhas novas por id: select sem ordem fixa quebra no CI (docs/testes.md).",
 };
+const ASSERCAO_COM_E = {
+  selector:
+    "CallExpression[callee.property.name='toBeDefined'][callee.object.callee.name='expect'][callee.object.arguments.0.type='LogicalExpression']",
+  message:
+    "expect(a && b).toBeDefined() passa com false: afirme o valor com toEqual ou toBe (docs/testes.md §6).",
+};
 const SMOKE_EM_DESCRIBE = {
   selector:
     "CallExpression:matches([callee.property.name='describe'], [callee.object.property.name='describe']) > ObjectExpression > Property[key.name='tag'] Literal[value='@smoke']",
@@ -90,7 +96,11 @@ export default defineConfig([
     ignores: ["**/*.spec.tsx"],
     rules: rule(SERVER, CACHE, HOST_ELEMENT),
   },
-  { files: ["src/**/*.test.ts"], rules: rule(CLIENT, SERVER, CACHE, SLICE_DE_LINHAS_NOVAS) },
+  {
+    files: ["src/**/*.test.ts"],
+    rules: rule(CLIENT, SERVER, CACHE, SLICE_DE_LINHAS_NOVAS, ASSERCAO_COM_E),
+  },
+  { files: ["src/**/*.spec.{ts,tsx}"], rules: rule(CLIENT, SERVER, CACHE, ASSERCAO_COM_E) },
   { files: ["e2e/**/*.ts"], rules: rule(SMOKE_EM_DESCRIBE) },
   {
     // Variável de ambiente só entra por src/env.ts (servidor) e src/env.client.ts (público), que a
