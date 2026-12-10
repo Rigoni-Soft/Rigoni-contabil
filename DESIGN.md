@@ -1171,9 +1171,12 @@ que não atribui, vê uma por Setor em que falta ("… no Setor Contábil", `Fai
   contato", "+ Adicionar sócio", lixeira por linha).
 - **Navegação** (`NavegacaoDoPasso`): "Anterior" em contorno e "Próximo" na cor primária; a validação não trava o Próximo.
   "Salvando o rascunho…" vai numa região `role="status"`.
-- **Revisão** (`RevisaoDaFicha`): lista por passo o que falta, cada item com "Ir para o passo"; só aqui existe o
-  "Enviar" (primário), inativo (`aria-disabled`) sem o nome, a data e o Regime. Enviada, a Ficha fica só para leitura
-  (campos desabilitados, sem "Enviar"). `LinhaDoTempoDaFicha` mostra, abaixo do passo, cada evento com autor e data.
+- **Pendências** (`PendenciasDaFicha`): no último passo, lista por passo o que falta, cada item com "Ir para o passo";
+  sem pendência mostra "Nada pendente." e, enviada, "A Ficha foi enviada.". O "Enviar" (primário) fica na
+  `NavegacaoDoPasso` do último passo, inativo (`aria-disabled`) sem o nome, a data e o Regime. Enviada, a Ficha fica só
+  para leitura (campos desabilitados, sem "Enviar"). `LinhaDoTempoDaFicha` mostra, abaixo do passo, cada evento com autor
+  e data.
+- **Nova ficha** (`/fichas/nova`): o mesmo assistente sem Ficha gravada; o primeiro salvar cria o rascunho.
 
 ### Conversa do Atendimento (#49)
 

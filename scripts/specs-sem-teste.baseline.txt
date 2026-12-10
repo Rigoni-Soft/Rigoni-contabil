@@ -41,6 +41,5 @@ src/presentation/components/organisms/servicos-do-acompanhamento.component.tsx
 src/presentation/components/pages/auditoria-feed.page.tsx
 src/presentation/components/pages/criar-cliente.page.tsx
 src/presentation/components/pages/feriados.page.tsx
-src/presentation/components/pages/home.page.tsx
 src/presentation/components/pages/login.page.tsx
 src/presentation/components/pages/trocar-senha.page.tsx
