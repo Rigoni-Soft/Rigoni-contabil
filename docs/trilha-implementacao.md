@@ -42,23 +42,23 @@ Prioridade, nesta ordem, **sem intercalar**: (A) a **Ficha de ponta a ponta**, d
 
 ## Rodada 2 (4 PRs em paralelo, 7 tickets): Ficha
 
-- [ ] **A3: Atividades da Ficha** (spec #372; depende de A1; 2 tickets)
+- [x] **A3: Atividades da Ficha** (spec #372; depende de A1; 2 tickets)
   - [x] #456 (backend): Tabela de atividades com carga inicial e as fontes de busca "atividade" e "ficha" (espera #454)
-  - [ ] #457 (frontend): Passo Atividade da Ficha e busca de Ficha na aba (espera #455, #456)
+  - [x] #457 (frontend): Passo Atividade da Ficha e busca de Ficha na aba (espera #455, #456)
 
-- [ ] **A4: Documentos da Ficha** (spec #372; depende de A1; 2 tickets)
+- [x] **A4: Documentos da Ficha** (spec #372; depende de A1; 2 tickets)
   - Nota: Paralela à A3: só dependem da A1.
     - [x] #458 (backend): Documentos da Ficha: bucket, categorias, limites e versões (espera #454)
-    - [ ] #459 (frontend): Passo Documentos da Ficha (espera #455, #458)
+    - [x] #459 (frontend): Passo Documentos da Ficha (espera #455, #458)
 
-- [ ] **A5: Cliente ativo pelas datas** (spec #372; depende de A1; 2 tickets)
+- [x] **A5: Cliente ativo pelas datas** (spec #372; depende de A1; 2 tickets)
   - Nota: Libera o selo "inicia em" e o filtro de inativos; a Ficha de alteração e a de baixa usam.
-    - [ ] #479 (backend): Cliente ativo derivado das datas de início e fim, num só lugar (espera #453)
-    - [ ] #480 (frontend): Selo "inicia em dd/mm" e filtro "inativos" com selo (espera #479)
+    - [x] #479 (backend): Cliente ativo derivado das datas de início e fim, num só lugar (espera #453)
+    - [x] #480 (frontend): Selo "inicia em dd/mm" e filtro "inativos" com selo (espera #479)
 
-- [ ] **A6: Consulta pública de CNPJ** (spec #372; depende de A1; 1 ticket)
+- [x] **A6: Consulta pública de CNPJ** (spec #372; depende de A1; 1 ticket)
   - Nota: Backend pequeno; destrava a transferência e o Sócio PF/PJ.
-    - [ ] #476 (backend): Consulta pública de CNPJ pelo servidor, com fonte de reserva (espera #454)
+    - [x] #476 (backend): Consulta pública de CNPJ pelo servidor, com fonte de reserva (espera #454)
 
 ## Rodada 3 (2 PRs em paralelo, 8 tickets): Ficha
 
