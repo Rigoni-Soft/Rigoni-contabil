@@ -8,6 +8,7 @@ const SCRIPT = resolve("scripts/check-comentarios.mjs");
 const COMENTARIO = `${"/".repeat(2)} explica o obvio\n`;
 
 const EXAMINADOS = [
+  ".claude/scripts/a.mjs",
   ".dependency-cruiser.cjs",
   "e2e/a.e2e.ts",
   "scripts/a.mjs",

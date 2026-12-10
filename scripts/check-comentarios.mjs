@@ -1,13 +1,14 @@
 import { execFileSync } from "node:child_process";
 
 const ARQUIVO =
-  /^((src|test-support|e2e)\/.+\.tsx?|scripts\/.+\.(mjs|tsx?)|\.dependency-cruiser\.cjs)$/;
+  /^((src|test-support|e2e)\/.+\.tsx?|(\.claude\/)?scripts\/.+\.(mjs|tsx?)|\.dependency-cruiser\.cjs)$/;
 const MIGRATION = /^supabase\/migrations\/.+\.sql$/;
 const PASTAS = [
   "src",
   "test-support",
   "e2e",
   "scripts",
+  ".claude/scripts",
   "supabase/migrations",
   ".dependency-cruiser.cjs",
 ];
