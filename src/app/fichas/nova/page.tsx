@@ -11,9 +11,9 @@ import { ShellNavContainer } from "@/modules/atendimento/presentation/view-model
 import { FichaProviderContainer } from "@/modules/fichas/presentation/view-models/ficha/ficha-provider.container";
 import { PassoDaFichaContainer } from "@/modules/fichas/presentation/view-models/ficha/passo-da-ficha.container";
 import { TrilhaDaFichaContainer } from "@/modules/fichas/presentation/view-models/ficha/trilha-da-ficha.container";
-import { ROTA_FICHAS } from "@/modules/fichas/presentation/view-models/lista-de-fichas/lista-de-fichas.presenter";
 import { SinoNotificacoesContainer } from "@/modules/notificacoes/presentation/view-models/sino/sino-notificacoes.container";
 import { pode } from "@/shared/kernel/acesso-ao-cliente";
+import { ROTA_FICHAS } from "@/shared/kernel/rotas";
 
 export default async function Page() {
   const sessao = await exigirSessao();
