@@ -79,7 +79,7 @@ CREATE OR REPLACE FUNCTION public.clientes_sem_responsavel(p_setor text) RETURNS
             where s.slug = p_setor and s.ativo and not s.recepcao
               and s.slug not in ('administrativo', 'societario')
          )
-     and public.situacao(c) <> 'encerrado'
+     and public.situacao(c) = 'ativo'
      and (p_setor <> 'simples_nacional' or c.regime in ('simples_nacional', 'mei'))
      and not exists (
            select 1 from public.cliente_responsaveis r
@@ -96,7 +96,7 @@ CREATE OR REPLACE FUNCTION public.identificar_contato_por_telefone(p_telefone te
   join public.clientes c on c.id = ct.cliente_id
   where public.chave_telefone(p_telefone) is not null
     and public.chave_telefone(ct.telefone) = public.chave_telefone(p_telefone)
-    and public.situacao(c) <> 'encerrado'
+    and public.situacao(c) = 'ativo'
   order by c.id, ct.criado_em, ct.id;
 $$;
 

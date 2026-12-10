@@ -154,13 +154,13 @@ describe("Cliente ativo pelas datas de início e fim (integração)", () => {
     expect(dosMeus(lidas.value.map((l) => l.clienteId))).toEqual([...ATIVOS].sort());
   });
 
-  it("a fila de quem está sem Responsável esconde o encerrado", async () => {
+  it("a fila de quem está sem Responsável esconde o futuro e o encerrado", async () => {
     const gateway = new SupabaseCarteiraSemResponsavelGateway(await comoAdmin());
     const lidas = await gateway.listarPagina("simples_nacional", 1, 1000);
 
     expect(lidas.ok).toBe(true);
     if (!lidas.ok) return;
-    expect(dosMeus(lidas.value.map((l) => l.clienteId))).toEqual([...NAO_ENCERRADOS].sort());
+    expect(dosMeus(lidas.value.map((l) => l.clienteId))).toEqual([...ATIVOS].sort());
   });
 
   it("os jobs de envio só enxergam o Cliente ativo: nem o futuro nem o encerrado", async () => {
@@ -172,7 +172,7 @@ describe("Cliente ativo pelas datas de início e fim (integração)", () => {
     expect(dosMeus(lidas.value.map((l) => l.clienteId))).toEqual([...ATIVOS].sort());
   });
 
-  it("a URA trata o contato e o CNPJ do encerrado como não cadastrados", async () => {
+  it("a URA trata o contato e o CNPJ do futuro e do encerrado como não cadastrados", async () => {
     const gateway = new SupabaseIdentificacaoContatoGateway(servico);
 
     const cadastrados = await Promise.all(
@@ -192,12 +192,12 @@ describe("Cliente ativo pelas datas de início e fim (integração)", () => {
         .filter((c) => c.cnpj)
         .map((c) => c.id)
         .sort(),
-    ).toEqual([...NAO_ENCERRADOS].sort());
+    ).toEqual([...ATIVOS].sort());
     expect(
       cadastrados
         .filter((c) => c.contato)
         .map((c) => c.id)
         .sort(),
-    ).toEqual([...NAO_ENCERRADOS].sort());
+    ).toEqual([...ATIVOS].sort());
   });
 });
