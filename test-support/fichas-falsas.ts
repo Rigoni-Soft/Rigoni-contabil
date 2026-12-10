@@ -2,6 +2,7 @@ import type {
   EventoDaLinhaDoTempoDto,
   FichaResumoDto,
 } from "@/modules/fichas/application/dtos/ficha.dto";
+import type { AtividadeRepository } from "@/modules/fichas/application/ports/out/atividade.repository";
 import type { FichaRepository } from "@/modules/fichas/application/ports/out/ficha.repository";
 import type {
   EventoDeFicha,
@@ -12,6 +13,7 @@ import type {
   SessaoPort,
 } from "@/modules/fichas/application/ports/out/sessao.provider";
 import { Ficha } from "@/modules/fichas/domain/entities/ficha.entity";
+import type { AtividadeDaTabela } from "@/modules/fichas/domain/services/atividades-da-ficha.service";
 import type { AppError } from "@/shared/errors/app.error";
 import { err, ok, type Result } from "@/shared/kernel/result";
 
@@ -44,6 +46,7 @@ export const sessaoDe = (ator: AtorDaSessaoDto | null): SessaoPort => ({
 export class FichaRepositoryEmMemoria implements FichaRepository {
   readonly fichas = new Map<string, Ficha>();
   readonly passosGravados: { fichaId: string; passo: string }[] = [];
+  readonly dadosGravados: Record<string, unknown>[] = [];
   readonly enviadas: string[] = [];
   falhaAoGravar: AppError | null = null;
 
@@ -57,9 +60,14 @@ export class FichaRepositoryEmMemoria implements FichaRepository {
     return ok(this.fichas.get(id) ?? null);
   }
 
-  async salvarPasso(fichaId: string, passo: string): Promise<Result<void, AppError>> {
+  async salvarPasso(
+    fichaId: string,
+    passo: string,
+    dados: Record<string, unknown> = {},
+  ): Promise<Result<void, AppError>> {
     if (this.falhaAoGravar) return err(this.falhaAoGravar);
     this.passosGravados.push({ fichaId, passo });
+    this.dadosGravados.push(dados);
     return ok(undefined);
   }
 
@@ -105,6 +113,30 @@ export function fichaDeAbertura(
     .build();
   if (!construida.ok) throw new Error(construida.error.message);
   return construida.value;
+}
+
+export const ODONTOLOGIA: AtividadeDaTabela = {
+  cnae: "8630504",
+  descricao: "Atividade odontológica",
+  regimePossivel: "simples_nacional",
+  anexos: ["III", "V"],
+  elegivelFatorR: true,
+};
+
+export const ADVOCACIA: AtividadeDaTabela = {
+  cnae: "6911701",
+  descricao: "Serviços advocatícios",
+  regimePossivel: "simples_nacional",
+  anexos: ["IV"],
+  elegivelFatorR: false,
+};
+
+export class AtividadeRepositoryEmMemoria implements AtividadeRepository {
+  constructor(private readonly tabela: AtividadeDaTabela[] = [ODONTOLOGIA, ADVOCACIA]) {}
+
+  async buscarPorCnae(cnae: string): Promise<Result<AtividadeDaTabela | null, AppError>> {
+    return ok(this.tabela.find((atividade) => atividade.cnae === cnae) ?? null);
+  }
 }
 
 export const EMPRESA_COMPLETA = {

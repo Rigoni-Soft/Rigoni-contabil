@@ -5,6 +5,8 @@ import { palavrasDaBusca } from "@/shared/kernel/texto";
 export type ConsultaDeBusca = { padroes: readonly string[]; limite: number };
 
 export const TIPO_PESSOA = "pessoa";
+export const TIPO_ATIVIDADE = "atividade";
+export const TIPO_FICHA = "ficha";
 
 export type ItemDaBusca = {
   id: string;

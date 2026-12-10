@@ -1,7 +1,14 @@
 import { FichaBuilder } from "@/modules/fichas/domain/builders/ficha.builder";
+import {
+  atividadesDoPasso,
+  atribuirAtividade,
+  removerAtividade,
+  type AtividadeDaFicha,
+  type AtividadeDaTabela,
+} from "@/modules/fichas/domain/services/atividades-da-ficha.service";
 import { pendenciasParaEnviar } from "@/modules/fichas/domain/services/minimos-de-envio.service";
 import { EstadoDaFicha } from "@/modules/fichas/domain/value-objects/estado-da-ficha.vo";
-import type { PassoDaFicha } from "@/modules/fichas/domain/value-objects/passo-da-ficha.vo";
+import { PassoDaFicha } from "@/modules/fichas/domain/value-objects/passo-da-ficha.vo";
 import type { TipoDeFicha } from "@/modules/fichas/domain/value-objects/tipo-de-ficha.vo";
 import { ConflictError } from "@/shared/errors/conflict.error";
 import { ValidationError } from "@/shared/errors/validation.error";
@@ -45,8 +52,29 @@ export class Ficha {
     return this.props.passos;
   }
 
+  get atividades(): AtividadeDaFicha[] {
+    return atividadesDoPasso(this.props.passos.atividade);
+  }
+
   pendenciasParaEnviar(): string[] {
     return pendenciasParaEnviar(this.props.tipo.valor, this.props.passos);
+  }
+
+  atribuirAtividade(
+    escolhida: AtividadeDaTabela,
+    principal: boolean,
+  ): Result<Ficha, ConflictError> {
+    return this.comAtividades(atribuirAtividade(this.atividades, escolhida, principal));
+  }
+
+  removerAtividade(cnae: string): Result<Ficha, ConflictError> {
+    return this.comAtividades(removerAtividade(this.atividades, cnae));
+  }
+
+  private comAtividades(atividades: AtividadeDaFicha[]): Result<Ficha, ConflictError> {
+    const passo = PassoDaFicha.criar("atividade");
+    if (!passo.ok) throw passo.error;
+    return this.salvarPasso(passo.value, { ...this.props.passos.atividade, atividades });
   }
 
   salvarPasso(passo: PassoDaFicha, dados: Record<string, unknown>): Result<Ficha, ConflictError> {
