@@ -297,12 +297,13 @@ export function trilhaDoAssistente(
   veValores: boolean,
   atual: PassoDoAssistente,
   pendencias: PendenciaDoPasso[],
+  enviada: boolean,
 ): PassoDaTrilhaItem[] {
   const comPendencia = new Set(pendencias.map(({ passoId }) => passoId));
   return passosDoAssistente(veValores).map((id) => ({
     id,
     rotulo: ROTULOS[id],
     atual: id === atual,
-    pendente: id === PASSO_DA_REVISAO ? pendencias.length > 0 : comPendencia.has(id),
+    pendente: id === PASSO_DA_REVISAO ? !enviada && pendencias.length > 0 : comPendencia.has(id),
   }));
 }

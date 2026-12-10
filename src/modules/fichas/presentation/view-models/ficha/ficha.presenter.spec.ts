@@ -116,7 +116,7 @@ describe("ficha.presenter", () => {
   it("a trilha marca atual e pendente; Valores some para quem não os vê", () => {
     const pendencias = [{ passoId: "empresa", rotulo: "Empresa", mensagens: ["x"] }];
 
-    const trilha = trilhaDoAssistente(false, "endereco", pendencias);
+    const trilha = trilhaDoAssistente(false, "endereco", pendencias, false);
 
     expect(trilha.map((p) => p.id)).toEqual([
       "empresa",
@@ -129,9 +129,10 @@ describe("ficha.presenter", () => {
     expect(trilha.find((p) => p.id === "endereco")?.atual).toBe(true);
     expect(trilha.find((p) => p.id === "empresa")?.pendente).toBe(true);
     expect(trilha.find((p) => p.id === "revisao")?.pendente).toBe(true);
-    expect(trilhaDoAssistente(false, "revisao", []).find((p) => p.id === "revisao")?.pendente).toBe(
-      false,
-    );
+    const semPendencia = trilhaDoAssistente(false, "revisao", [], false);
+    expect(semPendencia.find((p) => p.id === "revisao")?.pendente).toBe(false);
+    const enviada = trilhaDoAssistente(false, "revisao", pendencias, true);
+    expect(enviada.find((p) => p.id === "revisao")?.pendente).toBe(false);
     expect(passosDoAssistente(true)).toContain("valores");
   });
 

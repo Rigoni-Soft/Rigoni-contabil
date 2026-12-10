@@ -172,7 +172,7 @@ export function useFicha({ id, estado, passos, veValores }: FichaDoAssistente) {
     aoSairDoCampo: (campo: CampoObrigatorioDaEmpresa) =>
       setTocados((atual) => new Set(atual).add(campo)),
     passoAtual,
-    trilha: trilhaDoAssistente(veValores, passoAtual, pendencias),
+    trilha: trilhaDoAssistente(veValores, passoAtual, pendencias, enviada),
     pendencias,
     podeEnviar: podeEnviar(dados),
     ehRevisao: passoAtual === PASSO_DA_REVISAO,
