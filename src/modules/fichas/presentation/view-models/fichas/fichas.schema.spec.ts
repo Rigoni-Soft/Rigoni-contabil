@@ -1,3 +1,5 @@
+import { ESTADOS_DA_FICHA } from "@/modules/fichas/domain/value-objects/estado-da-ficha.vo";
+import { TIPOS_DE_FICHA } from "@/modules/fichas/domain/value-objects/tipo-de-ficha.vo";
 import {
   consultarCepSchema,
   enviarFichaSchema,
@@ -63,6 +65,19 @@ describe("schemas das Server Actions da Ficha", () => {
       true,
     );
     expect(listarFichasSchema.safeParse({ tipo: "x" }).success).toBe(false);
+  });
+
+  it("o filtro aceita exatamente os tipos e estados do domínio", () => {
+    for (const tipo of TIPOS_DE_FICHA) {
+      expect(listarFichasSchema.safeParse({ tipo }).success).toBe(true);
+    }
+    for (const estado of ESTADOS_DA_FICHA) {
+      expect(listarFichasSchema.safeParse({ estado }).success).toBe(true);
+    }
+    expect(Object.keys(listarFichasSchema.shape.tipo.unwrap().enum)).toEqual([...TIPOS_DE_FICHA]);
+    expect(Object.keys(listarFichasSchema.shape.estado.unwrap().enum)).toEqual([
+      ...ESTADOS_DA_FICHA,
+    ]);
   });
 
   it("o CEP aceita com e sem hífen", () => {

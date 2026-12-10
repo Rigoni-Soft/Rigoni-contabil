@@ -18,7 +18,6 @@ const CNPJS = [CNPJ];
 
 type Perfil = { papel: string; setor: string };
 
-// Líder de cada Setor por conta de teste: o seed só traz Líder em SN, Contábil e RH.
 const LIDER_SN = "88888888-8888-8888-8888-888888888888";
 const LIDER_CONTABIL = "44444444-4444-4444-4444-444444444444";
 const LIDER_RH = "cccccccc-cccc-cccc-cccc-cccccccccccc";

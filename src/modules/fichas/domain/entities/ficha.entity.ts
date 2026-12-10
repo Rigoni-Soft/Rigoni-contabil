@@ -1,13 +1,11 @@
 import { FichaBuilder } from "@/modules/fichas/domain/builders/ficha.builder";
-import {
-  pendenciasParaEnviar,
-  type DadosDosPassos,
-} from "@/modules/fichas/domain/services/minimos-de-envio.service";
+import { pendenciasParaEnviar } from "@/modules/fichas/domain/services/minimos-de-envio.service";
 import { EstadoDaFicha } from "@/modules/fichas/domain/value-objects/estado-da-ficha.vo";
 import type { PassoDaFicha } from "@/modules/fichas/domain/value-objects/passo-da-ficha.vo";
 import type { TipoDeFicha } from "@/modules/fichas/domain/value-objects/tipo-de-ficha.vo";
 import { ConflictError } from "@/shared/errors/conflict.error";
 import { ValidationError } from "@/shared/errors/validation.error";
+import type { DadosDosPassos } from "@/shared/kernel/minimos-da-ficha";
 import { err, ok, type Result } from "@/shared/kernel/result";
 
 export type FichaId = string;

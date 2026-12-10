@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
+import { mensagemDaFalha } from "@/presentation/lib/mensagem-da-falha";
 import { criarFichaDeAberturaAction } from "@/modules/fichas/presentation/view-models/fichas/fichas.actions";
 
 import { hrefDaFicha } from "./lista-de-fichas.presenter";
@@ -22,8 +23,9 @@ export function useNovaFicha() {
         return;
       }
       router.push(hrefDaFicha(resultado.data.id));
-    } catch {
-      setErro(ERRO_AO_CRIAR);
+    } catch (falha) {
+      console.error("Falha ao criar a Ficha", falha);
+      setErro(mensagemDaFalha(falha));
     } finally {
       setPendente(false);
     }

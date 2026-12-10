@@ -15,8 +15,6 @@ import {
   useListaDeNotificacoesQuery,
 } from "@/modules/notificacoes/presentation/view-models/sino/notificacoes.queries";
 
-function ignorarFalhaAoMarcarComoVista() {}
-
 export function useSinoNotificacoes(painelId: string, usuarioId: string) {
   const router = useRouter();
   const pathname = usePathname();
@@ -67,8 +65,8 @@ export function useSinoNotificacoes(painelId: string, usuarioId: string) {
       if (!notificacao.visto) {
         try {
           await marcarNotificacaoVistaAction(notificacao.id);
-        } catch {
-          ignorarFalhaAoMarcarComoVista();
+        } catch (falha) {
+          console.error("Falha ao marcar a Notificação como vista", falha);
         }
       }
       router.push(notificacao.href);

@@ -11,6 +11,12 @@ import type {
   EventoDaLinhaDoTempoDto,
   FichaDto,
 } from "@/modules/fichas/application/dtos/ficha.dto";
+import {
+  MENSAGEM_DATA,
+  MENSAGEM_NOME,
+  MENSAGEM_REGIME,
+  pendenciasMinimasDaAbertura,
+} from "@/shared/kernel/minimos-da-ficha";
 import { REGIME_LABEL, REGIMES } from "@/shared/kernel/regimes";
 
 export const PASSO_DA_REVISAO = "revisao";
@@ -224,10 +230,6 @@ export function dadosParaSalvar(
 
 const EMAIL = /^[^@\s]+@[^@\s]+$/;
 
-const MENSAGEM_NOME = "Informe o nome da empresa.";
-const MENSAGEM_DATA = "Informe a data.";
-const MENSAGEM_REGIME = "Informe o Regime.";
-
 export type CampoObrigatorioDaEmpresa = "razaoSocial" | "data" | "regime";
 export type ErrosDaEmpresa = Partial<Record<CampoObrigatorioDaEmpresa, string>>;
 
@@ -244,18 +246,25 @@ export function errosDaEmpresa(
   return erros;
 }
 
-function pendenciasDaEmpresa({ empresa }: DadosDaFicha): string[] {
-  const pendencias: string[] = [];
-  if (!empresa.razaoSocial[0]?.trim()) pendencias.push(MENSAGEM_NOME);
-  if (!empresa.data) pendencias.push(MENSAGEM_DATA);
-  if (!empresa.regime) pendencias.push(MENSAGEM_REGIME);
-  if (empresa.email && !EMAIL.test(empresa.email)) pendencias.push("O e-mail está inválido.");
+const minimosDaAbertura = (dados: DadosDaFicha): string[] =>
+  pendenciasMinimasDaAbertura({ empresa: dadosParaSalvar("empresa", dados) });
+
+function pendenciasDaEmpresa(dados: DadosDaFicha): string[] {
+  const pendencias = minimosDaAbertura(dados);
+  const { email } = dados.empresa;
+  if (email && !EMAIL.test(email)) pendencias.push("O e-mail está inválido.");
   return pendencias;
 }
 
 function pendenciasDosContatos({ contatos }: DadosDaFicha): string[] {
-  const temCanal = contatos.contatos.some((c) => c.telefone.trim() || c.email.trim());
-  return temCanal ? [] : ["Informe ao menos um canal de contato: telefone ou e-mail."];
+  if (contatos.contatos.length === 0) {
+    return ["Informe ao menos um canal de contato: telefone ou e-mail."];
+  }
+  return contatos.contatos.flatMap((contato, indice) =>
+    contato.telefone.trim() || contato.email.trim()
+      ? []
+      : [`O contato ${indice + 1} precisa de telefone ou e-mail.`],
+  );
 }
 
 function pendenciasDosSocios({ socios }: DadosDaFicha): string[] {
@@ -278,10 +287,7 @@ export function pendenciasDaFicha(dados: DadosDaFicha): PendenciaDoPasso[] {
     .map(([passoId, mensagens]) => ({ passoId, rotulo: ROTULOS[passoId], mensagens }));
 }
 
-export function podeEnviar(dados: DadosDaFicha): boolean {
-  const { empresa } = dados;
-  return Boolean(empresa.razaoSocial[0]?.trim() && empresa.data && empresa.regime);
-}
+export const podeEnviar = (dados: DadosDaFicha): boolean => minimosDaAbertura(dados).length === 0;
 
 export function passosDoAssistente(veValores: boolean): PassoDoAssistente[] {
   return ORDEM.filter((passo) => passo !== "valores" || veValores);

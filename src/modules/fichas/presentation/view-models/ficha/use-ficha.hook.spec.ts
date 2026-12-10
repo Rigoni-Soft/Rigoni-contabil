@@ -86,15 +86,33 @@ describe("useFicha", () => {
     expect(result.current.erro).toBe("Falhou ao gravar.");
   });
 
-  it("rejeição da action também mantém o passo e solta o botão", async () => {
-    jest.mocked(salvarPassoDaFichaAction).mockRejectedValue(new Error("rede"));
+  it.each([
+    ["erro inesperado", new Error("boom"), /Erro inesperado no servidor/],
+    ["falha de rede", new TypeError("Failed to fetch"), /Sem conexão com o servidor/],
+  ])(
+    "rejeição da action (%s) diz a causa, mantém o passo e solta o botão",
+    async (_, falha, texto) => {
+      jest.spyOn(console, "error").mockImplementation(() => undefined);
+      jest.mocked(salvarPassoDaFichaAction).mockRejectedValue(falha);
+      const { result } = montar();
+      act(() => result.current.mudar("empresa", { porte: "me" }));
+
+      await act(() => result.current.irPara("endereco"));
+
+      expect(result.current.erro).toMatch(texto);
+      expect(result.current.passoAtual).toBe("empresa");
+      expect(result.current.salvando).toBe(false);
+      expect(console.error).toHaveBeenCalled();
+    },
+  );
+
+  it("campo obrigatório vazio só dá erro depois de sair dele", () => {
     const { result } = montar();
-    act(() => result.current.mudar("empresa", { porte: "me" }));
 
-    await act(() => result.current.irPara("endereco"));
+    expect(result.current.errosDaEmpresa).toEqual({});
+    act(() => result.current.aoSairDoCampo("razaoSocial"));
 
-    expect(result.current.erro).toBe("Não foi possível salvar o rascunho. Tente novamente.");
-    expect(result.current.salvando).toBe(false);
+    expect(result.current.errosDaEmpresa).toEqual({ razaoSocial: "Informe o nome da empresa." });
   });
 
   it("o CEP preenche logradouro, bairro, cidade e UF", async () => {

@@ -1,10 +1,18 @@
 import { z } from "zod";
 
-import {
-  ESTADOS_DA_FICHA,
-  TIPOS_DE_FICHA,
-} from "@/modules/fichas/application/dtos/catalogos-da-ficha.dto";
 import { REGIMES } from "@/shared/kernel/regimes";
+
+const TIPOS_DE_FICHA = ["abertura", "alteracao", "baixa", "transferencia"] as const;
+const ESTADOS_DA_FICHA = [
+  "rascunho",
+  "enviada",
+  "em_complemento_do_adm",
+  "aguardando_confirmacao",
+  "confirmada",
+  "concluida",
+  "devolvida",
+  "cancelada",
+] as const;
 
 const texto = (maximo: number) => z.string().max(maximo);
 const valor = z.number().min(0).max(1_000_000_000).nullable();

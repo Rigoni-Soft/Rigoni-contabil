@@ -17,7 +17,6 @@ function tituloDoNovoCliente(regime: string | null): string {
   return rotulo === null ? TITULOS.novo_cliente : `${TITULOS.novo_cliente} · ${rotulo}`;
 }
 
-// O Líder abre o Cliente na tela do seu Setor: o "voltar" leva de volta à home dele.
 function linkDoNovoCliente(clienteId: string | null, setor: string | null): string {
   const cliente = `/clientes/${clienteId}`;
   const rota = setor === null ? undefined : rotaDoSetor(setor);

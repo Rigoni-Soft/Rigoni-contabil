@@ -1,6 +1,5 @@
 BEGIN;
 
--- Setor responsável por cada Regime: dado, não regra no código (#445).
 CREATE TABLE public.regime_setor (
     regime public.regime NOT NULL,
     setor text NOT NULL,
@@ -16,7 +15,6 @@ ALTER TABLE public.regime_setor ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON TABLE public.regime_setor FROM PUBLIC, anon, authenticated;
 GRANT SELECT ON TABLE public.regime_setor TO service_role;
 
--- A notificação carrega o Regime do Cliente e o Setor do destinatário.
 ALTER TABLE public.notificacoes ADD COLUMN regime public.regime;
 ALTER TABLE public.notificacoes ADD COLUMN setor text;
 ALTER TABLE public.notificacoes
@@ -77,7 +75,6 @@ REVOKE ALL ON FUNCTION public.notificar(text, uuid, text, uuid, integer, text, u
 GRANT EXECUTE ON FUNCTION public.notificar(text, uuid, text, uuid, integer, text, uuid, public.regime)
     TO service_role;
 
--- O gatilho do nascimento do Cadastro operacional SN deixa de avisar; passa a ser o INSERT em clientes.
 DROP TRIGGER cliente_cadastro_operacional_avisar_novo ON public.cliente_cadastro_operacional_sn;
 DROP FUNCTION public.notificar_novo_cliente_sn();
 

@@ -17,9 +17,7 @@ const CNPJ_SN = "11222333000181";
 const CNPJ_LUCRO = "11444777000161";
 const CNPJS = [CNPJ_SN, CNPJ_LUCRO];
 
-// Só as pessoas do Setor SN e o Admin: os demais Setores também recebem o novo cliente (#445),
-// coberto em notificacoes-novo-cliente.gateway.test.ts.
-async function avisosDoCliente(clienteId: string) {
+async function notificacoesDoCliente(clienteId: string) {
   const { data, error } = await servico
     .from("notificacoes")
     .select("destinatario_id, tipo, cliente_id, alteracao_id, alteracao_numero, visto_em")
@@ -65,7 +63,7 @@ async function atualizarPerfil(id: string, campos: Record<string, unknown>) {
 }
 
 async function destinatarios(clienteId: string, tipo: string): Promise<string[]> {
-  return (await avisosDoCliente(clienteId))
+  return (await notificacoesDoCliente(clienteId))
     .filter((a) => a.tipo === tipo)
     .map((a) => a.destinatario_id)
     .sort();
@@ -88,11 +86,11 @@ afterEach(async () => {
 });
 afterAll(() => removerClientesDeTeste(CNPJS));
 
-describe("Aviso de cadastro: gatilho novo cliente (#142, S2a)", () => {
+describe("Notificação de cadastro: gatilho novo cliente (#142, S2a)", () => {
   it("Cadastro operacional SN novo gera uma linha para o Líder ativo do Setor SN", async () => {
     const clienteId = await criarClienteDeTeste(CNPJ_SN, "simples_nacional");
 
-    const avisos = await avisosDoCliente(clienteId);
+    const avisos = await notificacoesDoCliente(clienteId);
 
     expect(avisos).toEqual([
       {
@@ -111,13 +109,13 @@ describe("Aviso de cadastro: gatilho novo cliente (#142, S2a)", () => {
 
     const clienteId = await criarClienteDeTeste(CNPJ_SN, "mei");
 
-    expect(await avisosDoCliente(clienteId)).toEqual([]);
+    expect(await notificacoesDoCliente(clienteId)).toEqual([]);
   });
 
   it("o Admin não recebe aviso", async () => {
     const clienteId = await criarClienteDeTeste(CNPJ_SN, "simples_nacional");
 
-    const avisos = await avisosDoCliente(clienteId);
+    const avisos = await notificacoesDoCliente(clienteId);
 
     expect(avisos.map((a) => a.destinatario_id)).not.toContain(ADMIN_ID);
   });
@@ -125,11 +123,11 @@ describe("Aviso de cadastro: gatilho novo cliente (#142, S2a)", () => {
   it("Cliente de Lucro Presumido não avisa o Setor SN", async () => {
     const clienteId = await criarClienteDeTeste(CNPJ_LUCRO, "lucro_presumido");
 
-    expect(await avisosDoCliente(clienteId)).toEqual([]);
+    expect(await notificacoesDoCliente(clienteId)).toEqual([]);
   });
 });
 
-describe("Aviso de cadastro: gatilho nova alteração (#142, S2b)", () => {
+describe("Notificação de cadastro: gatilho nova alteração (#142, S2b)", () => {
   it("anexar alteração avisa o Líder e o Responsável (2 linhas)", async () => {
     const clienteId = await criarClienteDeTeste(CNPJ_SN, "simples_nacional");
     await atribuirResponsavel(clienteId, FUNCIONARIO_SN_ID);
@@ -139,7 +137,7 @@ describe("Aviso de cadastro: gatilho nova alteração (#142, S2b)", () => {
     expect(await destinatarios(clienteId, "nova_alteracao")).toEqual(
       [LIDER_SN_ID, FUNCIONARIO_SN_ID].sort(),
     );
-    const avisos = await avisosDoCliente(clienteId);
+    const avisos = await notificacoesDoCliente(clienteId);
     expect(
       avisos
         .filter((a) => a.tipo === "nova_alteracao")
@@ -154,7 +152,7 @@ describe("Aviso de cadastro: gatilho nova alteração (#142, S2b)", () => {
     const id2 = await anexarAlteracao(clienteId, 2);
     const id7 = await anexarAlteracao(clienteId, 7);
 
-    const porAlteracao = (await avisosDoCliente(clienteId))
+    const porAlteracao = (await notificacoesDoCliente(clienteId))
       .filter((a) => a.tipo === "nova_alteracao")
       .map((a) => `${a.alteracao_id}:${a.alteracao_numero}`)
       .sort();
@@ -195,7 +193,7 @@ describe("Aviso de cadastro: gatilho nova alteração (#142, S2b)", () => {
 
     await anexarAlteracao(clienteId, 1);
 
-    expect(await avisosDoCliente(clienteId)).toEqual([]);
+    expect(await notificacoesDoCliente(clienteId)).toEqual([]);
   });
 
   it("alteração criada junto com o Cliente: só o aviso de novo cliente", async () => {
@@ -204,11 +202,11 @@ describe("Aviso de cadastro: gatilho nova alteração (#142, S2b)", () => {
       { numero: 2, data: "2025-01-10" },
     ]);
 
-    expect((await avisosDoCliente(id)).map((a) => a.tipo)).toEqual(["novo_cliente"]);
+    expect((await notificacoesDoCliente(id)).map((a) => a.tipo)).toEqual(["novo_cliente"]);
   });
 });
 
-describe("Aviso de cadastro: destinatário congelado (#142, S2c)", () => {
+describe("Notificação de cadastro: destinatário congelado (#142, S2c)", () => {
   it("trocar o Líder depois não muda os avisos já emitidos; o novo aviso vai ao novo Líder", async () => {
     const clienteId = await criarClienteDeTeste(CNPJ_SN, "simples_nacional");
     await atualizarPerfil(LIDER_SN_ID, { papel: "funcionario" });

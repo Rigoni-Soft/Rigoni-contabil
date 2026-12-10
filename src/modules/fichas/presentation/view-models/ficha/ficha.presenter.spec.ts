@@ -84,6 +84,18 @@ describe("ficha.presenter", () => {
     ]);
   });
 
+  it("cada contato precisa de telefone ou e-mail, mesmo que outro tenha canal", () => {
+    const dados = dadosIniciais({});
+    dados.contatos.contatos = [
+      { nome: "A", telefone: "11999990000", email: "" },
+      { nome: "B", telefone: " ", email: "" },
+    ];
+
+    const pendencia = pendenciasDaFicha(dados).find((p) => p.passoId === "contatos");
+
+    expect(pendencia?.mensagens).toEqual(["O contato 2 precisa de telefone ou e-mail."]);
+  });
+
   it("sem pendência quando a ficha está em ordem", () => {
     const dados = dadosIniciais({});
     dados.empresa = {

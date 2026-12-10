@@ -1156,7 +1156,7 @@ que não atribui, vê uma por Setor em que falta ("… no Setor Contábil", `Fai
 - **Lista** (`/fichas`, `FichasPage`, largura `conteudo`): título "Fichas" e, à direita, o botão `ghost` `sm` com "+"
   (`AcaoDeNovaFicha`, "Nova Ficha de abertura", só para quem cria; em andamento fica `aria-disabled`). `ListaDeFichas`:
   filtros "Tipo" e "Estado" (`CampoSelect`, grade `1>2>4`), a contagem em `role="status"` e a lista no desenho de
-  `ListaDeClientes` (`LinhaDeFicha`: nome em destaque, tipo e data de atualização em apoio, selo do estado e "Abrir →").
+  `ListaDeClientes` (`LinhaDeFicha` sobre o esqueleto `LinhaDeLista`, o mesmo de `LinhaDeSetor`: nome em destaque, tipo e data de atualização em apoio, selo do estado e "Abrir →").
 - **Assistente** (`/fichas/[id]`, `FichaPage` sobre `FichaTemplate`): em `lg`, trilha de passos de 16 rem à esquerda e o
   passo à direita na largura `cadastro` (`max-w-4xl`); abaixo de `lg` a trilha vai acima. Sem wizard modal e sem botão
   "Salvar": o rascunho é salvo ao trocar de passo.
@@ -1167,7 +1167,7 @@ que não atribui, vê uma por Setor em que falta ("… no Setor Contábil", `Fai
   formulário padrão do cadastro, um `CartaoDoPasso` (`MOLDURA_DO_CARTAO`, `NotaDeObrigatorio` no topo, título e apoio) com
   `CampoDeTexto` na malha `1>2>4`. A empresa tem três opções de razão social por preferência (só a primeira
   obrigatória), data, Regime e porte. No endereço, o CEP busca ao sair do campo ou pelo botão "Buscar CEP"; se a consulta
-  falhar, um aviso diz para preencher à mão e os campos seguem editáveis. Contatos e sócios são listas repetíveis ("+ Adicionar
+  falhar, um aviso diz para preencher à mão e os campos seguem editáveis. Contatos e sócios são listas repetíveis (`ListaRepetivel`: "+ Adicionar
   contato", "+ Adicionar sócio", lixeira por linha).
 - **Navegação** (`NavegacaoDoPasso`): "Anterior" em contorno e "Próximo" na cor primária; a validação não trava o Próximo.
   "Salvando o rascunho…" vai numa região `role="status"`.

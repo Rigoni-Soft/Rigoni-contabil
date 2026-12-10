@@ -39,13 +39,15 @@ describe("useNovaFicha", () => {
     expect(result.current.pendente).toBe(false);
   });
 
-  it("falha inesperada solta o botão e avisa", async () => {
-    jest.mocked(criarFichaDeAberturaAction).mockRejectedValue(new Error("rede"));
+  it("falha inesperada solta o botão e diz a causa", async () => {
+    jest.spyOn(console, "error").mockImplementation(() => undefined);
+    jest.mocked(criarFichaDeAberturaAction).mockRejectedValue(new TypeError("Failed to fetch"));
     const { result } = renderHook(() => useNovaFicha());
 
     await act(async () => result.current.aoCriar());
 
-    expect(result.current.erro).toBe("Não foi possível criar a Ficha. Tente novamente.");
+    expect(result.current.erro).toMatch(/Sem conexão com o servidor/);
+    expect(console.error).toHaveBeenCalled();
     expect(result.current.pendente).toBe(false);
   });
 });

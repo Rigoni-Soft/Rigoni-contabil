@@ -8,6 +8,12 @@ import type {
 } from "@/modules/fichas/application/dtos/ficha.dto";
 import type { FichaRepository } from "@/modules/fichas/application/ports/out/ficha.repository";
 import { Ficha } from "@/modules/fichas/domain/entities/ficha.entity";
+import {
+  eventoRowSchema,
+  fichaRowSchema,
+  passoRowSchema,
+  resumoRowSchema,
+} from "@/modules/fichas/infra/dtos/ficha-row.dto";
 import type { AppError } from "@/shared/errors/app.error";
 import { ConflictError } from "@/shared/errors/conflict.error";
 import { ConsultaError } from "@/shared/errors/consulta.error";
@@ -22,36 +28,6 @@ const PG_SEM_PERMISSAO = "42501";
 const PG_NAO_ENCONTRADO = "P0002";
 const PG_ESTADO_INVALIDO = "55000";
 const PG_VIOLACAO_DE_CHECK = "23514";
-
-const passoRowSchema = z.object({
-  passo: z.string(),
-  dados: z.record(z.string(), z.unknown()),
-});
-
-const fichaRowSchema = z.object({
-  id: z.string(),
-  tipo: z.string(),
-  estado: z.string(),
-  criada_por: z.string(),
-  ficha_passos: z.array(passoRowSchema),
-});
-
-const resumoRowSchema = z.object({
-  id: z.string(),
-  tipo: z.string(),
-  estado: z.string(),
-  criada_em: z.string(),
-  atualizada_em: z.string(),
-  ficha_passos: z.array(passoRowSchema),
-});
-
-const eventoRowSchema = z.object({
-  id: z.string(),
-  evento: z.string(),
-  ator_nome: z.string(),
-  motivo: z.string().nullable(),
-  criado_em: z.string(),
-});
 
 type ErroDoBanco = { code?: string; message: string };
 

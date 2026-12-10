@@ -1,7 +1,5 @@
 "use client";
 
-import { useState } from "react";
-
 import { AvisoDeStatus } from "@/presentation/components/atoms/aviso-de-status.component";
 import { Caixa, Pilha } from "@/presentation/components/atoms/caixa.component";
 import { NavegacaoDoPasso } from "@/presentation/components/molecules/navegacao-do-passo.component";
@@ -15,20 +13,17 @@ import { RevisaoDaFicha } from "@/presentation/components/organisms/revisao-da-f
 
 import { useFichaDoContexto } from "./ficha.context";
 import {
-  errosDaEmpresa,
   PASSO_DA_REVISAO,
   PORTES,
   REGIMES_DA_FICHA,
   SITUACOES_DO_CORPO_DE_BOMBEIROS,
   TIPOS_DE_IMOVEL,
-  type CampoObrigatorioDaEmpresa,
   type PassoDoAssistente,
 } from "./ficha.presenter";
 
 export function PassoDaFichaContainer() {
   const ficha = useFichaDoContexto();
   const { dados, mudar, passoAtual } = ficha;
-  const [tocados, setTocados] = useState<ReadonlySet<CampoObrigatorioDaEmpresa>>(new Set());
   const navegacao = (
     <NavegacaoDoPasso
       aoVoltar={ficha.aoVoltar}
@@ -60,8 +55,8 @@ export function PassoDaFichaContainer() {
             valores={dados.empresa}
             regimes={REGIMES_DA_FICHA}
             portes={PORTES}
-            erros={errosDaEmpresa(dados.empresa, tocados)}
-            aoSair={(campo) => setTocados((atual) => new Set(atual).add(campo))}
+            erros={ficha.errosDaEmpresa}
+            aoSair={ficha.aoSairDoCampo}
             aoMudar={(parcial) => mudar("empresa", parcial)}
           />
         )}

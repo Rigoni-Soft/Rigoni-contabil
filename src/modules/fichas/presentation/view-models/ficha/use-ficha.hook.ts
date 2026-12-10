@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
+import { mensagemDaFalha } from "@/presentation/lib/mensagem-da-falha";
 import type { FichaDto } from "@/modules/fichas/application/dtos/ficha.dto";
 import {
   consultarCepAction,
@@ -11,11 +12,13 @@ import {
 import {
   dadosIniciais,
   dadosParaSalvar,
+  errosDaEmpresa,
   PASSO_DA_REVISAO,
   passosDoAssistente,
   pendenciasDaFicha,
   podeEnviar,
   trilhaDoAssistente,
+  type CampoObrigatorioDaEmpresa,
   type DadosDaFicha,
   type PassoComDados,
   type PassoDoAssistente,
@@ -43,6 +46,7 @@ export function useFicha({ id, estado, passos, veValores }: FichaDoAssistente) {
   const [erro, setErro] = useState<string | undefined>();
   const [buscandoCep, setBuscandoCep] = useState(false);
   const [avisoDoCep, setAvisoDoCep] = useState<string | undefined>();
+  const [tocados, setTocados] = useState<ReadonlySet<CampoObrigatorioDaEmpresa>>(new Set());
 
   const pendencias = pendenciasDaFicha(dados);
   const ordem = passosDoAssistente(veValores);
@@ -70,15 +74,15 @@ export function useFicha({ id, estado, passos, veValores }: FichaDoAssistente) {
 
   const executar = async <T>(
     marcar: (ativo: boolean) => void,
-    mensagemDeFalha: string,
     passos: () => Promise<T>,
   ): Promise<T | undefined> => {
     marcar(true);
     setErro(undefined);
     try {
       return await passos();
-    } catch {
-      setErro(mensagemDeFalha);
+    } catch (falha) {
+      console.error("Falha ao salvar ou enviar a Ficha", falha);
+      setErro(mensagemDaFalha(falha));
       return undefined;
     } finally {
       marcar(false);
@@ -92,7 +96,7 @@ export function useFicha({ id, estado, passos, veValores }: FichaDoAssistente) {
       setPassoAtual(destino);
       return;
     }
-    const salvo = await executar(setSalvando, ERRO_AO_SALVAR, salvarSujos);
+    const salvo = await executar(setSalvando, salvarSujos);
     if (salvo) setPassoAtual(destino);
   };
 
@@ -113,7 +117,8 @@ export function useFicha({ id, estado, passos, veValores }: FichaDoAssistente) {
       }
       const { logradouro, bairro, cidade, uf } = resultado.data;
       mudar("endereco", { logradouro, bairro, cidade, uf });
-    } catch {
+    } catch (falha) {
+      console.error("Falha ao consultar o CEP", falha);
       setAvisoDoCep(AVISO_DO_CEP);
     } finally {
       setBuscandoCep(false);
@@ -121,7 +126,7 @@ export function useFicha({ id, estado, passos, veValores }: FichaDoAssistente) {
   };
 
   const enviar = async () => {
-    const enviadaAgora = await executar(setEnviando, ERRO_AO_ENVIAR, async () => {
+    const enviadaAgora = await executar(setEnviando, async () => {
       if (!(await salvarSujos())) return false;
       const resultado = await enviarFichaAction({ fichaId: id });
       if (!resultado.ok) {
@@ -138,6 +143,9 @@ export function useFicha({ id, estado, passos, veValores }: FichaDoAssistente) {
   return {
     dados,
     mudar,
+    errosDaEmpresa: errosDaEmpresa(dados.empresa, tocados),
+    aoSairDoCampo: (campo: CampoObrigatorioDaEmpresa) =>
+      setTocados((atual) => new Set(atual).add(campo)),
     passoAtual,
     trilha: trilhaDoAssistente(veValores, passoAtual, pendencias),
     pendencias,

@@ -28,7 +28,7 @@ describe("MarcarNotificacaoVista (#142)", () => {
     expect(marcarVista).not.toHaveBeenCalled();
   });
 
-  it("marca o aviso pelo gateway", async () => {
+  it("marca a notificação pelo gateway", async () => {
     const comSessao: SessaoPort = {
       usuarioAtual: async () => ({ id: "u1", papel: "funcionario", setor: "simples_nacional" }),
     };

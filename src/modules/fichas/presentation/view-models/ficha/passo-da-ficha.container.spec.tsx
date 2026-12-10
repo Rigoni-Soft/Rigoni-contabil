@@ -9,6 +9,8 @@ function montar(parcial: Partial<FichaDoContexto> = {}) {
   const valor = {
     dados: dadosIniciais({}),
     mudar: jest.fn(),
+    errosDaEmpresa: {},
+    aoSairDoCampo: jest.fn(),
     passoAtual: "empresa",
     pendencias: [],
     podeEnviar: false,
@@ -42,14 +44,16 @@ describe("PassoDaFichaContainer", () => {
     expect(screen.getByRole("button", { name: "Próximo" })).toBeInTheDocument();
   });
 
-  it("campo obrigatório vazio mostra o erro ao sair dele, ligado ao campo, sem travar o Próximo", async () => {
-    montar();
+  it("sair de um campo obrigatório avisa o hook, e o erro do hook fica ligado ao campo sem travar o Próximo", async () => {
+    const valor = montar({
+      errosDaEmpresa: { razaoSocial: "Informe o nome da empresa." },
+    } as Partial<FichaDoContexto>);
     const nome = screen.getByLabelText(/Razão social, 1ª opção/);
 
-    expect(nome).not.toBeInvalid();
     await userEvent.click(nome);
     await userEvent.tab();
 
+    expect(valor.aoSairDoCampo).toHaveBeenCalledWith("razaoSocial");
     expect(nome).toBeInvalid();
     expect(nome).toHaveAccessibleDescription("Informe o nome da empresa.");
     expect(screen.getByRole("button", { name: "Próximo" })).toBeEnabled();

@@ -1,9 +1,9 @@
 import type { Ficha, FichaProps } from "@/modules/fichas/domain/entities/ficha.entity";
-import type { DadosDosPassos } from "@/modules/fichas/domain/services/minimos-de-envio.service";
 import { EstadoDaFicha } from "@/modules/fichas/domain/value-objects/estado-da-ficha.vo";
 import { PassoDaFicha } from "@/modules/fichas/domain/value-objects/passo-da-ficha.vo";
 import { TipoDeFicha } from "@/modules/fichas/domain/value-objects/tipo-de-ficha.vo";
 import { ValidationError } from "@/shared/errors/validation.error";
+import type { DadosDosPassos } from "@/shared/kernel/minimos-da-ficha";
 import { err, ok, type Result } from "@/shared/kernel/result";
 
 export type FichaRestaurar = {

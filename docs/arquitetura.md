@@ -171,7 +171,7 @@ src/
 ├─ shared/                       TypeScript puro, sem framework e sem biblioteca
 │  ├─ kernel/    result.ts · preconditions.ts · id.types.ts (Brand, Id) · setores.ts (formato do slug, SETOR_ADM/SETOR_RH/SETOR_SN, rotas, rotuloDoSetor;
 │  │             a lista de Setores é do módulo `setores`, ADR 0014; Views recebem o rótulo por props) ·
-│  │             papeis.ts · acesso-ao-cliente.ts (matriz de acesso ao Cliente, ADR 0026)
+│  │             papeis.ts · acesso-ao-cliente.ts (matriz de acesso ao Cliente e à Ficha, ADR 0026) · minimos-da-ficha.ts (nome, data e Regime que a Ficha de abertura exige para enviar, lidos pelo domain e pela tela) · notificacoes.ts (título e destino de cada tipo de Notificação)
 │  ├─ errors/    app.error.ts · domain.error.ts · validation.error.ts · forbidden.error.ts · not-found.error.ts · estado-inconsistente.error.ts · servico-externo.error.ts · geracao-de-documento.error.ts · recusa-fiscal.error.ts
 │  └─ dtos/      action-result.dto.ts · error.dto.ts · paginated.dto.ts
 ├─ modules/
