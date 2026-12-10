@@ -15,7 +15,7 @@ src/presentation/components/molecules/cartao-de-resumo.component.tsx
 src/presentation/components/molecules/confirmacao-de-cadastro.component.tsx
 src/presentation/components/molecules/donut-de-fatias.component.tsx
 src/presentation/components/molecules/indicador-de-leitura.component.tsx
-src/presentation/components/molecules/item-de-aviso.component.tsx
+src/presentation/components/molecules/item-de-notificacao.component.tsx
 src/presentation/components/molecules/linha-de-alteracao.component.tsx
 src/presentation/components/molecules/linha-de-cliente.component.tsx
 src/presentation/components/molecules/linha-de-parcelamento.component.tsx
@@ -41,6 +41,5 @@ src/presentation/components/organisms/servicos-do-acompanhamento.component.tsx
 src/presentation/components/pages/auditoria-feed.page.tsx
 src/presentation/components/pages/criar-cliente.page.tsx
 src/presentation/components/pages/feriados.page.tsx
-src/presentation/components/pages/home.page.tsx
 src/presentation/components/pages/login.page.tsx
 src/presentation/components/pages/trocar-senha.page.tsx

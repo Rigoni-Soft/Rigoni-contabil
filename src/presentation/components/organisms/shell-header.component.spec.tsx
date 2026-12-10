@@ -10,7 +10,7 @@ describe("ShellHeader", () => {
         papel="admin"
         setor="administrativo"
         setorRotulo="administrativo"
-        avisos={<button>Avisos</button>}
+        sino={<button>Notificações</button>}
         sair={<button>Sair</button>}
       />,
     );
@@ -18,7 +18,7 @@ describe("ShellHeader", () => {
     expect(screen.getByText(/acesso a todos os setores/)).toBeInTheDocument();
   });
 
-  it("Admin não vê o sino de avisos; Líder e Funcionário veem", () => {
+  it("Admin não vê o sino de notificações; Líder e Funcionário veem", () => {
     const props = {
       nome: "N",
       setor: "simples_nacional",
@@ -26,13 +26,13 @@ describe("ShellHeader", () => {
       sair: <button>Sair</button>,
     };
     const { rerender } = render(
-      <ShellHeader {...props} papel="admin" avisos={<button>Avisos</button>} />,
+      <ShellHeader {...props} papel="admin" sino={<button>Notificações</button>} />,
     );
-    expect(screen.queryByRole("button", { name: "Avisos" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Notificações" })).not.toBeInTheDocument();
 
     for (const papel of ["lider_setor", "funcionario"]) {
-      rerender(<ShellHeader {...props} papel={papel} avisos={<button>Avisos</button>} />);
-      expect(screen.getByRole("button", { name: "Avisos" })).toBeInTheDocument();
+      rerender(<ShellHeader {...props} papel={papel} sino={<button>Notificações</button>} />);
+      expect(screen.getByRole("button", { name: "Notificações" })).toBeInTheDocument();
     }
   });
 
@@ -43,7 +43,7 @@ describe("ShellHeader", () => {
         papel="funcionario"
         setor="simples_nacional"
         setorRotulo="Simples Nacional"
-        avisos={<button>Avisos</button>}
+        sino={<button>Notificações</button>}
         sair={<button>Sair</button>}
       />,
     );
@@ -53,7 +53,7 @@ describe("ShellHeader", () => {
   });
 
   it("o avatar mostra a logo do Setor com logo e a do escritório para o Admin e Setor sem logo", () => {
-    const props = { nome: "N", avisos: <button>Avisos</button>, sair: <button>Sair</button> };
+    const props = { nome: "N", sino: <button>Notificações</button>, sair: <button>Sair</button> };
     const logoDoAvatar = () =>
       screen
         .getByRole("link", { name: "Ir para o início" })
@@ -84,7 +84,7 @@ describe("ShellHeader", () => {
   });
 
   it("com foto, o avatar aponta para a rota autenticada versionada; sem foto, volta à logo", () => {
-    const props = { nome: "N", avisos: <button>Avisos</button>, sair: <button>Sair</button> };
+    const props = { nome: "N", sino: <button>Notificações</button>, sair: <button>Sair</button> };
     const srcDoAvatar = () =>
       screen
         .getByRole("link", { name: "Ir para o início" })
@@ -120,7 +120,7 @@ describe("ShellHeader", () => {
         papel="lider_setor"
         setor="contabil"
         setorRotulo="contabil"
-        avisos={<button>Avisos</button>}
+        sino={<button>Notificações</button>}
         sair={<button>Sair</button>}
       />,
     );
@@ -135,7 +135,7 @@ describe("ShellHeader", () => {
         papel="funcionario"
         setor="simples_nacional"
         setorRotulo="Simples Nacional"
-        avisos={<button>Avisos</button>}
+        sino={<button>Notificações</button>}
         sair={<button>Sair</button>}
       />,
     );
@@ -151,7 +151,7 @@ describe("ShellHeader", () => {
         papel="admin"
         setor="administrativo"
         setorRotulo="administrativo"
-        avisos={<button>Avisos</button>}
+        sino={<button>Notificações</button>}
         sair={<button>Sair</button>}
       />,
     );
@@ -169,7 +169,7 @@ describe("ShellHeader", () => {
         papel="lider_setor"
         setor="contabil"
         setorRotulo="contabil"
-        avisos={<button>Avisos</button>}
+        sino={<button>Notificações</button>}
         sair={<button>Sair</button>}
       />,
     );
@@ -187,7 +187,7 @@ describe("ShellHeader", () => {
         papel="admin"
         setor="administrativo"
         setorRotulo="administrativo"
-        avisos={<button>Avisos</button>}
+        sino={<button>Notificações</button>}
         sair={<button>Sair</button>}
       />,
     );
@@ -198,6 +198,21 @@ describe("ShellHeader", () => {
     );
   });
 
+  it("não tem 'Formulários' no menu do cabeçalho", () => {
+    render(
+      <ShellHeader
+        nome="Ana"
+        sino={<button>Notificações</button>}
+        sair={<button>Sair</button>}
+        papel="admin"
+        setor="administrativo"
+        setorRotulo="ADM"
+      />,
+    );
+
+    expect(screen.queryByRole("link", { name: "Formulários" })).not.toBeInTheDocument();
+  });
+
   it("Líder e Funcionário não veem 'Cadastrar Cliente' (só Admin, #33)", () => {
     render(
       <ShellHeader
@@ -205,7 +220,7 @@ describe("ShellHeader", () => {
         papel="lider_setor"
         setor="contabil"
         setorRotulo="contabil"
-        avisos={<button>Avisos</button>}
+        sino={<button>Notificações</button>}
         sair={<button>Sair</button>}
       />,
     );
@@ -220,7 +235,7 @@ describe("ShellHeader", () => {
         papel="funcionario"
         setor="simples_nacional"
         setorRotulo="Simples Nacional"
-        avisos={<button>Avisos</button>}
+        sino={<button>Notificações</button>}
         sair={<button>Sair</button>}
       />,
     );
@@ -235,7 +250,7 @@ describe("ShellHeader", () => {
         papel="admin"
         setor="administrativo"
         setorRotulo="administrativo"
-        avisos={null}
+        sino={null}
         sair={<button>Sair</button>}
       />,
     );
@@ -250,7 +265,7 @@ describe("ShellHeader", () => {
         papel="lider_setor"
         setor="contabil"
         setorRotulo="contabil"
-        avisos={null}
+        sino={null}
         sair={<button>Sair</button>}
       />,
     );
@@ -264,7 +279,7 @@ describe("ShellHeader", () => {
         papel="admin"
         setor="administrativo"
         setorRotulo="administrativo"
-        avisos={null}
+        sino={null}
         sair={<button>Sair</button>}
       />,
     );
@@ -277,7 +292,7 @@ describe("ShellHeader", () => {
           papel={papel}
           setor="contabil"
           setorRotulo="contabil"
-          avisos={null}
+          sino={null}
           sair={<button>Sair</button>}
         />,
       );
@@ -290,7 +305,7 @@ describe("ShellHeader", () => {
       nome: "Jéssica",
       setor: "contabil",
       setorRotulo: "contabil",
-      avisos: <button>Avisos</button>,
+      sino: <button>Notificações</button>,
       sair: <button>Sair</button>,
     };
 
@@ -309,7 +324,7 @@ describe("ShellHeader", () => {
 
       const botao = screen.getByRole("button", { name: "Menu" });
       const painel = document.getElementById(botao.getAttribute("popovertarget") ?? "");
-      expect(painel).not.toContainElement(screen.getByRole("button", { name: "Avisos" }));
+      expect(painel).not.toContainElement(screen.getByRole("button", { name: "Notificações" }));
     });
 
     it("as ações por Papel moram no menu: Admin tem as do Admin, Líder cadastra Funcionário", () => {
@@ -333,7 +348,7 @@ describe("ShellHeader", () => {
       papel: "funcionario",
       setor: "simples_nacional",
       setorRotulo: "simples_nacional",
-      avisos: null,
+      sino: null,
       sair: <button>Sair</button>,
     };
 

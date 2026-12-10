@@ -1,3 +1,7 @@
+import type {
+  AtorSessaoDto,
+  SessaoPort,
+} from "@/modules/clientes/application/ports/out/sessao.provider";
 import { ConsoleRegistroDeErrosGateway as ConsoleClientes } from "@/modules/clientes/infra/gateways/console-registro-de-erros.gateway";
 import { ConsoleRegistroDeErrosGateway as ConsoleUsuarios } from "@/modules/usuarios/infra/gateways/console-registro-de-erros.gateway";
 
@@ -16,7 +20,6 @@ import type { AtribuirResponsavelClientePort } from "@/modules/clientes/applicat
 import type { CarteiraSemResponsavelPort } from "@/modules/clientes/application/ports/in/carteira-sem-responsavel.provider";
 import type { ConfirmarGuiaParcelaPgfnPort } from "@/modules/clientes/application/ports/in/confirmar-guia-parcela-pgfn.provider";
 import type { ConsultarDadosDoClientePort } from "@/modules/clientes/application/ports/in/consultar-dados-do-cliente.provider";
-import type { ContarAvisosNaoVistosPort } from "@/modules/clientes/application/ports/in/contar-avisos-nao-vistos.provider";
 import type { CriarClientePort } from "@/modules/clientes/application/ports/in/criar-cliente.provider";
 import type { DefinirTiposDeEnvioDoContatoPort } from "@/modules/clientes/application/ports/in/definir-tipos-de-envio-do-contato.provider";
 import type {
@@ -27,9 +30,7 @@ import type { EditarCadastroOperacionalClientePort } from "@/modules/clientes/ap
 import type { EditarCadastroRhClientePort } from "@/modules/clientes/application/ports/in/editar-cadastro-rh-cliente.provider";
 import type { EditarDadosDoClientePort } from "@/modules/clientes/application/ports/in/editar-dados-do-cliente.provider";
 import type { LerPdfDeParcelamentoPort } from "@/modules/clientes/application/ports/in/ler-pdf-de-parcelamento.provider";
-import type { ListarAvisosCadastroPort } from "@/modules/clientes/application/ports/in/listar-avisos-cadastro.provider";
 import type { ListarGuiasParcelaPgfnPort } from "@/modules/clientes/application/ports/in/listar-guias-parcela-pgfn.provider";
-import type { MarcarAvisoVistoPort } from "@/modules/clientes/application/ports/in/marcar-aviso-visto.provider";
 import type { ObterLinkGuiaParcelaPgfnPort } from "@/modules/clientes/application/ports/in/obter-link-guia-parcela-pgfn.provider";
 import type { RemoverGuiaParcelaPgfnPort } from "@/modules/clientes/application/ports/in/remover-guia-parcela-pgfn.provider";
 import type { SalvarContatoDoClientePort } from "@/modules/clientes/application/ports/in/salvar-contato-do-cliente.provider";
@@ -37,10 +38,6 @@ import type { SalvarParcelamentosClientePort } from "@/modules/clientes/applicat
 import type { TrocarGuiaParcelaPgfnPort } from "@/modules/clientes/application/ports/in/trocar-guia-parcela-pgfn.provider";
 import type { LeitorDeGuiaDeParcelaPort } from "@/modules/clientes/application/ports/out/leitor-de-guia-de-parcela.provider";
 import type { LeitorDeParcelamentoPort } from "@/modules/clientes/application/ports/out/leitor-de-parcelamento.provider";
-import type {
-  AtorSessaoDto,
-  SessaoPort,
-} from "@/modules/clientes/application/ports/out/sessao.provider";
 import { AnexarAlteracaoContratual } from "@/modules/clientes/application/use-cases/anexar-alteracao-contratual.use-case";
 import { AnexarGuiaParcelaPgfn } from "@/modules/clientes/application/use-cases/anexar-guia-parcela-pgfn.use-case";
 import { AtribuirResponsavelCliente } from "@/modules/clientes/application/use-cases/atribuir-responsavel-cliente.use-case";
@@ -51,18 +48,15 @@ import { ConsultarCadastroOperacionalCliente } from "@/modules/clientes/applicat
 import { ConsultarCadastroRhCliente } from "@/modules/clientes/application/use-cases/consultar-cadastro-rh-cliente.use-case";
 import { ConsultarDadosDoCliente } from "@/modules/clientes/application/use-cases/consultar-dados-do-cliente.use-case";
 import { ConsultarResponsavelDoSetor } from "@/modules/clientes/application/use-cases/consultar-responsavel-do-setor.use-case";
-import { ContarAvisosNaoVistos } from "@/modules/clientes/application/use-cases/contar-avisos-nao-vistos.use-case";
 import { CriarCliente } from "@/modules/clientes/application/use-cases/criar-cliente.use-case";
 import { DefinirTiposDeEnvioDoContato } from "@/modules/clientes/application/use-cases/definir-tipos-de-envio-do-contato.use-case";
 import { EditarCadastroOperacionalCliente } from "@/modules/clientes/application/use-cases/editar-cadastro-operacional-cliente.use-case";
 import { EditarCadastroRhCliente } from "@/modules/clientes/application/use-cases/editar-cadastro-rh-cliente.use-case";
 import { EditarDadosDoCliente } from "@/modules/clientes/application/use-cases/editar-dados-do-cliente.use-case";
 import { LerPdfDeParcelamento } from "@/modules/clientes/application/use-cases/ler-pdf-de-parcelamento.use-case";
-import { ListarAvisosCadastro } from "@/modules/clientes/application/use-cases/listar-avisos-cadastro.use-case";
 import { ListarDocumentosContratuaisCliente } from "@/modules/clientes/application/use-cases/listar-documentos-contratuais-cliente.use-case";
 import { ListarGuiasParcelaPgfn } from "@/modules/clientes/application/use-cases/listar-guias-parcela-pgfn.use-case";
 import { ListarResponsaveisElegiveis } from "@/modules/clientes/application/use-cases/listar-responsaveis-elegiveis.use-case";
-import { MarcarAvisoVisto } from "@/modules/clientes/application/use-cases/marcar-aviso-visto.use-case";
 import { ObterLinkDocumentoContratual } from "@/modules/clientes/application/use-cases/obter-link-documento-contratual.use-case";
 import { ObterLinkGuiaParcelaPgfn } from "@/modules/clientes/application/use-cases/obter-link-guia-parcela-pgfn.use-case";
 import { ObterResumoSetorRh } from "@/modules/clientes/application/use-cases/obter-resumo-setor-rh.use-case";
@@ -71,7 +65,6 @@ import { RemoverGuiaParcelaPgfn } from "@/modules/clientes/application/use-cases
 import { SalvarContatoDoCliente } from "@/modules/clientes/application/use-cases/salvar-contato-do-cliente.use-case";
 import { SalvarParcelamentosCliente } from "@/modules/clientes/application/use-cases/salvar-parcelamentos-cliente.use-case";
 import { TrocarGuiaParcelaPgfn } from "@/modules/clientes/application/use-cases/trocar-guia-parcela-pgfn.use-case";
-import { SupabaseAvisosCadastroGateway } from "@/modules/clientes/infra/gateways/avisos-cadastro.gateway";
 import { SupabaseCarteiraDoSetorGateway } from "@/modules/clientes/infra/gateways/carteira-do-setor.gateway";
 import { SupabaseClienteQueryGateway } from "@/modules/clientes/infra/gateways/cliente-query.gateway";
 import { SupabaseDocumentosContratuaisClienteGateway } from "@/modules/clientes/infra/gateways/documentos-contratuais-cliente.gateway";
@@ -366,29 +359,5 @@ export async function makeObterLinkDocumentoContratual(): Promise<ObterLinkDocum
   return new ObterLinkDocumentoContratual(
     sessaoViaUsuarios(supabase),
     new SupabaseDocumentosContratuaisClienteGateway(supabase),
-  );
-}
-
-export async function makeListarAvisosCadastro(): Promise<ListarAvisosCadastroPort> {
-  const supabase = await createSupabaseServer();
-  return new ListarAvisosCadastro(
-    sessaoViaUsuarios(supabase),
-    new SupabaseAvisosCadastroGateway(supabase),
-  );
-}
-
-export async function makeContarAvisosNaoVistos(): Promise<ContarAvisosNaoVistosPort> {
-  const supabase = await createSupabaseServer();
-  return new ContarAvisosNaoVistos(
-    sessaoViaUsuarios(supabase),
-    new SupabaseAvisosCadastroGateway(supabase),
-  );
-}
-
-export async function makeMarcarAvisoVisto(): Promise<MarcarAvisoVistoPort> {
-  const supabase = await createSupabaseServer();
-  return new MarcarAvisoVisto(
-    sessaoViaUsuarios(supabase),
-    new SupabaseAvisosCadastroGateway(supabase),
   );
 }

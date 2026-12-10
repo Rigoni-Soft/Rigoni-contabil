@@ -61,7 +61,7 @@ describe("RPCs do job de envio: só o service_role executa", () => {
   });
 });
 
-describe("avisar_sem_meio_de_envio: quem não é service_role é negado", () => {
+describe("notificar_sem_meio_de_envio: quem não é service_role é negado", () => {
   const args = {
     p_cliente_id: crypto.randomUUID(),
     p_setor: "simples_nacional",
@@ -71,7 +71,7 @@ describe("avisar_sem_meio_de_envio: quem não é service_role é negado", () => 
   it("authenticated", async () => {
     const funcionario = await entrar("funcionario.sn@rigonicontabil.local", "func123");
 
-    const { error } = await funcionario.rpc("avisar_sem_meio_de_envio", args);
+    const { error } = await funcionario.rpc("notificar_sem_meio_de_envio", args);
 
     expect(error?.code).toBe(NEGADO);
   });
@@ -81,7 +81,7 @@ describe("avisar_sem_meio_de_envio: quem não é service_role é negado", () => 
       auth: { persistSession: false },
     });
 
-    const { error } = await anonimo.rpc("avisar_sem_meio_de_envio", args);
+    const { error } = await anonimo.rpc("notificar_sem_meio_de_envio", args);
 
     expect(["42501", "PGRST202"]).toContain(error?.code);
   });

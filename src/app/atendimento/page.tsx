@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 
 import { AtendimentoTemplate } from "@/presentation/components/templates/atendimento-template.component";
+import { CabecalhoDoShellContainer } from "@/presentation/view-models/shell/cabecalho-do-shell.container";
 import {
   carregarRotulosDeSetor,
   carregarSetoresAtivos,
@@ -13,7 +14,7 @@ import { ListaAtendimentoContainer } from "@/modules/atendimento/presentation/vi
 import { ShellNavContainer } from "@/modules/atendimento/presentation/view-models/atendimento-central/shell-nav.container";
 import { carregarFila } from "@/modules/atendimento/presentation/view-models/fila/fila.server";
 import { carregarMeusAtendimentos } from "@/modules/atendimento/presentation/view-models/meus-atendimentos/meus-atendimentos.server";
-import { CabecalhoDoShellContainer } from "@/modules/clientes/presentation/view-models/avisos-cadastro/cabecalho-do-shell.container";
+import { SinoNotificacoesContainer } from "@/modules/notificacoes/presentation/view-models/sino/sino-notificacoes.container";
 import { ROTA_ATENDIMENTO } from "@/shared/kernel/rotas";
 import { ehSetor } from "@/shared/kernel/setores";
 
@@ -33,7 +34,12 @@ export default async function Page() {
 
   return (
     <AtendimentoTemplate
-      header={<CabecalhoDoShellContainer sessao={sessao} />}
+      header={
+        <CabecalhoDoShellContainer
+          sessao={sessao}
+          sino={<SinoNotificacoesContainer usuarioId={sessao.id} />}
+        />
+      }
       nav={<ShellNavContainer setores={setores} rotaAtual={ROTA_ATENDIMENTO} />}
       lista={
         <ListaAtendimentoContainer

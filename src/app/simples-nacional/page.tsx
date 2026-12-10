@@ -6,16 +6,17 @@ import { ResumoDoSetor } from "@/presentation/components/organisms/resumo-do-set
 import { ResumoDoSetorPage } from "@/presentation/components/pages/resumo-do-setor.page";
 import { ERRO_CARREGAR_RESUMO_SETOR } from "@/presentation/lib/erro-resumo-setor";
 import { juntarResumoRh } from "@/presentation/lib/juntar-resumo-rh";
+import { CabecalhoDoShellContainer } from "@/presentation/view-models/shell/cabecalho-do-shell.container";
 import {
   carregarSetoresDaNavegacao,
   exigirSessao,
 } from "@/presentation/view-models/shell/shell.server";
 import { ShellNavContainer } from "@/modules/atendimento/presentation/view-models/atendimento-central/shell-nav.container";
-import { CabecalhoDoShellContainer } from "@/modules/clientes/presentation/view-models/avisos-cadastro/cabecalho-do-shell.container";
 import { BuscarClienteContainer } from "@/modules/clientes/presentation/view-models/buscar-cliente/buscar-cliente.container";
 import { cartaoSemResponsavel } from "@/modules/clientes/presentation/view-models/carteira-sem-responsavel/carteira-sem-responsavel.presenter";
 import { carregarContagemSemResponsavel } from "@/modules/clientes/presentation/view-models/carteira-sem-responsavel/carteira-sem-responsavel.server";
 import { carregarResumoSetorSn } from "@/modules/clientes/presentation/view-models/resumo-setor-sn/resumo-setor-sn.server";
+import { SinoNotificacoesContainer } from "@/modules/notificacoes/presentation/view-models/sino/sino-notificacoes.container";
 import { podeVerDashboardDoSetor } from "@/shared/kernel/papeis";
 import { ROTA_SN, SETOR_SN } from "@/shared/kernel/setores";
 
@@ -43,7 +44,12 @@ export default async function Page() {
 
   return (
     <ResumoDoSetorPage
-      header={<CabecalhoDoShellContainer sessao={sessao} />}
+      header={
+        <CabecalhoDoShellContainer
+          sessao={sessao}
+          sino={<SinoNotificacoesContainer usuarioId={sessao.id} />}
+        />
+      }
       nav={<ShellNavContainer setores={setores} rotaAtual={ROTA_SN} />}
       erro={resumo.ok ? undefined : ERRO_CARREGAR_RESUMO_SETOR}
       tentarNovamenteHref={ROTA_SN}

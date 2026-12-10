@@ -1,8 +1,9 @@
 import { redirect } from "next/navigation";
 
 import { AcompanhamentoMensalPage } from "@/presentation/components/pages/acompanhamento-mensal.page";
+import { CabecalhoDoShellContainer } from "@/presentation/view-models/shell/cabecalho-do-shell.container";
 import { exigirSessao } from "@/presentation/view-models/shell/shell.server";
-import { CabecalhoDoShellContainer } from "@/modules/clientes/presentation/view-models/avisos-cadastro/cabecalho-do-shell.container";
+import { SinoNotificacoesContainer } from "@/modules/notificacoes/presentation/view-models/sino/sino-notificacoes.container";
 import { CartaoDePontoContainer } from "@/modules/rh/presentation/view-models/folha-de-ponto/cartao-de-ponto.container";
 import { hrefDaFolha } from "@/modules/rh/presentation/view-models/folha-de-ponto/folha-de-ponto.presenter";
 import { carregarFolhaDePonto } from "@/modules/rh/presentation/view-models/folha-de-ponto/folha-de-ponto.server";
@@ -30,7 +31,12 @@ export default async function Page({ params, searchParams }: Props) {
 
   return (
     <AcompanhamentoMensalPage
-      header={<CabecalhoDoShellContainer sessao={sessao} />}
+      header={
+        <CabecalhoDoShellContainer
+          sessao={sessao}
+          sino={<SinoNotificacoesContainer usuarioId={sessao.id} />}
+        />
+      }
       largura="ampla"
       titulo="Cartão de ponto"
       tituloDaFalha="Não foi possível carregar o cartão de ponto"

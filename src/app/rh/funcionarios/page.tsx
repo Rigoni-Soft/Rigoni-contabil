@@ -2,12 +2,13 @@ import { redirect } from "next/navigation";
 
 import { AcompanhamentoDosFuncionarios } from "@/presentation/components/organisms/acompanhamento-dos-funcionarios.component";
 import { AcompanhamentoMensalPage } from "@/presentation/components/pages/acompanhamento-mensal.page";
+import { CabecalhoDoShellContainer } from "@/presentation/view-models/shell/cabecalho-do-shell.container";
 import {
   carregarSetoresDaNavegacao,
   exigirSessao,
 } from "@/presentation/view-models/shell/shell.server";
 import { ShellNavContainer } from "@/modules/atendimento/presentation/view-models/atendimento-central/shell-nav.container";
-import { CabecalhoDoShellContainer } from "@/modules/clientes/presentation/view-models/avisos-cadastro/cabecalho-do-shell.container";
+import { SinoNotificacoesContainer } from "@/modules/notificacoes/presentation/view-models/sino/sino-notificacoes.container";
 import {
   funcionariosDoGrafico,
   linksDoMesDosFuncionarios,
@@ -32,7 +33,12 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ m
 
   return (
     <AcompanhamentoMensalPage
-      header={<CabecalhoDoShellContainer sessao={sessao} />}
+      header={
+        <CabecalhoDoShellContainer
+          sessao={sessao}
+          sino={<SinoNotificacoesContainer usuarioId={sessao.id} />}
+        />
+      }
       nav={
         <ShellNavContainer
           setores={setores}

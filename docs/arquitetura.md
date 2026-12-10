@@ -171,7 +171,7 @@ src/
 ├─ shared/                       TypeScript puro, sem framework e sem biblioteca
 │  ├─ kernel/    result.ts · preconditions.ts · id.types.ts (Brand, Id) · setores.ts (formato do slug, SETOR_ADM/SETOR_RH/SETOR_SN, rotas, rotuloDoSetor;
 │  │             a lista de Setores é do módulo `setores`, ADR 0014; Views recebem o rótulo por props) ·
-│  │             papeis.ts · acesso-ao-cliente.ts (matriz de acesso ao Cliente, ADR 0026)
+│  │             papeis.ts · acesso-ao-cliente.ts (matriz de acesso ao Cliente e à Ficha, ADR 0026) · minimos-da-ficha.ts (nome, data e Regime que a Ficha de abertura exige para enviar, lidos pelo domain e pela tela) · notificacoes.ts (título e destino de cada tipo de Notificação)
 │  ├─ errors/    app.error.ts · domain.error.ts · validation.error.ts · forbidden.error.ts · not-found.error.ts · estado-inconsistente.error.ts · servico-externo.error.ts · geracao-de-documento.error.ts · recusa-fiscal.error.ts
 │  └─ dtos/      action-result.dto.ts · error.dto.ts · paginated.dto.ts
 ├─ modules/
@@ -216,7 +216,7 @@ e2e/  supabase/  docs/  scripts/  CLAUDE.md
 
 | Camada | Faz | Não faz |
 |---|---|---|
-| `shared` | Pré-condições (*guard clauses*), `Result`, erros base, DTOs genéricos (`ActionResult`, paginação), helpers puros | Regra de negócio de qualquer módulo (exceções: a política de acesso ao Cliente, ADR 0026, e os predicados de Papel e Setor usados por mais de um módulo, em `papeis.ts`); importar framework, Supabase ou React |
+| `shared` | Pré-condições (*guard clauses*), `Result`, erros base, DTOs genéricos (`ActionResult`, paginação), helpers puros | Regra de negócio de qualquer módulo (exceções: a política de acesso ao Cliente, ADR 0026, os predicados de Papel e Setor usados por mais de um módulo, em `papeis.ts`, e a regra de envio mínimo da Ficha de abertura, lida pelo domain e pela tela, em `minimos-da-ficha.ts`); importar framework, Supabase ou React |
 | `domain` | Entidades, agregados, value objects, builders, domain services, regras e invariantes | Saber que existe banco, HTTP, React ou Next |
 | `application` | Casos de uso, portas IN e OUT, DTOs de entrada/saída, orquestração e autorização | Acessar Supabase, importar `infra` ou `presentation` |
 | `infra` | Implementar portas OUT (Supabase, serviços externos), validar linhas com Zod, mapear Row ↔ entidade | Regra de negócio; ser chamada por quem não seja `main` |

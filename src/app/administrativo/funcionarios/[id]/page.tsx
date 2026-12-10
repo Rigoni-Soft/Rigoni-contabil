@@ -5,13 +5,14 @@ import { Texto } from "@/presentation/components/atoms/texto.component";
 import { FalhaDeCarga } from "@/presentation/components/molecules/falha-de-carga.component";
 import { TelaDaPessoa } from "@/presentation/components/organisms/tela-da-pessoa.component";
 import { TelaDaPessoaPage } from "@/presentation/components/pages/tela-da-pessoa.page";
+import { CabecalhoDoShellContainer } from "@/presentation/view-models/shell/cabecalho-do-shell.container";
 import {
   carregarRotulosDeSetor,
   carregarSetoresDaNavegacao,
   exigirSessao,
 } from "@/presentation/view-models/shell/shell.server";
 import { ShellNavContainer } from "@/modules/atendimento/presentation/view-models/atendimento-central/shell-nav.container";
-import { CabecalhoDoShellContainer } from "@/modules/clientes/presentation/view-models/avisos-cadastro/cabecalho-do-shell.container";
+import { SinoNotificacoesContainer } from "@/modules/notificacoes/presentation/view-models/sino/sino-notificacoes.container";
 import { AlterarPapelContainer } from "@/modules/usuarios/presentation/view-models/alterar-papel/alterar-papel.container";
 import { AnuncioDaListaContainer } from "@/modules/usuarios/presentation/view-models/anuncio-da-lista/anuncio-da-lista.container";
 import { DesativarUsuarioContainer } from "@/modules/usuarios/presentation/view-models/desativar-usuario/desativar-usuario.container";
@@ -32,7 +33,12 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   const pessoa = pessoas.ok ? pessoas.value.find((p) => p.id === id) : undefined;
   if (pessoas.ok && !pessoa) notFound();
 
-  const header = <CabecalhoDoShellContainer sessao={sessao} />;
+  const header = (
+    <CabecalhoDoShellContainer
+      sessao={sessao}
+      sino={<SinoNotificacoesContainer usuarioId={sessao.id} />}
+    />
+  );
   const nav = <ShellNavContainer setores={navegacao} rotaAtual={ROTA_ADM} />;
   if (!pessoa) {
     return (

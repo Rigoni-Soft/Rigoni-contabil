@@ -1,0 +1,60 @@
+import type { ReactNode } from "react";
+import Link from "next/link";
+
+import { Caixa, Linha } from "@/presentation/components/atoms/caixa.component";
+import { SetaDeAcao } from "@/presentation/components/atoms/seta-de-acao.component";
+import { Texto } from "@/presentation/components/atoms/texto.component";
+import { cn } from "@/presentation/lib/utils";
+
+export const SELO_DE_LINHA = "rounded-full border px-2 py-0.5 font-medium";
+
+export type LinhaDeListaProps = {
+  href: string;
+  nome: string;
+  apoio: string;
+  esmaecida?: boolean;
+  selos: ReactNode;
+  acao: string;
+};
+
+export function LinhaDeLista({
+  href,
+  nome,
+  apoio,
+  esmaecida = false,
+  selos,
+  acao,
+}: LinhaDeListaProps) {
+  return (
+    <Caixa como="li">
+      <Linha
+        como={Link}
+        href={href}
+        alinhar="centro"
+        justificar="entre"
+        espaco={3}
+        quebra
+        className="px-4 py-3 hover:bg-accent/50 focus-visible:-outline-offset-2"
+      >
+        <Caixa className="min-w-0 flex-1 basis-56">
+          <Texto
+            variante="destaque"
+            className={cn("break-words", esmaecida && "text-muted-foreground")}
+          >
+            {nome}
+          </Texto>
+          <Texto variante="apoio" className="[overflow-wrap:anywhere]">
+            {apoio}
+          </Texto>
+        </Caixa>
+        <Linha como="span" espaco={2} alinhar="centro" className="shrink-0">
+          {selos}
+          <Texto variante="apoio" como="span">
+            {acao}
+            <SetaDeAcao />
+          </Texto>
+        </Linha>
+      </Linha>
+    </Caixa>
+  );
+}

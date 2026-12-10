@@ -4,14 +4,15 @@ import { ResumoSetorLista } from "@/presentation/components/organisms/resumo-set
 import { ResumoSetorListaPage } from "@/presentation/components/pages/resumo-setor-lista.page";
 import { ERRO_CARREGAR_RESUMO_SETOR } from "@/presentation/lib/erro-resumo-setor";
 import { juntarResumoRh } from "@/presentation/lib/juntar-resumo-rh";
+import { CabecalhoDoShellContainer } from "@/presentation/view-models/shell/cabecalho-do-shell.container";
 import { exigirSessao } from "@/presentation/view-models/shell/shell.server";
-import { CabecalhoDoShellContainer } from "@/modules/clientes/presentation/view-models/avisos-cadastro/cabecalho-do-shell.container";
 import {
   BUCKET_SEM_RESPONSAVEL,
   linhasSemResponsavel,
 } from "@/modules/clientes/presentation/view-models/carteira-sem-responsavel/carteira-sem-responsavel.presenter";
 import { carregarPaginaSemResponsavel } from "@/modules/clientes/presentation/view-models/carteira-sem-responsavel/carteira-sem-responsavel.server";
 import { carregarResumoSetorRh } from "@/modules/clientes/presentation/view-models/resumo-setor-rh/resumo-setor-rh.server";
+import { SinoNotificacoesContainer } from "@/modules/notificacoes/presentation/view-models/sino/sino-notificacoes.container";
 import { carregarAcompanhamentoMensal } from "@/modules/rh/presentation/view-models/acompanhamento-mensal/acompanhamento-mensal.server";
 import { cardsDoAcompanhamento } from "@/modules/rh/presentation/view-models/resumo-rh/resumo-rh.presenter";
 import { podeVerDashboardDoSetor } from "@/shared/kernel/papeis";
@@ -32,7 +33,12 @@ async function listaSemResponsavel(
 
   return (
     <ResumoSetorListaPage
-      header={<CabecalhoDoShellContainer sessao={sessao} />}
+      header={
+        <CabecalhoDoShellContainer
+          sessao={sessao}
+          sino={<SinoNotificacoesContainer usuarioId={sessao.id} />}
+        />
+      }
       titulo={SEM_RESPONSAVEL_LABEL}
       voltarHref={ROTA_RH}
       erro={carga.ok ? undefined : ERRO_CARREGAR_RESUMO_SETOR}
@@ -74,7 +80,12 @@ export default async function Page({ params, searchParams }: Props) {
         ),
       }
     : { ok: false as const };
-  const header = <CabecalhoDoShellContainer sessao={sessao} />;
+  const header = (
+    <CabecalhoDoShellContainer
+      sessao={sessao}
+      sino={<SinoNotificacoesContainer usuarioId={sessao.id} />}
+    />
+  );
   const card = resumo.ok ? resumo.value.cards.find((cartao) => cartao.id === bucket) : undefined;
   const acompanhamentoFalhou = !mensal.ok;
   if (!resumo.ok || (!card && acompanhamentoFalhou)) {

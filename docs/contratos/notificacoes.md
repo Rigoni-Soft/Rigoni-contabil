@@ -1,0 +1,41 @@
+# Contrato: Notificações (o sino)
+
+A **Notificação** é a mensagem pelo sino aos Setores (`docs/adr/0019`); **Aviso** é só a mensagem enviada ao Cliente. O
+módulo `notificacoes` é dono do sino: guardar, listar, contar e marcar como vista. Como a Busca (`docs/contratos/busca.md`),
+ele não lê tabela de outro módulo nem importa outro módulo (`arquitetura.md` §3.11), e a leitura usa sempre a sessão do
+usuário (RLS).
+
+## Peças
+
+| Peça | Onde | Papel |
+|---|---|---|
+| `notificacoes` | tabela | Antes `avisos_cadastro`; as linhas foram preservadas. Ganhou a coluna `mensagem` (já existia) e o `CHECK` do tipo; `cliente_id` pode ser nulo só nos resumos de lote. |
+| `notificar(tipo, cliente, setor, alteração, número, mensagem, destinatário)` | função de banco, só `service_role` | A **única** regra de "quem recebe". Compõe "Líder ativo do setor" e "Responsável ativo do Cliente no setor" pelo tipo. |
+| `notificar_novo_cliente_sn`, `notificar_nova_alteracao`, `notificar_sem_meio_de_envio` | gatilhos e função | Só invocam `notificar`; as três cópias da regra deixaram de existir. |
+| `ListarNotificacoes`, `ContarNotificacoesNaoVistas`, `MarcarNotificacaoVista` | `modules/notificacoes/application` | Os três casos do sino, cada um com a autorização (sessão) no caso de uso e uma `makeXxx()` própria em `main/notificacoes.factory.ts`. Não se fundem. |
+| `FonteDeNotificacaoPort` | `shared/kernel/notificacoes.ts` | Contrato que o módulo dono do evento implementa: os `tipos` que possui e como `apresentar` o título e o destino do link, dado o ator da sessão. |
+| `FonteDeNotificacaoDeCliente`, `FonteDeNotificacaoDeAtendimento` | `infra/gateways` de `clientes` e `atendimento` | As fontes atuais; o `main` as registra. |
+
+## Quem recebe, por tipo
+
+| Tipo | Destinatários |
+|---|---|
+| `novo_cliente` | Líder ativo do setor informado (hoje o Simples Nacional; muda no ticket de novo cliente para todos os Setores). |
+| `nova_alteracao`, `sem_meio_de_envio` | Líder ativo e Responsável ativo do Cliente no setor informado. |
+| `responsavel_atribuido` | Responsável ativo do Cliente no setor. |
+| `responsavel_retirado` | Líder ativo do setor. |
+| `resumo_de_atribuicao`, `resumo_de_retirada` | O destinatário informado (resumo de lote, sem Cliente). Ainda sem quem os gere. |
+
+Tipo fora dessa lista é recusado (`22023`) e pelo `CHECK`. Setor sem Líder ativo, ou usuário desativado, não gera linha. A
+função não é executável por `anon` nem por `authenticated`.
+
+## Server Actions do sino
+
+Em `modules/notificacoes/presentation/view-models/sino/notificacoes.actions.ts`:
+`listarNotificacoesAction(cursor)`, `contarNotificacoesNaoVistasAction()` e `marcarNotificacaoVistaAction(id)`. Chamam `makeListarNotificacoes`, `makeContarNotificacoesNaoVistas` e `makeMarcarNotificacaoVista`. O contrato de
+entrada e saída não mudou; cada item ganhou `titulo` e `href`, calculados pela fonte dona do tipo.
+
+## Lista
+
+30 por página, não vistas primeiro e depois por data decrescente, com cursor `(visto, criadoEm, id)`. Item de tipo sem fonte
+registrada aparece com a mensagem, ou "Notificação", e o link do início.

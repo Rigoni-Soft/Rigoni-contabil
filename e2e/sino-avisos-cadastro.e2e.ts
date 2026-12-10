@@ -3,7 +3,7 @@ import type { Page } from "@playwright/test";
 import { esperarHidratacao, expect, test } from "./fixtures";
 import { criarClienteComoAdmin, empresaUnica, login } from "./support/criar-cliente";
 
-const SINO = /Avisos de cadastro/;
+const SINO = /Notificações/;
 
 async function entrarComoLider(page: Page) {
   await login(page, "lider.sn@rigonicontabil.local", "lider123");
@@ -11,7 +11,7 @@ async function entrarComoLider(page: Page) {
 }
 
 async function naoVistos(page: Page): Promise<number> {
-  const selo = page.getByTestId("selo-avisos");
+  const selo = page.getByTestId("selo-notificacoes");
   return (await selo.count()) === 0 ? 0 : Number((await selo.textContent()) ?? 0);
 }
 
@@ -29,14 +29,12 @@ test.describe("Sino de Avisos de cadastro (#143)", () => {
     const antes = await naoVistos(page);
 
     await page.getByRole("button", { name: SINO }).click();
-    const aviso = page
-      .getByRole("button", { name: /Novo Cliente no Cadastro operacional/ })
-      .first();
+    const aviso = page.getByRole("button", { name: /Novo cliente/ }).first();
     await expect(aviso).toHaveAttribute("data-visto", "false");
     expect(await naoVistos(page)).toBe(antes);
 
     await aviso.click();
-    await expect(page).toHaveURL(/\/clientes\/[0-9a-f-]{36}$/);
+    await expect(page).toHaveURL(/\/clientes\/[0-9a-f-]{36}\?voltarPara=%2Fsimples-nacional$/);
     await expect(page.getByLabel("Empresa")).toHaveValue(empresa);
     await expect.poll(() => naoVistos(page)).toBe(antes - 1);
   });
@@ -46,7 +44,7 @@ test.describe("Sino de Avisos de cadastro (#143)", () => {
     await expect(page).toHaveURL("/");
 
     await expect(page.getByRole("link", { name: "Meu perfil" })).toBeVisible();
-    await expect(page.getByRole("button", { name: /Avisos de cadastro/ })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: /Notificações/ })).toHaveCount(0);
   });
 
   test("polling: aviso criado por outra sessão entra no contador em até 30 s (relógio controlado)", async ({
@@ -71,11 +69,11 @@ test.describe("Sino de Avisos de cadastro (#143)", () => {
   }) => {
     await entrarComoLider(page);
     const sino = page.getByRole("button", { name: SINO });
-    const modal = page.getByRole("dialog", { name: "Avisos de cadastro" });
+    const modal = page.getByRole("dialog", { name: "Notificações" });
 
     await sino.click();
     await expect(modal).toBeVisible();
-    await expect(page.getByRole("button", { name: "Fechar avisos" })).toBeFocused();
+    await expect(page.getByRole("button", { name: "Fechar notificações" })).toBeFocused();
 
     for (let i = 0; i < 8; i++) await page.keyboard.press("Tab");
     expect(await page.evaluate(() => !!document.activeElement?.closest("dialog"))).toBe(true);

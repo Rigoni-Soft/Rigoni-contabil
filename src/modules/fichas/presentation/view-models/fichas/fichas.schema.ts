@@ -1,0 +1,108 @@
+import { z } from "zod";
+
+import { REGIMES } from "@/shared/kernel/regimes";
+
+const TIPOS_DE_FICHA = ["abertura", "alteracao", "baixa", "transferencia"] as const;
+const ESTADOS_DA_FICHA = [
+  "rascunho",
+  "enviada",
+  "em_complemento_do_adm",
+  "aguardando_confirmacao",
+  "confirmada",
+  "concluida",
+  "devolvida",
+  "cancelada",
+] as const;
+
+const texto = (maximo: number) => z.string().max(maximo);
+const valor = z.number().min(0).max(1_000_000_000).nullable();
+
+const empresa = z
+  .object({
+    razaoSocial: z.array(texto(200)).max(3),
+    data: z.union([z.literal(""), z.iso.date()]),
+    regime: z.union([z.literal(""), z.enum(REGIMES)]),
+    porte: texto(40),
+    nomeFantasia: texto(200),
+    telefone: texto(20),
+    email: texto(254),
+  })
+  .partial();
+
+const endereco = z
+  .object({
+    cep: texto(9),
+    logradouro: texto(200),
+    numero: texto(20),
+    complemento: texto(100),
+    bairro: texto(100),
+    cidade: texto(100),
+    uf: texto(2),
+  })
+  .partial();
+
+const contatos = z
+  .object({
+    contatos: z
+      .array(z.object({ nome: texto(120), telefone: texto(20), email: texto(254) }).partial())
+      .max(20),
+  })
+  .partial();
+
+const socios = z
+  .object({
+    socios: z
+      .array(
+        z
+          .object({
+            tipo: z.enum(["pf", "pj"]),
+            nome: texto(200),
+            identificacao: texto(18),
+            participacao: z.number().min(0).max(100).nullable(),
+            administrador: z.boolean(),
+          })
+          .partial(),
+      )
+      .max(30),
+  })
+  .partial();
+
+const valores = z
+  .object({
+    despesasDeAbertura: valor,
+    honorariosMensais: valor,
+    balancoAnual: valor,
+    irpjAnual: valor,
+  })
+  .partial();
+
+const livre = z
+  .record(z.string(), z.unknown())
+  .refine((dados) => JSON.stringify(dados).length <= 20_000, {
+    message: "Dados grandes demais.",
+  });
+
+const doPasso = <P extends string, D extends z.ZodType>(passo: P, dados: D) =>
+  z.object({ fichaId: z.guid(), passo: z.literal(passo), dados });
+
+export const salvarPassoSchema = z.discriminatedUnion("passo", [
+  doPasso("empresa", empresa),
+  doPasso("endereco", endereco),
+  doPasso("contatos", contatos),
+  doPasso("socios", socios),
+  doPasso("valores", valores),
+  doPasso("atividade", livre),
+  doPasso("imovel", livre),
+  doPasso("documentos", livre),
+]);
+
+export const enviarFichaSchema = z.object({ fichaId: z.guid() });
+
+export const obterFichaSchema = z.object({ fichaId: z.guid() });
+
+export const listarFichasSchema = z.object({
+  tipo: z.enum(TIPOS_DE_FICHA).optional(),
+  estado: z.enum(ESTADOS_DA_FICHA).optional(),
+});
+
+export const consultarCepSchema = z.object({ cep: z.string().regex(/^\d{5}-?\d{3}$/) });

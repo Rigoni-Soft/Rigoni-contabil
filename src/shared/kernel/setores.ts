@@ -5,6 +5,7 @@ export const SETOR_ADM = "administrativo";
 export const SETOR_RH = "rh";
 export const SETOR_SN = "simples_nacional";
 export const SETOR_SOCIETARIO = "societario";
+export const SETOR_TRIBUTARIO = "tributario";
 export const ROTA_ADM = "/administrativo";
 export const ROTA_ADM_SETORES = `${ROTA_ADM}/setores`;
 export const ROTA_ADM_FUNCIONARIOS = `${ROTA_ADM}/funcionarios`;

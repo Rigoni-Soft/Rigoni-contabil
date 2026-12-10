@@ -1,0 +1,81 @@
+import type { Ficha, FichaProps } from "@/modules/fichas/domain/entities/ficha.entity";
+import { EstadoDaFicha } from "@/modules/fichas/domain/value-objects/estado-da-ficha.vo";
+import { PassoDaFicha } from "@/modules/fichas/domain/value-objects/passo-da-ficha.vo";
+import { TipoDeFicha } from "@/modules/fichas/domain/value-objects/tipo-de-ficha.vo";
+import { ValidationError } from "@/shared/errors/validation.error";
+import type { DadosDosPassos } from "@/shared/kernel/minimos-da-ficha";
+import { err, ok, type Result } from "@/shared/kernel/result";
+
+export type FichaRestaurar = {
+  id: string;
+  tipo: string;
+  estado: string;
+  criadaPor: string;
+  passos: Record<string, Record<string, unknown>>;
+};
+
+export class FichaBuilder {
+  private id?: string;
+  private tipo?: string;
+  private estado = "rascunho";
+  private criadaPor?: string;
+  private passos: Record<string, Record<string, unknown>> = {};
+
+  constructor(private readonly criar: (props: FichaProps) => Ficha) {}
+
+  comId(id: string): this {
+    this.id = id;
+    return this;
+  }
+
+  comTipo(tipo: string): this {
+    this.tipo = tipo;
+    return this;
+  }
+
+  comCriadaPor(criadaPor: string): this {
+    this.criadaPor = criadaPor;
+    return this;
+  }
+
+  restaurar(dados: FichaRestaurar): this {
+    this.id = dados.id;
+    this.tipo = dados.tipo;
+    this.estado = dados.estado;
+    this.criadaPor = dados.criadaPor;
+    this.passos = dados.passos;
+    return this;
+  }
+
+  build(): Result<Ficha, ValidationError> {
+    const erros: string[] = [];
+    if (!this.id) erros.push("Ficha sem id.");
+    if (!this.criadaPor) erros.push("Ficha sem autor.");
+    const tipo = TipoDeFicha.criar(this.tipo ?? "");
+    if (!tipo.ok) erros.push(tipo.error.message);
+    const estado = EstadoDaFicha.criar(this.estado);
+    if (!estado.ok) erros.push(estado.error.message);
+    const passos = this.validarPassos();
+    if (!passos.ok) erros.push(passos.error.message);
+
+    if (erros.length > 0 || !tipo.ok || !estado.ok || !passos.ok || !this.id || !this.criadaPor) {
+      return err(new ValidationError(erros.join(" ")));
+    }
+    return ok(
+      this.criar({
+        id: this.id,
+        tipo: tipo.value,
+        estado: estado.value,
+        criadaPor: this.criadaPor,
+        passos: passos.value,
+      }),
+    );
+  }
+
+  private validarPassos(): Result<DadosDosPassos, ValidationError> {
+    const invalido = Object.keys(this.passos)
+      .map((nome) => PassoDaFicha.criar(nome))
+      .find((passo) => !passo.ok);
+    return invalido && !invalido.ok ? err(invalido.error) : ok(this.passos);
+  }
+}

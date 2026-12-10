@@ -54,7 +54,7 @@ export async function marcarAvisosComoVistos(): Promise<void> {
   exigirSupabaseLocal(SUPABASE_URL);
   const admin = createClient(SUPABASE_URL, SERVICE_KEY, { auth: { persistSession: false } });
   const { error } = await admin
-    .from("avisos_cadastro")
+    .from("notificacoes")
     .update({ visto_em: new Date().toISOString() })
     .is("visto_em", null);
   if (error) throw new Error(`Falha ao zerar os Avisos de cadastro: ${error.message}`);

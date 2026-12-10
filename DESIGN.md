@@ -1148,6 +1148,38 @@ que não atribui, vê uma por Setor em que falta ("… no Setor Contábil", `Fai
   a mensagem vai para a região `role="status"` e o foco para o grupo "Ações sobre a pessoa"
   (`ListaComAnuncio` com `rotulo`), porque o botão clicado pode sumir.
 
+### Fichas: lista e assistente da abertura (#455)
+
+- **Entrada.** O link "Formulários" (`LinkDeAcao` numa `nav` com `aria-label="Formulários"`, acima da busca) mora na
+  home e no resumo do ADM, só para quem a política deixa ver Ficha (Admin, ADM e Societário); o `ShellHeader` não tem
+  mais o item "Fichas" e a barra dos Setores não ganha chip. O "Cadastrar Cliente" do Admin segue ao lado até a
+  gravação antiga sair.
+- **Lista** (`/fichas`, `FichasPage`, largura `conteudo`): título "Fichas" e, à direita, o botão `ghost` `sm` com "+"
+  (`AcaoDeNovaFicha`, "Nova Ficha de abertura", só para quem cria; em andamento fica `aria-disabled`). `ListaDeFichas`:
+  filtros "Tipo" e "Estado" (`CampoSelect`, grade `1>2>4`), a contagem em `role="status"` e a lista no desenho de
+  `ListaDeClientes` (`LinhaDeFicha` sobre o esqueleto `LinhaDeLista`, o mesmo de `LinhaDeSetor`: nome em destaque, tipo e data de atualização em apoio, selo do estado e "Abrir →").
+- **Assistente** (`/fichas/[id]`, `FichaPage` sobre `FichaTemplate`): em `lg`, trilha de passos de 16 rem à esquerda e o
+  passo à direita na largura `cadastro` (`max-w-4xl`); abaixo de `lg` a trilha vai acima. Sem wizard modal e sem botão
+  "Salvar": o rascunho é salvo ao trocar de passo.
+- **Trilha** (`TrilhaDePassos`, `PassoDaTrilha`): cada passo é um botão `ghost` com o `IndicadorDePendencia` (círculo
+  vermelho "Falta preencher" ou marca verde "Sem pendência", sempre com texto para leitor de tela); o passo atual leva
+  `aria-current="step"` e fundo `bg-accent`. Navegação livre em qualquer ordem. O passo Valores só aparece para quem o vê.
+- **Passos** (`PassoEmpresa`, `PassoEndereco`, `PassoImovel`, `PassoContatos`, `PassoSocios`, `PassoValores`): o
+  formulário padrão do cadastro, um `CartaoDoPasso` (`MOLDURA_DO_CARTAO`, `NotaDeObrigatorio` no topo, título e apoio) com
+  `CampoDeTexto` na malha `1>2>4`. A empresa tem três opções de razão social por preferência (só a primeira
+  obrigatória), data, Regime e porte. No endereço, o CEP busca ao sair do campo ou pelo botão "Buscar CEP"; se a consulta
+  falhar, um aviso diz para preencher à mão e os campos seguem editáveis. Contatos e sócios são listas repetíveis (`ListaRepetivel`: "+ Adicionar
+  contato", "+ Adicionar sócio", lixeira por linha); `EspacadorDeRotulo` alinha o botão de ação à linha dos campos.
+- **Navegação** (`NavegacaoDoPasso`): "Anterior" em contorno e "Próximo" na cor primária; a validação não trava o Próximo.
+  "Salvando o rascunho…" vai numa região `role="status"`.
+- **Revisão** (último passo da trilha, na mesma tela do assistente: troca o cartão do passo pelas pendências e o
+  "Próximo" pelo "Enviar"): `PendenciasDaFicha` lista por passo o que falta, cada item com "Ir para o passo"; sem
+  pendência mostra "Nada pendente." e, enviada, "A Ficha foi enviada.". O "Enviar" (primário) fica na
+  `NavegacaoDoPasso`, inativo (`aria-disabled`) sem o nome, a data e o Regime; o erro do envio aparece acima dos
+  botões. Enviada, a Ficha fica só para leitura (campos desabilitados, sem "Enviar"). `LinhaDoTempoDaFicha` mostra, abaixo do passo, cada evento com autor
+  e data.
+- **Nova ficha** (`/fichas/nova`): o mesmo assistente sem Ficha gravada; o primeiro salvar cria o rascunho.
+
 ### Conversa do Atendimento (#49)
 
 Desenho de chat (WhatsApp/Messenger), decisão do usuário (2026-10-08):
@@ -1367,33 +1399,33 @@ modal do sino de Avisos) partilham o casco visual: `rounded-xl` (raio maior que 
 centralizados (`m-auto`). Vive em `SUPERFICIE_DE_PAINEL`
 (`src/presentation/lib/superficie-de-painel.ts`); cada painel soma o próprio tamanho, rolagem e
 padding. O mecanismo não é partilhado de propósito: três usam `popover="auto"` (sem foco preso) e
-o sino usa `<dialog>` modal, porque pede atenção do usuário (ver "Sino de Avisos de cadastro").
+o sino usa `<dialog>` modal, porque pede atenção do usuário (ver "Sino de Notificações").
 Painel novo sobre véu parte desta constante em vez de repetir as classes.
 
-### Sino de Avisos de cadastro (#143)
+### Sino de Notificações (#143)
 
 Primeiro item da linha de ações do `ShellHeader`, em toda tela autenticada, menos para o Admin (ele não recebe
-aviso, então não vê o sino). Botão redondo de 48 px (`size-12`, maior que o alvo
-padrão de 44 px), ícone `Bell` de 24 px. Sem aviso não visto: contorno `input`, fundo transparente.
+notificação, então não vê o sino). Botão redondo de 48 px (`size-12`, maior que o alvo
+padrão de 44 px), ícone `Bell` de 24 px. Sem notificação não vista: contorno `input`, fundo transparente.
 Com algum: preenchido `primary` com `primary-foreground`, e um selo `destructive` (borda de 2 px na
 cor do fundo) no canto superior direito com o contador, `99+` acima de 99. O selo é decorativo
-(`aria-hidden`); o nome acessível do botão traz a quantidade ("Avisos de cadastro, 3 não vistos").
+(`aria-hidden`); o nome acessível do botão traz a quantidade ("Notificações, 3 não vistas").
 Cor nunca é o único sinal: contador e nome acessível acompanham.
 
 O sino abre direto um modal de verdade (`<dialog>` aberto com `showModal()`, véu `overlay`,
 `w-[min(92vw,32rem)]`, rolagem interna): foco preso, resto da página inerte, Esc e clique no véu
 fecham, e o foco volta ao sino. Exceção deliberada ao `popover` dos outros painéis (imagem, prévia,
-anexar): o aviso pede atenção do usuário, e o `popover` deixava o Tab sair para a página atrás do
-véu. O Container abre e fecha o `<dialog>` (a View só recebe props). Sem página `/avisos`. Cada aviso é um botão de 44 px (o de alteração traz o nº no título, "Nova Alteração contratual nº 3", para duas do mesmo Cliente não parecerem iguais; sem nº, "Nova Alteração contratual"): não
+anexar): a notificação pede atenção do usuário, e o `popover` deixava o Tab sair para a página atrás do
+véu. O Container abre e fecha o `<dialog>` (a View só recebe props). Sem página `/avisos`. Cada notificação é um botão de 44 px (o de alteração traz o nº no título, "Nova Alteração contratual nº 3", para duas do mesmo Cliente não parecerem iguais; sem nº, "Nova Alteração contratual"): não
 visto em destaque (`bg-accent`, `font-medium`, contorno `primary` e um ponto `primary` de 10 px antes do texto, com "novo" só para leitor de tela; sem barra lateral grossa); visto
 esmaecido (`muted-foreground`, sem fundo, contorno `input` para o limite do alvo passar de 3:1 no tema claro) com o selo "visto" em texto. "Carregar mais" (`outline`)
-fecha a lista de 30 em 30. Abrir o modal não marca nada: só o clique no aviso marca como visto,
-fecha o modal e navega a `/clientes/[id]` (o aviso de nova alteração, a `/clientes/[id]?alteracao=N`,
+fecha a lista de 30 em 30. Abrir o modal não marca nada: só o clique na notificação marca como vista,
+fecha o modal e navega a `/clientes/[id]` (a de nova alteração, a `/clientes/[id]?alteracao=N`,
 que destaca o botão do documento, ver "Destaque ao chegar por aviso"). Contador por polling de 30 s e a cada navegação, sem som.
 
-Robustez: uma região `status` visualmente oculta anuncia "N aviso(s) de cadastro não visto(s)"
+Robustez: uma região `status` visualmente oculta anuncia "N notificação(ões) não vista(s)"
 só quando o contador sobe depois da primeira leitura da tela (o foco não passa pelo sino durante o polling; o nome do botão já traz a contagem de quem acabou de chegar); o modal se nomeia pelo
-título (`aria-labelledby`) e abre com o foco no "Fechar avisos" (primeiro item focável); erro de leitura mostra
+título (`aria-labelledby`) e abre com o foco no "Fechar notificações" (primeiro item focável); erro de leitura mostra
 o alerta com "Tentar de novo" e mantém a lista que já estava na tela.
 
 ## Estados e motion

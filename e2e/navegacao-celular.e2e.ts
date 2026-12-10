@@ -31,7 +31,7 @@ test.describe("Navegação no celular", () => {
     await expect(menu).toBeFocused();
     await expect(menu).toHaveAttribute("aria-expanded", "false");
 
-    await expect(page.getByRole("button", { name: /Avisos/ })).toBeVisible();
+    await expect(page.getByRole("button", { name: /Notificações/ })).toBeVisible();
     const altura = await page.evaluate(
       () => document.querySelector("header")!.getBoundingClientRect().height,
     );
@@ -59,6 +59,7 @@ test.describe("Navegação no celular", () => {
     await expect(page.getByRole("combobox", { name: "Ir para o Setor" })).toBeHidden();
     await expect(page.getByRole("link", { name: "RH", exact: true })).toBeVisible();
     await expect(page.getByRole("link", { name: "Atendimento", exact: true })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Formulários", exact: true })).toBeVisible();
 
     await page.getByRole("link", { name: "Simples Nacional", exact: true }).click();
     await expect(page).toHaveURL("/simples-nacional");
