@@ -77,13 +77,6 @@ export function useFicha({ id, estado, passos, veValores }: FichaDoAssistente) {
   };
 
   const atividades = useAtividadesDaFicha({ passos, garantirFicha });
-  const documentos = useDocumentosDaFicha({
-    fichaId,
-    estado: enviada && estado === "rascunho" ? "enviada" : estado,
-    socios: sociosParaDocumento(dados.socios.socios),
-    garantirFicha,
-  });
-  const pendencias = [...pendenciasDaFicha(dados), ...documentos.pendencias];
 
   const salvarSujos = async (): Promise<string | null> => {
     if (sujos.size === 0) return fichaId;
@@ -103,6 +96,14 @@ export function useFicha({ id, estado, passos, veValores }: FichaDoAssistente) {
     setSujos(new Set());
     return alvo;
   };
+
+  const documentos = useDocumentosDaFicha({
+    fichaId,
+    estado: enviada && estado === "rascunho" ? "enviada" : estado,
+    socios: sociosParaDocumento(dados.socios.socios),
+    garantirFicha: () => (sujos.size > 0 ? salvarSujos() : garantirFicha()),
+  });
+  const pendencias = [...pendenciasDaFicha(dados), ...documentos.pendencias];
 
   const executar = async <T>(
     marcar: (ativo: boolean) => void,

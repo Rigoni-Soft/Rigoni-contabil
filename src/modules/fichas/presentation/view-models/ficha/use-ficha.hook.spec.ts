@@ -3,6 +3,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, renderHook, waitFor } from "@testing-library/react";
 
 import {
+  anexarDocumentoAction,
   consultarCepAction,
   criarFichaDeAberturaAction,
   enviarFichaAction,
@@ -300,6 +301,38 @@ describe("useFicha", () => {
       expect(result.current.pendencias.map((p) => p.passoId)).toContain("documentos"),
     );
     expect(result.current.podeEnviar).toBe(true);
+  });
+
+  it("anexar documento de sócio grava antes os passos pendentes, para o sócio existir no servidor", async () => {
+    jest
+      .mocked(anexarDocumentoAction)
+      .mockResolvedValue({ ok: true, data: { id: "d1", versao: 1 } });
+    const { result } = montar();
+    act(() =>
+      result.current.mudar("socios", {
+        socios: [
+          {
+            id: "s1",
+            tipo: "pf",
+            nome: "Carlos",
+            identificacao: "",
+            participacao: "",
+            administrador: false,
+          },
+        ],
+      }),
+    );
+
+    const arquivo = new File(["x"], "rg.pdf", { type: "application/pdf" });
+    act(() => result.current.documentos.gruposDosSocios[0].linhas[0].aoEscolher(arquivo));
+
+    await waitFor(() => expect(anexarDocumentoAction).toHaveBeenCalled());
+    expect(salvarPassoDaFichaAction).toHaveBeenCalledWith(
+      expect.objectContaining({ fichaId: "f1", passo: "socios" }),
+    );
+    expect(jest.mocked(salvarPassoDaFichaAction).mock.invocationCallOrder[0]).toBeLessThan(
+      jest.mocked(anexarDocumentoAction).mock.invocationCallOrder[0],
+    );
   });
 
   it("os mínimos para enviar são nome, data e Regime", () => {
