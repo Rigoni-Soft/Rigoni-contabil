@@ -160,6 +160,9 @@ describe("Data API — confidencialidade dos documentos jurídicos", () => {
           cnpj: "45723174000110",
           regime: "simples_nacional",
           email: null,
+          situacao: "ativo",
+          data_inicio_responsabilidade: null,
+          data_fim_responsabilidade: null,
         },
       ]);
 

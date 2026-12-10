@@ -73,6 +73,10 @@ beforeAll(async () => {
       data_fim_responsabilidade: datas[situacao].fim,
     });
     if (error) throw new Error(error.message);
+    const operacional = await servico
+      .from("cliente_cadastro_operacional_sn")
+      .insert({ cliente_id: id });
+    if (operacional.error) throw new Error(operacional.error.message);
     const contato = await servico.from("cliente_contatos").insert({
       id: crypto.randomUUID(),
       cliente_id: id,
