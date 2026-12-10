@@ -34,7 +34,13 @@ export class EnviarFicha implements EnviarFichaPort {
     const gravada = await this.fichas.enviar(input.fichaId);
     if (!gravada.ok) return gravada;
 
-    await this.notificador.notificar({ tipo: "ficha_enviada", fichaId: input.fichaId });
+    const notificada = await this.notificador.notificar({
+      tipo: "ficha_enviada",
+      fichaId: input.fichaId,
+    });
+    if (!notificada.ok) {
+      console.error("Falha ao notificar o envio da Ficha", input.fichaId, notificada.error);
+    }
     return ok(undefined);
   }
 }

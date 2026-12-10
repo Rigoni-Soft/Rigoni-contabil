@@ -64,7 +64,10 @@ export function useSinoNotificacoes(painelId: string, usuarioId: string) {
       fecharModal(painelId);
       if (!notificacao.visto) {
         try {
-          await marcarNotificacaoVistaAction(notificacao.id);
+          const resultado = await marcarNotificacaoVistaAction(notificacao.id);
+          if (!resultado.ok) {
+            console.error("Falha ao marcar a Notificação como vista", resultado.error);
+          }
         } catch (falha) {
           console.error("Falha ao marcar a Notificação como vista", falha);
         }

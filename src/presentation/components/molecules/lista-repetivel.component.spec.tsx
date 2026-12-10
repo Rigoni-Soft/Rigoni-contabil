@@ -16,10 +16,10 @@ function montar(itens: Item[]) {
       campoInicial="nome"
       nomeDoItem="item"
       vazio="Nenhum item."
-      linha={({ item, indice, mudar, remover }) => (
+      linha={({ item, indice, idDoCampo, mudar, remover }) => (
         <>
           <input
-            id={`teste-${indice}-nome`}
+            id={idDoCampo("nome")}
             aria-label={`Nome ${indice + 1}`}
             value={item.nome}
             onChange={(evento) => mudar({ nome: evento.target.value })}

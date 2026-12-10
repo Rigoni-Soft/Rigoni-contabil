@@ -31,9 +31,8 @@ função não é executável por `anon` nem por `authenticated`.
 
 ## Server Actions do sino
 
-Em `modules/clientes/presentation/view-models/avisos-cadastro/avisos-cadastro.actions.ts` (a tela muda de lugar no ticket
-par): `listarAvisosCadastroAction(cursor)`, `contarAvisosNaoVistosAction()` e `marcarAvisoVistoAction(id)`. Só trocaram de
-fábrica: chamam `makeListarNotificacoes`, `makeContarNotificacoesNaoVistas` e `makeMarcarNotificacaoVista`. O contrato de
+Em `modules/notificacoes/presentation/view-models/sino/notificacoes.actions.ts`:
+`listarNotificacoesAction(cursor)`, `contarNotificacoesNaoVistasAction()` e `marcarNotificacaoVistaAction(id)`. Chamam `makeListarNotificacoes`, `makeContarNotificacoesNaoVistas` e `makeMarcarNotificacaoVista`. O contrato de
 entrada e saída não mudou; cada item ganhou `titulo` e `href`, calculados pela fonte dona do tipo.
 
 ## Lista

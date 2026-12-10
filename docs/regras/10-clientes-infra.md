@@ -18,7 +18,7 @@ Onde vive: src/modules/clientes/presentation/view-models/anexar-guia-parcela-pgf
 
 ## Avisos de Cadastro: sino
 Server Action é endpoint público (arquitetura.md §3.13): o cursor e o clienteId são validados mesmo vindos da UI. Ids do seed não são UUID v4, por isso z.guid() e não z.uuid(). A chave de query leva o id do usuário: o QueryClient sobrevive ao logout/login e sem o id o usuário B veria dados do A. Atualização por polling a cada 30 s e a cada navegação (Realtime, arquitetura.md 4.2, quando o atraso incomodar). A lista só é lida com o modal aberto. Leitor de tela só é avisado quando o contador sobe depois da primeira leitura. Falha de leitura mantém o último contador; falha de marcação navega mesmo assim e relê o estado real. O cabeçalho mora no módulo clientes porque a presentation global não importa módulos.
-Onde vive: src/modules/clientes/presentation/view-models/avisos-cadastro/ (actions, queries, hook, presenter, cabecalho-do-shell.container.tsx).
+Onde vive: src/modules/notificacoes/presentation/view-models/sino/ (actions, queries, hook, presenter, sino-notificacoes.container.tsx).
 
 ## Busca de Cliente
 Admin e RH vão à tela própria /clientes/[id]; os demais papéis editam no painel embutido. A busca embutida no dashboard do Simples Nacional restringe a Regime simples_nacional/mei. Ao salvar no painel embutido, ele fecha e a página atualiza para os cards refletirem. Destaque de teclado é estado visual efêmero e fica no Container (arquitetura.md §4.7); o foco vai ao título do painel ao selecionar. Debounce simples; cache e estado ficam no React Query.

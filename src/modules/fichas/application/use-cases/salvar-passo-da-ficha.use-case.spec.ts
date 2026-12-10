@@ -64,11 +64,9 @@ describe("SalvarPassoDaFicha", () => {
 
   it("recusa a Recepção e quem não tem sessão", async () => {
     for (const ator of [FUNCIONARIO_RECEPCAO, null]) {
-      const { salvar } = cenario(ator ?? undefined);
       const sem = new SalvarPassoDaFicha(sessaoDe(ator), new FichaRepositoryEmMemoria());
       const resultado = await sem.execute({ fichaId: "ficha-1", passo: "empresa", dados: {} });
       expect(!resultado.ok && resultado.error).toBeInstanceOf(ForbiddenError);
-      expect(salvar).toBeDefined();
     }
   });
 

@@ -74,12 +74,12 @@ export function useFicha({ id, estado, passos, veValores }: FichaDoAssistente) {
 
   const executar = async <T>(
     marcar: (ativo: boolean) => void,
-    passos: () => Promise<T>,
+    operacao: () => Promise<T>,
   ): Promise<T | undefined> => {
     marcar(true);
     setErro(undefined);
     try {
-      return await passos();
+      return await operacao();
     } catch (falha) {
       console.error("Falha ao salvar ou enviar a Ficha", falha);
       setErro(mensagemDaFalha(falha));

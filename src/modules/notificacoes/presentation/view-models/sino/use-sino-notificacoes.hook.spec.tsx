@@ -175,6 +175,7 @@ describe("useSinoNotificacoes", () => {
       ok: true,
       data: { itens: [notificacao("a1")], proximoCursor: null },
     });
+    jest.spyOn(console, "error").mockImplementation(() => undefined);
     marcarMock.mockResolvedValue({ ok: false, error: { code: "INTERNAL", message: "x" } });
     const { result } = renderizar();
     act(() => result.current.aoAbrir());
@@ -183,6 +184,10 @@ describe("useSinoNotificacoes", () => {
     await act(() => result.current.aoSelecionar(result.current.notificacoes[0]));
 
     expect(push).toHaveBeenCalledWith("/clientes/c-a1");
+    expect(console.error).toHaveBeenCalledWith(
+      "Falha ao marcar a Notificação como vista",
+      expect.objectContaining({ code: "INTERNAL" }),
+    );
   });
 
   it("A → B no mesmo QueryClient: nada de A aparece para B (leitura lenta, falha e resposta antiga de A) (R171-01)", async () => {

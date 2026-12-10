@@ -64,7 +64,7 @@ Onde vive: ports/in/documentos-contratuais-cliente.provider, use-cases/listar-do
 
 ## Avisos de cadastro
 Cada usuário só vê e marca os próprios (RLS); marcar é idempotente. Ordem: não vistos primeiro, depois do mais novo; 30 por página, buscando um a mais para saber se há próxima.
-Onde vive: use-cases/listar-avisos-cadastro, marcar-aviso-visto.
+Onde vive: `modules/notificacoes` (use-cases/listar-notificacoes, marcar-notificacao-vista).
 
 ## Domínio
 Cnpj: forma canônica de 14 caracteres [0-9A-Z]; email com o mesmo formato/limite da coluna clientes.email; data de alteração só AAAA-MM-DD real (new Date rolaria 2026-02-30). AtividadeMensal: 3 flags independentes, criar nunca falha. Builder: presença checada no build() (setter não chamado não deixa rastro), sem sobrescrever mensagem de comCnpj/comRegime; formaEnvio default "whatsapp". Campos opcionais da entidade: contrato social, destino de e-mail do job de lembrete, campos operacionais do SN (editados em tela separada).

@@ -2,7 +2,9 @@ import { EnviarFicha } from "@/modules/fichas/application/use-cases/enviar-ficha
 import { ConflictError } from "@/shared/errors/conflict.error";
 import { ForbiddenError } from "@/shared/errors/forbidden.error";
 import { NotFoundError } from "@/shared/errors/not-found.error";
+import { ServicoExternoError } from "@/shared/errors/servico-externo.error";
 import { ValidationError } from "@/shared/errors/validation.error";
+import { err } from "@/shared/kernel/result";
 
 import {
   EMPRESA_COMPLETA,
@@ -30,6 +32,25 @@ describe("EnviarFicha", () => {
     expect(resultado.ok).toBe(true);
     expect(fichas.enviadas).toEqual(["ficha-1"]);
     expect(notificador.eventos).toEqual([{ tipo: "ficha_enviada", fichaId: "ficha-1" }]);
+  });
+
+  it("a falha do Notificador não desfaz o envio e fica registrada", async () => {
+    jest.spyOn(console, "error").mockImplementation(() => undefined);
+    const { fichas } = cenario({ empresa: EMPRESA_COMPLETA });
+    const falha = new ServicoExternoError("Notificador fora do ar.");
+    const comFalha = new EnviarFicha(sessaoDe(LIDER_ADM), fichas, {
+      notificar: async () => err(falha),
+    });
+
+    const resultado = await comFalha.execute({ fichaId: "ficha-1" });
+
+    expect(resultado.ok).toBe(true);
+    expect(fichas.enviadas).toEqual(["ficha-1"]);
+    expect(console.error).toHaveBeenCalledWith(
+      "Falha ao notificar o envio da Ficha",
+      "ficha-1",
+      falha,
+    );
   });
 
   it.each([

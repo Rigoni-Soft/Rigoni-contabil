@@ -28,17 +28,17 @@ export function PassoContatos({ valores, aoMudar }: PassoContatosProps) {
         campoInicial="nome"
         nomeDoItem="contato"
         vazio="Nenhum contato informado."
-        linha={({ item, indice, mudar, remover }) => (
+        linha={({ item, idDoCampo, mudar, remover }) => (
           <>
             <CampoDeTexto
-              id={`ficha-contato-${indice}-nome`}
+              id={idDoCampo("nome")}
               rotulo="Nome"
               maxLength={120}
               value={item.nome}
               onChange={(evento) => mudar({ nome: evento.target.value })}
             />
             <CampoDeTexto
-              id={`ficha-contato-${indice}-telefone`}
+              id={idDoCampo("telefone")}
               rotulo="Telefone"
               type="tel"
               inputMode="tel"
@@ -47,7 +47,7 @@ export function PassoContatos({ valores, aoMudar }: PassoContatosProps) {
               onChange={(evento) => mudar({ telefone: evento.target.value })}
             />
             <CampoDeTexto
-              id={`ficha-contato-${indice}-email`}
+              id={idDoCampo("email")}
               rotulo="E-mail"
               type="email"
               maxLength={254}

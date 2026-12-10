@@ -43,10 +43,10 @@ export function PassoSocios({ valores, aoMudar }: PassoSociosProps) {
         campoInicial="tipo"
         nomeDoItem="sócio"
         vazio="Nenhum sócio informado."
-        linha={({ item, indice, mudar, remover }) => (
+        linha={({ item, idDoCampo, mudar, remover }) => (
           <>
             <CampoSelect
-              id={`ficha-socio-${indice}-tipo`}
+              id={idDoCampo("tipo")}
               rotulo="Tipo"
               value={item.tipo}
               onChange={(evento) => mudar({ tipo: evento.target.value })}
@@ -55,14 +55,14 @@ export function PassoSocios({ valores, aoMudar }: PassoSociosProps) {
               <Opcao value="pj">Pessoa jurídica</Opcao>
             </CampoSelect>
             <CampoDeTexto
-              id={`ficha-socio-${indice}-nome`}
+              id={idDoCampo("nome")}
               rotulo="Nome"
               maxLength={200}
               value={item.nome}
               onChange={(evento) => mudar({ nome: evento.target.value })}
             />
             <CampoDeTexto
-              id={`ficha-socio-${indice}-identificacao`}
+              id={idDoCampo("identificacao")}
               rotulo={item.tipo === "pj" ? "CNPJ" : "CPF"}
               inputMode="numeric"
               maxLength={18}
@@ -70,7 +70,7 @@ export function PassoSocios({ valores, aoMudar }: PassoSociosProps) {
               onChange={(evento) => mudar({ identificacao: evento.target.value })}
             />
             <CampoDeTexto
-              id={`ficha-socio-${indice}-participacao`}
+              id={idDoCampo("participacao")}
               rotulo="Participação (%)"
               inputMode="decimal"
               maxLength={6}

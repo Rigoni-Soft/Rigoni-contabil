@@ -10,6 +10,7 @@ import { focarNoProximoQuadro } from "@/presentation/lib/focar-no-proximo-quadro
 type LinhaDaListaRepetivel<T> = {
   item: T;
   indice: number;
+  idDoCampo: (campo: string) => string;
   mudar: (parcial: Partial<T>) => void;
   remover: ReactNode;
 };
@@ -43,6 +44,7 @@ export function ListaRepetivel<T>({
           {linha({
             item,
             indice,
+            idDoCampo: (campo) => `${idBase}-${indice}-${campo}`,
             mudar: (parcial) =>
               aoMudar(itens.map((atual, i) => (i === indice ? { ...atual, ...parcial } : atual))),
             remover: (

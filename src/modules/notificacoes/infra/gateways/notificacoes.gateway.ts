@@ -7,7 +7,9 @@ import type {
 } from "@/modules/notificacoes/application/dtos/notificacao.dto";
 import type { NotificacaoRepository } from "@/modules/notificacoes/application/ports/out/notificacao.repository";
 import { TIPOS_DE_NOTIFICACAO } from "@/modules/notificacoes/domain/value-objects/tipo-de-notificacao.vo";
-import { AppError } from "@/shared/errors/app.error";
+import type { AppError } from "@/shared/errors/app.error";
+import { ConsultaError } from "@/shared/errors/consulta.error";
+import { PersistenciaError } from "@/shared/errors/persistencia.error";
 import { err, ok, type Result } from "@/shared/kernel/result";
 
 const rowSchema = z.array(
@@ -25,10 +27,6 @@ const rowSchema = z.array(
   }),
 );
 
-class NotificacoesError extends AppError {
-  readonly code = "NOTIFICACOES_ERROR";
-}
-
 export class SupabaseNotificacoesGateway implements NotificacaoRepository {
   constructor(private readonly supabase: SupabaseClient) {}
 
@@ -42,10 +40,10 @@ export class SupabaseNotificacoesGateway implements NotificacaoRepository {
       p_cursor_criado_em: cursor?.criadoEm ?? null,
       p_cursor_id: cursor?.id ?? null,
     });
-    if (error) return err(new NotificacoesError("Falha ao listar as notificações."));
+    if (error) return err(new ConsultaError("Falha ao listar as notificações."));
     const linhas = rowSchema.safeParse(data);
     if (!linhas.success) {
-      return err(new NotificacoesError("Resposta inesperada das notificações."));
+      return err(new ConsultaError("Resposta inesperada das notificações."));
     }
     return ok(
       linhas.data.map((l) => ({
@@ -69,7 +67,7 @@ export class SupabaseNotificacoesGateway implements NotificacaoRepository {
       .select("id", { count: "exact", head: true })
       .is("visto_em", null);
     if (error || count === null) {
-      return err(new NotificacoesError("Falha ao contar as notificações."));
+      return err(new ConsultaError("Falha ao contar as notificações."));
     }
     return ok(count);
   }
@@ -79,7 +77,7 @@ export class SupabaseNotificacoesGateway implements NotificacaoRepository {
       p_id: notificacaoId,
     });
     if (error) {
-      return err(new NotificacoesError("Falha ao marcar a notificação como vista."));
+      return err(new PersistenciaError("Falha ao marcar a notificação como vista."));
     }
     return ok(undefined);
   }
