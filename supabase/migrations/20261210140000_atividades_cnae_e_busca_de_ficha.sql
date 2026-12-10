@@ -1,9 +1,5 @@
 BEGIN;
 
--- Tabela de referência das atividades (ADR 0025): só informação, sem vigência nem histórico.
--- A carga inicial é a base da ficha do autor (1.332 CNAEs), com as 2 descrições corrigidas pelo
--- IBGE (6435-2/02 e 8599-6/03) e os 13 CNAEs do Anexo VI da Res. CGSN 140/2018 como vedados.
--- Anexo, vedação e Fator R valem como sugestão (docs/pesquisa/fator-r-cnae.md).
 CREATE TABLE public.atividades_cnae (
     cnae text NOT NULL,
     descricao text NOT NULL,
@@ -45,7 +41,6 @@ CREATE POLICY atividades_cnae_update ON public.atividades_cnae FOR UPDATE TO aut
 CREATE POLICY atividades_cnae_delete ON public.atividades_cnae FOR DELETE TO authenticated
     USING (public.mantenho_atividades_cnae());
 
--- Texto da fonte "atividade" da Busca (ADR 0017): código com e sem pontuação, descrição e palavras-chave.
 CREATE FUNCTION public.busca_texto(public.atividades_cnae) RETURNS text
     LANGUAGE sql STABLE
     SET search_path TO 'public'
@@ -57,8 +52,6 @@ $$;
 REVOKE ALL ON FUNCTION public.busca_texto(public.atividades_cnae) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.busca_texto(public.atividades_cnae) TO authenticated, service_role;
 
--- Texto da fonte "ficha": nomes da empresa e nome fantasia. Roda com o acesso de quem busca,
--- então a RLS de ficha_passos decide quais Fichas aparecem.
 CREATE FUNCTION public.busca_texto(public.fichas) RETURNS text
     LANGUAGE sql STABLE
     SET search_path TO 'public'
