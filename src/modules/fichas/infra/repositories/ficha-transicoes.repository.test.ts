@@ -28,7 +28,6 @@ const repositorioDe = async (nome: string) =>
 
 const idsCriados: string[] = [];
 
-/** Ficha confirmável, criada e preenchida por `autor`, já enviada quando `enviar`. */
 async function fichaPronta(autor = "Funcionário do ADM", enviar = true) {
   const id = crypto.randomUUID();
   idsCriados.push(id);

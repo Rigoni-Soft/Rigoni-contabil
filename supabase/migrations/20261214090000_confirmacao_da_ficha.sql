@@ -69,7 +69,6 @@ $$;
 REVOKE ALL ON FUNCTION public.registrar_transicao_da_ficha(uuid, text, text, uuid)
     FROM PUBLIC, anon, authenticated;
 
--- Trava a linha e devolve a Ficha a quem a pode ver; base de toda transição.
 CREATE FUNCTION public.ficha_para_transicao(p_ficha_id uuid) RETURNS public.fichas
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO 'public'
@@ -197,7 +196,6 @@ CREATE FUNCTION public.faltam_os_obrigatorios_da_ficha(p_ficha_id uuid) RETURNS 
 $$;
 REVOKE ALL ON FUNCTION public.faltam_os_obrigatorios_da_ficha(uuid) FROM PUBLIC, anon, authenticated;
 
--- Confirmada uma vez, o documento não se apaga mais, mesmo que a Ficha volte.
 CREATE OR REPLACE FUNCTION public.remover_documento_da_ficha(p_id uuid) RETURNS text
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO 'public'
@@ -212,8 +210,10 @@ begin
   if not public.pode_anexar_na_ficha(v_documento.ficha_id, v_documento.categoria) then
     raise exception 'sem permissão para remover este documento da Ficha' using errcode = '42501';
   end if;
-  if exists (select 1 from public.ficha_linha_do_tempo l
-              where l.ficha_id = v_documento.ficha_id and l.evento = 'confirmada') then
+  if exists (select 1 from public.fichas f
+              where f.id = v_documento.ficha_id and f.estado in ('confirmada', 'concluida'))
+     or exists (select 1 from public.ficha_linha_do_tempo l
+                 where l.ficha_id = v_documento.ficha_id and l.evento = 'confirmada') then
     raise exception 'depois da confirmação o documento só ganha nova versão' using errcode = '55000';
   end if;
   delete from public.ficha_documentos where id = p_id;
