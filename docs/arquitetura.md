@@ -697,6 +697,7 @@ Três camadas, cada uma com um propósito, sem repetir regra:
 | Escrita | Server Action dentro de `useMutation`, invalidando por prefixo de chave |
 
 - Toda Server Action devolve `ActionResult<T>`.
+- Texto de tela que pede uma ação ("revogue o link") aparece só para quem tem a permissão dessa ação; sem ela, o texto apenas descreve o estado.
 - Como não há Route Handlers, leituras reativas não têm cache HTTP; o cache delas é o do React Query.
 **Decisão sobre leituras reativas.** A documentação do Next.js informa que o cliente despacha Server Functions **uma de cada vez** (detalhe de implementação que pode mudar) e recomenda buscar dados em Server Components ou agrupar o trabalho em uma única função. A solução de melhor desempenho e menor custo de manutenção é manter **um único mecanismo** (React Query + Server Action) e impedir que a fila serial apareça:
 

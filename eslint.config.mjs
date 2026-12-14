@@ -38,7 +38,12 @@ const SMOKE_EM_DESCRIBE = {
     "CallExpression:matches([callee.property.name='describe'], [callee.object.property.name='describe']) > ObjectExpression > Property[key.name='tag'] Literal[value='@smoke']",
   message: "@smoke é amostra por área: marque um teste, não o describe (docs/testes.md §5).",
 };
-const rule = (...s) => ({ "no-restricted-syntax": ["error", ...s] });
+const CHAVE_LITERAL = {
+  selector: "Property[key.name='queryKey'] > ArrayExpression",
+  message: "queryKey vem da fábrica de chaves em *.queries.ts (docs/arquitetura.md, seção 4).",
+};
+const restringe = (...s) => ({ "no-restricted-syntax": ["error", ...s] });
+const rule = (...s) => restringe(...s, CHAVE_LITERAL);
 
 export default defineConfig([
   ...nextVitals,
@@ -66,6 +71,7 @@ export default defineConfig([
     },
   },
   { files: ["src/**/*.{ts,tsx}"], rules: rule(CLIENT, SERVER, CACHE) },
+  { files: ["src/**/*.queries.ts"], rules: restringe(CLIENT, SERVER, CACHE) },
   {
     files: [
       "**/*.container.tsx",

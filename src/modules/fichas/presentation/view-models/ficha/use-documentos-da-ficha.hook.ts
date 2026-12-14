@@ -13,6 +13,7 @@ import {
   pendenciasDeDocumentos,
   type SocioParaDocumento,
 } from "./documentos.presenter";
+import { fichaKeys } from "./ficha.queries";
 
 const ERRO_AO_LISTAR = "Não foi possível carregar os documentos. Tente novamente.";
 const ERRO_AO_ANEXAR = "Não foi possível anexar o documento. Tente novamente.";
@@ -33,7 +34,7 @@ export function useDocumentosDaFicha({ fichaId, estado, socios, garantirFicha }:
   const [rotuloAvulso, setRotuloAvulso] = useState("");
 
   const consulta = useQuery({
-    queryKey: ["fichas", "documentos", fichaId],
+    queryKey: fichaKeys.documentos(fichaId),
     queryFn: async () => {
       const resultado = await listarDocumentosAction({ fichaId });
       if (!resultado.ok) throw new Error(resultado.error.message || ERRO_AO_LISTAR);
@@ -58,7 +59,7 @@ export function useDocumentosDaFicha({ fichaId, estado, socios, garantirFicha }:
         setErro(mensagem || falha);
         return;
       }
-      await clienteDeConsultas.invalidateQueries({ queryKey: ["fichas", "documentos", alvo] });
+      await clienteDeConsultas.invalidateQueries({ queryKey: fichaKeys.documentos(alvo) });
     } catch (excecao) {
       console.error("Falha ao mudar documento da Ficha", excecao);
       setErro(falha);

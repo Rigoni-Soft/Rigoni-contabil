@@ -12,6 +12,8 @@ import {
 export const fichaKeys = {
   link: (fichaId: string | null) => ["fichas", "link", fichaId] as const,
   delegaveis: (fichaId: string | null) => ["fichas", "delegaveis", fichaId] as const,
+  documentos: (fichaId: string | null) => ["fichas", "documentos", fichaId] as const,
+  atividades: (termo: string) => ["fichas", "atividades", termo] as const,
 };
 
 export function useLinkDaFichaQuery(
