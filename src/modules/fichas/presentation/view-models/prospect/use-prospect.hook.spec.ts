@@ -155,6 +155,7 @@ describe("useProspect", () => {
     act(() => {
       troca = result.current.irPara("endereco");
     });
+    await act(async () => {});
     act(() => result.current.mudar("empresa", { nomeFantasia: "Pão Quente" }));
     await act(async () => {
       liberar();

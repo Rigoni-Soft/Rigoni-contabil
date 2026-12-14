@@ -1,15 +1,12 @@
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { mensagemDaFalha } from "@/presentation/lib/mensagem-da-falha";
 import { abrirModal, fecharModal } from "@/presentation/lib/modal-por-id";
-import {
-  gerirLinkAction,
-  obterLinkAction,
-} from "@/modules/fichas/presentation/view-models/fichas/fichas.actions";
+import type { LinkDaFichaDto } from "@/modules/fichas/application/dtos/ficha.dto";
 
 import { useFichaDoContexto } from "./ficha.context";
+import { useGerirLinkMutation, useLinkDaFichaQuery } from "./ficha.queries";
 import { linkParaEnviar, situacaoDoLink } from "./link-do-prospect.presenter";
 
 const PAINEL_DE_OUTRO_LINK = "gerar-outro-link";
@@ -20,10 +17,10 @@ const ERRO_AO_CARREGAR = "Não foi possível carregar o link. Recarregue a pági
 type Acao = "gerar" | "revogar" | "reabrir";
 type Copiavel = "url" | "mensagem";
 
-export function useLinkDoProspect() {
+export function useLinkDoProspect(inicial?: LinkDaFichaDto | null) {
   const ficha = useFichaDoContexto();
   const router = useRouter();
-  const clienteDeConsultas = useQueryClient();
+  const gerir = useGerirLinkMutation();
   const refDoTitulo = useRef<HTMLElement>(null);
   const [emCurso, setEmCurso] = useState<Acao | null>(null);
   const [erro, setErro] = useState<string | undefined>();
@@ -32,15 +29,7 @@ export function useLinkDoProspect() {
   const { fichaId } = ficha;
   const visivel = ficha.acoes.gerenciarLink;
 
-  const consulta = useQuery({
-    queryKey: ["fichas", "link", fichaId],
-    queryFn: async () => {
-      const resultado = await obterLinkAction({ fichaId });
-      if (!resultado.ok) throw new Error(resultado.error.message);
-      return resultado.data;
-    },
-    enabled: visivel && !!fichaId,
-  });
+  const consulta = useLinkDaFichaQuery(fichaId, visivel, inicial);
 
   const agir = async (acao: Acao) => {
     if (emCurso) return;
@@ -50,7 +39,7 @@ export function useLinkDoProspect() {
     try {
       const alvo = await ficha.salvarPendentes();
       if (!alvo) return;
-      const resultado = await gerirLinkAction({ fichaId: alvo, acao });
+      const resultado = await gerir.mutateAsync({ fichaId: alvo, acao });
       if (!resultado.ok) {
         setErro(resultado.error.message || ERRO_DO_LINK);
         return;
@@ -58,7 +47,6 @@ export function useLinkDoProspect() {
       const { token } = resultado.data;
       setNovo(token ? linkParaEnviar(window.location.origin, token) : undefined);
       fecharModal(PAINEL_DE_OUTRO_LINK);
-      await clienteDeConsultas.invalidateQueries({ queryKey: ["fichas", "link", alvo] });
       if (ficha.jaGravada) router.refresh();
       else ficha.marcarLinkNaFichaNova(acao !== "revogar");
       refDoTitulo.current?.focus();

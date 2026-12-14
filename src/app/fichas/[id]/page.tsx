@@ -19,7 +19,10 @@ import {
   motivoDaDevolucao,
   rotuloDoTipo,
 } from "@/modules/fichas/presentation/view-models/ficha/ficha.presenter";
-import { carregarFicha } from "@/modules/fichas/presentation/view-models/ficha/ficha.server";
+import {
+  carregarFicha,
+  carregarLinkDaFicha,
+} from "@/modules/fichas/presentation/view-models/ficha/ficha.server";
 import { LinkDoProspectContainer } from "@/modules/fichas/presentation/view-models/ficha/link-do-prospect.container";
 import { PassoDaFichaContainer } from "@/modules/fichas/presentation/view-models/ficha/passo-da-ficha.container";
 import { TrilhaDaFichaContainer } from "@/modules/fichas/presentation/view-models/ficha/trilha-da-ficha.container";
@@ -61,6 +64,8 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
     );
   }
 
+  const link = ficha.value.acoes.gerenciarLink ? await carregarLinkDaFicha(id) : undefined;
+
   return (
     <FichaProviderContainer
       ficha={{
@@ -92,7 +97,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
               />
             )}
             <PassoDaFichaContainer />
-            <LinkDoProspectContainer />
+            <LinkDoProspectContainer inicial={link} />
             <ConclusaoDaFichaContainer />
           </>
         }

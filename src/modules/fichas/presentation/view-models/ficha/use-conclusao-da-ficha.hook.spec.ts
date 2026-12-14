@@ -1,4 +1,5 @@
 import { createElement, type ReactNode } from "react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, renderHook } from "@testing-library/react";
 
 import { concluirFichaAction } from "@/modules/fichas/presentation/view-models/fichas/fichas.actions";
@@ -17,8 +18,13 @@ const salvarPendentes = jest.fn();
 
 function montar(concluir = true) {
   const ficha = { acoes: { concluir }, salvarPendentes } as unknown as FichaDoContexto;
+  const cliente = new QueryClient();
   const wrapper = ({ children }: { children: ReactNode }) =>
-    createElement(FichaContext, { value: ficha }, children);
+    createElement(
+      QueryClientProvider,
+      { client: cliente },
+      createElement(FichaContext, { value: ficha }, children),
+    );
   const hook = renderHook(() => useConclusaoDaFicha(), { wrapper });
   act(() => hook.result.current.aoMudarCnpj("11.222.333/0001-81"));
   return hook;

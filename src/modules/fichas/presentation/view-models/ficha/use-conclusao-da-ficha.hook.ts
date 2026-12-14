@@ -2,11 +2,11 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 
 import { mensagemDaFalha } from "@/presentation/lib/mensagem-da-falha";
-import { concluirFichaAction } from "@/modules/fichas/presentation/view-models/fichas/fichas.actions";
 import { CARACTERES_DO_CNPJ, normalizarCnpj } from "@/shared/kernel/cnpj";
 
 import { useFichaDoContexto } from "./ficha.context";
 import { atalhoDoCnpjEmUso, hrefDoClienteCriado } from "./ficha.presenter";
+import { useConcluirFichaMutation } from "./ficha.queries";
 
 const ERRO_DA_CONCLUSAO = "Não foi possível concluir a Ficha. Tente novamente.";
 
@@ -15,6 +15,7 @@ type ErroDaConclusao = { texto: string; atalho?: { href: string; rotulo: string 
 export function useConclusaoDaFicha() {
   const ficha = useFichaDoContexto();
   const router = useRouter();
+  const conclusao = useConcluirFichaMutation();
   const refDoResultado = useRef<HTMLParagraphElement>(null);
   const [cnpj, setCnpj] = useState("");
   const [saiuDoCnpj, setSaiuDoCnpj] = useState(false);
@@ -34,7 +35,7 @@ export function useConclusaoDaFicha() {
     try {
       const fichaId = await ficha.salvarPendentes();
       if (!fichaId) return;
-      const resultado = await concluirFichaAction({ fichaId, cnpj });
+      const resultado = await conclusao.mutateAsync({ fichaId, cnpj });
       if (!resultado.ok) {
         const texto = resultado.error.message || ERRO_DA_CONCLUSAO;
         const { fields } = resultado.error;

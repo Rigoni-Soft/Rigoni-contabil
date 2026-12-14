@@ -1,17 +1,13 @@
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { useQuery } from "@tanstack/react-query";
 
 import { mensagemDaFalha } from "@/presentation/lib/mensagem-da-falha";
 import { abrirModal, fecharModal } from "@/presentation/lib/modal-por-id";
-import {
-  listarDelegaveisAction,
-  transitarFichaAction,
-} from "@/modules/fichas/presentation/view-models/fichas/fichas.actions";
 import { TAMANHO_MAXIMO_DO_MOTIVO } from "@/shared/kernel/minimos-da-ficha";
 
 import { useFichaDoContexto } from "./ficha.context";
 import { rotuloDoEstado, rotuloDoLider } from "./ficha.presenter";
+import { useDelegaveisQuery, useTransitarFichaMutation } from "./ficha.queries";
 
 const PAINEL_DA_DEVOLUCAO = "devolver-ficha";
 const PAINEL_DA_DELEGACAO = "delegar-ficha";
@@ -34,15 +30,8 @@ export function useAcoesDaFicha() {
   const [liderId, setLiderId] = useState("");
   const [delegando, setDelegando] = useState(false);
 
-  const lideres = useQuery({
-    queryKey: ["fichas", "delegaveis", ficha.fichaId],
-    queryFn: async () => {
-      const resultado = await listarDelegaveisAction({ fichaId: ficha.fichaId });
-      if (!resultado.ok) throw new Error(resultado.error.message);
-      return resultado.data.map((lider) => ({ id: lider.id, rotulo: rotuloDoLider(lider) }));
-    },
-    enabled: delegando && !!ficha.fichaId,
-  });
+  const lideres = useDelegaveisQuery(ficha.fichaId, delegando);
+  const transicionar = useTransitarFichaMutation();
 
   const transitar = async (transicao: Transicao, painelId?: string) => {
     if (emCurso) return;
@@ -52,7 +41,7 @@ export function useAcoesDaFicha() {
       const fichaId =
         transicao.acao === "confirmar" ? await ficha.salvarPendentes(true) : ficha.fichaId;
       if (!fichaId) return;
-      const resultado = await transitarFichaAction({ fichaId, ...transicao });
+      const resultado = await transicionar.mutateAsync({ fichaId, ...transicao });
       if (!resultado.ok) {
         setFalha({ acao: transicao.acao, texto: resultado.error.message || ERRO_DA_TRANSICAO });
         return;
@@ -117,7 +106,7 @@ export function useAcoesDaFicha() {
           painelId: PAINEL_DA_DELEGACAO,
           pendente: emCurso === "delegar",
           erro: erroDe("delegar") ?? (lideres.isError ? ERRO_DOS_LIDERES : undefined),
-          lideres: lideres.data,
+          lideres: lideres.data?.map((lider) => ({ id: lider.id, rotulo: rotuloDoLider(lider) })),
           liderId,
           aoEscolher: setLiderId,
           aoAbrir: () => {
