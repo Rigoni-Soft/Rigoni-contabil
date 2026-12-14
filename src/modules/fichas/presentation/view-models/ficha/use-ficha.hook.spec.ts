@@ -58,6 +58,16 @@ function montar(ficha = FICHA) {
   return renderHook(() => useFicha(ficha), { wrapper });
 }
 
+function montarAtualizavel() {
+  const cliente = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const wrapper = ({ children }: { children: ReactNode }) =>
+    createElement(QueryClientProvider, { client: cliente }, children);
+  return renderHook((ficha: FichaDoAssistente) => useFicha(ficha), {
+    wrapper,
+    initialProps: FICHA,
+  });
+}
+
 beforeEach(() => {
   refresh.mockReset();
   jest
@@ -384,5 +394,31 @@ describe("useFicha", () => {
 
     expect(result.current.enviada).toBe(true);
     expect(salvarPassoDaFichaAction).not.toHaveBeenCalled();
+  });
+});
+
+describe("useFicha: passos relidos do servidor", () => {
+  const doProspect = {
+    ...FICHA,
+    passos: { endereco: { cidade: "Recife" }, empresa: { nomeFantasia: "Pão" } },
+  };
+
+  it("mostra o que foi gravado por fora, sem o campo antigo na memória", () => {
+    const { result, rerender } = montarAtualizavel();
+
+    rerender(doProspect);
+
+    expect(result.current.dados.endereco.cidade).toBe("Recife");
+    expect(result.current.dados.empresa.nomeFantasia).toBe("Pão");
+  });
+
+  it("mantém o passo que ainda não foi salvo", () => {
+    const { result, rerender } = montarAtualizavel();
+    act(() => result.current.mudar("endereco", { cidade: "Olinda" }));
+
+    rerender(doProspect);
+
+    expect(result.current.dados.endereco.cidade).toBe("Olinda");
+    expect(result.current.dados.empresa.nomeFantasia).toBe("Pão");
   });
 });

@@ -110,6 +110,18 @@ describe("link do prospect no banco", () => {
     expect(!salva.ok && salva.error).toBeInstanceOf(ConflictError);
     expect(!enviada.ok && enviada.error).toBeInstanceOf(ConflictError);
     expect(anexo.data).toBe(false);
+    const registrado = await sessao.rpc("registrar_documento_da_ficha", {
+      p_id: crypto.randomUUID(),
+      p_ficha_id: fichaId,
+      p_categoria: "cnh",
+      p_socio_ref: "s1",
+      p_rotulo: null,
+      p_caminho: `${fichaId}/${crypto.randomUUID()}.pdf`,
+      p_nome: "cnh.pdf",
+      p_mime: "application/pdf",
+      p_tamanho: 10,
+    });
+    expect(registrado.error?.code).toBe("42501");
 
     expect((await links.revogar(fichaId)).ok).toBe(true);
 

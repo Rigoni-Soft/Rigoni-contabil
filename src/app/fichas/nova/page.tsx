@@ -35,7 +35,8 @@ export default async function Page() {
         estado: "rascunho",
         passos: {},
         veValores: pode(sessao, "ver_valores_da_ficha"),
-        acoes: acoes.value,
+        acoes: acoes.value.livre,
+        acoesComOProspect: acoes.value.comOProspect,
       }}
     >
       <FichaPage

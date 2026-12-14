@@ -212,6 +212,7 @@ begin
   if not found or not public.pode_acao_da_ficha('ver_ficha') then
     raise exception 'Documento inexistente' using errcode = 'P0002';
   end if;
+  update public.fichas set atualizada_em = now() where id = v_documento.ficha_id;
   if not public.pode_anexar_na_ficha(v_documento.ficha_id, v_documento.categoria) then
     raise exception 'sem permissão para remover este documento da Ficha' using errcode = '42501';
   end if;

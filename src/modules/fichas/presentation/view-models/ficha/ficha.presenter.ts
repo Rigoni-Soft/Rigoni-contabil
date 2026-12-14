@@ -21,6 +21,11 @@ import {
 import { REGIME_LABEL, REGIMES } from "@/shared/kernel/regimes";
 import { ROTA_FICHAS } from "@/shared/kernel/rotas";
 
+export const dadosDoProspect = ({ nome, contato }: { nome: string; contato: string }) => [
+  { rotulo: "Preenchida pelo prospect", valor: nome },
+  { rotulo: "Contato", valor: contato },
+];
+
 export const PASSO_DA_REVISAO = "revisao";
 
 export type PassoDoAssistente =

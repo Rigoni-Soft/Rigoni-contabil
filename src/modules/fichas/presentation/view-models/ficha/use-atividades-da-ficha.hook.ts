@@ -32,6 +32,12 @@ export function useAtividadesDaFicha({ passos, garantirFicha }: EntradaDoHook) {
     atividadesDoPassoSalvo(passos),
   );
   const [ocupado, setOcupado] = useState(false);
+  const assinatura = JSON.stringify(passos.atividade ?? {});
+  const [passoLido, setPassoLido] = useState(assinatura);
+  if (assinatura !== passoLido) {
+    setPassoLido(assinatura);
+    setEscolhidas(atividadesDoPassoSalvo(passos));
+  }
   const [erro, setErro] = useState<string | undefined>();
 
   const busca = useQuery<AtividadeDoPasso[]>({

@@ -15,6 +15,7 @@ import { AcoesDaFichaContainer } from "@/modules/fichas/presentation/view-models
 import { ConclusaoDaFichaContainer } from "@/modules/fichas/presentation/view-models/ficha/conclusao-da-ficha.container";
 import { FichaProviderContainer } from "@/modules/fichas/presentation/view-models/ficha/ficha-provider.container";
 import {
+  dadosDoProspect,
   eventosDaFicha,
   motivoDaDevolucao,
   rotuloDoTipo,
@@ -88,14 +89,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
         acoes={<AcoesDaFichaContainer />}
         passo={
           <>
-            {ficha.value.prospect && (
-              <DadosEmLista
-                dados={[
-                  { rotulo: "Preenchida pelo prospect", valor: ficha.value.prospect.nome },
-                  { rotulo: "Contato", valor: ficha.value.prospect.contato },
-                ]}
-              />
-            )}
+            {ficha.value.prospect && <DadosEmLista dados={dadosDoProspect(ficha.value.prospect)} />}
             <PassoDaFichaContainer />
             <LinkDoProspectContainer inicial={link} />
             <ConclusaoDaFichaContainer />

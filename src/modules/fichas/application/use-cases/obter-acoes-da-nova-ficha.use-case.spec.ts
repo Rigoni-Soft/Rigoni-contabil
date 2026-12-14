@@ -10,7 +10,13 @@ describe("ObterAcoesDaNovaFicha", () => {
   ])("quem cria edita e envia o rascunho; %o confirma: %s", async (ator, confirmar) => {
     const acoes = await new ObterAcoesDaNovaFicha(sessaoDe(ator)).execute();
 
-    expect(acoes.ok && acoes.value).toMatchObject({
+    expect(acoes.ok && acoes.value.comOProspect).toMatchObject({
+      editar: false,
+      enviar: false,
+      confirmar: false,
+      gerenciarLink: true,
+    });
+    expect(acoes.ok && acoes.value.livre).toMatchObject({
       editar: true,
       enviar: true,
       confirmar,

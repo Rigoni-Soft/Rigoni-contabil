@@ -76,6 +76,45 @@ CREATE OR REPLACE FUNCTION public.pode_anexar_na_ficha(p_ficha_id uuid, p_catego
                            and f.tipo <> 'abertura')))));
 $$;
 
+CREATE OR REPLACE FUNCTION public.registrar_documento_da_ficha(
+    p_id uuid, p_ficha_id uuid, p_categoria text, p_socio_ref text, p_rotulo text,
+    p_caminho text, p_nome text, p_mime text, p_tamanho integer) RETURNS integer
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+declare
+  v_total bigint;
+  v_versao integer;
+begin
+  update public.fichas set atualizada_em = now() where id = p_ficha_id;
+  if not public.pode_anexar_na_ficha(p_ficha_id, p_categoria) then
+    raise exception 'sem permissão para anexar este documento na Ficha' using errcode = '42501';
+  end if;
+  if public.ficha_do_caminho(p_caminho) is distinct from p_ficha_id then
+    raise exception 'o caminho do arquivo não é da Ficha' using errcode = '23514';
+  end if;
+  select coalesce(sum(tamanho_em_bytes), 0) into v_total
+    from public.ficha_documentos where ficha_id = p_ficha_id;
+  if v_total + p_tamanho > 52428800 then
+    raise exception 'a Ficha aceita até 50 MB de documentos' using errcode = '54000';
+  end if;
+  select coalesce(max(versao), 0) + 1 into v_versao
+    from public.ficha_documentos
+   where ficha_id = p_ficha_id and categoria = p_categoria
+     and coalesce(socio_ref, '') = coalesce(p_socio_ref, '')
+     and coalesce(lower(rotulo), '') = coalesce(lower(p_rotulo), '');
+  insert into public.ficha_documentos
+    (id, ficha_id, categoria, socio_ref, rotulo, versao, caminho, nome_do_arquivo, tipo_mime,
+     tamanho_em_bytes, enviado_por)
+  values (p_id, p_ficha_id, p_categoria, p_socio_ref, p_rotulo, v_versao, p_caminho, p_nome, p_mime,
+          p_tamanho, auth.uid());
+  insert into public.registros_auditoria (id, ator, setor, acao, alvo, resultado)
+  values (gen_random_uuid(), auth.uid(), public.meu_setor(), 'ficha.documento_anexado',
+          p_ficha_id::text, 'sucesso');
+  return v_versao;
+end;
+$$;
+
 CREATE FUNCTION public.ficha_para_o_link(p_ficha_id uuid) RETURNS public.fichas
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO 'public'

@@ -36,6 +36,7 @@ export type FichaDoAssistente = {
   veValores: boolean;
   acoes: FichaDto["acoes"];
   comOProspect?: boolean;
+  acoesComOProspect?: FichaDto["acoes"];
   delegadoNome?: string;
   motivo?: string;
 };
@@ -53,6 +54,7 @@ export function useFicha({
   veValores,
   acoes: acoesDoServidor,
   comOProspect: comOProspectDoServidor = false,
+  acoesComOProspect,
   delegadoNome,
   motivo,
 }: FichaDoAssistente) {
@@ -60,9 +62,7 @@ export function useFicha({
   const [linkNaFichaNova, setLinkNaFichaNova] = useState(false);
   const comOProspect = id === null ? linkNaFichaNova : comOProspectDoServidor;
   const acoes =
-    id === null && linkNaFichaNova
-      ? { ...acoesDoServidor, editar: false, enviar: false, confirmar: false }
-      : acoesDoServidor;
+    id === null && linkNaFichaNova && acoesComOProspect ? acoesComOProspect : acoesDoServidor;
   const [idCriado, setIdCriado] = useState<string | null>(null);
   const fichaId = idCriado ?? id;
   const [dados, setDados] = useState<DadosDaFicha>(() => dadosIniciais(passos));
@@ -70,6 +70,15 @@ export function useFicha({
     () => (estado === "rascunho" ? "empresa" : passosDoAssistente(veValores).at(-1)) ?? "empresa",
   );
   const [sujos, setSujos] = useState<ReadonlySet<PassoComDados>>(new Set());
+  const assinatura = JSON.stringify(passos);
+  const [passosLidos, setPassosLidos] = useState(assinatura);
+  if (assinatura !== passosLidos) {
+    setPassosLidos(assinatura);
+    setDados((atual) => ({
+      ...dadosIniciais(passos),
+      ...Object.fromEntries([...sujos].map((passo) => [passo, atual[passo]])),
+    }));
+  }
   const [salvando, setSalvando] = useState(false);
   const [enviando, setEnviando] = useState(false);
   const [enviadaNoEstado, setEnviadaNoEstado] = useState<string | null>(null);
