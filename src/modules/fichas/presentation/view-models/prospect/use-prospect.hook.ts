@@ -17,11 +17,11 @@ import {
 } from "@/modules/fichas/presentation/view-models/ficha/ficha.presenter";
 import type { ActionResult } from "@/shared/dtos/action-result.dto";
 import {
+  COMO_O_ADM,
   ehCategoriaDeDocumento,
   podeAnexarDocumentoNaFicha,
   validarDocumentoDaFicha,
 } from "@/shared/kernel/documentos-da-ficha";
-import { SETOR_ADM } from "@/shared/kernel/setores";
 import { TAMANHO_MINIMO_DO_TERMO_DE_BUSCA } from "@/shared/kernel/texto";
 
 import {
@@ -46,7 +46,6 @@ export type FichaAbertaDoProspect = Extract<FichaDoProspectDto, { situacao: "abe
 
 const ERRO = "Não foi possível salvar agora. Tente novamente.";
 const ERRO_DA_BUSCA = "Não foi possível buscar atividades. Tente novamente.";
-const COMO_O_ADM = { papel: "funcionario", setor: SETOR_ADM };
 
 export function useProspect(token: string, ficha: FichaAbertaDoProspect) {
   const [situacao, setSituacao] = useState<FichaDoProspectDto["situacao"]>("aberta");

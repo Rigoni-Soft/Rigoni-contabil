@@ -14,19 +14,30 @@ export const INDISPONIVEL = "Este link não está mais disponível.";
 
 export type FichaAberta = { hash: string; ficha: FichaPeloTokenDto };
 
+export async function lerPeloToken(
+  prospects: ProspectRepository,
+  token: string,
+  agora: Date,
+): Promise<Result<(FichaAberta & { situacao: "aberta" | "recebida" }) | null, AppError>> {
+  if (!FORMATO_DO_TOKEN.test(token)) return ok(null);
+  const hash = await hashDoToken(token);
+  const lida = await prospects.abrir(hash);
+  if (!lida.ok) return lida;
+  const ficha = lida.value;
+  const situacao = situacaoDoProspect(ficha && { ...ficha, estadoDaFicha: ficha.estado }, agora);
+  return ok(!ficha || situacao === "indisponivel" ? null : { hash, ficha, situacao });
+}
+
 export async function abrirParaEscrever(
   prospects: ProspectRepository,
   token: string,
   limite: { tipo: "escrita" | "upload"; maximo: number },
   agora: Date,
 ): Promise<Result<FichaAberta, AppError>> {
-  if (!FORMATO_DO_TOKEN.test(token)) return err(new NotFoundError(INDISPONIVEL));
-  const hash = await hashDoToken(token);
-  const lida = await prospects.abrir(hash);
+  const lida = await lerPeloToken(prospects, token, agora);
   if (!lida.ok) return lida;
-  const ficha = lida.value;
-  const situacao = situacaoDoProspect(ficha && { ...ficha, estadoDaFicha: ficha.estado }, agora);
-  if (!ficha || situacao === "indisponivel") return err(new NotFoundError(INDISPONIVEL));
+  if (!lida.value) return err(new NotFoundError(INDISPONIVEL));
+  const { hash, ficha, situacao } = lida.value;
   if (situacao === "recebida") return err(new ConflictError("A Ficha já foi recebida."));
 
   const dentro = await prospects.consumir(hash, limite.tipo, limite.maximo);

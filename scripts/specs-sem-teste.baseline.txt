@@ -16,7 +16,6 @@ src/presentation/components/molecules/confirmacao-de-cadastro.component.tsx
 src/presentation/components/molecules/donut-de-fatias.component.tsx
 src/presentation/components/molecules/indicador-de-leitura.component.tsx
 src/presentation/components/molecules/item-de-notificacao.component.tsx
-src/presentation/components/molecules/linha-de-alteracao.component.tsx
 src/presentation/components/molecules/linha-de-cliente.component.tsx
 src/presentation/components/molecules/linha-de-parcelamento.component.tsx
 src/presentation/components/molecules/linha-de-registro.component.tsx

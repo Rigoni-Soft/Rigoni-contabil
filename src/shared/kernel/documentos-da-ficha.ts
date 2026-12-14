@@ -7,6 +7,8 @@ import {
 import { PAPEL_ADMIN } from "@/shared/kernel/papeis";
 import { SETOR_ADM, SETOR_SOCIETARIO } from "@/shared/kernel/setores";
 
+export const COMO_O_ADM = { papel: "funcionario", setor: SETOR_ADM };
+
 export const CATEGORIAS_DA_EMPRESA = [
   "contrato_social",
   "alteracoes_contratuais",

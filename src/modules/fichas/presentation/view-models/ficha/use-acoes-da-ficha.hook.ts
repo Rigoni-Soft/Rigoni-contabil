@@ -8,13 +8,13 @@ import {
   listarDelegaveisAction,
   transitarFichaAction,
 } from "@/modules/fichas/presentation/view-models/fichas/fichas.actions";
+import { TAMANHO_MAXIMO_DO_MOTIVO } from "@/shared/kernel/minimos-da-ficha";
 
 import { useFichaDoContexto } from "./ficha.context";
 import { rotuloDoEstado, rotuloDoLider } from "./ficha.presenter";
 
-export const PAINEL_DA_DEVOLUCAO = "devolver-ficha";
-export const PAINEL_DA_DELEGACAO = "delegar-ficha";
-export const TAMANHO_DO_MOTIVO = 1000;
+const PAINEL_DA_DEVOLUCAO = "devolver-ficha";
+const PAINEL_DA_DELEGACAO = "delegar-ficha";
 
 const ERRO_DA_TRANSICAO = "Não foi possível concluir a ação. Tente novamente.";
 const ERRO_DOS_LIDERES = "Não foi possível carregar os Líderes. Feche e tente novamente.";
@@ -101,7 +101,7 @@ export function useAcoesDaFicha() {
           pendente: emCurso === "devolver",
           erro: erroDe("devolver"),
           motivo,
-          tamanhoMaximo: TAMANHO_DO_MOTIVO,
+          tamanhoMaximo: TAMANHO_MAXIMO_DO_MOTIVO,
           aoMudarMotivo: setMotivo,
           aoAbrir: () => {
             setFalha(null);

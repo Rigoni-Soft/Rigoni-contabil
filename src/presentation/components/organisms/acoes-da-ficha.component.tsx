@@ -1,4 +1,5 @@
 import { AvisoDeStatus } from "@/presentation/components/atoms/aviso-de-status.component";
+import { BotaoOcupado } from "@/presentation/components/atoms/botao-ocupado.component";
 import { Linha, Pilha } from "@/presentation/components/atoms/caixa.component";
 import { Texto } from "@/presentation/components/atoms/texto.component";
 import { CampoTextarea } from "@/presentation/components/molecules/campo-textarea.component";
@@ -10,7 +11,6 @@ import {
   PainelDeDelegacao,
   type PainelDeDelegacaoProps,
 } from "@/presentation/components/organisms/painel-de-delegacao.component";
-import { Button } from "@/presentation/components/ui/button";
 import { MOLDURA_DO_CARTAO } from "@/presentation/lib/moldura-do-cartao";
 
 type Acao = { ocupado: boolean; aoAcionar: () => void };
@@ -36,26 +36,6 @@ export type AcoesDaFichaProps = {
   delegar?: PainelDeDelegacaoProps;
   revogar?: Acao;
 };
-
-function BotaoDaBarra({
-  ocupado,
-  aoAcionar,
-  rotulo,
-  rotuloEmCurso,
-  variante = "default",
-}: Acao & { rotulo: string; rotuloEmCurso: string; variante?: "default" | "outline" }) {
-  return (
-    <Button
-      type="button"
-      variant={variante}
-      aria-disabled={ocupado || undefined}
-      aria-busy={ocupado || undefined}
-      onClick={ocupado ? undefined : aoAcionar}
-    >
-      {ocupado ? rotuloEmCurso : rotulo}
-    </Button>
-  );
-}
 
 export function AcoesDaFicha({
   situacao,
@@ -87,9 +67,9 @@ export function AcoesDaFicha({
       {erro && <AvisoDeStatus tipo="erro" legivel texto={erro} />}
       {temAcao && (
         <Linha espaco={3} quebra alinhar="centro">
-          {confirmar && <BotaoDaBarra {...confirmar} rotuloEmCurso="Confirmando…" />}
+          {confirmar && <BotaoOcupado {...confirmar} rotuloEmCurso="Confirmando…" />}
           {enviarAoAdm && (
-            <BotaoDaBarra
+            <BotaoOcupado
               {...enviarAoAdm}
               rotulo="Enviar ao ADM"
               rotuloEmCurso="Enviando…"
@@ -123,7 +103,7 @@ export function AcoesDaFicha({
           )}
           {delegar && <PainelDeDelegacao {...delegar} />}
           {revogar && (
-            <BotaoDaBarra
+            <BotaoOcupado
               {...revogar}
               rotulo="Revogar delegação"
               rotuloEmCurso="Revogando…"

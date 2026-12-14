@@ -12,14 +12,12 @@ import { ForbiddenError } from "@/shared/errors/forbidden.error";
 import { ValidationError } from "@/shared/errors/validation.error";
 import { normalizarMime } from "@/shared/kernel/anexo";
 import {
+  COMO_O_ADM,
   ehCategoriaDeDocumento,
   podeAnexarDocumentoNaFicha,
   validarDocumentoDaFicha,
 } from "@/shared/kernel/documentos-da-ficha";
 import { err, ok, type Result } from "@/shared/kernel/result";
-import { SETOR_ADM } from "@/shared/kernel/setores";
-
-const COMO_O_ADM = { papel: "funcionario", setor: SETOR_ADM };
 
 export class AnexarPeloLink implements AnexarPeloLinkPort {
   constructor(

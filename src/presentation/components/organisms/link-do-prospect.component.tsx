@@ -1,4 +1,5 @@
 import { AvisoDeStatus } from "@/presentation/components/atoms/aviso-de-status.component";
+import { BotaoOcupado } from "@/presentation/components/atoms/botao-ocupado.component";
 import { Linha, Pilha } from "@/presentation/components/atoms/caixa.component";
 import { Etiqueta } from "@/presentation/components/atoms/etiqueta.component";
 import { Texto } from "@/presentation/components/atoms/texto.component";
@@ -7,7 +8,6 @@ import {
   type ConfirmacaoEmModalProps,
 } from "@/presentation/components/molecules/confirmacao-em-modal.component";
 import { TextoCopiavel } from "@/presentation/components/molecules/texto-copiavel.component";
-import { Button } from "@/presentation/components/ui/button";
 import { MOLDURA_DO_CARTAO } from "@/presentation/lib/moldura-do-cartao";
 
 type Acao = { ocupado: boolean; aoAcionar: () => void };
@@ -32,30 +32,6 @@ export type LinkDoProspectProps = {
   revogar?: Acao;
   reabrir?: Acao;
 };
-
-function BotaoDoLink({
-  ocupado,
-  aoAcionar,
-  rotulo,
-  rotuloEmCurso,
-  variante,
-}: Acao & {
-  rotulo: string;
-  rotuloEmCurso: string;
-  variante: "default" | "outline" | "destructive";
-}) {
-  return (
-    <Button
-      type="button"
-      variant={variante}
-      aria-disabled={ocupado || undefined}
-      aria-busy={ocupado || undefined}
-      onClick={ocupado ? undefined : aoAcionar}
-    >
-      {ocupado ? rotuloEmCurso : rotulo}
-    </Button>
-  );
-}
 
 export function LinkDoProspect({
   carregando,
@@ -119,10 +95,15 @@ export function LinkDoProspect({
       {erro && <AvisoDeStatus tipo="erro" legivel texto={erro} />}
       <Linha espaco={3} quebra alinhar="centro">
         {gerar && (
-          <BotaoDoLink {...gerar} rotulo="Gerar link" rotuloEmCurso="Gerando…" variante="default" />
+          <BotaoOcupado
+            {...gerar}
+            rotulo="Gerar link"
+            rotuloEmCurso="Gerando…"
+            variante="default"
+          />
         )}
         {reabrir && (
-          <BotaoDoLink
+          <BotaoOcupado
             {...reabrir}
             rotulo="Reabrir o mesmo link"
             rotuloEmCurso="Reabrindo…"
@@ -143,7 +124,7 @@ export function LinkDoProspect({
           </ConfirmacaoEmModal>
         )}
         {revogar && (
-          <BotaoDoLink
+          <BotaoOcupado
             {...revogar}
             rotulo="Revogar link"
             rotuloEmCurso="Revogando…"

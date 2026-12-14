@@ -18,12 +18,14 @@ import { ConflictError } from "@/shared/errors/conflict.error";
 import { ForbiddenError } from "@/shared/errors/forbidden.error";
 import { ValidationError } from "@/shared/errors/validation.error";
 import { pode } from "@/shared/kernel/acesso-ao-cliente";
-import type { DadosDosPassos } from "@/shared/kernel/minimos-da-ficha";
+import {
+  MENSAGEM_DO_MOTIVO,
+  TAMANHO_MAXIMO_DO_MOTIVO,
+  type DadosDosPassos,
+} from "@/shared/kernel/minimos-da-ficha";
 import { err, ok, type Result } from "@/shared/kernel/result";
 
 export type FichaId = string;
-
-const TAMANHO_MAXIMO_DO_MOTIVO = 1000;
 
 export type AtorDaFicha = { id: string; papel: string; setor: string };
 
@@ -161,7 +163,7 @@ export class Ficha {
     if (!autorizada.ok) return autorizada;
     const escrito = motivo.trim();
     if (escrito === "" || escrito.length > TAMANHO_MAXIMO_DO_MOTIVO) {
-      return err(new ValidationError("Escreva o motivo da devolução (até 1000 caracteres)."));
+      return err(new ValidationError(MENSAGEM_DO_MOTIVO));
     }
     return this.noEstado("devolvida", { delegadoId: null });
   }

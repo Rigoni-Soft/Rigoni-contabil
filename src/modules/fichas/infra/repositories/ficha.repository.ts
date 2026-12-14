@@ -23,6 +23,7 @@ import { ForbiddenError } from "@/shared/errors/forbidden.error";
 import { NotFoundError } from "@/shared/errors/not-found.error";
 import { PersistenciaError } from "@/shared/errors/persistencia.error";
 import { ValidationError } from "@/shared/errors/validation.error";
+import { MENSAGEM_DO_MOTIVO } from "@/shared/kernel/minimos-da-ficha";
 import { err, ok, type Result } from "@/shared/kernel/result";
 
 const LIMITE_DA_LISTA = 200;
@@ -34,7 +35,7 @@ const FORMATO_INESPERADO = "A Ficha veio num formato inesperado.";
 const MENSAGENS_DE_CHECK: Record<string, string> = {
   "faltam o nome, a data e o Regime": "Faltam nome, data e Regime.",
   "faltam campos obrigatórios": "Faltam campos obrigatórios para confirmar a Ficha.",
-  "informe o motivo": "Escreva o motivo da devolução (até 1000 caracteres).",
+  "informe o motivo": MENSAGEM_DO_MOTIVO,
   "delegado inválido": "Essa pessoa não pode confirmar esta Ficha.",
 };
 

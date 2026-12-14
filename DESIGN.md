@@ -155,7 +155,7 @@ entrada (ação e dado de filtro são grupos distintos).
 Moléculas de formulário reaproveitáveis (`molecules/`): `campo-de-texto`,
 `campo-de-opcoes` (rótulo + campo + erro/aviso, `aria-invalid`/`aria-required`
 vindos das props), `confirmacao-de-cadastro`, `botao-de-envio`,
-`acoes-do-formulario`, `linha-de-contato`, `linha-de-alteracao`,
+`acoes-do-formulario`, `linha-de-contato`, `botao-ocupado` (átomo de ação com rótulo de espera),
 `campo-responsavel`. Formulário novo compõe estas peças em vez de repetir
 rótulo + campo + erro à mão. Gráficos do dashboard: `cartao-de-grafico` (átomo),
 `donut-de-fatias` e `barras-de-fatias` (moléculas).

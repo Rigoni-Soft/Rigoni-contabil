@@ -1,3 +1,5 @@
+import type { AcoesNaFicha } from "@/modules/fichas/domain/entities/ficha.entity";
+
 type DadosDoPassoDto = Record<string, unknown>;
 
 export type EventoDaLinhaDoTempoDto = {
@@ -35,16 +37,7 @@ export type FichaDto = {
   pendenciasParaEnviar: string[];
   pendenciasParaConfirmar: string[];
   delegado: { id: string; nome: string } | null;
-  acoes: {
-    editar: boolean;
-    enviar: boolean;
-    confirmar: boolean;
-    devolver: boolean;
-    delegar: boolean;
-    revogarDelegacao: boolean;
-    concluir: boolean;
-    gerenciarLink: boolean;
-  };
+  acoes: AcoesNaFicha;
   linhaDoTempo: EventoDaLinhaDoTempoDto[];
 };
 

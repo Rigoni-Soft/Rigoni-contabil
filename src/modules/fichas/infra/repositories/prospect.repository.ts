@@ -5,6 +5,7 @@ import type {
   FichaPeloTokenDto,
   ProspectRepository,
 } from "@/modules/fichas/application/ports/out/prospect.repository";
+import { INDISPONIVEL } from "@/modules/fichas/application/services/escrita-pelo-link.service";
 import { fichaPeloTokenSchema } from "@/modules/fichas/infra/dtos/prospect-row.dto";
 import type { AppError } from "@/shared/errors/app.error";
 import { ConflictError } from "@/shared/errors/conflict.error";
@@ -24,7 +25,7 @@ const PG_LIMITE_EXCEDIDO = "54000";
 
 function erroDaEscrita(error: { code?: string }): AppError {
   if (error.code === PG_NAO_ENCONTRADO) {
-    return new NotFoundError("Este link não está mais disponível.");
+    return new NotFoundError(INDISPONIVEL);
   }
   if (error.code === PG_ESTADO_INVALIDO) return new ConflictError("A Ficha já foi recebida.");
   if (error.code === PG_SEM_PERMISSAO) return new ForbiddenError("Isso não se preenche por aqui.");

@@ -1,5 +1,7 @@
 import { REGIMES } from "@/shared/kernel/regimes";
 
+export const TAMANHO_MAXIMO_DO_MOTIVO = 1000;
+export const MENSAGEM_DO_MOTIVO = `Escreva o motivo da devolução (até ${TAMANHO_MAXIMO_DO_MOTIVO} caracteres).`;
 export const MENSAGEM_NOME = "Informe o nome da empresa.";
 export const MENSAGEM_DATA = "Informe a data.";
 export const MENSAGEM_REGIME = "Informe o Regime.";

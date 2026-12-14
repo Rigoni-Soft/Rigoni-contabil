@@ -1,14 +1,11 @@
 import type { FichaDoProspectDto } from "@/modules/fichas/application/dtos/prospect.dto";
 import type { AbrirLinkDoProspectPort } from "@/modules/fichas/application/ports/in/abrir-link-do-prospect.provider";
 import type { ProspectRepository } from "@/modules/fichas/application/ports/out/prospect.repository";
-import {
-  passosDoProspect,
-  situacaoDoProspect,
-} from "@/modules/fichas/domain/services/acesso-do-prospect.service";
+import { lerPeloToken } from "@/modules/fichas/application/services/escrita-pelo-link.service";
+import { passosDoProspect } from "@/modules/fichas/domain/services/acesso-do-prospect.service";
 import { TipoDeFicha } from "@/modules/fichas/domain/value-objects/tipo-de-ficha.vo";
 import type { AppError } from "@/shared/errors/app.error";
 import { ok, type Result } from "@/shared/kernel/result";
-import { FORMATO_DO_TOKEN, hashDoToken } from "@/shared/kernel/token-do-link";
 
 export class AbrirLinkDoProspect implements AbrirLinkDoProspectPort {
   constructor(
@@ -17,17 +14,11 @@ export class AbrirLinkDoProspect implements AbrirLinkDoProspectPort {
   ) {}
 
   async execute(token: string): Promise<Result<FichaDoProspectDto, AppError>> {
-    if (!FORMATO_DO_TOKEN.test(token)) return ok({ situacao: "indisponivel" });
-    const lida = await this.prospects.abrir(await hashDoToken(token));
+    const lida = await lerPeloToken(this.prospects, token, this.agora());
     if (!lida.ok) return lida;
-    const ficha = lida.value;
-    const situacao = situacaoDoProspect(
-      ficha && { ...ficha, estadoDaFicha: ficha.estado },
-      this.agora(),
-    );
-    if (!ficha || situacao !== "aberta") {
-      return ok({ situacao: situacao === "recebida" ? "recebida" : "indisponivel" });
-    }
+    if (!lida.value) return ok({ situacao: "indisponivel" });
+    const { ficha, situacao } = lida.value;
+    if (situacao === "recebida") return ok({ situacao });
     const tipo = TipoDeFicha.criar(ficha.tipo);
     if (!tipo.ok) return tipo;
     return ok({
