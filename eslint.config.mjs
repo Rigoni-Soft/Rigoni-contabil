@@ -125,6 +125,25 @@ export default defineConfig([
     },
   },
   {
+    // A chave service_role ignora a RLS: só a fábrica do cliente admin a lê (arquitetura.md, seção 3.10).
+    files: ["src/**/*.{ts,tsx}"],
+    ignores: ["src/env.ts", "src/main/supabase-admin.factory.ts", "**/*.{spec,test}.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [
+            {
+              name: "@/env",
+              importNames: ["SUPABASE_SERVICE_ROLE_KEY"],
+              message: "service_role só pela supabase-admin.factory (docs/arquitetura.md, 3.10).",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
     // Object Calisthenics 1 (arquitetura.md, seção 2): um nível de indentação por método em domain e
     // application. `max-depth: 1` reprova `if` dentro de `for`/`if`; extraia o corpo para um método.
     files: ["src/modules/*/{domain,application}/**/*.ts"],
