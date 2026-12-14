@@ -21,8 +21,6 @@ jest.mock("@/modules/fichas/presentation/view-models/fichas/fichas.actions", () 
 const salvarPendentes = jest.fn();
 const ATIVO = {
   estado: "ativo" as const,
-  geradoPorNome: "Marta",
-  geradoEm: "2026-12-14T12:00:00Z",
   expiraEm: "2026-12-21T12:00:00Z",
   token: "abc",
 };

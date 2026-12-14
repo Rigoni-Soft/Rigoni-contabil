@@ -30,8 +30,6 @@ export const resumoRowSchema = z.object({
 export const delegavelRowSchema = z.object({ id: z.string(), nome: z.string(), setor: z.string() });
 
 export const linkDaFichaRowSchema = z.object({
-  gerado_por_nome: z.string().nullable(),
-  gerado_em: z.string(),
   expira_em: z.string(),
   revogado_em: z.string().nullable(),
   token_hash: z.string(),

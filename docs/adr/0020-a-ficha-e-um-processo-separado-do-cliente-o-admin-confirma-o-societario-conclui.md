@@ -42,7 +42,7 @@ legal) ao centro, não dá lugar às providências nem à confirmação, e deixa
 
 ## Consequências
 
-- O botão de cadastro vira a aba **Fichas** (`/fichas`), do Admin, do ADM e do Societário; o Societário ganha um
+- O botão de cadastro vira a tela **Formulários** (`/admin/formularios`), do Admin, do ADM e do Societário; o Societário ganha um
   dashboard de providências.
 - A rota pública do prospect é a primeira tela sem login do sistema; o desenho de segurança está no ticket do link.
 - A criação do Cliente (`criar_cliente`) passa a ser chamada só pelo Societário, na conclusão; a spec de Notificações

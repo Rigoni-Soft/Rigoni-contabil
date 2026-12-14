@@ -123,7 +123,7 @@ export const concluirFichaSchema = z.object({ fichaId: z.guid(), cnpj: texto(18)
 
 export const gerirLinkSchema = z.object({
   fichaId: z.guid(),
-  acao: z.enum(["gerar", "revogar", "reabrir"]),
+  acao: z.enum(["gerar", "revogar"]),
 });
 
 export const obterLinkSchema = z.object({ fichaId: z.guid() });

@@ -33,7 +33,7 @@ export class GerirLinkDaFicha implements GerirLinkDaFichaPort {
     if (!autorizada.ok) return autorizada;
 
     if (input.acao === "gerar") return this.gerar(input.fichaId);
-    const feito = await this.links[input.acao](input.fichaId);
+    const feito = await this.links.revogar(input.fichaId);
     return feito.ok ? ok({ token: null }) : feito;
   }
 

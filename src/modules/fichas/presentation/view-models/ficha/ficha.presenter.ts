@@ -124,7 +124,6 @@ const EVENTOS: Record<string, string> = {
   concluida: "Abertura concluída",
   link_gerado: "Link de formulário gerado",
   link_revogado: "Link de formulário revogado",
-  link_reaberto: "Link de formulário reaberto",
   preenchida_pelo_prospect: "Preenchido pelo prospect",
   enviada_pelo_prospect: "Enviado pelo prospect",
   cancelada: "Formulário cancelado",

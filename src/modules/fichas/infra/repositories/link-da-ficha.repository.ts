@@ -44,8 +44,6 @@ export class SupabaseLinkDaFichaRepository implements LinkDaFichaRepository {
     const [linha] = lidos.data;
     if (!linha) return ok(null);
     return ok({
-      geradoPorNome: linha.gerado_por_nome ?? "",
-      geradoEm: linha.gerado_em,
       expiraEm: linha.expira_em,
       revogadoEm: linha.revogado_em,
       tokenHash: linha.token_hash,
@@ -67,10 +65,6 @@ export class SupabaseLinkDaFichaRepository implements LinkDaFichaRepository {
 
   async revogar(fichaId: string): Promise<Result<void, AppError>> {
     return this.escrever("revogar_link_da_ficha", { p_ficha_id: fichaId });
-  }
-
-  async reabrir(fichaId: string): Promise<Result<void, AppError>> {
-    return this.escrever("reabrir_link_da_ficha", { p_ficha_id: fichaId });
   }
 
   private async escrever(

@@ -37,7 +37,7 @@ export function useLinkDaFichaQuery(
 export function useGerirLinkMutation() {
   const clienteDeConsultas = useQueryClient();
   return useMutation({
-    mutationFn: (entrada: { fichaId: string; acao: "gerar" | "revogar" | "reabrir" }) =>
+    mutationFn: (entrada: { fichaId: string; acao: "gerar" | "revogar" }) =>
       gerirLinkAction(entrada),
     onSuccess: async (resultado, { fichaId }) => {
       if (!resultado.ok) return;

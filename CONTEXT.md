@@ -92,7 +92,7 @@ Usuário, senha ou certificado de um portal ou de uma empresa (prefeitura, Recei
 _Avoid_: Senha do cliente, cofre.
 
 **Link do prospect**:
-O endereço, do próprio domínio do sistema, que o ADM ou o Admin gera numa Ficha de abertura ou de transferência para o prospect preenchê-la sem login. Abre só aquela ficha, sem nenhum botão ou link para outra tela, vale 7 dias, serve a uma ficha (há um ativo por vez) e se revoga ou se reabre; depois do envio mostra só "Recebido". Enquanto o link está ativo e o prospect não enviou, a Ficha está com ele: o escritório não a altera, não a envia nem a aprova; revogar o link, ou deixá-lo expirar, a devolve. Quem o envia pelo WhatsApp é uma pessoa: o sistema não manda (`docs/adr/0021`).
+O endereço, do próprio domínio do sistema, que o ADM ou o Admin gera numa Ficha de abertura ou de transferência para o prospect preenchê-la sem login. Abre só aquela ficha, sem nenhum botão ou link para outra tela, vale 7 dias, serve a uma ficha (há um ativo por vez) e se revoga (revogado ou expirado, gera-se outro); depois do envio mostra só "Recebido". Enquanto o link está ativo e o prospect não enviou, a Ficha está com ele: o escritório não a altera, não a envia nem a aprova; revogar o link, ou deixá-lo expirar, a devolve. Quem o envia pelo WhatsApp é uma pessoa: o sistema não manda (`docs/adr/0021`).
 _Avoid_: Convite, acesso do cliente.
 
 **Regime**:

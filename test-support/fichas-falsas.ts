@@ -161,8 +161,6 @@ export class LinkDaFichaRepositoryEmMemoria implements LinkDaFichaRepository {
     this.revogarAtivo();
     this.hashes.push(tokenHash);
     this.links.push({
-      geradoPorNome: "ADM",
-      geradoEm: this.agora.toISOString(),
       expiraEm: this.emSeteDias(),
       revogadoEm: null,
       tokenHash,
@@ -173,18 +171,6 @@ export class LinkDaFichaRepositoryEmMemoria implements LinkDaFichaRepository {
 
   async revogar(): Promise<Result<void, AppError>> {
     this.revogarAtivo();
-    return ok(undefined);
-  }
-
-  async reabrir(): Promise<Result<void, AppError>> {
-    const atual = this.links.at(-1);
-    if (atual) {
-      this.links[this.links.length - 1] = {
-        ...atual,
-        expiraEm: this.emSeteDias(),
-        revogadoEm: null,
-      };
-    }
     return ok(undefined);
   }
 

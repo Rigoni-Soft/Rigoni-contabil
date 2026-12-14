@@ -27,8 +27,7 @@ function cenario(estado = "rascunho", ator = LIDER_ADM) {
     if (!lido.ok) throw lido.error;
     return lido.value;
   };
-  const executar = (acao: "gerar" | "revogar" | "reabrir") =>
-    gerir.execute({ fichaId: "ficha-1", acao });
+  const executar = (acao: "gerar" | "revogar") => gerir.execute({ fichaId: "ficha-1", acao });
   return { links, gerir, executar, ver };
 }
 
@@ -86,23 +85,23 @@ describe("link do prospect", () => {
     expect((await ver(diasDepois(links.agora, 7)))?.estado).toBe("expirado");
   });
 
-  it("revogar fecha e reabrir devolve mais 7 dias", async () => {
+  it("revogar fecha o link e gerar outro volta a valer 7 dias", async () => {
     const { links, executar, ver } = cenario();
     await executar("gerar");
 
     await executar("revogar");
     expect((await ver())?.estado).toBe("revogado");
     links.agora = diasDepois(links.agora, 10);
-    await executar("reabrir");
+    await executar("gerar");
 
     expect((await ver())?.estado).toBe("ativo");
     expect((await ver(diasDepois(links.agora, 8)))?.estado).toBe("expirado");
   });
 
-  it.each(["gerar", "reabrir"] as const)("só em rascunho se pode %s", async (acao) => {
+  it("só em rascunho se pode gerar", async () => {
     const { executar } = cenario("aguardando_confirmacao");
 
-    const resultado = await executar(acao);
+    const resultado = await executar("gerar");
 
     expect(!resultado.ok && resultado.error).toBeInstanceOf(ConflictError);
   });

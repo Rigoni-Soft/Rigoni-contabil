@@ -21,15 +21,13 @@ $$;
 
 DROP FUNCTION public.link_da_ficha(uuid);
 CREATE FUNCTION public.link_da_ficha(p_ficha_id uuid)
-    RETURNS TABLE(gerado_por_nome text, gerado_em timestamp with time zone,
-                  expira_em timestamp with time zone, revogado_em timestamp with time zone,
+    RETURNS TABLE(expira_em timestamp with time zone, revogado_em timestamp with time zone,
                   token_hash text, semente text)
     LANGUAGE sql STABLE SECURITY DEFINER
     SET search_path TO 'public'
     AS $$
-  select p.nome, l.gerado_em, l.expira_em, l.revogado_em, l.token_hash, l.semente
+  select l.expira_em, l.revogado_em, l.token_hash, l.semente
     from public.ficha_links l
-    left join public.perfis p on p.id = l.gerado_por
    where l.ficha_id = p_ficha_id and public.pode_acao_da_ficha('gerar_link_da_ficha')
    order by l.gerado_em desc
    limit 1;

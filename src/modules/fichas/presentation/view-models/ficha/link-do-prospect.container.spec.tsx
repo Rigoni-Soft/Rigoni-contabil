@@ -17,7 +17,6 @@ const comVisivel = (visivel: boolean, aoAcionar = jest.fn()) =>
     confirmacao: {
       painelId: "revogar-link",
       pendente: false,
-      aoAbrir: jest.fn(),
       aoFechar: jest.fn(),
       aoConfirmar: jest.fn(),
     },

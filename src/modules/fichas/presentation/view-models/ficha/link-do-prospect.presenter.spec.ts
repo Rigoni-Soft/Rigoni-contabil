@@ -1,8 +1,6 @@
 import { enderecoDoLink, situacaoDoLink } from "./link-do-prospect.presenter";
 
 const LINK = {
-  geradoPorNome: "Marta",
-  geradoEm: "2026-12-14T12:00:00Z",
   expiraEm: "2026-12-21T12:00:00Z",
   token: "abc" as string | null,
 };

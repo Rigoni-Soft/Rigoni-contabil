@@ -96,7 +96,6 @@ export function LinkDoProspect({
       {confirmacao && (
         <ConfirmacaoEmModal
           {...confirmacao}
-          semGatilho
           titulo="Revogar o link"
           rotulo="Revogar link"
           rotuloEmCurso="Revogando…"

@@ -27,12 +27,10 @@ export class ObterLinkDaFicha implements ObterLinkDaFichaPort {
     }
     const lido = await this.links.buscar(fichaId);
     if (!lido.ok || !lido.value) return lido.ok ? ok(null) : lido;
-    const { geradoPorNome, geradoEm, expiraEm } = lido.value;
+    const { expiraEm } = lido.value;
     const estado = estadoDoLink(lido.value, this.agora());
     return ok({
       estado,
-      geradoPorNome,
-      geradoEm,
       expiraEm,
       token: estado === "ativo" ? await this.tokenDe(lido.value) : null,
     });

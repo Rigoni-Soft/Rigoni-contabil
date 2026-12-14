@@ -22,8 +22,6 @@ export type FichaResumoDto = {
 
 export type LinkDaFichaDto = {
   estado: "ativo" | "expirado" | "revogado";
-  geradoPorNome: string;
-  geradoEm: string;
   expiraEm: string;
   token: string | null;
 };

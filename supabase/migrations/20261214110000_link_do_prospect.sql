@@ -165,24 +165,6 @@ begin
 end;
 $$;
 
-CREATE FUNCTION public.reabrir_link_da_ficha(p_ficha_id uuid) RETURNS void
-    LANGUAGE plpgsql SECURITY DEFINER
-    SET search_path TO 'public'
-    AS $$
-declare
-  v_ficha public.fichas := public.ficha_para_o_link(p_ficha_id);
-begin
-  perform public.exigir_estado_da_ficha(v_ficha.estado, array['rascunho']);
-  update public.ficha_links set revogado_em = null, expira_em = now() + interval '7 days'
-   where id = (select id from public.ficha_links
-                where ficha_id = p_ficha_id order by gerado_em desc limit 1);
-  if not found then
-    raise exception 'a Ficha nunca teve link' using errcode = '55000';
-  end if;
-  perform public.registrar_transicao_da_ficha(p_ficha_id, 'link_reaberto');
-end;
-$$;
-
 CREATE FUNCTION public.link_da_ficha(p_ficha_id uuid)
     RETURNS TABLE(gerado_por_nome text, gerado_em timestamp with time zone,
                   expira_em timestamp with time zone, revogado_em timestamp with time zone)
@@ -199,11 +181,9 @@ $$;
 
 REVOKE ALL ON FUNCTION public.gerar_link_da_ficha(uuid, text) FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION public.revogar_link_da_ficha(uuid) FROM PUBLIC, anon;
-REVOKE ALL ON FUNCTION public.reabrir_link_da_ficha(uuid) FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION public.link_da_ficha(uuid) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.gerar_link_da_ficha(uuid, text) TO authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.revogar_link_da_ficha(uuid) TO authenticated, service_role;
-GRANT EXECUTE ON FUNCTION public.reabrir_link_da_ficha(uuid) TO authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.link_da_ficha(uuid) TO authenticated, service_role;
 
 COMMIT;

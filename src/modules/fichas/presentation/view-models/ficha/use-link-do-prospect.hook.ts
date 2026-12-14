@@ -98,7 +98,6 @@ export function useLinkDoProspect(inicial?: LinkDaFichaDto | null) {
     confirmacao: {
       painelId: PAINEL_DA_REVOGACAO,
       pendente: emCurso === "revogar",
-      aoAbrir: () => abrirModal(PAINEL_DA_REVOGACAO),
       aoFechar: () => fecharModal(PAINEL_DA_REVOGACAO),
       aoConfirmar: () => void agir("revogar"),
     },

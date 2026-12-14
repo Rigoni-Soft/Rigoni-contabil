@@ -67,7 +67,7 @@ describe("link do prospect no banco", () => {
     expect(linhas.map((linha) => linha.revogado_em !== null)).toEqual([true, false]);
     expect(linhas[1].token_hash).toBe(hash);
     const lido = await adm.buscar(fichaId);
-    expect(lido.ok && lido.value?.geradoPorNome).toBeTruthy();
+    expect(lido.ok && lido.value?.expiraEm).toBeTruthy();
     expect(lido.ok && lido.value).toMatchObject({ tokenHash: hash, semente: "semente-2" });
     const auditoria = await adminDoBanco()
       .from("registros_auditoria")
@@ -77,18 +77,14 @@ describe("link do prospect no banco", () => {
     expect(auditoria.data).toHaveLength(2);
   });
 
-  it("revoga e reabre por mais 7 dias o mesmo link", async () => {
+  it("revoga o link ativo e recusa revogar de novo", async () => {
     const adm = await linksDe("Funcionário do ADM");
 
     expect((await adm.revogar(fichaId)).ok).toBe(true);
     const semAtivo = await adm.revogar(fichaId);
-    expect((await adm.reabrir(fichaId)).ok).toBe(true);
 
     expect(!semAtivo.ok && semAtivo.error).toBeInstanceOf(ConflictError);
-    const atual = (await gravados()).at(-1)!;
-    expect(atual).toMatchObject({ token_hash: hash, revogado_em: null });
-    const dias = (Date.parse(atual.expira_em) - Date.now()) / 86_400_000;
-    expect(Math.round(dias)).toBe(7);
+    expect((await gravados()).at(-1)!.revogado_em).not.toBeNull();
   });
 
   it("com o link ativo o escritório não escreve na Ficha, e revogar devolve a escrita", async () => {
@@ -154,7 +150,7 @@ describe("link do prospect no banco", () => {
       const lido = await cliente.from("ficha_links").select("*");
       expect(lido.error?.code).toBe("42501");
     }
-    for (const funcao of ["gerar_link_da_ficha", "link_da_ficha", "reabrir_link_da_ficha"]) {
+    for (const funcao of ["gerar_link_da_ficha", "link_da_ficha", "revogar_link_da_ficha"]) {
       const { error } = await anon.rpc(funcao, { p_ficha_id: fichaId });
       expect(error).not.toBeNull();
     }

@@ -1144,7 +1144,7 @@ que não atribui, vê uma por Setor em que falta ("… no Setor Contábil", `Fai
   o formulário pelo aviso de sucesso, que recebe o foco, e por "Abrir o Cliente".
 - **Link de formulário** (#473, `LinkDoProspect`, na linha do título, no rascunho, para Admin e ADM): um só botão
   `ghost`. Sem link ativo é "Link de formulário" e o clique gera e já copia o endereço. Com link ativo vira "Revogar
-  link", em `text-destructive` com ícone de lixeira, e pede confirmação num `ConfirmacaoEmModal` (`semGatilho`); se a cópia
+  link", em `text-destructive` com ícone de lixeira, e pede confirmação num `ConfirmacaoEmModal` (sem botão próprio: quem abre é o do link); se a cópia
   falha, o endereço aparece inteiro e selecionável abaixo do aviso. À esquerda ficam o endereço (texto que copia ao clicar, visível
   até revogar ou enviar) e a `Etiqueta` "Ativo"; a validade vem embaixo do botão. Com o prospect, a trilha e os
   campos somem e fica só o aviso.

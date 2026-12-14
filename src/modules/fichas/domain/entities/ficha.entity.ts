@@ -210,7 +210,7 @@ export class Ficha {
     return autorizada.ok ? ok(this.com({ delegadoId: null })) : autorizada;
   }
 
-  autorizaLink(ator: AtorDaFicha, acao: "gerar" | "revogar" | "reabrir"): Result<void, Recusa> {
+  autorizaLink(ator: AtorDaFicha, acao: "gerar" | "revogar"): Result<void, Recusa> {
     if (!pode(ator, "gerar_link_da_ficha")) {
       return err(new ForbiddenError("Só o Admin e o ADM cuidam do link do prospect."));
     }
