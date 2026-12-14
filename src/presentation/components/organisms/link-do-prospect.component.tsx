@@ -94,14 +94,7 @@ export function LinkDoProspect({
       )}
       {erro && <AvisoDeStatus tipo="erro" legivel texto={erro} />}
       <Linha espaco={3} quebra alinhar="centro">
-        {gerar && (
-          <BotaoOcupado
-            {...gerar}
-            rotulo="Gerar link"
-            rotuloEmCurso="Gerando…"
-            variante="default"
-          />
-        )}
+        {gerar && <BotaoOcupado {...gerar} rotulo="Gerar link" rotuloEmCurso="Gerando…" />}
         {reabrir && (
           <BotaoOcupado
             {...reabrir}

@@ -151,11 +151,12 @@ entrada (ação e dado de filtro são grupos distintos).
 
 Átomos próprios (o que o shadcn não oferece, sem estado nem hooks) vivem em
 `src/presentation/components/atoms/` com sufixo `.component.tsx`:
-`field-error`, `file-input`, `required-mark`, `titulo-de-grupo`, `grupo-de-acoes`.
+`field-error`, `file-input`, `required-mark`, `titulo-de-grupo`, `grupo-de-acoes`,
+`botao-ocupado` (`BotaoOcupado`, ação com rótulo de espera).
 Moléculas de formulário reaproveitáveis (`molecules/`): `campo-de-texto`,
 `campo-de-opcoes` (rótulo + campo + erro/aviso, `aria-invalid`/`aria-required`
 vindos das props), `confirmacao-de-cadastro`, `botao-de-envio`,
-`acoes-do-formulario`, `linha-de-contato`, `botao-ocupado` (átomo de ação com rótulo de espera),
+`acoes-do-formulario`, `linha-de-contato`,
 `campo-responsavel`. Formulário novo compõe estas peças em vez de repetir
 rótulo + campo + erro à mão. Gráficos do dashboard: `cartao-de-grafico` (átomo),
 `donut-de-fatias` e `barras-de-fatias` (moléculas).
