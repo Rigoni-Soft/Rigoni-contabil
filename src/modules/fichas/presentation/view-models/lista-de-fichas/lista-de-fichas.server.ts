@@ -4,9 +4,11 @@ import { makeListarFichas } from "@/main/fichas.factory";
 import type { FichaResumoDto } from "@/modules/fichas/application/dtos/ficha.dto";
 import {
   cardsDasFilas,
+  filasDoAtor,
   type Fila,
 } from "@/modules/fichas/presentation/view-models/lista-de-fichas/lista-de-fichas.presenter";
 import type { AppError } from "@/shared/errors/app.error";
+import { pode } from "@/shared/kernel/acesso-ao-cliente";
 import { ok, type Result } from "@/shared/kernel/result";
 
 export async function carregarTelaDeFichas(filas: Fila[], filaPedida?: string | string[]) {
@@ -15,7 +17,11 @@ export async function carregarTelaDeFichas(filas: Fila[], filaPedida?: string | 
   return fichas.ok ? { fichas: fichas.value, escolhida } : null;
 }
 
-export async function carregarCardsDasFilas(filas: Fila[]) {
+export async function carregarFilasDaTelaInicial(sessao: Parameters<typeof filasDoAtor>[0]) {
+  return pode(sessao, "ver_ficha") ? carregarCardsDasFilas(filasDoAtor(sessao)) : undefined;
+}
+
+async function carregarCardsDasFilas(filas: Fila[]) {
   const porFila = await Promise.all(filas.map(({ estados }) => carregarFila(estados)));
   const lidas = porFila.flatMap((resultado) => (resultado.ok ? [resultado.value] : []));
   return lidas.length === filas.length ? cardsDasFilas(filas, lidas) : null;

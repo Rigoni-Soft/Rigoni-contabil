@@ -12,12 +12,14 @@ import type {
   EventoDaLinhaDoTempoDto,
   FichaDto,
 } from "@/modules/fichas/application/dtos/ficha.dto";
+import { pode } from "@/shared/kernel/acesso-ao-cliente";
 import {
   MENSAGEM_DATA,
   MENSAGEM_NOME,
   MENSAGEM_REGIME,
   pendenciasMinimasDaAbertura,
 } from "@/shared/kernel/minimos-da-ficha";
+import { PAPEL_ADMIN } from "@/shared/kernel/papeis";
 import { REGIME_LABEL, REGIMES } from "@/shared/kernel/regimes";
 import { ROTA_FICHAS } from "@/shared/kernel/rotas";
 
@@ -364,6 +366,9 @@ export function pendenciasDaFicha(dados: DadosDaFicha): PendenciaDoPasso[] {
     .filter(([, mensagens]) => mensagens.length > 0)
     .map(([passoId, mensagens]) => ({ passoId, rotulo: ROTULOS[passoId], mensagens }));
 }
+
+export const estaComOAdm = (estado: string, ator: Parameters<typeof pode>[0]): boolean =>
+  estado === "devolvida" && (ator?.papel === PAPEL_ADMIN || !pode(ator, "completar_ficha"));
 
 export const podeEnviar = (dados: DadosDaFicha): boolean => minimosDaAbertura(dados).length === 0;
 

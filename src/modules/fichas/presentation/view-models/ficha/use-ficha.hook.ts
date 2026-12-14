@@ -37,6 +37,7 @@ export type FichaDoAssistente = {
   acoes: FichaDto["acoes"];
   comOProspect?: boolean;
   comOAdm?: boolean;
+  enviaAoAdm?: boolean;
   acoesComOProspect?: FichaDto["acoes"];
   delegadoNome?: string;
   motivo?: string;
@@ -59,6 +60,7 @@ export function useFicha({
   delegadoNome,
   motivo,
   comOAdm = false,
+  enviaAoAdm = false,
 }: FichaDoAssistente) {
   const router = useRouter();
   const [linkNaFichaNova, setLinkNaFichaNova] = useState(false);
@@ -258,6 +260,7 @@ export function useFicha({
     acoes,
     comOProspect,
     comOAdm,
+    enviaAoAdm,
     marcarLinkNaFichaNova: setLinkNaFichaNova,
     delegadoNome,
     motivo,

@@ -137,7 +137,7 @@ export function PassoDaFichaContainer() {
             ? () => void ficha.enviar()
             : undefined
         }
-        rotuloDoEnviar="Enviar ao Admin"
+        rotuloDoEnviar={ficha.enviaAoAdm ? "Enviar ao ADM" : "Enviar ao Admin"}
         podeEnviar={ficha.podeEnviar}
         enviando={ficha.enviando}
         salvando={ficha.salvando}

@@ -116,7 +116,7 @@ describe("useFicha — Ficha ainda não gravada", () => {
     replaceState.mockRestore();
   });
 
-  it("os passos seguintes reaproveitam a Formulário criado", async () => {
+  it("os passos seguintes reaproveitam o formulário criado", async () => {
     const { result } = montar(SEM_FICHA);
     act(() => result.current.mudar("empresa", { porte: "me" }));
     await act(() => result.current.irPara("endereco"));

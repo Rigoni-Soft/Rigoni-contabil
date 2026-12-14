@@ -68,4 +68,17 @@ test.describe("Link do prospect", () => {
     ).toBeVisible();
     await celular.close();
   });
+
+  test("revogar o link pede confirmação", async ({ page }) => {
+    await login(page, ...ADM);
+    await expect(page).toHaveURL("/administrativo");
+    await page.goto("/admin/formularios/nova");
+    await page.getByRole("button", { name: "Link de formulário" }).click();
+
+    await page.getByRole("button", { name: "Revogar link", exact: true }).click();
+    await page.getByRole("button", { name: "Confirmar: revogar link" }).click();
+
+    await expect(page.getByRole("button", { name: "Link de formulário" })).toBeVisible();
+    await expect(page.getByRole("button", { name: /^Copiar link / })).toHaveCount(0);
+  });
 });

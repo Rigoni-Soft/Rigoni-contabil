@@ -102,7 +102,7 @@ describe("Ficha que aguarda a aprovação", () => {
     expect(ficha.acoesPara(LIDER_ADM).editar).toBe(false);
   });
 
-  it("o Líder do ADM que recebeu a delegação da Formulário enviado só confirma ou devolve", () => {
+  it("o Líder do ADM que recebeu a delegação do formulário enviado só confirma ou devolve", () => {
     const ficha = fichaDeAbertura(FICHA_CONFIRMAVEL, "enviada", { delegadoId: LIDER_ADM.id });
 
     expect(ficha.acoesPara(LIDER_ADM)).toMatchObject({

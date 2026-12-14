@@ -18,6 +18,7 @@ import {
 import { FichaProviderContainer } from "@/modules/fichas/presentation/view-models/ficha/ficha-provider.container";
 import {
   dadosDoProspect,
+  estaComOAdm,
   eventosDaFicha,
   motivoDaDevolucao,
   rotuloDoTipo,
@@ -70,9 +71,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
 
   const link = ficha.value.acoes.gerenciarLink ? await carregarLinkDaFicha(id) : undefined;
 
-  const comOAdm =
-    ficha.value.estado === "devolvida" &&
-    (sessao.papel === PAPEL_ADMIN || !pode(sessao, "completar_ficha"));
+  const comOAdm = estaComOAdm(ficha.value.estado, sessao);
 
   return (
     <FichaProviderContainer
@@ -84,6 +83,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
         acoes: ficha.value.acoes,
         comOProspect: ficha.value.comOProspect,
         comOAdm,
+        enviaAoAdm: sessao.papel === PAPEL_ADMIN,
         delegadoNome: ficha.value.delegado?.nome,
         motivo: motivoDaDevolucao(ficha.value.estado, ficha.value.linhaDoTempo),
       }}

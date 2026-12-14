@@ -83,4 +83,33 @@ test.describe("Formulário de abertura até o Cliente", () => {
     const { data } = await adminLocal().from("clientes").select("cnpj").eq("cnpj", cnpj);
     expect(data).toHaveLength(1);
   });
+
+  test("o Admin devolve, deixa de ver os passos e o ADM é avisado no sino", async ({ page }) => {
+    test.setTimeout(240_000);
+    const motivo = `Falta o telefone ${Date.now()}`;
+
+    await login(page, ...ADM);
+    await expect(page).toHaveURL("/administrativo");
+    await page.goto("/admin/formularios/nova");
+    await page
+      .getByLabel(/Razão social, 1ª opção/)
+      .fill(`Padaria Devolvida E2E ${Date.now()} Ltda`);
+    await page.getByLabel(/Data de início/).fill("2026-12-15");
+    await page.getByLabel(/Regime/).selectOption("simples_nacional");
+    await page.getByRole("button", { name: /Revisão/ }).click();
+    await page.getByRole("button", { name: "Enviar ao Admin" }).click();
+    await expect(page.getByText("O formulário foi enviado.")).toBeVisible();
+    const urlDaFicha = page.url();
+
+    await trocarDeUsuario(page, ...ADMIN);
+    await page.goto(urlDaFicha);
+    await page.getByRole("button", { name: "Devolver", exact: true }).click();
+    await page.getByLabel(/Motivo da devolução/).fill(motivo);
+    await page.getByRole("button", { name: "Confirmar: devolver" }).click();
+    await expect(page.getByText(/O formulário está com o ADM para correção/)).toBeVisible();
+
+    await trocarDeUsuario(page, ...ADM);
+    await page.getByRole("button", { name: /^Notificações/ }).click();
+    await expect(page.getByText(`Formulário devolvido: ${motivo}`)).toBeVisible();
+  });
 });

@@ -1,6 +1,7 @@
 import {
   dadosIniciais,
   dadosParaSalvar,
+  estaComOAdm,
   eventosDaFicha,
   passosDoAssistente,
   pendenciasDaFicha,
@@ -179,5 +180,21 @@ describe("ficha.presenter", () => {
 
     expect(evento).toMatchObject({ rotulo: "Formulário criado", autor: "Ana" });
     expect(evento.quando).toContain("10/12/2026");
+  });
+});
+
+describe("estaComOAdm", () => {
+  const ADM = { papel: "funcionario", setor: "administrativo" } as const;
+  const SOCIETARIO = { papel: "funcionario", setor: "societario" } as const;
+  const ADMIN = { papel: "admin", setor: "administrativo" } as const;
+
+  it("devolvido, quem não corrige deixa de ver os passos", () => {
+    expect(estaComOAdm("devolvida", ADMIN as never)).toBe(true);
+    expect(estaComOAdm("devolvida", SOCIETARIO as never)).toBe(true);
+    expect(estaComOAdm("devolvida", ADM as never)).toBe(false);
+  });
+
+  it("fora da devolução ninguém perde os passos", () => {
+    expect(estaComOAdm("rascunho", ADMIN as never)).toBe(false);
   });
 });

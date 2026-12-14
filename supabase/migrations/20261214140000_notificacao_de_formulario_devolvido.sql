@@ -22,8 +22,11 @@ begin
   insert into public.notificacoes (destinatario_id, tipo, ficha_id, mensagem)
   select p.id, 'formulario_devolvido', new.ficha_id, new.motivo
     from public.perfis p
-   where p.setor = 'administrativo' and p.papel <> 'admin'
-     and p.desativado_em is null and p.id <> new.ator_id;
+   where p.desativado_em is null and p.id <> new.ator_id
+     and ((p.setor = 'administrativo' and p.papel <> 'admin')
+       or (p.papel = 'admin' and exists (
+             select 1 from public.perfis a
+              where a.id = new.ator_id and a.setor = 'societario')));
   return null;
 end;
 $$;

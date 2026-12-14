@@ -221,6 +221,26 @@ describe("devolver", () => {
     expect(!removido.ok && removido.error).toBeInstanceOf(ConflictError);
   });
 
+  it("avisa o ADM da devolução, e o Admin só quando ela vem do Societário", async () => {
+    const avisados = async (fichaId: string) => {
+      const { data } = await adminDoBanco()
+        .from("notificacoes")
+        .select("perfis!inner(papel)")
+        .eq("ficha_id", fichaId)
+        .eq("perfis.papel", "admin");
+      return data?.length ?? 0;
+    };
+    const peloAdmin = await fichaPronta();
+    const peloSocietario = await fichaPronta();
+    await (await repositorioDe("Admin")).confirmar(peloSocietario);
+
+    await (await repositorioDe("Admin")).devolver(peloAdmin, "Rever.");
+    await (await repositorioDe("Funcionário do Societário")).devolver(peloSocietario, "Rever.");
+
+    expect(await avisados(peloAdmin)).toBe(0);
+    expect(await avisados(peloSocietario)).toBeGreaterThan(0);
+  });
+
   it("o Societário devolve a confirmada, o ADM corrige e reenvia", async () => {
     const id = await fichaPronta();
     await (await repositorioDe("Admin")).confirmar(id);

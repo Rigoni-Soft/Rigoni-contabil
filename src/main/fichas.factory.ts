@@ -1,9 +1,10 @@
 import "server-only";
 
-import { SUPABASE_SERVICE_ROLE_KEY } from "@/env";
+import { FICHA_LINK_SEGREDO } from "@/env";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { makeAplicadorDeFichaNoCliente } from "@/main/aplicador-de-ficha.factory";
+import { exigirSegredoDoLink } from "@/main/segredo-do-link.factory";
 import { createSupabaseServer } from "@/main/supabase-server.factory";
 import type { AnexarDocumentoDaFichaPort } from "@/modules/fichas/application/ports/in/anexar-documento-da-ficha.provider";
 import type { AtribuirAtividadeDaFichaPort } from "@/modules/fichas/application/ports/in/atribuir-atividade-da-ficha.provider";
@@ -159,13 +160,16 @@ export async function makeConcluirFicha(): Promise<ConcluirFichaPort> {
   );
 }
 
+const segredoDoLink = () =>
+  exigirSegredoDoLink(FICHA_LINK_SEGREDO, process.env.VERCEL_ENV === "production");
+
 export async function makeGerirLinkDaFicha(): Promise<GerirLinkDaFichaPort> {
   const supabase = await createSupabaseServer();
   return new GerirLinkDaFicha(
     sessaoViaUsuarios(supabase),
     new SupabaseFichaRepository(supabase),
     new SupabaseLinkDaFichaRepository(supabase),
-    SUPABASE_SERVICE_ROLE_KEY,
+    segredoDoLink(),
   );
 }
 
@@ -174,7 +178,7 @@ export async function makeObterLinkDaFicha(): Promise<ObterLinkDaFichaPort> {
   return new ObterLinkDaFicha(
     sessaoViaUsuarios(supabase),
     new SupabaseLinkDaFichaRepository(supabase),
-    SUPABASE_SERVICE_ROLE_KEY,
+    segredoDoLink(),
   );
 }
 

@@ -19,6 +19,7 @@ import { PassoDaFichaContainer } from "@/modules/fichas/presentation/view-models
 import { TrilhaDaFichaContainer } from "@/modules/fichas/presentation/view-models/ficha/trilha-da-ficha.container";
 import { SinoNotificacoesContainer } from "@/modules/notificacoes/presentation/view-models/sino/sino-notificacoes.container";
 import { pode } from "@/shared/kernel/acesso-ao-cliente";
+import { PAPEL_ADMIN } from "@/shared/kernel/papeis";
 import { ROTA_FICHAS } from "@/shared/kernel/rotas";
 
 export default async function Page() {
@@ -36,6 +37,7 @@ export default async function Page() {
       ficha={{
         id: null,
         estado: "rascunho",
+        enviaAoAdm: sessao.papel === PAPEL_ADMIN,
         passos: {},
         veValores: pode(sessao, "ver_valores_da_ficha"),
         acoes: acoes.value.livre,
