@@ -37,6 +37,8 @@ export type FichaDto = {
   pendenciasParaEnviar: string[];
   delegado: { id: string; nome: string } | null;
   acoes: AcoesNaFicha;
+  comOProspect: boolean;
+  prospect: { nome: string; contato: string } | null;
   linhaDoTempo: EventoDaLinhaDoTempoDto[];
 };
 

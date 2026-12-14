@@ -47,8 +47,12 @@ export type FichaProps = {
   criadaPor: string;
   preenchidaPor: readonly string[];
   delegadoId: string | null;
+  comOProspect: boolean;
+  prospect: IdentificacaoDoProspect | null;
   passos: DadosDosPassos;
 };
+
+export type IdentificacaoDoProspect = { nome: string; contato: string };
 
 type Recusa = ForbiddenError | ConflictError;
 
@@ -61,6 +65,8 @@ const ANTES_DA_CONFIRMACAO: readonly EstadoDaFichaValor[] = [
 const NA_MESA_DO_ADMIN: readonly EstadoDaFichaValor[] = ["enviada", "aguardando_confirmacao"];
 
 const foraDoEstado = () => err(new ConflictError("O estado da Ficha não permite esta ação."));
+const estaComOProspect = () =>
+  err(new ConflictError("A Ficha está com o prospect. Para preenchê-la, revogue o link."));
 
 export class Ficha {
   private constructor(private readonly props: Readonly<FichaProps>) {}
@@ -87,6 +93,14 @@ export class Ficha {
 
   get delegadoId(): string | null {
     return this.props.delegadoId;
+  }
+
+  get comOProspect(): boolean {
+    return this.props.comOProspect;
+  }
+
+  get prospect(): IdentificacaoDoProspect | null {
+    return this.props.prospect;
   }
 
   get passos(): DadosDosPassos {
@@ -205,7 +219,10 @@ export class Ficha {
   }
 
   private autorizaEdicao(ator: AtorDaFicha): Result<void, Recusa> {
+    const livre = this.livreParaEscrita(ator);
+    if (!livre.ok) return livre;
     const { valor } = this.props.estado;
+    if (valor === "aguardando_confirmacao" && ator.papel === "admin") return ok(undefined);
     if (valor === "confirmada") {
       return pode(ator, "concluir_ficha")
         ? ok(undefined)
@@ -223,6 +240,8 @@ export class Ficha {
     if (!pode(ator, this.acaoDePreencher())) {
       return err(new ForbiddenError("Você não envia esta Ficha."));
     }
+    const livre = this.livreParaEscrita(ator);
+    if (!livre.ok) return livre;
     const { valor } = this.props.estado;
     const jaEstaComOAdm = ator.papel === "admin" && valor === "em_complemento_do_adm";
     return ANTES_DA_CONFIRMACAO.includes(valor) && !jaEstaComOAdm
@@ -235,6 +254,7 @@ export class Ficha {
     if (!pode(ator, "confirmar_ficha", { delegadoDaFicha })) {
       return err(new ForbiddenError("Só o Admin ou quem recebeu a delegação confirma."));
     }
+    if (this.props.comOProspect) return estaComOProspect();
     const ehAdmin = ator.papel === "admin";
     if (!ehAdmin && this.props.preenchidaPor.includes(ator.id)) {
       return err(new ForbiddenError("Quem preencheu ou completou a Ficha não pode confirmá-la."));
@@ -245,6 +265,15 @@ export class Ficha {
     return NA_MESA_DO_ADMIN.includes(valor) || preenchidaPeloProprioAdmin
       ? ok(undefined)
       : foraDoEstado();
+  }
+
+  private livreParaEscrita(ator: AtorDaFicha): Result<void, Recusa> {
+    const decidindoPorDelegacao =
+      this.props.delegadoId === ator.id && NA_MESA_DO_ADMIN.includes(this.props.estado.valor);
+    if (decidindoPorDelegacao) {
+      return err(new ForbiddenError("Quem recebeu a delegação só confirma ou devolve."));
+    }
+    return this.props.comOProspect ? estaComOProspect() : ok(undefined);
   }
 
   private autorizaDevolucao(ator: AtorDaFicha): Result<void, Recusa> {

@@ -91,6 +91,32 @@ describe("link do prospect no banco", () => {
     expect(Math.round(dias)).toBe(7);
   });
 
+  it("com o link ativo o escritório não escreve na Ficha, e revogar devolve a escrita", async () => {
+    const sessao = await entrarComoAtor(ator("Líder do ADM"));
+    const fichas = new SupabaseFichaRepository(sessao);
+    const links = new SupabaseLinkDaFichaRepository(sessao);
+    const comOProspect = async () => {
+      const lida = await fichas.buscarPorId(fichaId);
+      return lida.ok && lida.value?.comOProspect;
+    };
+
+    expect(await comOProspect()).toBe(true);
+    const salva = await fichas.salvarPasso(fichaId, "endereco", { cidade: "Recife" });
+    const enviada = await fichas.enviar(fichaId);
+    const anexo = await sessao.rpc("pode_anexar_na_ficha", {
+      p_ficha_id: fichaId,
+      p_categoria: "cnh",
+    });
+    expect(!salva.ok && salva.error).toBeInstanceOf(ConflictError);
+    expect(!enviada.ok && enviada.error).toBeInstanceOf(ConflictError);
+    expect(anexo.data).toBe(false);
+
+    expect((await links.revogar(fichaId)).ok).toBe(true);
+
+    expect(await comOProspect()).toBe(false);
+    expect((await fichas.salvarPasso(fichaId, "endereco", { cidade: "Recife" })).ok).toBe(true);
+  });
+
   it.each(["Líder do Societário", "Líder do SN", "Líder da Recepção"])(
     "%s não gera nem vê o link",
     async (nome) => {

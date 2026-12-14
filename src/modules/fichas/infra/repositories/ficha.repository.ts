@@ -77,7 +77,7 @@ export class SupabaseFichaRepository implements FichaRepository {
     const { data, error } = await this.supabase
       .from("fichas")
       .select(
-        "id, tipo, estado, criada_por, preenchida_por, delegado_id, ficha_passos(passo, dados)",
+        "id, tipo, estado, criada_por, preenchida_por, delegado_id, com_o_prospect, prospect_nome, prospect_contato, ficha_passos(passo, dados)",
       )
       .eq("id", id)
       .maybeSingle();
@@ -96,6 +96,11 @@ export class SupabaseFichaRepository implements FichaRepository {
         criadaPor: linha.criada_por,
         preenchidaPor: linha.preenchida_por,
         delegadoId: linha.delegado_id,
+        comOProspect: linha.com_o_prospect,
+        prospect:
+          linha.prospect_nome === null
+            ? null
+            : { nome: linha.prospect_nome, contato: linha.prospect_contato ?? "" },
         passos,
       })
       .build();

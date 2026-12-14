@@ -35,6 +35,7 @@ export type FichaDoAssistente = {
   passos: FichaDto["passos"];
   veValores: boolean;
   acoes: FichaDto["acoes"];
+  comOProspect?: boolean;
   delegadoNome?: string;
   motivo?: string;
 };
@@ -50,11 +51,18 @@ export function useFicha({
   estado,
   passos,
   veValores,
-  acoes,
+  acoes: acoesDoServidor,
+  comOProspect: comOProspectDoServidor = false,
   delegadoNome,
   motivo,
 }: FichaDoAssistente) {
   const router = useRouter();
+  const [linkNaFichaNova, setLinkNaFichaNova] = useState(false);
+  const comOProspect = id === null ? linkNaFichaNova : comOProspectDoServidor;
+  const acoes =
+    id === null && linkNaFichaNova
+      ? { ...acoesDoServidor, editar: false, enviar: false, confirmar: false }
+      : acoesDoServidor;
   const [idCriado, setIdCriado] = useState<string | null>(null);
   const fichaId = idCriado ?? id;
   const [dados, setDados] = useState<DadosDaFicha>(() => dadosIniciais(passos));
@@ -233,6 +241,8 @@ export function useFicha({
     enviada,
     estado,
     acoes,
+    comOProspect,
+    marcarLinkNaFichaNova: setLinkNaFichaNova,
     delegadoNome,
     motivo,
     fichaId,

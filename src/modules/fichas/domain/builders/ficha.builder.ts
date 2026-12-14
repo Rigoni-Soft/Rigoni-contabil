@@ -1,4 +1,8 @@
-import type { Ficha, FichaProps } from "@/modules/fichas/domain/entities/ficha.entity";
+import type {
+  Ficha,
+  FichaProps,
+  IdentificacaoDoProspect,
+} from "@/modules/fichas/domain/entities/ficha.entity";
 import { EstadoDaFicha } from "@/modules/fichas/domain/value-objects/estado-da-ficha.vo";
 import { PassoDaFicha } from "@/modules/fichas/domain/value-objects/passo-da-ficha.vo";
 import { TipoDeFicha } from "@/modules/fichas/domain/value-objects/tipo-de-ficha.vo";
@@ -13,6 +17,8 @@ export type FichaRestaurar = {
   criadaPor: string;
   preenchidaPor?: readonly string[];
   delegadoId?: string | null;
+  comOProspect?: boolean;
+  prospect?: IdentificacaoDoProspect | null;
   passos: Record<string, Record<string, unknown>>;
 };
 
@@ -23,6 +29,8 @@ export class FichaBuilder {
   private criadaPor?: string;
   private preenchidaPor: readonly string[] = [];
   private delegadoId: string | null = null;
+  private comOProspect = false;
+  private prospect: IdentificacaoDoProspect | null = null;
   private passos: Record<string, Record<string, unknown>> = {};
 
   constructor(private readonly criar: (props: FichaProps) => Ficha) {}
@@ -49,6 +57,8 @@ export class FichaBuilder {
     this.criadaPor = dados.criadaPor;
     this.preenchidaPor = dados.preenchidaPor ?? [];
     this.delegadoId = dados.delegadoId ?? null;
+    this.comOProspect = dados.comOProspect ?? false;
+    this.prospect = dados.prospect ?? null;
     this.passos = dados.passos;
     return this;
   }
@@ -75,6 +85,8 @@ export class FichaBuilder {
         criadaPor: this.criadaPor,
         preenchidaPor: this.preenchidaPor,
         delegadoId: this.delegadoId,
+        comOProspect: this.comOProspect,
+        prospect: this.prospect,
         passos: passos.value,
       }),
     );

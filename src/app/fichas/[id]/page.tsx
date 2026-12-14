@@ -1,5 +1,6 @@
 import { notFound, redirect } from "next/navigation";
 
+import { DadosEmLista } from "@/presentation/components/molecules/dados-em-lista.component";
 import { FalhaDeCarga } from "@/presentation/components/molecules/falha-de-carga.component";
 import { LinhaDoTempoDaFicha } from "@/presentation/components/organisms/linha-do-tempo-da-ficha.component";
 import { FichaPage } from "@/presentation/components/pages/ficha.page";
@@ -68,6 +69,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
         passos: ficha.value.passos,
         veValores: pode(sessao, "ver_valores_da_ficha"),
         acoes: ficha.value.acoes,
+        comOProspect: ficha.value.comOProspect,
         delegadoNome: ficha.value.delegado?.nome,
         motivo: motivoDaDevolucao(ficha.value.estado, ficha.value.linhaDoTempo),
       }}
@@ -81,6 +83,14 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
         acoes={<AcoesDaFichaContainer />}
         passo={
           <>
+            {ficha.value.prospect && (
+              <DadosEmLista
+                dados={[
+                  { rotulo: "Preenchida pelo prospect", valor: ficha.value.prospect.nome },
+                  { rotulo: "Contato", valor: ficha.value.prospect.contato },
+                ]}
+              />
+            )}
             <PassoDaFichaContainer />
             <LinkDoProspectContainer />
             <ConclusaoDaFichaContainer />

@@ -12,6 +12,9 @@ export const fichaRowSchema = z.object({
   criada_por: z.string(),
   preenchida_por: z.array(z.string()),
   delegado_id: z.string().nullable(),
+  com_o_prospect: z.boolean(),
+  prospect_nome: z.string().nullable(),
+  prospect_contato: z.string().nullable(),
   ficha_passos: z.array(passoRowSchema),
 });
 

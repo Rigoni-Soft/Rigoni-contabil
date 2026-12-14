@@ -74,6 +74,46 @@ describe("editar", () => {
   });
 });
 
+describe("Ficha com o prospect", () => {
+  const comOProspect = () =>
+    fichaDeAbertura(FICHA_CONFIRMAVEL, "rascunho", { comOProspect: true, criadaPor: ADMIN.id });
+
+  it.each([ADMIN, LIDER_ADM])("o escritório não altera, não envia e não confirma: %o", (ator) => {
+    const acoes = comOProspect().acoesPara(ator);
+
+    expect(acoes).toMatchObject({ editar: false, enviar: false, confirmar: false });
+    expect(acoes.gerenciarLink).toBe(true);
+  });
+
+  it("recusa o envio e a confirmação dizendo para revogar o link", () => {
+    const enviada = comOProspect().enviar(LIDER_ADM);
+    const confirmada = comOProspect().confirmar(ADMIN);
+
+    expect(!enviada.ok && enviada.error.message).toContain("revogue o link");
+    expect(!confirmada.ok && confirmada.error).toBeInstanceOf(ConflictError);
+  });
+});
+
+describe("Ficha que aguarda a aprovação", () => {
+  it("o Admin complementa antes de aprovar, e o ADM não", () => {
+    const ficha = fichaDeAbertura(FICHA_CONFIRMAVEL, "aguardando_confirmacao");
+
+    expect(ficha.acoesPara(ADMIN)).toMatchObject({ editar: true, enviar: false, confirmar: true });
+    expect(ficha.acoesPara(LIDER_ADM).editar).toBe(false);
+  });
+
+  it("o Líder do ADM que recebeu a delegação da Ficha enviada só confirma ou devolve", () => {
+    const ficha = fichaDeAbertura(FICHA_CONFIRMAVEL, "enviada", { delegadoId: LIDER_ADM.id });
+
+    expect(ficha.acoesPara(LIDER_ADM)).toMatchObject({
+      editar: false,
+      enviar: false,
+      confirmar: true,
+      devolver: true,
+    });
+  });
+});
+
 describe("confirmar", () => {
   it.each(["enviada", "aguardando_confirmacao"])("o Admin confirma a Ficha %s", (estado) => {
     const confirmada = fichaDeAbertura(FICHA_CONFIRMAVEL, estado).confirmar(ADMIN);

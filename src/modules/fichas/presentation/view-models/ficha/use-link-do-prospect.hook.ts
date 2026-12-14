@@ -60,6 +60,7 @@ export function useLinkDoProspect() {
       fecharModal(PAINEL_DE_OUTRO_LINK);
       await clienteDeConsultas.invalidateQueries({ queryKey: ["fichas", "link", alvo] });
       if (ficha.jaGravada) router.refresh();
+      else ficha.marcarLinkNaFichaNova(acao !== "revogar");
       refDoTitulo.current?.focus();
     } catch (falha) {
       console.error("Falha ao mexer no link da Ficha", falha);

@@ -28,7 +28,7 @@ const ator = (nome: string): CasoDaFicha => {
 
 const idsCriados: string[] = [];
 
-async function fichaComLink() {
+async function fichaComLink(passoDaEmpresa?: Record<string, unknown>) {
   const id = crypto.randomUUID();
   idsCriados.push(id);
   const supabase = await entrarComoAtor(ator("Líder do ADM"));
@@ -37,6 +37,10 @@ async function fichaComLink() {
   if (!ficha.ok) throw ficha.error;
   const token = gerarToken();
   const criada = await fichas.criar(ficha.value);
+  if (passoDaEmpresa) {
+    const salvo = await fichas.salvarPasso(id, "empresa", passoDaEmpresa);
+    if (!salvo.ok) throw salvo.error;
+  }
   const link = await new SupabaseLinkDaFichaRepository(supabase).gerar(
     id,
     await hashDoToken(token),
@@ -99,9 +103,7 @@ describe("ação por token no banco", () => {
   });
 
   it("mantém o Regime que o escritório já tinha posto", async () => {
-    const { id, token } = await fichaComLink();
-    const adm = new SupabaseFichaRepository(await entrarComoAtor(ator("Líder do ADM")));
-    await adm.salvarPasso(id, "empresa", { regime: "mei" });
+    const { id, token } = await fichaComLink({ regime: "mei" });
 
     await preencher(token, { acao: "aceitar", declaraAutorizacao: true });
     await preencher(token, { acao: "salvar_passo", passo: "empresa", dados: enviavel });

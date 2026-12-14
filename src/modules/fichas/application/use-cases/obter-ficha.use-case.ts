@@ -49,6 +49,8 @@ export class ObterFicha implements ObterFichaPort {
       pendenciasParaEnviar: ficha.pendenciasParaEnviar(),
       delegado: delegadoDaFicha(ficha.delegadoId, linhaDoTempo.value),
       acoes: ficha.acoesPara(ator),
+      comOProspect: ficha.comOProspect,
+      prospect: ficha.prospect,
       linhaDoTempo: linhaDoTempo.value,
     });
   }

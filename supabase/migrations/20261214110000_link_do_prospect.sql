@@ -19,6 +19,63 @@ ALTER TABLE public.ficha_links ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON TABLE public.ficha_links FROM PUBLIC, anon, authenticated;
 GRANT ALL ON TABLE public.ficha_links TO service_role;
 
+CREATE FUNCTION public.ficha_com_o_link_ativo(p_ficha_id uuid, p_estado text) RETURNS boolean
+    LANGUAGE sql STABLE SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+  select p_estado = 'rascunho' and exists (
+    select 1 from public.ficha_links l
+     where l.ficha_id = p_ficha_id and l.revogado_em is null and l.expira_em > now());
+$$;
+REVOKE ALL ON FUNCTION public.ficha_com_o_link_ativo(uuid, text) FROM PUBLIC, anon, authenticated;
+
+CREATE FUNCTION public.com_o_prospect(p_ficha public.fichas) RETURNS boolean
+    LANGUAGE sql STABLE SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+  select public.pode_acao_da_ficha('ver_ficha')
+     and public.ficha_com_o_link_ativo(p_ficha.id, p_ficha.estado);
+$$;
+REVOKE ALL ON FUNCTION public.com_o_prospect(public.fichas) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.com_o_prospect(public.fichas) TO authenticated, service_role;
+
+CREATE FUNCTION public.exigir_escrita_na_ficha(p_ficha public.fichas) RETURNS void
+    LANGUAGE plpgsql STABLE SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+begin
+  if p_ficha.delegado_id = auth.uid() and p_ficha.estado in ('enviada', 'aguardando_confirmacao') then
+    raise exception 'quem recebeu a delegação só confirma ou devolve' using errcode = '42501';
+  end if;
+  if public.ficha_com_o_link_ativo(p_ficha.id, p_ficha.estado) then
+    raise exception 'a Ficha está com o prospect' using errcode = '55000';
+  end if;
+end;
+$$;
+REVOKE ALL ON FUNCTION public.exigir_escrita_na_ficha(public.fichas) FROM PUBLIC, anon, authenticated;
+
+CREATE OR REPLACE FUNCTION public.pode_anexar_na_ficha(p_ficha_id uuid, p_categoria text) RETURNS boolean
+    LANGUAGE sql STABLE SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+  select public.pode_acao_da_ficha('ver_ficha')
+    and exists (
+      select 1 from public.fichas f
+       where f.id = p_ficha_id
+         and f.estado <> 'cancelada'
+         and not public.ficha_com_o_link_ativo(f.id, f.estado)
+         and not coalesce(
+               f.delegado_id = auth.uid() and f.estado in ('enviada', 'aguardando_confirmacao'),
+               false)
+         and (public.meu_setor() = 'societario'
+              or ((public.meu_papel()::text = 'admin' or public.meu_setor() = 'administrativo')
+                  and (p_categoria in ('rg_e_cpf', 'certidao_de_casamento', 'titulo_de_eleitor',
+                                       'comprovante_de_residencia', 'cnh', 'outros')
+                       or (p_categoria in ('contrato_social', 'alteracoes_contratuais', 'cartao_cnpj',
+                                           'documento_de_mudanca_de_escritorio')
+                           and f.tipo <> 'abertura')))));
+$$;
+
 CREATE FUNCTION public.ficha_para_o_link(p_ficha_id uuid) RETURNS public.fichas
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO 'public'

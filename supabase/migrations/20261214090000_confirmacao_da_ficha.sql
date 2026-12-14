@@ -115,6 +115,7 @@ CREATE OR REPLACE FUNCTION public.salvar_passo_da_ficha(p_ficha_id uuid, p_passo
 declare
   v_ficha public.fichas := public.ficha_para_transicao(p_ficha_id);
 begin
+  perform public.exigir_escrita_na_ficha(v_ficha);
   if p_passo = 'valores' and not public.pode_acao_da_ficha('ver_valores_da_ficha') then
     raise exception 'sem permissão para preencher a Ficha' using errcode = '42501';
   end if;
@@ -127,7 +128,10 @@ begin
       raise exception 'sem permissão para preencher a Ficha' using errcode = '42501';
     end if;
     perform public.exigir_estado_da_ficha(
-      v_ficha.estado, array['rascunho', 'devolvida', 'em_complemento_do_adm', 'enviada']);
+      v_ficha.estado,
+      case when public.meu_papel()::text = 'admin'
+           then array['rascunho', 'devolvida', 'em_complemento_do_adm', 'enviada', 'aguardando_confirmacao']
+           else array['rascunho', 'devolvida', 'em_complemento_do_adm', 'enviada'] end);
   end if;
   insert into public.ficha_passos (ficha_id, passo, dados, atualizado_por)
   values (p_ficha_id, p_passo, p_dados, auth.uid())
@@ -162,6 +166,7 @@ begin
   if not public.pode_acao_da_ficha(public.acao_de_preencher_a_ficha(v_ficha.tipo)) then
     raise exception 'sem permissão para enviar a Ficha' using errcode = '42501';
   end if;
+  perform public.exigir_escrita_na_ficha(v_ficha);
   perform public.exigir_estado_da_ficha(
     v_ficha.estado,
     case when v_do_admin then array['rascunho', 'devolvida', 'enviada']
@@ -238,6 +243,9 @@ begin
   end if;
   if not v_do_admin and auth.uid() = any (v_ficha.preenchida_por) then
     raise exception 'quem preencheu a Ficha não a confirma' using errcode = '42501';
+  end if;
+  if public.ficha_com_o_link_ativo(v_ficha.id, v_ficha.estado) then
+    raise exception 'a Ficha está com o prospect' using errcode = '55000';
   end if;
   if not (v_ficha.estado = 'rascunho' and v_do_admin and v_ficha.criada_por = auth.uid()) then
     perform public.exigir_estado_da_ficha(v_ficha.estado, array['enviada', 'aguardando_confirmacao']);

@@ -30,6 +30,13 @@ export function PassoDaFichaContainer() {
 
   return (
     <Pilha espaco={4}>
+      {ficha.comOProspect && (
+        <AvisoDeStatus
+          tipo="atencao"
+          legivel
+          texto="A Ficha está com o prospect. Para preenchê-la aqui, revogue o link."
+        />
+      )}
       {!revisao ? (
         <Caixa como="fieldset" disabled={!ficha.podeEditar} className="min-w-0">
           {passoAtual === "empresa" && (

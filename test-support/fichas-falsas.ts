@@ -280,7 +280,9 @@ export class NotificadorEspiao implements NotificadorPort {
 export function fichaDeAbertura(
   passos: Record<string, Record<string, unknown>> = {},
   estado = "rascunho",
-  extra: Partial<Pick<FichaRestaurar, "criadaPor" | "preenchidaPor" | "delegadoId">> = {},
+  extra: Partial<
+    Pick<FichaRestaurar, "criadaPor" | "preenchidaPor" | "delegadoId" | "comOProspect">
+  > = {},
 ): Ficha {
   const construida = Ficha.builder()
     .restaurar({ id: "ficha-1", tipo: "abertura", estado, criadaPor: "adm-1", passos, ...extra })
