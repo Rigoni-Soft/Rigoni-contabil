@@ -44,8 +44,4 @@ Onde vive: src/presentation/components/organisms/avatar-da-conta.component.tsx
 
 ## Views burras
 Listas de useFieldArray e estado de seletores vêm montados pelo Container; as Views não têm hooks.
-Onde vive: src/presentation/components/organisms/criar-cliente-form.component.tsx, contatos-do-cadastro.component.tsx, compositor-de-mensagem.component.tsx
-
-## Avisos de CNPJ
-Avisos da consulta de CNPJ não são erro de validação (o Zod não sabe se um CNPJ existe), por isso ficam fora de `errors`.
-Onde vive: src/presentation/components/organisms/criar-cliente-form.component.tsx
+Onde vive: src/presentation/components/organisms/contatos-do-cadastro.component.tsx, compositor-de-mensagem.component.tsx

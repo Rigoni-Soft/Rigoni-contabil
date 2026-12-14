@@ -137,7 +137,6 @@ export default defineConfig([
       "src/modules/atendimento/domain/services/expediente.service.ts",
       "src/modules/clientes/application/mappers/comparativos-sn.mapper.ts",
       "src/modules/clientes/application/mappers/resumo-setor-sn.mapper.ts",
-      "src/modules/clientes/application/use-cases/criar-cliente.use-case.ts",
       "src/modules/clientes/application/use-cases/editar-cadastro-rh-cliente.use-case.ts",
       "src/modules/clientes/application/use-cases/remover-guia-parcela-pgfn.use-case.ts",
       "src/modules/clientes/application/use-cases/salvar-parcelamentos-cliente.use-case.ts",
