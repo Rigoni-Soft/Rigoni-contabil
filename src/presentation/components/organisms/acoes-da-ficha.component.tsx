@@ -24,6 +24,7 @@ type Devolucao = ConfirmacaoControlada & {
 
 export type AcoesDaFichaProps = {
   situacao: string;
+  situacaoVisivel?: boolean;
   delegadoNome?: string;
   motivoDaDevolucao?: string;
   erro?: string;
@@ -38,6 +39,7 @@ export type AcoesDaFichaProps = {
 
 export function AcoesDaFicha({
   situacao,
+  situacaoVisivel,
   delegadoNome,
   motivoDaDevolucao,
   erro,
@@ -57,13 +59,13 @@ export function AcoesDaFicha({
       espaco={3}
       como="section"
       aria-label="Situação do formulário"
-      className={temQuadro || temAviso ? undefined : "sr-only focus-within:not-sr-only"}
+      className={temQuadro || temAviso || situacaoVisivel ? undefined : "sr-only"}
     >
       <Texto
-        variante="somenteLeitor"
+        variante={situacaoVisivel ? "apoio" : "somenteLeitor"}
         ref={refDaSituacao}
         tabIndex={-1}
-        className="rounded-sm focus:not-sr-only focus:ring-3 focus:ring-ring/50 focus:outline-none"
+        className="rounded-sm focus:ring-2 focus:ring-ring focus:outline-none"
       >
         {situacao}
       </Texto>

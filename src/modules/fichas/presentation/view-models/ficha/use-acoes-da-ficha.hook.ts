@@ -29,6 +29,12 @@ export function useAcoesDaFicha() {
   const [motivo, setMotivo] = useState("");
   const [liderId, setLiderId] = useState("");
   const [delegando, setDelegando] = useState(false);
+  const [situacaoVisivel, setSituacaoVisivel] = useState(false);
+
+  const focarSituacao = () => {
+    setSituacaoVisivel(true);
+    refDaSituacao.current?.focus();
+  };
 
   const lideres = useDelegaveisQuery(ficha.fichaId, delegando);
   const transicionar = useTransitarFichaMutation();
@@ -50,7 +56,7 @@ export function useAcoesDaFicha() {
       setMotivo("");
       setLiderId("");
       router.refresh();
-      refDaSituacao.current?.focus();
+      focarSituacao();
     } catch (erro) {
       console.error("Falha na transição da Ficha", erro);
       setFalha({ acao: transicao.acao, texto: mensagemDaFalha(erro) });
@@ -61,7 +67,7 @@ export function useAcoesDaFicha() {
 
   const enviarDaBarra = async () => {
     setFalha(null);
-    if (await ficha.enviar(true)) refDaSituacao.current?.focus();
+    if (await ficha.enviar(true)) focarSituacao();
   };
 
   const erroDe = (acao: Transicao["acao"]) => (falha?.acao === acao ? falha.texto : undefined);
@@ -69,6 +75,7 @@ export function useAcoesDaFicha() {
 
   return {
     situacao: rotuloDoEstado(estado),
+    situacaoVisivel,
     delegadoNome: ficha.delegadoNome,
     motivoDaDevolucao: ficha.motivo,
     refDaSituacao,
