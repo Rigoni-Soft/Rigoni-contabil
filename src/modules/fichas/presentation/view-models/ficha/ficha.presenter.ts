@@ -110,6 +110,27 @@ const ESTADOS: Record<string, string> = {
 const EVENTOS: Record<string, string> = {
   criada: "Ficha criada",
   enviada: "Ficha enviada",
+  enviada_ao_adm: "Ficha enviada ao ADM",
+  confirmada: "Ficha confirmada",
+  devolvida: "Ficha devolvida",
+  delegada: "Confirmação delegada",
+  delegacao_revogada: "Delegação revogada",
+  concluida: "Abertura concluída",
+  link_gerado: "Link do prospect gerado",
+  link_revogado: "Link do prospect revogado",
+  link_reaberto: "Link do prospect reaberto",
+  preenchida_pelo_prospect: "Preenchida pelo prospect",
+  enviada_pelo_prospect: "Enviada pelo prospect",
+  cancelada: "Ficha cancelada",
+  cancelada_por_abandono: "Ficha cancelada por abandono",
+};
+const COM_ENVOLVIDO: Record<string, string> = {
+  delegada: "a",
+  delegacao_revogada: "de",
+};
+const SETORES_DOS_LIDERES: Record<string, string> = {
+  administrativo: "ADM",
+  societario: "Societário",
 };
 
 export const tiposParaOFiltro = (): Array<[string, string]> => Object.entries(TIPOS);
@@ -126,13 +147,30 @@ export function quandoFormatado(iso: string): string {
 }
 
 export function eventosDaFicha(eventos: EventoDaLinhaDoTempoDto[]): EventoDaFicha[] {
-  return eventos.map((evento) => ({
-    id: evento.id,
-    rotulo: EVENTOS[evento.evento] ?? evento.evento,
-    autor: evento.atorNome,
-    quando: quandoFormatado(evento.criadoEm),
-  }));
+  return eventos.map((evento) => {
+    const rotulo = EVENTOS[evento.evento] ?? evento.evento;
+    const ligacao = COM_ENVOLVIDO[evento.evento];
+    return {
+      id: evento.id,
+      rotulo:
+        ligacao && evento.envolvidoNome ? `${rotulo} ${ligacao} ${evento.envolvidoNome}` : rotulo,
+      detalhe: evento.motivo ? `Motivo: ${evento.motivo}` : undefined,
+      autor: evento.atorNome,
+      quando: quandoFormatado(evento.criadoEm),
+    };
+  });
 }
+
+export function motivoDaDevolucao(
+  estado: string,
+  eventos: EventoDaLinhaDoTempoDto[],
+): string | undefined {
+  if (estado !== "devolvida") return undefined;
+  return eventos.findLast((evento) => evento.evento === "devolvida")?.motivo ?? undefined;
+}
+
+export const rotuloDoLider = ({ nome, setor }: { nome: string; setor: string }): string =>
+  `${nome} (Líder do ${SETORES_DOS_LIDERES[setor] ?? setor})`;
 
 const texto = (valor: unknown): string => (typeof valor === "string" ? valor : "");
 const numeroComoTexto = (valor: unknown): string =>

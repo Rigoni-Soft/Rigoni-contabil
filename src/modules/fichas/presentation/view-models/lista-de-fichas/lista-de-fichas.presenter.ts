@@ -4,10 +4,43 @@ import {
   rotuloDoEstado,
   rotuloDoTipo,
 } from "@/modules/fichas/presentation/view-models/ficha/ficha.presenter";
+import { pode } from "@/shared/kernel/acesso-ao-cliente";
 import type { ItemDaBusca } from "@/shared/kernel/busca";
 import { ROTA_FICHAS } from "@/shared/kernel/rotas";
 
 export const hrefDaFicha = (id: string): string => `${ROTA_FICHAS}/${id}`;
+
+export type Fila = { id: "completar" | "confirmar"; titulo: string; estados: string[] };
+
+const PARA_COMPLETAR: Fila = {
+  id: "completar",
+  titulo: "Para completar",
+  estados: ["em_complemento_do_adm", "enviada", "devolvida"],
+};
+const AGUARDANDO_CONFIRMACAO: Fila = {
+  id: "confirmar",
+  titulo: "Aguardando confirmação",
+  estados: ["aguardando_confirmacao"],
+};
+
+export function filasDoAtor(ator: { papel: string; setor: string }): Fila[] {
+  if (ator.papel === "admin") return [AGUARDANDO_CONFIRMACAO];
+  return pode(ator, "completar_ficha") ? [PARA_COMPLETAR] : [];
+}
+
+export function cardsDasFilas(
+  filas: Fila[],
+  fichasPorFila: FichaResumoDto[][],
+  filaAtual?: string,
+) {
+  return filas.map(({ id, titulo }, indice) => ({
+    id,
+    titulo,
+    quantidade: fichasPorFila[indice]?.length ?? 0,
+    href: `${ROTA_FICHAS}?fila=${id}`,
+    atual: id === filaAtual,
+  }));
+}
 
 export function fichasDaBusca(itens: ItemDaBusca[]) {
   return itens.map((item) => ({

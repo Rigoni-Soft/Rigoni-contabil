@@ -1178,6 +1178,18 @@ que não atribui, vê uma por Setor em que falta ("… no Setor Contábil", `Fai
   botões. Enviada, a Ficha fica só para leitura (campos desabilitados, sem "Enviar"). `LinhaDoTempoDaFicha` mostra, abaixo do passo, cada evento com autor
   e data.
 - **Nova ficha** (`/fichas/nova`): o mesmo assistente sem Ficha gravada; o primeiro salvar cria o rascunho.
+- **Barra de ações** (#461, `AcoesDaFicha`, `MOLDURA_DO_CARTAO`, acima do passo): a situação da Ficha em destaque, com
+  "confirmação delegada a <nome>" quando houver, o motivo da devolução em `AvisoDeStatus` `atencao`, o erro da ação e
+  só os botões que o papel e o estado permitem. "Confirmar" ("Confirmar agora" no rascunho do próprio Admin) é
+  primário; "Enviar ao ADM" (Admin que preencheu; aí o "Enviar" da Revisão some), "Delegar" e "Revogar delegação" em
+  contorno; "Devolver" destrutivo. Devolver abre um modal com o motivo obrigatório; "Delegar" abre
+  `PainelDeDelegacao` (select dos Líderes do ADM e do Societário, carregado ao abrir). Depois de uma transição o foco
+  vai para a situação, porque o botão clicado pode sumir. A linha do tempo mostra o motivo da devolução e o nome de
+  quem recebeu ou perdeu a delegação.
+- **Filas** (#461, `FilasDeFichas` e `CardDeContagem`, acima da lista): o ADM vê "Para completar" (em complemento do
+  ADM, enviada e devolvida) e o Admin, "Aguardando confirmação". O card é um link para `/fichas?fila=…`, leva
+  `aria-current="page"` quando aberto, e "Ver todas as Fichas" volta à lista inteira; na fila, o filtro de Estado só
+  oferece os estados dela.
 
 ### Conversa do Atendimento (#49)
 

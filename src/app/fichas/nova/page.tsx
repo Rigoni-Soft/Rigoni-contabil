@@ -8,6 +8,7 @@ import {
   exigirSessao,
 } from "@/presentation/view-models/shell/shell.server";
 import { ShellNavContainer } from "@/modules/atendimento/presentation/view-models/atendimento-central/shell-nav.container";
+import { AcoesDaFichaContainer } from "@/modules/fichas/presentation/view-models/ficha/acoes-da-ficha.container";
 import { FichaProviderContainer } from "@/modules/fichas/presentation/view-models/ficha/ficha-provider.container";
 import { PassoDaFichaContainer } from "@/modules/fichas/presentation/view-models/ficha/passo-da-ficha.container";
 import { TrilhaDaFichaContainer } from "@/modules/fichas/presentation/view-models/ficha/trilha-da-ficha.container";
@@ -28,6 +29,16 @@ export default async function Page() {
         estado: "rascunho",
         passos: {},
         veValores: pode(sessao, "ver_valores_da_ficha"),
+        acoes: {
+          editar: true,
+          enviar: true,
+          confirmar: sessao.papel === "admin",
+          devolver: false,
+          delegar: false,
+          revogarDelegacao: false,
+          concluir: false,
+          gerenciarLink: false,
+        },
       }}
     >
       <FichaPage
@@ -41,6 +52,7 @@ export default async function Page() {
         titulo="Ficha de abertura"
         voltarHref={ROTA_FICHAS}
         trilha={<TrilhaDaFichaContainer />}
+        acoes={<AcoesDaFichaContainer />}
         passo={<PassoDaFichaContainer />}
         linhaDoTempo={<LinhaDoTempoDaFicha eventos={[]} />}
       />

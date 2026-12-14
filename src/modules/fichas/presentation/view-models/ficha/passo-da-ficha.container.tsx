@@ -31,7 +31,7 @@ export function PassoDaFichaContainer() {
   return (
     <Pilha espaco={4}>
       {!revisao ? (
-        <Caixa como="fieldset" disabled={ficha.enviada} className="min-w-0">
+        <Caixa como="fieldset" disabled={!ficha.podeEditar} className="min-w-0">
           {passoAtual === "empresa" && (
             <PassoEmpresa
               valores={dados.empresa}
@@ -107,7 +107,11 @@ export function PassoDaFichaContainer() {
       <NavegacaoDoPasso
         aoVoltar={ficha.aoVoltar}
         aoAvancar={ficha.aoAvancar}
-        aoEnviar={revisao && !ficha.enviada ? () => void ficha.enviar() : undefined}
+        aoEnviar={
+          revisao && ficha.podeEnviarDaqui && !ficha.acoes.confirmar
+            ? () => void ficha.enviar()
+            : undefined
+        }
         podeEnviar={ficha.podeEnviar}
         enviando={ficha.enviando}
         salvando={ficha.salvando}

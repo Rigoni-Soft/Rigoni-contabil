@@ -29,7 +29,28 @@ jest.mock("@/modules/fichas/presentation/view-models/fichas/fichas.actions", () 
   removerAtividadeAction: jest.fn(),
 }));
 
-const FICHA: FichaDoAssistente = { id: "f1", estado: "rascunho", passos: {}, veValores: true };
+const ACOES = {
+  editar: true,
+  enviar: true,
+  confirmar: false,
+  devolver: false,
+  delegar: false,
+  revogarDelegacao: false,
+  concluir: false,
+  gerenciarLink: false,
+};
+const FICHA: FichaDoAssistente = {
+  id: "f1",
+  estado: "rascunho",
+  passos: {},
+  veValores: true,
+  acoes: ACOES,
+};
+const ENVIADA: FichaDoAssistente = {
+  ...FICHA,
+  estado: "enviada",
+  acoes: { ...ACOES, editar: false, enviar: false },
+};
 function montar(ficha = FICHA) {
   const cliente = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   const wrapper = ({ children }: { children: ReactNode }) =>
@@ -351,14 +372,12 @@ describe("useFicha", () => {
   });
 
   it("Ficha já enviada abre na Revisão, onde está o aviso de envio", () => {
-    expect(montar({ ...FICHA, estado: "enviada" }).result.current.passoAtual).toBe("revisao");
-    expect(
-      montar({ ...FICHA, estado: "enviada", veValores: false }).result.current.passoAtual,
-    ).toBe("revisao");
+    expect(montar(ENVIADA).result.current.passoAtual).toBe("revisao");
+    expect(montar({ ...ENVIADA, veValores: false }).result.current.passoAtual).toBe("revisao");
   });
 
   it("Ficha já enviada abre sem salvar nem pedir envio", async () => {
-    const { result } = montar({ ...FICHA, estado: "enviada" });
+    const { result } = montar(ENVIADA);
     act(() => result.current.mudar("empresa", { porte: "me" }));
 
     await act(() => result.current.irPara("endereco"));

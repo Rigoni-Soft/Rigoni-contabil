@@ -2,15 +2,17 @@ import { Caixa, Pilha } from "@/presentation/components/atoms/caixa.component";
 
 type FichaTemplateProps = {
   trilha: React.ReactNode;
+  acoes?: React.ReactNode;
   passo: React.ReactNode;
   linhaDoTempo?: React.ReactNode;
 };
 
-export function FichaTemplate({ trilha, passo, linhaDoTempo }: FichaTemplateProps) {
+export function FichaTemplate({ trilha, acoes, passo, linhaDoTempo }: FichaTemplateProps) {
   return (
     <Caixa className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[16rem_minmax(0,1fr)]">
       <Caixa className="lg:sticky lg:top-4">{trilha}</Caixa>
       <Pilha espaco={6} className="w-full max-w-4xl">
+        {acoes}
         {passo}
         {linhaDoTempo}
       </Pilha>

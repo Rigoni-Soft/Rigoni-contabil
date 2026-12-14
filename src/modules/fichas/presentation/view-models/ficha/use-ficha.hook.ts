@@ -34,13 +34,26 @@ export type FichaDoAssistente = {
   estado: string;
   passos: FichaDto["passos"];
   veValores: boolean;
+  acoes: FichaDto["acoes"];
+  delegadoNome?: string;
+  motivo?: string;
 };
+
+const ESTADOS_COM_QUEM_PREENCHE = ["rascunho", "devolvida"];
 
 const ERRO_AO_SALVAR = "Não foi possível salvar o rascunho. Tente novamente.";
 const ERRO_AO_ENVIAR = "Não foi possível enviar a Ficha. Tente novamente.";
 const AVISO_DO_CEP = "Não foi possível consultar o CEP agora. Preencha o endereço à mão.";
 
-export function useFicha({ id, estado, passos, veValores }: FichaDoAssistente) {
+export function useFicha({
+  id,
+  estado,
+  passos,
+  veValores,
+  acoes,
+  delegadoNome,
+  motivo,
+}: FichaDoAssistente) {
   const router = useRouter();
   const [idCriado, setIdCriado] = useState<string | null>(null);
   const fichaId = idCriado ?? id;
@@ -51,7 +64,9 @@ export function useFicha({ id, estado, passos, veValores }: FichaDoAssistente) {
   const [sujos, setSujos] = useState<ReadonlySet<PassoComDados>>(new Set());
   const [salvando, setSalvando] = useState(false);
   const [enviando, setEnviando] = useState(false);
-  const [enviada, setEnviada] = useState(estado !== "rascunho");
+  const [enviadaNoEstado, setEnviadaNoEstado] = useState<string | null>(null);
+  const enviada =
+    enviadaNoEstado === estado || (!acoes.enviar && !ESTADOS_COM_QUEM_PREENCHE.includes(estado));
   const [erro, setErro] = useState<string | undefined>();
   const [buscandoCep, setBuscandoCep] = useState(false);
   const [avisoDoCep, setAvisoDoCep] = useState<string | undefined>();
@@ -99,7 +114,7 @@ export function useFicha({ id, estado, passos, veValores }: FichaDoAssistente) {
 
   const documentos = useDocumentosDaFicha({
     fichaId,
-    estado: enviada && estado === "rascunho" ? "enviada" : estado,
+    estado,
     socios: sociosParaDocumento(dados.socios.socios),
     garantirFicha: () => (sujos.size > 0 ? salvarSujos() : garantirFicha()),
   });
@@ -124,7 +139,7 @@ export function useFicha({ id, estado, passos, veValores }: FichaDoAssistente) {
 
   const irPara = async (destino: PassoDoAssistente) => {
     if (destino === passoAtual) return;
-    if (enviada || sujos.size === 0) {
+    if (!acoes.editar || sujos.size === 0) {
       setErro(undefined);
       setPassoAtual(destino);
       return;
@@ -173,8 +188,16 @@ export function useFicha({ id, estado, passos, veValores }: FichaDoAssistente) {
       return true;
     });
     if (!enviadaAgora) return;
-    setEnviada(true);
+    setEnviadaNoEstado(estado);
     router.refresh();
+  };
+
+  const salvarPendentes = async (): Promise<string | null> => {
+    const alvo = await executar(setSalvando, async () => {
+      const salva = await salvarSujos();
+      return salva ?? (sujos.size === 0 ? await garantirFicha() : null);
+    });
+    return alvo ?? null;
   };
 
   return {
@@ -196,6 +219,14 @@ export function useFicha({ id, estado, passos, veValores }: FichaDoAssistente) {
     salvando,
     enviando,
     enviada,
+    estado,
+    acoes,
+    delegadoNome,
+    motivo,
+    fichaId,
+    salvarPendentes,
+    podeEditar: acoes.editar,
+    podeEnviarDaqui: acoes.enviar && !enviada,
     erro,
     buscandoCep,
     avisoDoCep,

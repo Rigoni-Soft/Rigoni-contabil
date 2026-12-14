@@ -17,6 +17,18 @@ function montar(parcial: Partial<FichaDoContexto> = {}) {
     podeEnviar: false,
     enviando: false,
     enviada: false,
+    podeEditar: true,
+    podeEnviarDaqui: true,
+    acoes: {
+      editar: true,
+      enviar: true,
+      confirmar: false,
+      devolver: false,
+      delegar: false,
+      revogarDelegacao: false,
+      concluir: false,
+      gerenciarLink: false,
+    },
     salvando: false,
     buscandoCep: false,
     aoVoltar: undefined,
@@ -268,6 +280,7 @@ describe("PassoDaFichaContainer", () => {
       ehRevisao: true,
       aoAvancar: undefined,
       enviada: true,
+      podeEnviarDaqui: false,
     } as Partial<FichaDoContexto>);
 
     expect(screen.getByText("A Ficha foi enviada.")).toBeInTheDocument();
@@ -275,7 +288,7 @@ describe("PassoDaFichaContainer", () => {
   });
 
   it("enviada, os campos ficam desabilitados", () => {
-    montar({ enviada: true });
+    montar({ enviada: true, podeEditar: false });
 
     expect(screen.getByLabelText(/Razão social, 1ª opção/)).toBeDisabled();
   });

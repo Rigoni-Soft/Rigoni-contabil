@@ -10,9 +10,11 @@ import {
   exigirSessao,
 } from "@/presentation/view-models/shell/shell.server";
 import { ShellNavContainer } from "@/modules/atendimento/presentation/view-models/atendimento-central/shell-nav.container";
+import { AcoesDaFichaContainer } from "@/modules/fichas/presentation/view-models/ficha/acoes-da-ficha.container";
 import { FichaProviderContainer } from "@/modules/fichas/presentation/view-models/ficha/ficha-provider.container";
 import {
   eventosDaFicha,
+  motivoDaDevolucao,
   rotuloDoTipo,
 } from "@/modules/fichas/presentation/view-models/ficha/ficha.presenter";
 import { carregarFicha } from "@/modules/fichas/presentation/view-models/ficha/ficha.server";
@@ -63,6 +65,9 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
         estado: ficha.value.estado,
         passos: ficha.value.passos,
         veValores: pode(sessao, "ver_valores_da_ficha"),
+        acoes: ficha.value.acoes,
+        delegadoNome: ficha.value.delegado?.nome,
+        motivo: motivoDaDevolucao(ficha.value.estado, ficha.value.linhaDoTempo),
       }}
     >
       <FichaPage
@@ -71,6 +76,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
         titulo={`Ficha de ${rotuloDoTipo(ficha.value.tipo).toLowerCase()}`}
         voltarHref={ROTA_FICHAS}
         trilha={<TrilhaDaFichaContainer />}
+        acoes={<AcoesDaFichaContainer />}
         passo={<PassoDaFichaContainer />}
         linhaDoTempo={<LinhaDoTempoDaFicha eventos={eventosDaFicha(ficha.value.linhaDoTempo)} />}
       />
