@@ -1,69 +1,48 @@
 import "server-only";
 
-import type { SupabaseClient } from "@supabase/supabase-js";
-
+import { createSupabaseAdmin } from "@/main/supabase-admin.factory";
+import { clienteDaFichaDeAbertura } from "@/modules/clientes/application/mappers/cliente-da-ficha.mapper";
+import type { ClienteDaFichaRepository } from "@/modules/clientes/application/ports/out/cliente-da-ficha.repository";
+import { SupabaseClienteDaFichaRepository } from "@/modules/clientes/infra/repositories/cliente-da-ficha.repository";
 import type {
   AplicadorDeFichaNoClientePort,
   FichaConcluidaDto,
 } from "@/modules/fichas/application/ports/out/aplicador-de-ficha-no-cliente.provider";
+import type { FichaRepository } from "@/modules/fichas/application/ports/out/ficha.repository";
+import { SupabaseFichaRepository } from "@/modules/fichas/infra/repositories/ficha.repository";
 import type { AppError } from "@/shared/errors/app.error";
 import { ConflictError } from "@/shared/errors/conflict.error";
-import { ForbiddenError } from "@/shared/errors/forbidden.error";
-import { PersistenciaError } from "@/shared/errors/persistencia.error";
-import { ValidationError } from "@/shared/errors/validation.error";
+import { NotFoundError } from "@/shared/errors/not-found.error";
 import { err, ok, type Result } from "@/shared/kernel/result";
 
-const PG_SEM_PERMISSAO = "42501";
-const PG_ESTADO_INVALIDO = "55000";
-const PG_VIOLACAO_DE_CHECK = "23514";
-const PG_VIOLACAO_DE_UNICIDADE = "23505";
-const PG_PARAMETRO_INVALIDO = "22023";
-const ONDE_O_CNPJ_ESTA = /^(cliente|ficha):([0-9a-f-]{36})$/;
-
-type ErroDoBanco = { code?: string; message: string; details?: string | null };
-
-function cnpjEmUso(onde: string, id: string): ValidationError {
-  return onde === "cliente"
-    ? new ValidationError("Já existe um Cliente com este CNPJ.", { clienteId: [id] })
-    : new ValidationError("Já existe uma Ficha em andamento com este CNPJ.", { fichaId: [id] });
-}
-
-function erroDaConclusao(error: ErroDoBanco): AppError {
-  if (error.code === PG_SEM_PERMISSAO) return new ForbiddenError("Só o Societário conclui.");
-  if (error.code === PG_ESTADO_INVALIDO) {
-    return new ConflictError("O estado da Ficha não permite concluir.");
-  }
-  if (error.code === PG_VIOLACAO_DE_UNICIDADE) {
-    const achado = ONDE_O_CNPJ_ESTA.exec(error.details ?? "");
-    if (achado) return cnpjEmUso(achado[1], achado[2]);
-    if (error.message.includes("clientes_cnpj_key")) {
-      return new ValidationError("Já existe um Cliente com este CNPJ.");
-    }
-    return new ValidationError("Há contatos com o mesmo WhatsApp ou e-mail na Ficha.");
-  }
-  if (error.code === PG_PARAMETRO_INVALIDO) {
-    return new ValidationError("Um contato da Ficha está com o WhatsApp sem DDD.");
-  }
-  if (error.code === PG_VIOLACAO_DE_CHECK) {
-    return new ValidationError("Há dados na Ficha que o cadastro do Cliente não aceita.");
-  }
-  return new PersistenciaError("Não foi possível concluir a Ficha. Tente novamente.");
-}
-
-export class AplicadorDeFichaNoClienteSupabase implements AplicadorDeFichaNoClientePort {
-  constructor(private readonly supabase: SupabaseClient) {}
+export class AplicadorDeFichaNoClienteAdapter implements AplicadorDeFichaNoClientePort {
+  constructor(
+    private readonly fichas: FichaRepository,
+    private readonly clientes: ClienteDaFichaRepository,
+  ) {}
 
   async aplicar(ficha: FichaConcluidaDto): Promise<Result<{ clienteId: string }, AppError>> {
     if (ficha.tipo !== "abertura") {
       return err(new ConflictError("Este tipo de Ficha ainda não se conclui."));
     }
-    const { data, error } = await this.supabase.rpc("concluir_ficha_de_abertura", {
-      p_ficha_id: ficha.fichaId,
-      p_cnpj: ficha.cnpj,
-    });
-    if (error) return err(erroDaConclusao(error));
-    return typeof data === "string"
-      ? ok({ clienteId: data })
-      : err(new PersistenciaError("A conclusão voltou num formato inesperado."));
+    const lida = await this.fichas.buscarPorId(ficha.fichaId);
+    if (!lida.ok) return lida;
+    if (!lida.value) return err(new NotFoundError("Ficha não encontrada."));
+
+    const clienteId = crypto.randomUUID();
+    const gravado = await this.clientes.gravar(
+      clienteId,
+      clienteDaFichaDeAbertura(lida.value.passos, ficha.cnpj, () => crypto.randomUUID()),
+      { fichaId: ficha.fichaId, atorId: ficha.atorId },
+    );
+    return gravado.ok ? ok({ clienteId }) : gravado;
   }
+}
+
+export function makeAplicadorDeFichaNoCliente(): AplicadorDeFichaNoClientePort {
+  const admin = createSupabaseAdmin();
+  return new AplicadorDeFichaNoClienteAdapter(
+    new SupabaseFichaRepository(admin),
+    new SupabaseClienteDaFichaRepository(admin),
+  );
 }

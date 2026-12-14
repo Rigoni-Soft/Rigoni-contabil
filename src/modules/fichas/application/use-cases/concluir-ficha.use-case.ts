@@ -39,6 +39,7 @@ export class ConcluirFicha implements ConcluirFichaPort {
       fichaId: input.fichaId,
       tipo: concluida.value.tipo.valor,
       cnpj: normalizarCnpj(input.cnpj),
+      atorId: ator.id,
     });
   }
 }

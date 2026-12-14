@@ -96,6 +96,7 @@ module.exports = {
           "^src/main/(atendimento|auditoria|clientes|usuarios)\.factory",
           "^src/main/supabase-admin\.factory\.ts$",
           "^src/main/fichas-publica\.factory\.ts$",
+          "^src/main/aplicador-de-ficha\.factory\.ts$",
         ],
       },
       to: { path: "^src/main/supabase-admin\.factory\.ts$" },

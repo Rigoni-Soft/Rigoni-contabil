@@ -1,4 +1,5 @@
-import { AplicadorDeFichaNoClienteSupabase } from "@/main/aplicador-de-ficha.factory";
+import { AplicadorDeFichaNoClienteAdapter } from "@/main/aplicador-de-ficha.factory";
+import { SupabaseClienteDaFichaRepository } from "@/modules/clientes/infra/repositories/cliente-da-ficha.repository";
 import { Ficha } from "@/modules/fichas/domain/entities/ficha.entity";
 import { SupabaseFichaRepository } from "@/modules/fichas/infra/repositories/ficha.repository";
 import { ConflictError } from "@/shared/errors/conflict.error";
@@ -25,8 +26,16 @@ const ator = (nome: string): CasoDaFicha => {
 
 const repositorioDe = async (nome: string) =>
   new SupabaseFichaRepository(await entrarComoAtor(ator(nome)));
-const aplicadorDe = async (nome: string) =>
-  new AplicadorDeFichaNoClienteSupabase(await entrarComoAtor(ator(nome)));
+const aplicador = () =>
+  new AplicadorDeFichaNoClienteAdapter(
+    new SupabaseFichaRepository(adminDoBanco()),
+    new SupabaseClienteDaFichaRepository(adminDoBanco()),
+  );
+const idDe = async (nome: string) => {
+  const { data, error } = await (await entrarComoAtor(ator(nome))).auth.getUser();
+  if (error) throw new Error(error.message);
+  return data.user.id;
+};
 
 const idsCriados: string[] = [];
 
@@ -59,7 +68,7 @@ async function fichaConfirmada(passos: Record<string, Record<string, unknown>> =
 }
 
 const concluir = async (fichaId: string, cnpj: string, nome = "Funcionário do Societário") =>
-  (await aplicadorDe(nome)).aplicar({ fichaId, tipo: "abertura", cnpj });
+  aplicador().aplicar({ fichaId, tipo: "abertura", cnpj, atorId: await idDe(nome) });
 
 const linhas = async (tabela: string, coluna: string, valor: string, colunas = "*") => {
   const { data, error } = await adminDoBanco().from(tabela).select(colunas).eq(coluna, valor);
@@ -224,15 +233,22 @@ describe("recusas", () => {
         p_id: argumentos.p_id,
         p_dados: {},
       });
+      const conclusao = await supabase.rpc("concluir_ficha_de_abertura", {
+        p_ficha_id: argumentos.p_id,
+        p_ator_id: argumentos.p_id,
+        p_cliente_id: argumentos.p_id,
+        p_dados: {},
+      });
       const direto = await supabase
         .from("clientes")
         .insert({ id: argumentos.p_id, empresa: "x", cnpj: CNPJS[1], regime: "mei" });
 
-      expect([antigo.error?.code, gravador.error?.code, direto.error?.code]).toEqual([
-        "42501",
-        "42501",
-        "42501",
-      ]);
+      expect([
+        antigo.error?.code,
+        gravador.error?.code,
+        conclusao.error?.code,
+        direto.error?.code,
+      ]).toEqual(["42501", "42501", "42501", "42501"]);
     },
   );
 });

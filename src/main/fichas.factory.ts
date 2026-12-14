@@ -1,8 +1,9 @@
+
 import "server-only";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-import { AplicadorDeFichaNoClienteSupabase } from "@/main/aplicador-de-ficha.factory";
+import { makeAplicadorDeFichaNoCliente } from "@/main/aplicador-de-ficha.factory";
 import { createSupabaseServer } from "@/main/supabase-server.factory";
 import type { AnexarDocumentoDaFichaPort } from "@/modules/fichas/application/ports/in/anexar-documento-da-ficha.provider";
 import type { AtribuirAtividadeDaFichaPort } from "@/modules/fichas/application/ports/in/atribuir-atividade-da-ficha.provider";
@@ -152,7 +153,7 @@ export async function makeConcluirFicha(): Promise<ConcluirFichaPort> {
   return new ConcluirFicha(
     sessaoViaUsuarios(supabase),
     new SupabaseFichaRepository(supabase),
-    new AplicadorDeFichaNoClienteSupabase(supabase),
+    makeAplicadorDeFichaNoCliente(),
   );
 }
 

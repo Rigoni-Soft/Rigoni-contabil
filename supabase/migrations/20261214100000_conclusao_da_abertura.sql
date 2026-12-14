@@ -92,19 +92,22 @@ GRANT EXECUTE ON FUNCTION public.le_documento_do_cliente_no_caminho(text) TO aut
 CREATE POLICY fichas_select_documento_do_cliente ON storage.objects FOR SELECT TO authenticated
     USING (bucket_id = 'fichas' AND public.le_documento_do_cliente_no_caminho(name));
 
-CREATE FUNCTION public.concluir_ficha_de_abertura(p_ficha_id uuid, p_cnpj text) RETURNS uuid
+CREATE FUNCTION public.concluir_ficha_de_abertura(
+    p_ficha_id uuid, p_ator_id uuid, p_cliente_id uuid, p_dados jsonb) RETURNS void
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO 'public'
     AS $$
 declare
-  v_ficha public.fichas := public.ficha_para_transicao(p_ficha_id);
-  v_cliente uuid := gen_random_uuid();
-  v_passos jsonb;
-  v_empresa jsonb;
-  v_endereco jsonb;
-  v_socios jsonb;
+  v_ficha public.fichas;
+  v_cnpj text := p_dados ->> 'cnpj';
+  v_socios jsonb := coalesce(p_dados -> 'socios', '[]'::jsonb);
   v_onde uuid;
 begin
+  perform set_config('request.jwt.claim.sub', p_ator_id::text, true);
+  perform set_config('request.jwt.claims',
+    json_build_object('sub', p_ator_id, 'role', 'authenticated')::text, true);
+  v_ficha := public.ficha_para_transicao(p_ficha_id);
+
   if not public.pode_acao_da_ficha('concluir_ficha') then
     raise exception 'só o Societário conclui' using errcode = '42501';
   end if;
@@ -112,14 +115,14 @@ begin
   if v_ficha.tipo <> 'abertura' then
     raise exception 'o tipo da Ficha ainda não se conclui' using errcode = '55000';
   end if;
-  if coalesce(p_cnpj, '') !~ '^[0-9A-Z]{12}[0-9]{2}$' then
+  if coalesce(v_cnpj, '') !~ '^[0-9A-Z]{12}[0-9]{2}$' then
     raise exception 'CNPJ inválido' using errcode = '23514';
   end if;
   if public.faltam_os_obrigatorios_da_ficha(p_ficha_id) then
     raise exception 'faltam campos obrigatórios' using errcode = '23514';
   end if;
 
-  select c.id into v_onde from public.clientes c where c.cnpj = p_cnpj;
+  select c.id into v_onde from public.clientes c where c.cnpj = v_cnpj;
   if found then
     raise exception 'CNPJ em uso' using errcode = '23505', detail = 'cliente:' || v_onde;
   end if;
@@ -127,70 +130,29 @@ begin
     from public.fichas f
     join public.ficha_passos p on p.ficha_id = f.id and p.passo = 'empresa'
    where f.id <> p_ficha_id and f.estado not in ('concluida', 'cancelada')
-     and upper(regexp_replace(coalesce(p.dados ->> 'cnpj', ''), '[^0-9A-Za-z]', '', 'g')) = p_cnpj
+     and upper(regexp_replace(coalesce(p.dados ->> 'cnpj', ''), '[^0-9A-Za-z]', '', 'g')) = v_cnpj
    limit 1;
   if found then
     raise exception 'CNPJ em uso' using errcode = '23505', detail = 'ficha:' || v_onde;
   end if;
 
-  select coalesce(jsonb_object_agg(passo, dados), '{}'::jsonb) into v_passos
-    from public.ficha_passos where ficha_id = p_ficha_id;
-  v_empresa := v_passos -> 'empresa';
-  v_endereco := coalesce(v_passos -> 'endereco', '{}'::jsonb);
-
-  select coalesce(jsonb_agg(jsonb_build_object(
-           'id', gen_random_uuid(),
-           'ref', coalesce(nullif(item ->> 'id', ''), (posicao - 1)::text),
-           'tipo', coalesce(item ->> 'tipo', 'pf'),
-           'nome', btrim(coalesce(item ->> 'nome', '')),
-           'identificacao', nullif(item ->> 'identificacao', ''),
-           'participacao', item -> 'participacao',
-           'administrador', item -> 'administrador')), '[]'::jsonb)
-    into v_socios
-    from jsonb_array_elements(coalesce(v_passos -> 'socios' -> 'socios', '[]'::jsonb))
-         with ordinality as socios(item, posicao);
-
   perform set_config('app.ficha_da_mudanca', p_ficha_id::text, true);
-  perform public.gravar_cliente_da_ficha(v_cliente, jsonb_build_object(
-    'empresa', btrim(v_empresa -> 'razaoSocial' ->> 0),
-    'cnpj', p_cnpj,
-    'regime', v_empresa ->> 'regime',
-    'email', nullif(lower(btrim(coalesce(v_empresa ->> 'email', ''))), ''),
-    'nomeFantasia', nullif(btrim(coalesce(v_empresa ->> 'nomeFantasia', '')), ''),
-    'porte', nullif(v_empresa ->> 'porte', ''),
-    'telefone', nullif(btrim(coalesce(v_empresa ->> 'telefone', '')), ''),
-    'endereco', jsonb_build_object(
-      'cep', substring(v_endereco ->> 'cep' from '^[0-9]{8}$'),
-      'logradouro', nullif(v_endereco ->> 'logradouro', ''),
-      'numero', nullif(v_endereco ->> 'numero', ''),
-      'complemento', nullif(v_endereco ->> 'complemento', ''),
-      'bairro', nullif(v_endereco ->> 'bairro', ''),
-      'cidade', nullif(v_endereco ->> 'cidade', ''),
-      'uf', substring(upper(v_endereco ->> 'uf') from '^[A-Z]{2}$')),
-    'origem', 'abertura',
-    'dataInicioResponsabilidade', v_empresa ->> 'data',
+  perform public.gravar_cliente_da_ficha(p_cliente_id, p_dados || jsonb_build_object(
     'contratoSocialCaminho', (
       select d.caminho from public.ficha_documentos d
        where d.ficha_id = p_ficha_id and d.categoria = 'contrato_social'
-       order by d.versao desc limit 1),
-    'socios', v_socios,
-    'atividades', coalesce((
-      select jsonb_agg(item || jsonb_build_object('id', gen_random_uuid()))
-        from jsonb_array_elements(v_passos -> 'atividade' -> 'atividades') as item), '[]'::jsonb),
-    'valores', v_passos -> 'valores'));
+       order by d.versao desc limit 1)));
   perform set_config('app.ficha_da_mudanca', '', true);
 
   insert into public.cliente_contatos (id, cliente_id, nome, telefone, email, dono_setor)
-  select gen_random_uuid(), v_cliente,
-         coalesce(nullif(btrim(item ->> 'nome'), ''), 'Contato ' || posicao),
-         item ->> 'telefone', item ->> 'email', 'administrativo'
-    from jsonb_array_elements(coalesce(v_passos -> 'contatos' -> 'contatos', '[]'::jsonb))
-         with ordinality as contatos(item, posicao);
+  select gen_random_uuid(), p_cliente_id, item ->> 'nome', item ->> 'telefone', item ->> 'email',
+         'administrativo'
+    from jsonb_array_elements(coalesce(p_dados -> 'contatos', '[]'::jsonb)) as item;
 
   insert into public.cliente_documentos
     (id, cliente_id, categoria, socio_ref, rotulo, versao, caminho, nome_do_arquivo, tipo_mime,
      tamanho_em_bytes, enviado_por, enviado_em)
-  select gen_random_uuid(), v_cliente, d.categoria,
+  select gen_random_uuid(), p_cliente_id, d.categoria,
          (select s ->> 'id' from jsonb_array_elements(v_socios) s where s ->> 'ref' = d.socio_ref limit 1),
          d.rotulo, d.versao, d.caminho, d.nome_do_arquivo, d.tipo_mime, d.tamanho_em_bytes,
          d.enviado_por, d.enviado_em
@@ -198,17 +160,17 @@ begin
    where d.ficha_id = p_ficha_id;
 
   update public.ficha_passos
-     set dados = dados || jsonb_build_object('cnpj', p_cnpj), atualizado_por = auth.uid(),
+     set dados = dados || jsonb_build_object('cnpj', v_cnpj), atualizado_por = auth.uid(),
          atualizado_em = now()
    where ficha_id = p_ficha_id and passo = 'empresa';
-  update public.fichas set estado = 'concluida', cliente_id = v_cliente, atualizada_em = now()
+  update public.fichas set estado = 'concluida', cliente_id = p_cliente_id, atualizada_em = now()
    where id = p_ficha_id;
   perform public.registrar_transicao_da_ficha(p_ficha_id, 'concluida');
-  return v_cliente;
 end;
 $$;
-REVOKE ALL ON FUNCTION public.concluir_ficha_de_abertura(uuid, text) FROM PUBLIC, anon;
-GRANT EXECUTE ON FUNCTION public.concluir_ficha_de_abertura(uuid, text) TO authenticated, service_role;
+REVOKE ALL ON FUNCTION public.concluir_ficha_de_abertura(uuid, uuid, uuid, jsonb)
+    FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.concluir_ficha_de_abertura(uuid, uuid, uuid, jsonb) TO service_role;
 
 REVOKE EXECUTE ON FUNCTION public.gravar_cliente_da_ficha(uuid, jsonb) FROM authenticated;
 REVOKE EXECUTE ON FUNCTION public.criar_cliente(uuid, text, text, public.regime, text, jsonb, text)

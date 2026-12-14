@@ -1,5 +1,6 @@
-import { AplicadorDeFichaNoClienteSupabase } from "@/main/aplicador-de-ficha.factory";
+import { AplicadorDeFichaNoClienteAdapter } from "@/main/aplicador-de-ficha.factory";
 import { SupabaseDocumentosContratuaisClienteGateway } from "@/modules/clientes/infra/gateways/documentos-contratuais-cliente.gateway";
+import { SupabaseClienteDaFichaRepository } from "@/modules/clientes/infra/repositories/cliente-da-ficha.repository";
 import { Ficha } from "@/modules/fichas/domain/entities/ficha.entity";
 import { SupabaseArquivoDaFichaStorageGateway } from "@/modules/fichas/infra/gateways/supabase-arquivo-da-ficha-storage.gateway";
 import { SupabaseDocumentoDaFichaRepository } from "@/modules/fichas/infra/repositories/documento-da-ficha.repository";
@@ -70,8 +71,14 @@ beforeAll(async () => {
   await anexar("contrato_social", null);
   await anexar("rg_e_cpf", "s1");
   const societario = await entrarComoAtor(ator("Funcionário do Societário"));
+  const { data: sessao } = await societario.auth.getUser();
+  const aplicador = new AplicadorDeFichaNoClienteAdapter(
+    new SupabaseFichaRepository(adminDoBanco()),
+    new SupabaseClienteDaFichaRepository(adminDoBanco()),
+  );
   clienteId = exigir(
-    await new AplicadorDeFichaNoClienteSupabase(societario).aplicar({
+    await aplicador.aplicar({
+      atorId: sessao.user!.id,
       fichaId,
       tipo: "abertura",
       cnpj: CNPJ,

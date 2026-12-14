@@ -1,0 +1,13 @@
+import type { DadosDoClienteDaFicha } from "@/modules/clientes/application/dtos/dados-do-cliente-da-ficha.dto";
+import type { AppError } from "@/shared/errors/app.error";
+import type { Result } from "@/shared/kernel/result";
+
+export type OrigemDoClienteDto = { fichaId: string; atorId: string };
+
+export interface ClienteDaFichaRepository {
+  gravar(
+    id: string,
+    dados: DadosDoClienteDaFicha,
+    origem: OrigemDoClienteDto,
+  ): Promise<Result<void, AppError>>;
+}

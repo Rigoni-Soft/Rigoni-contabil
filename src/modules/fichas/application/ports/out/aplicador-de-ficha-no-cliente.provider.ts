@@ -5,6 +5,7 @@ export type FichaConcluidaDto = {
   fichaId: string;
   tipo: string;
   cnpj: string;
+  atorId: string;
 };
 
 export interface AplicadorDeFichaNoClientePort {
