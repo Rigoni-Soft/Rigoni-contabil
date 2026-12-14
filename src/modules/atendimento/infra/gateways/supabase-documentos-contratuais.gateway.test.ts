@@ -78,6 +78,22 @@ describe("SupabaseDocumentosContratuaisGateway", () => {
     expect(await gateway.listar(semDocumentosId)).toEqual({ ok: true, value: [] });
   });
 
+  it("o caminho gravado pela Ficha é assinado no bucket das Fichas", async () => {
+    const caminho = `${crypto.randomUUID()}/${crypto.randomUUID()}.pdf`;
+    const enviado = await admin.storage
+      .from("fichas")
+      .upload(caminho, new Blob(["%PDF-1.4 ficha"], { type: "application/pdf" }));
+    if (enviado.error) throw enviado.error;
+
+    try {
+      const r = await gateway.linkTemporario(caminho);
+      if (!r.ok) throw r.error;
+      expect(await (await fetch(r.value)).text()).toContain("%PDF-1.4 ficha");
+    } finally {
+      await admin.storage.from("fichas").remove([caminho]);
+    }
+  });
+
   it("gera um link temporário que baixa o arquivo real do Storage", async () => {
     const r = await gateway.linkTemporario(contrato);
     if (!r.ok) throw r.error;

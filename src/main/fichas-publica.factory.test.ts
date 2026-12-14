@@ -10,6 +10,8 @@ import type { PreencherPeloLinkInput } from "@/modules/fichas/application/ports/
 import { Ficha } from "@/modules/fichas/domain/entities/ficha.entity";
 import { SupabaseFichaRepository } from "@/modules/fichas/infra/repositories/ficha.repository";
 import { SupabaseLinkDaFichaRepository } from "@/modules/fichas/infra/repositories/link-da-ficha.repository";
+import { SupabaseProspectRepository } from "@/modules/fichas/infra/repositories/prospect.repository";
+import { ForbiddenError } from "@/shared/errors/forbidden.error";
 import { gerarToken, hashDoToken } from "@/shared/kernel/token-do-link";
 
 import {
@@ -100,6 +102,33 @@ describe("ação por token no banco", () => {
     const [aceite] = await linhas("ficha_aceites", "ficha_id", id);
     expect(Object.keys(aceite).sort()).toEqual(["aceito_em", "ficha_id", "versao_do_texto"]);
     expect(aceite.versao_do_texto).toBe("provisoria-2026-12");
+  });
+
+  it("registra o documento do sócio e recusa o que o prospect não anexa", async () => {
+    const { id, token } = await fichaComLink();
+    const prospects = new SupabaseProspectRepository(adminDoBanco());
+    const hash = await hashDoToken(token);
+    await preencher(token, { acao: "aceitar", declaraAutorizacao: true });
+    const documento = (categoria: string) => {
+      const documentoId = crypto.randomUUID();
+      return {
+        id: documentoId,
+        categoria,
+        socioRef: "s1",
+        rotulo: null,
+        caminho: `${id}/${documentoId}.pdf`,
+        nomeDoArquivo: "cnh.pdf",
+        tipoMime: "application/pdf",
+        tamanhoEmBytes: 10,
+      };
+    };
+
+    const registrado = await prospects.registrarDocumento(hash, documento("cnh"));
+    const alheio = await prospects.registrarDocumento(hash, documento("alvara"));
+
+    expect(registrado.ok && registrado.value).toEqual({ versao: 1 });
+    expect(!alheio.ok && alheio.error).toBeInstanceOf(ForbiddenError);
+    expect(await linhas("ficha_documentos", "ficha_id", id)).toHaveLength(1);
   });
 
   it("mantém o Regime que o escritório já tinha posto", async () => {

@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 
 import { dadosIniciais } from "@/modules/fichas/presentation/view-models/ficha/ficha.presenter";
 
@@ -44,6 +44,15 @@ describe("ProspectContainer", () => {
 
     expect(screen.getByLabelText(/Razão social, 1ª opção/)).toBeInTheDocument();
     expect(screen.queryByLabelText(/Regime/)).not.toBeInTheDocument();
+  });
+
+  it("Próximo aciona o hook", () => {
+    const aoAvancar = jest.fn();
+    montar({ aoAvancar });
+
+    fireEvent.click(screen.getByRole("button", { name: "Próximo" }));
+
+    expect(aoAvancar).toHaveBeenCalledTimes(1);
   });
 
   it("no Endereço, não há busca de CEP, que exige sessão", () => {
