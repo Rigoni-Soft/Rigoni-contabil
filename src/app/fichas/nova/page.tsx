@@ -10,6 +10,7 @@ import {
 import { ShellNavContainer } from "@/modules/atendimento/presentation/view-models/atendimento-central/shell-nav.container";
 import { AcoesDaFichaContainer } from "@/modules/fichas/presentation/view-models/ficha/acoes-da-ficha.container";
 import { FichaProviderContainer } from "@/modules/fichas/presentation/view-models/ficha/ficha-provider.container";
+import { LinkDoProspectContainer } from "@/modules/fichas/presentation/view-models/ficha/link-do-prospect.container";
 import { PassoDaFichaContainer } from "@/modules/fichas/presentation/view-models/ficha/passo-da-ficha.container";
 import { TrilhaDaFichaContainer } from "@/modules/fichas/presentation/view-models/ficha/trilha-da-ficha.container";
 import { SinoNotificacoesContainer } from "@/modules/notificacoes/presentation/view-models/sino/sino-notificacoes.container";
@@ -37,7 +38,7 @@ export default async function Page() {
           delegar: false,
           revogarDelegacao: false,
           concluir: false,
-          gerenciarLink: false,
+          gerenciarLink: true,
         },
       }}
     >
@@ -53,7 +54,12 @@ export default async function Page() {
         voltarHref={ROTA_FICHAS}
         trilha={<TrilhaDaFichaContainer />}
         acoes={<AcoesDaFichaContainer />}
-        passo={<PassoDaFichaContainer />}
+        passo={
+          <>
+            <PassoDaFichaContainer />
+            <LinkDoProspectContainer />
+          </>
+        }
         linhaDoTempo={<LinhaDoTempoDaFicha eventos={[]} />}
       />
     </FichaProviderContainer>

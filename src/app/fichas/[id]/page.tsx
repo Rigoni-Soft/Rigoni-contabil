@@ -19,6 +19,7 @@ import {
   rotuloDoTipo,
 } from "@/modules/fichas/presentation/view-models/ficha/ficha.presenter";
 import { carregarFicha } from "@/modules/fichas/presentation/view-models/ficha/ficha.server";
+import { LinkDoProspectContainer } from "@/modules/fichas/presentation/view-models/ficha/link-do-prospect.container";
 import { PassoDaFichaContainer } from "@/modules/fichas/presentation/view-models/ficha/passo-da-ficha.container";
 import { TrilhaDaFichaContainer } from "@/modules/fichas/presentation/view-models/ficha/trilha-da-ficha.container";
 import { SinoNotificacoesContainer } from "@/modules/notificacoes/presentation/view-models/sino/sino-notificacoes.container";
@@ -81,6 +82,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
         passo={
           <>
             <PassoDaFichaContainer />
+            <LinkDoProspectContainer />
             <ConclusaoDaFichaContainer />
           </>
         }

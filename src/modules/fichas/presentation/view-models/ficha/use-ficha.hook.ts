@@ -224,6 +224,7 @@ export function useFicha({
     delegadoNome,
     motivo,
     fichaId,
+    jaGravada: id !== null,
     salvarPendentes,
     podeEditar: acoes.editar,
     podeEnviarDaqui: acoes.enviar && !enviada,

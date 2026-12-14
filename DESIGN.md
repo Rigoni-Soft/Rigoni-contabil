@@ -1190,6 +1190,11 @@ que não atribui, vê uma por Setor em que falta ("… no Setor Contábil", `Fai
   "Concluir a abertura" com `CampoDeCnpj` obrigatório e o botão primário "Concluir" (`aria-disabled` com o CNPJ
   incompleto). CNPJ já usado mostra o erro com o atalho para o Cliente ou para a outra Ficha. Concluída, o cartão troca
   o formulário pelo aviso de sucesso, que recebe o foco, e por "Abrir o Cliente".
+- **Link do prospect** (#473, `LinkDoProspect`, abaixo do passo, no rascunho, para Admin e ADM): título com a
+  `Etiqueta` da situação (Ativo, Expirado, Revogado), quem gerou e a validade. Sem link, "Gerar link" primário. O
+  endereço só existe na hora em que é gerado: aí aparecem dois `TextoCopiavel` (campo só leitura com "Copiar link" e
+  "Copiar mensagem", a mensagem sugerida para o WhatsApp). "Gerar outro link" abre um modal que avisa que o anterior é
+  revogado; "Reabrir o mesmo link" em contorno quando expirado ou revogado; "Revogar link" destrutivo quando ativo.
 - **Filas** (#461, `FilasDeFichas` e `CardDeContagem`, acima da lista): o ADM vê "Para completar" (em complemento do
   ADM, enviada e devolvida), o Admin, "Aguardando confirmação", e o Societário, "Para concluir" (#463). O card é um link para `/fichas?fila=…`, leva
   `aria-current="page"` quando aberto, e "Ver todas as Fichas" volta à lista inteira; na fila, o filtro de Estado só
