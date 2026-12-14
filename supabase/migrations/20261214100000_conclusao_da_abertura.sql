@@ -93,7 +93,7 @@ CREATE POLICY fichas_select_documento_do_cliente ON storage.objects FOR SELECT T
     USING (bucket_id = 'fichas' AND public.le_documento_do_cliente_no_caminho(name));
 
 CREATE FUNCTION public.concluir_ficha_de_abertura(
-    p_ficha_id uuid, p_ator_id uuid, p_cliente_id uuid, p_dados jsonb) RETURNS void
+    p_ficha_id uuid, p_ator_id uuid, p_cliente_id uuid, p_dados jsonb, p_passos jsonb) RETURNS void
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO 'public'
     AS $$
@@ -114,6 +114,11 @@ begin
   perform public.exigir_estado_da_ficha(v_ficha.estado, array['confirmada']);
   if v_ficha.tipo <> 'abertura' then
     raise exception 'o tipo da Ficha ainda não se conclui' using errcode = '55000';
+  end if;
+  if p_passos is distinct from (
+    select coalesce(jsonb_object_agg(passo, dados), '{}'::jsonb)
+      from public.ficha_passos where ficha_id = p_ficha_id) then
+    raise exception 'a Ficha mudou desde a leitura' using errcode = 'PT409';
   end if;
   if coalesce(v_cnpj, '') !~ '^[0-9A-Z]{12}[0-9]{2}$' then
     raise exception 'CNPJ inválido' using errcode = '23514';
@@ -168,9 +173,10 @@ begin
   perform public.registrar_transicao_da_ficha(p_ficha_id, 'concluida');
 end;
 $$;
-REVOKE ALL ON FUNCTION public.concluir_ficha_de_abertura(uuid, uuid, uuid, jsonb)
+REVOKE ALL ON FUNCTION public.concluir_ficha_de_abertura(uuid, uuid, uuid, jsonb, jsonb)
     FROM PUBLIC, anon, authenticated;
-GRANT EXECUTE ON FUNCTION public.concluir_ficha_de_abertura(uuid, uuid, uuid, jsonb) TO service_role;
+GRANT EXECUTE ON FUNCTION public.concluir_ficha_de_abertura(uuid, uuid, uuid, jsonb, jsonb)
+    TO service_role;
 
 REVOKE EXECUTE ON FUNCTION public.gravar_cliente_da_ficha(uuid, jsonb) FROM authenticated;
 REVOKE EXECUTE ON FUNCTION public.criar_cliente(uuid, text, text, public.regime, text, jsonb, text)

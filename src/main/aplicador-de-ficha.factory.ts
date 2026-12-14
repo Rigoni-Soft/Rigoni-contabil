@@ -33,7 +33,7 @@ export class AplicadorDeFichaNoClienteAdapter implements AplicadorDeFichaNoClien
     const gravado = await this.clientes.gravar(
       clienteId,
       clienteDaFichaDeAbertura(lida.value.passos, ficha.cnpj, () => crypto.randomUUID()),
-      { fichaId: ficha.fichaId, atorId: ficha.atorId },
+      { fichaId: ficha.fichaId, atorId: ficha.atorId, passosLidos: lida.value.passos },
     );
     return gravado.ok ? ok({ clienteId }) : gravado;
   }

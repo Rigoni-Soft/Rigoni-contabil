@@ -191,6 +191,36 @@ describe("recusas", () => {
     expect(await clientesComCnpj(CNPJS[2])).toHaveLength(0);
   });
 
+  it("passo alterado depois da leitura recusa a conclusão e não cria Cliente", async () => {
+    const id = await fichaConfirmada();
+    const fichas = new SupabaseFichaRepository(adminDoBanco());
+    const ler = fichas.buscarPorId.bind(fichas);
+    fichas.buscarPorId = async (fichaId) => {
+      const lida = await ler(fichaId);
+      await adminDoBanco()
+        .from("ficha_passos")
+        .update({ dados: { ...PASSOS.empresa, nomeFantasia: "Mudou no meio" } })
+        .eq("ficha_id", fichaId)
+        .eq("passo", "empresa");
+      return lida;
+    };
+    const comLeituraVelha = new AplicadorDeFichaNoClienteAdapter(
+      fichas,
+      new SupabaseClienteDaFichaRepository(adminDoBanco()),
+    );
+
+    const concluida = await comLeituraVelha.aplicar({
+      fichaId: id,
+      tipo: "abertura",
+      cnpj: CNPJS[1],
+      atorId: await idDe("Funcionário do Societário"),
+    });
+
+    expect(!concluida.ok && concluida.error).toBeInstanceOf(ConflictError);
+    expect(await clientesComCnpj(CNPJS[1])).toHaveLength(0);
+    expect((await linhas("fichas", "id", id))[0].estado).toBe("confirmada");
+  });
+
   it("uma falha no meio não deixa Cliente nem Ficha concluída", async () => {
     const id = await fichaConfirmada();
     const repetido = { nome: "A", telefone: "(45) 99999-0002" };
@@ -238,6 +268,7 @@ describe("recusas", () => {
         p_ator_id: argumentos.p_id,
         p_cliente_id: argumentos.p_id,
         p_dados: {},
+        p_passos: {},
       });
       const direto = await supabase
         .from("clientes")

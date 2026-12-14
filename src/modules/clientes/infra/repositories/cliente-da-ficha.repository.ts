@@ -18,6 +18,7 @@ const PG_ESTADO_INVALIDO = "55000";
 const PG_VIOLACAO_DE_CHECK = "23514";
 const PG_VIOLACAO_DE_UNICIDADE = "23505";
 const PG_PARAMETRO_INVALIDO = "22023";
+const FICHA_MUDOU_DESDE_A_LEITURA = "PT409";
 const ONDE_O_CNPJ_ESTA = /^(cliente|ficha):([0-9a-f-]{36})$/;
 
 type ErroDoBanco = { code?: string; message: string; details?: string | null };
@@ -34,6 +35,11 @@ function erroDaGravacao(error: ErroDoBanco, status: number): AppError {
   if (error.code === PG_SEM_PERMISSAO) return new ForbiddenError("Só o Societário conclui.");
   if (error.code === PG_ESTADO_INVALIDO) {
     return new ConflictError("O estado da Ficha não permite concluir.");
+  }
+  if (error.code === FICHA_MUDOU_DESDE_A_LEITURA) {
+    return new ConflictError(
+      "A Ficha mudou enquanto era concluída. Recarregue a página, confira e conclua de novo.",
+    );
   }
   if (error.code === PG_VIOLACAO_DE_UNICIDADE) {
     const achado = ONDE_O_CNPJ_ESTA.exec(error.details ?? "");
@@ -68,6 +74,7 @@ export class SupabaseClienteDaFichaRepository implements ClienteDaFichaRepositor
       p_ator_id: origem.atorId,
       p_cliente_id: id,
       p_dados: dados,
+      p_passos: origem.passosLidos,
     });
     return error ? err(erroDaGravacao(error, status)) : ok(undefined);
   }
