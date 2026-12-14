@@ -35,7 +35,9 @@ function erroDaEscrita(error: ErroDoBanco): AppError {
   return erroDoBanco(
     error.code,
     {
-      [PG_SEM_PERMISSAO]: new ForbiddenError("Você não pode fazer isso nos documentos da Ficha."),
+      [PG_SEM_PERMISSAO]: new ForbiddenError(
+        "Você não pode fazer isso nos documentos do formulário.",
+      ),
       [PG_NAO_ENCONTRADO]: new NotFoundError("Documento não encontrado."),
       [PG_ESTADO_INVALIDO]: new ConflictError(
         "Depois da confirmação o documento só ganha nova versão.",
@@ -62,7 +64,7 @@ export class SupabaseDocumentoDaFichaRepository implements DocumentoDaFichaRepos
     if (error) return err(new ConsultaError(`Erro ao listar os documentos: ${error.message}`));
     const lidos = z.array(documentoDaFichaRowSchema).safeParse(data);
     if (!lidos.success) {
-      return err(new ConsultaError("Os documentos da Ficha vieram num formato inesperado."));
+      return err(new ConsultaError("Os documentos do formulário vieram num formato inesperado."));
     }
     return ok(
       lidos.data.map((linha) => ({

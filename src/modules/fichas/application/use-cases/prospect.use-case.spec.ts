@@ -54,7 +54,7 @@ describe("o token", () => {
   it.each<[string, Ficha]>([
     ["expirado", { expiraEm: "2026-12-14T11:59:59Z" }],
     ["revogado", { revogadoEm: "2026-12-13T00:00:00Z" }],
-    ["de Ficha cancelada", { estado: "cancelada" }],
+    ["de Formulário cancelado", { estado: "cancelada" }],
     ["desconhecido", null],
   ])("%s: nada se abre nem se grava", async (_nome, ficha) => {
     const { abrir, executar, prospects } = cenario(ficha);

@@ -9,7 +9,7 @@ export class TipoDeFicha {
 
   static criar(entrada: string): Result<TipoDeFicha, ValidationError> {
     if (!TIPOS_DE_FICHA.includes(entrada as TipoDeFichaValor)) {
-      return err(new ValidationError(`Tipo de Ficha inválido: ${entrada}`));
+      return err(new ValidationError(`Tipo de formulário inválido: ${entrada}`));
     }
     return ok(new TipoDeFicha({ valor: entrada as TipoDeFichaValor }));
   }

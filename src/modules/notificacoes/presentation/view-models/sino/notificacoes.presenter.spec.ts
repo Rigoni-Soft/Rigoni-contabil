@@ -6,6 +6,7 @@ const BASE: NotificacaoDto = {
   id: "a1",
   tipo: "novo_cliente",
   clienteId: "c1",
+  fichaId: null,
   alteracaoId: null,
   alteracaoNumero: null,
   mensagem: null,

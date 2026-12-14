@@ -23,7 +23,7 @@ export class SalvarPassoDaFicha implements SalvarPassoDaFichaPort {
   ): Promise<Result<SalvarPassoDaFichaOutput, AppError>> {
     const ator = await this.sessao.usuarioAtual();
     if (!ator || !pode(ator, "preencher_ficha")) {
-      return err(new ForbiddenError("Você não preenche Ficha."));
+      return err(new ForbiddenError("Você não preenche formulário."));
     }
     const passo = PassoDaFicha.criar(input.passo);
     if (!passo.ok) return passo;
@@ -33,7 +33,7 @@ export class SalvarPassoDaFicha implements SalvarPassoDaFichaPort {
 
     const lida = await this.fichas.buscarPorId(input.fichaId);
     if (!lida.ok) return lida;
-    if (!lida.value) return err(new NotFoundError("Ficha não encontrada."));
+    if (!lida.value) return err(new NotFoundError("Formulário não encontrado."));
 
     const alterada = lida.value.salvarPasso(ator, passo.value, input.dados);
     if (!alterada.ok) return alterada;

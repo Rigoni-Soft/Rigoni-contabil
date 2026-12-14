@@ -160,19 +160,19 @@ describe("useDocumentosDaFicha", () => {
 
     act(() => linhaDaEmpresa(result, "contrato_social")?.aoEscolher(arquivo));
 
-    expect(result.current.erro).toBe("A Ficha aceita até 50 MB de documentos.");
+    expect(result.current.erro).toBe("O formulário aceita até 50 MB de documentos.");
   });
 
   it("falha do servidor ao anexar mostra a mensagem dele", async () => {
     jest.mocked(anexarDocumentoAction).mockResolvedValue({
       ok: false,
-      error: { code: "FORBIDDEN", message: "Você não anexa este documento na Ficha." },
+      error: { code: "FORBIDDEN", message: "Você não anexa este documento no formulário." },
     });
     const { result } = montar();
 
     await act(async () => linhaDaEmpresa(result, "contrato_social")?.aoEscolher(PDF));
 
-    expect(result.current.erro).toBe("Você não anexa este documento na Ficha.");
+    expect(result.current.erro).toBe("Você não anexa este documento no formulário.");
     expect(result.current.ocupado).toBe(false);
   });
 

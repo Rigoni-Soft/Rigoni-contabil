@@ -102,7 +102,7 @@ describe("conclusão da abertura", () => {
     clienteId = concluida.value.clienteId;
   });
 
-  it("grava o Cliente com as tabelas ligadas e conclui a Ficha", async () => {
+  it("grava o Cliente com as tabelas ligadas e conclui o formulário", async () => {
     const [cliente] = await linhas("clientes", "id", clienteId);
     const [ficha] = await linhas("fichas", "id", fichaId);
 

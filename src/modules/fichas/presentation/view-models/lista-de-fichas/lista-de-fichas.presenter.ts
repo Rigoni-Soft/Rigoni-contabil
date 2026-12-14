@@ -11,7 +11,7 @@ import { ROTA_FICHAS } from "@/shared/kernel/rotas";
 export const hrefDaFicha = (id: string): string => `${ROTA_FICHAS}/${id}`;
 
 export type Fila = {
-  id: "completar" | "confirmar" | "concluir";
+  id: "completar" | "confirmar" | "concluir" | "devolvidos" | "confirmados";
   titulo: string;
   estados: string[];
 };
@@ -19,7 +19,7 @@ export type Fila = {
 const PARA_COMPLETAR: Fila = {
   id: "completar",
   titulo: "Para completar",
-  estados: ["em_complemento_do_adm", "enviada", "devolvida"],
+  estados: ["em_complemento_do_adm", "enviada"],
 };
 const AGUARDANDO_CONFIRMACAO: Fila = {
   id: "confirmar",
@@ -28,24 +28,21 @@ const AGUARDANDO_CONFIRMACAO: Fila = {
 };
 
 const PARA_CONCLUIR: Fila = { id: "concluir", titulo: "Para concluir", estados: ["confirmada"] };
+const DEVOLVIDOS: Fila = { id: "devolvidos", titulo: "Devolvidos", estados: ["devolvida"] };
+const CONFIRMADOS: Fila = { id: "confirmados", titulo: "Confirmados", estados: ["confirmada"] };
 
 export function filasDoAtor(ator: { papel: string; setor: string }): Fila[] {
-  if (ator.papel === "admin") return [AGUARDANDO_CONFIRMACAO];
-  if (pode(ator, "completar_ficha")) return [PARA_COMPLETAR];
+  if (ator.papel === "admin") return [AGUARDANDO_CONFIRMACAO, DEVOLVIDOS, CONFIRMADOS];
+  if (pode(ator, "completar_ficha")) return [PARA_COMPLETAR, DEVOLVIDOS, CONFIRMADOS];
   return pode(ator, "concluir_ficha") ? [PARA_CONCLUIR] : [];
 }
 
-export function cardsDasFilas(
-  filas: Fila[],
-  fichasPorFila: FichaResumoDto[][],
-  filaAtual?: string,
-) {
+export function cardsDasFilas(filas: Fila[], fichasPorFila: FichaResumoDto[][]) {
   return filas.map(({ id, titulo }, indice) => ({
     id,
     titulo,
     quantidade: fichasPorFila[indice]?.length ?? 0,
     href: `${ROTA_FICHAS}?fila=${id}`,
-    atual: id === filaAtual,
   }));
 }
 

@@ -153,7 +153,11 @@ export class LinkDaFichaRepositoryEmMemoria implements LinkDaFichaRepository {
     return ok(this.links.at(-1) ?? null);
   }
 
-  async gerar(_fichaId: string, tokenHash: string): Promise<Result<void, AppError>> {
+  async gerar(
+    _fichaId: string,
+    tokenHash: string,
+    semente: string,
+  ): Promise<Result<void, AppError>> {
     this.revogarAtivo();
     this.hashes.push(tokenHash);
     this.links.push({
@@ -161,6 +165,8 @@ export class LinkDaFichaRepositoryEmMemoria implements LinkDaFichaRepository {
       geradoEm: this.agora.toISOString(),
       expiraEm: this.emSeteDias(),
       revogadoEm: null,
+      tokenHash,
+      semente,
     });
     return ok(undefined);
   }

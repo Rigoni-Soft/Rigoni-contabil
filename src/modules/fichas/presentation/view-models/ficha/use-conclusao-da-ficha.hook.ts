@@ -8,7 +8,7 @@ import { useFichaDoContexto } from "./ficha.context";
 import { atalhoDoCnpjEmUso, hrefDoClienteCriado } from "./ficha.presenter";
 import { useConcluirFichaMutation } from "./ficha.queries";
 
-const ERRO_DA_CONCLUSAO = "Não foi possível concluir a Ficha. Tente novamente.";
+const ERRO_DA_CONCLUSAO = "Não foi possível concluir o formulário. Tente novamente.";
 
 type ErroDaConclusao = { texto: string; atalho?: { href: string; rotulo: string } };
 
@@ -46,7 +46,7 @@ export function useConclusaoDaFicha() {
       setClienteId(resultado.data.clienteId);
       router.refresh();
     } catch (excecao) {
-      console.error("Falha ao concluir a Ficha", excecao);
+      console.error("Falha ao concluir o formulário", excecao);
       setFalha(mensagemDaFalha(excecao));
     } finally {
       setConcluindo(false);

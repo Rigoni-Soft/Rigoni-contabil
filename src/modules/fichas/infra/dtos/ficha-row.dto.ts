@@ -34,6 +34,8 @@ export const linkDaFichaRowSchema = z.object({
   gerado_em: z.string(),
   expira_em: z.string(),
   revogado_em: z.string().nullable(),
+  token_hash: z.string(),
+  semente: z.string().nullable(),
 });
 
 export const eventoRowSchema = z.object({

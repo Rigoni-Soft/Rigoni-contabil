@@ -5,37 +5,24 @@ import { useLinkDoProspect } from "./use-link-do-prospect.hook";
 
 jest.mock("./use-link-do-prospect.hook", () => ({ useLinkDoProspect: jest.fn() }));
 
-const comVisivel = (visivel: boolean) =>
+const comVisivel = (visivel: boolean, aoAcionar = jest.fn()) =>
   jest.mocked(useLinkDoProspect).mockReturnValue({
     visivel,
     carregando: false,
     situacao: undefined,
-    novo: undefined,
+    link: undefined,
     erro: undefined,
-    refDoTitulo: { current: null },
-    gerar: { ocupado: false, aoAcionar: jest.fn() },
-    reabrir: undefined,
+    gerar: { ocupado: false, aoAcionar },
     revogar: undefined,
-    gerarOutro: undefined,
   });
 
 describe("LinkDoProspectContainer", () => {
-  it("monta o cartão para quem cuida do link", () => {
-    comVisivel(true);
-    render(<LinkDoProspectContainer />);
-
-    expect(screen.getByRole("button", { name: "Gerar link" })).toBeInTheDocument();
-  });
-
-  it("Gerar link aciona o hook", () => {
+  it("o botão da ação de quem cuida do link aciona o hook", () => {
     const aoAcionar = jest.fn();
-    comVisivel(true);
-    jest
-      .mocked(useLinkDoProspect)
-      .mockReturnValue({ ...useLinkDoProspect(), gerar: { ocupado: false, aoAcionar } });
+    comVisivel(true, aoAcionar);
     render(<LinkDoProspectContainer />);
 
-    fireEvent.click(screen.getByRole("button", { name: "Gerar link" }));
+    fireEvent.click(screen.getByRole("button", { name: "Link de formulário" }));
 
     expect(aoAcionar).toHaveBeenCalledTimes(1);
   });

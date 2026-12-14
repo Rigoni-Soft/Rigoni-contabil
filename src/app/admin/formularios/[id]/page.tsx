@@ -11,8 +11,10 @@ import {
   exigirSessao,
 } from "@/presentation/view-models/shell/shell.server";
 import { ShellNavContainer } from "@/modules/atendimento/presentation/view-models/atendimento-central/shell-nav.container";
-import { AcoesDaFichaContainer } from "@/modules/fichas/presentation/view-models/ficha/acoes-da-ficha.container";
-import { ConclusaoDaFichaContainer } from "@/modules/fichas/presentation/view-models/ficha/conclusao-da-ficha.container";
+import {
+  AcoesDaFichaContainer,
+  EtapaDaFichaContainer,
+} from "@/modules/fichas/presentation/view-models/ficha/acoes-da-ficha.container";
 import { FichaProviderContainer } from "@/modules/fichas/presentation/view-models/ficha/ficha-provider.container";
 import {
   dadosDoProspect,
@@ -29,6 +31,7 @@ import { PassoDaFichaContainer } from "@/modules/fichas/presentation/view-models
 import { TrilhaDaFichaContainer } from "@/modules/fichas/presentation/view-models/ficha/trilha-da-ficha.container";
 import { SinoNotificacoesContainer } from "@/modules/notificacoes/presentation/view-models/sino/sino-notificacoes.container";
 import { pode } from "@/shared/kernel/acesso-ao-cliente";
+import { PAPEL_ADMIN } from "@/shared/kernel/papeis";
 import { ROTA_FICHAS } from "@/shared/kernel/rotas";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -57,7 +60,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
         acao={null}
         conteudo={
           <FalhaDeCarga
-            texto="Não foi possível carregar a Ficha. Tente novamente."
+            texto="Não foi possível carregar o formulário. Tente novamente."
             tentarNovamenteHref={`${ROTA_FICHAS}/${id}`}
           />
         }
@@ -66,6 +69,10 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   }
 
   const link = ficha.value.acoes.gerenciarLink ? await carregarLinkDaFicha(id) : undefined;
+
+  const comOAdm =
+    ficha.value.estado === "devolvida" &&
+    (sessao.papel === PAPEL_ADMIN || !pode(sessao, "completar_ficha"));
 
   return (
     <FichaProviderContainer
@@ -76,6 +83,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
         veValores: pode(sessao, "ver_valores_da_ficha"),
         acoes: ficha.value.acoes,
         comOProspect: ficha.value.comOProspect,
+        comOAdm,
         delegadoNome: ficha.value.delegado?.nome,
         motivo: motivoDaDevolucao(ficha.value.estado, ficha.value.linhaDoTempo),
       }}
@@ -83,16 +91,18 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
       <FichaPage
         header={header}
         nav={nav}
-        titulo={`Ficha de ${rotuloDoTipo(ficha.value.tipo).toLowerCase()}`}
+        titulo={`Formulário de ${rotuloDoTipo(ficha.value.tipo).toLowerCase()}`}
         voltarHref={ROTA_FICHAS}
+        etapa={<EtapaDaFichaContainer />}
+        acaoDoTitulo={<LinkDoProspectContainer inicial={link} />}
         trilha={<TrilhaDaFichaContainer />}
         acoes={<AcoesDaFichaContainer />}
         passo={
           <>
-            {ficha.value.prospect && <DadosEmLista dados={dadosDoProspect(ficha.value.prospect)} />}
+            {ficha.value.prospect && !comOAdm && (
+              <DadosEmLista dados={dadosDoProspect(ficha.value.prospect)} />
+            )}
             <PassoDaFichaContainer />
-            <LinkDoProspectContainer inicial={link} />
-            <ConclusaoDaFichaContainer />
           </>
         }
         linhaDoTempo={<LinhaDoTempoDaFicha eventos={eventosDaFicha(ficha.value.linhaDoTempo)} />}

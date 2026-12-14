@@ -8,12 +8,5 @@ describe("CardDeContagem", () => {
 
     const card = screen.getByRole("link", { name: "Para completar 3" });
     expect(card).toHaveAttribute("href", "/fichas?fila=completar");
-    expect(card).not.toHaveAttribute("aria-current");
-  });
-
-  it("marca a fila aberta", () => {
-    render(<CardDeContagem href="/x" titulo="Para completar" quantidade={0} atual />);
-
-    expect(screen.getByRole("link")).toHaveAttribute("aria-current", "page");
   });
 });

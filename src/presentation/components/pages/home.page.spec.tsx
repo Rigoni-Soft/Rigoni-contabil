@@ -7,13 +7,23 @@ describe("HomePage", () => {
     render(<HomePage header={null} nav={null} busca={<p>busca de Cliente</p>} />);
 
     expect(screen.getByText("busca de Cliente")).toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: "Formulários" })).not.toBeInTheDocument();
+    expect(screen.queryByText("seção de Formulários")).not.toBeInTheDocument();
   });
 
-  it("com acesso aos Formulários, oferece o link para a tela deles", () => {
-    render(<HomePage header={null} nav={null} busca={<p>busca de Cliente</p>} comFormularios />);
+  it("com acesso aos Formulários, a seção deles vem abaixo da busca", () => {
+    render(
+      <HomePage
+        header={null}
+        nav={null}
+        busca={<p>busca de Cliente</p>}
+        formularios={<p>seção de Formulários</p>}
+      />,
+    );
 
-    expect(screen.getByRole("link", { name: "Formulários" })).toHaveAttribute("href", "/fichas");
-    expect(screen.getByText("busca de Cliente")).toBeInTheDocument();
+    expect(
+      screen
+        .getByText("busca de Cliente")
+        .compareDocumentPosition(screen.getByText("seção de Formulários")),
+    ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });
 });

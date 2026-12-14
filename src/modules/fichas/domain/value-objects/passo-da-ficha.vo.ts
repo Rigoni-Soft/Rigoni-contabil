@@ -18,7 +18,7 @@ export class PassoDaFicha {
 
   static criar(entrada: string): Result<PassoDaFicha, ValidationError> {
     if (!PASSOS_DA_FICHA.includes(entrada as PassoDaFichaValor)) {
-      return err(new ValidationError(`Passo da Ficha inválido: ${entrada}`));
+      return err(new ValidationError(`Passo do formulário inválido: ${entrada}`));
     }
     return ok(new PassoDaFicha({ valor: entrada as PassoDaFichaValor }));
   }

@@ -8,3 +8,15 @@ export async function hashDoToken(token: string): Promise<string> {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token));
   return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
 }
+
+export async function tokenDaSemente(semente: string, segredo: string): Promise<string> {
+  const chave = await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(segredo),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"],
+  );
+  const mensagem = new TextEncoder().encode(`link-do-formulario:${semente}`);
+  return Buffer.from(await crypto.subtle.sign("HMAC", chave, mensagem)).toString("base64url");
+}

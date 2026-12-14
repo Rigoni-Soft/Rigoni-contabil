@@ -11,13 +11,14 @@ import { ForbiddenError } from "@/shared/errors/forbidden.error";
 import { NotFoundError } from "@/shared/errors/not-found.error";
 import { pode } from "@/shared/kernel/acesso-ao-cliente";
 import { err, ok, type Result } from "@/shared/kernel/result";
-import { gerarToken, hashDoToken } from "@/shared/kernel/token-do-link";
+import { gerarToken, hashDoToken, tokenDaSemente } from "@/shared/kernel/token-do-link";
 
 export class GerirLinkDaFicha implements GerirLinkDaFichaPort {
   constructor(
     private readonly sessao: SessaoPort,
     private readonly fichas: FichaRepository,
     private readonly links: LinkDaFichaRepository,
+    private readonly segredo: string,
   ) {}
 
   async execute(input: GerirLinkDaFichaInput): Promise<Result<GerirLinkDaFichaOutput, AppError>> {
@@ -27,7 +28,7 @@ export class GerirLinkDaFicha implements GerirLinkDaFichaPort {
     }
     const lida = await this.fichas.buscarPorId(input.fichaId);
     if (!lida.ok) return lida;
-    if (!lida.value) return err(new NotFoundError("Ficha não encontrada."));
+    if (!lida.value) return err(new NotFoundError("Formulário não encontrado."));
     const autorizada = lida.value.autorizaLink(ator, input.acao);
     if (!autorizada.ok) return autorizada;
 
@@ -37,8 +38,9 @@ export class GerirLinkDaFicha implements GerirLinkDaFichaPort {
   }
 
   private async gerar(fichaId: string): Promise<Result<GerirLinkDaFichaOutput, AppError>> {
-    const token = gerarToken();
-    const gravado = await this.links.gerar(fichaId, await hashDoToken(token));
+    const semente = gerarToken();
+    const token = await tokenDaSemente(semente, this.segredo);
+    const gravado = await this.links.gerar(fichaId, await hashDoToken(token), semente);
     return gravado.ok ? ok({ token }) : gravado;
   }
 }

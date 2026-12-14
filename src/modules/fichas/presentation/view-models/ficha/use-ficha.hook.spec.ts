@@ -111,12 +111,12 @@ describe("useFicha — Ficha ainda não gravada", () => {
     expect(salvarPassoDaFichaAction).toHaveBeenCalledWith(
       expect.objectContaining({ fichaId: "nova-id", passo: "empresa" }),
     );
-    expect(replaceState).toHaveBeenCalledWith(null, "", "/fichas/nova-id");
+    expect(replaceState).toHaveBeenCalledWith(null, "", "/admin/formularios/nova-id");
     expect(result.current.passoAtual).toBe("endereco");
     replaceState.mockRestore();
   });
 
-  it("os passos seguintes reaproveitam a Ficha criada", async () => {
+  it("os passos seguintes reaproveitam a Formulário criado", async () => {
     const { result } = montar(SEM_FICHA);
     act(() => result.current.mudar("empresa", { porte: "me" }));
     await act(() => result.current.irPara("endereco"));
@@ -381,9 +381,9 @@ describe("useFicha", () => {
     expect(result.current.podeEnviar).toBe(true);
   });
 
-  it("Ficha já enviada abre na Revisão, onde está o aviso de envio", () => {
-    expect(montar(ENVIADA).result.current.passoAtual).toBe("revisao");
-    expect(montar({ ...ENVIADA, veValores: false }).result.current.passoAtual).toBe("revisao");
+  it("quem já não envia abre no passo Empresa, com os dados à vista", () => {
+    expect(montar(ENVIADA).result.current.passoAtual).toBe("empresa");
+    expect(montar(ENVIADA).result.current.enviadaAgora).toBe(false);
   });
 
   it("Ficha já enviada abre sem salvar nem pedir envio", async () => {

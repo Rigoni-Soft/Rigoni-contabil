@@ -8,18 +8,13 @@ type CardDeContagemProps = {
   href: string;
   titulo: string;
   quantidade: number;
-  atual?: boolean;
 };
 
-export function CardDeContagem({ href, titulo, quantidade, atual = false }: CardDeContagemProps) {
+export function CardDeContagem({ href, titulo, quantidade }: CardDeContagemProps) {
   return (
     <Link
       href={href}
-      aria-current={atual ? "page" : undefined}
-      className={cn(
-        CARTAO_CLICAVEL,
-        "flex h-full min-h-11 items-center justify-between gap-3 aria-[current=page]:border-ring aria-[current=page]:bg-accent",
-      )}
+      className={cn(CARTAO_CLICAVEL, "flex h-full min-h-11 items-center justify-between gap-3")}
     >
       <Texto variante="corpo" como="span" className="font-semibold">
         {titulo}

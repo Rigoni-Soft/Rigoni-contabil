@@ -28,7 +28,7 @@ export function PainelDeDelegacao({
       impedido={!liderId}
     >
       <Texto variante="corpo">
-        A pessoa escolhida passa a poder confirmar ou devolver esta Ficha.
+        A pessoa escolhida passa a poder confirmar ou devolver este formulário.
       </Texto>
       {lideres === undefined && !modal.erro ? (
         <Texto variante="apoio" role="status">

@@ -6,11 +6,11 @@ type FichasPageProps = {
   header: React.ReactNode;
   nav?: React.ReactNode;
   acao: React.ReactNode;
-  filas?: React.ReactNode;
+  filtro?: React.ReactNode;
   conteudo: React.ReactNode;
 };
 
-export function FichasPage({ header, nav, acao, filas, conteudo }: FichasPageProps) {
+export function FichasPage({ header, nav, acao, filtro, conteudo }: FichasPageProps) {
   return (
     <TelaDeTrabalhoTemplate
       header={header}
@@ -26,7 +26,7 @@ export function FichasPage({ header, nav, acao, filas, conteudo }: FichasPagePro
       }
       conteudo={
         <Pilha espaco={6}>
-          {filas}
+          {filtro}
           {conteudo}
         </Pilha>
       }

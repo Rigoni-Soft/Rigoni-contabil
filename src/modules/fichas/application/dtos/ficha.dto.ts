@@ -25,6 +25,7 @@ export type LinkDaFichaDto = {
   geradoPorNome: string;
   geradoEm: string;
   expiraEm: string;
+  token: string | null;
 };
 
 export type DelegavelDto = { id: string; nome: string; setor: string };

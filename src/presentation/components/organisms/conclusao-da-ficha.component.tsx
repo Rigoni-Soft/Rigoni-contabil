@@ -5,7 +5,6 @@ import { Linha, Pilha } from "@/presentation/components/atoms/caixa.component";
 import { Texto } from "@/presentation/components/atoms/texto.component";
 import { CampoDeCnpj } from "@/presentation/components/molecules/campo-de-cnpj.component";
 import { Button } from "@/presentation/components/ui/button";
-import { MOLDURA_DO_CARTAO } from "@/presentation/lib/moldura-do-cartao";
 
 export type ConclusaoDaFichaProps = {
   cnpj: string;
@@ -36,7 +35,7 @@ export function ConclusaoDaFicha({
 }: ConclusaoDaFichaProps) {
   if (hrefDoCliente) {
     return (
-      <Linha espaco={3} alinhar="centro" quebra className={MOLDURA_DO_CARTAO}>
+      <Linha espaco={3} alinhar="centro" quebra>
         <AvisoDeStatus
           ref={refDoResultado}
           tabIndex={-1}
@@ -56,7 +55,6 @@ export function ConclusaoDaFicha({
       como="form"
       noValidate
       aria-labelledby="conclusao-da-ficha"
-      className={MOLDURA_DO_CARTAO}
       onSubmit={(evento: React.FormEvent) => {
         evento.preventDefault();
         if (!podeConcluir) aoSairDoCnpj?.();
@@ -67,7 +65,7 @@ export function ConclusaoDaFicha({
         Concluir a abertura
       </Texto>
       <Texto variante="apoio">
-        Registre o CNPJ emitido. O Cliente nasce com os dados desta Ficha.
+        Registre o CNPJ emitido. O Cliente nasce com os dados deste formulário.
       </Texto>
       <CampoDeCnpj
         id="conclusao-cnpj"

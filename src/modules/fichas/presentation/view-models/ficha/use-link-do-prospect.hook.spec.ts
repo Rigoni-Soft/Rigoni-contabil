@@ -24,6 +24,7 @@ const ATIVO = {
   geradoPorNome: "Marta",
   geradoEm: "2026-12-14T12:00:00Z",
   expiraEm: "2026-12-21T12:00:00Z",
+  token: "abc",
 };
 
 function montar(sobrescritas: Partial<FichaDoContexto> = {}) {
@@ -73,69 +74,77 @@ describe("useLinkDoProspect", () => {
     expect(result.current.gerar).toBeUndefined();
   });
 
-  it("sem link, gera e entrega o endereço e a mensagem", async () => {
+  const comAreaDeTransferencia = (writeText: jest.Mock) =>
+    Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
+
+  it("sem link, gera e já copia o endereço", async () => {
+    const writeText = jest.fn().mockResolvedValue(undefined);
+    comAreaDeTransferencia(writeText);
     const { result } = montar();
-    await waitFor(() => expect(result.current.gerar).toBeDefined());
+    await waitFor(() => expect(result.current.carregando).toBe(false));
 
     await act(async () => result.current.gerar?.aoAcionar());
 
     expect(gerirLinkAction).toHaveBeenCalledWith({ fichaId: "f1", acao: "gerar" });
-    expect(result.current.novo?.url).toBe(`${window.location.origin}/ficha/abc`);
+    expect(writeText).toHaveBeenCalledWith(`${window.location.origin}/ficha/abc`);
     expect(refresh).toHaveBeenCalled();
   });
 
-  it("copia o endereço e avisa no campo dele", async () => {
-    const writeText = jest.fn().mockResolvedValue(undefined);
-    Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
-    const { result } = montar();
-    await waitFor(() => expect(result.current.gerar).toBeDefined());
-    await act(async () => result.current.gerar?.aoAcionar());
-
-    await act(async () => result.current.novo?.aoCopiar("url"));
-
-    expect(writeText).toHaveBeenCalledWith(`${window.location.origin}/ficha/abc`);
-    expect(result.current.novo?.avisoDoLink).toBe("Copiado.");
-    expect(result.current.novo?.avisoDaMensagem).toBeUndefined();
-
-    writeText.mockRejectedValue(new Error("negado"));
-    await act(async () => result.current.novo?.aoCopiar("mensagem"));
-
-    expect(result.current.novo?.avisoDaMensagem).toContain("Selecione o texto");
-  });
-
-  it("na Ficha criada agora, gera sem recarregar a tela, para não perder o endereço", async () => {
-    const { result } = montar({ fichaId: null, jaGravada: false });
-
-    await act(async () => result.current.gerar?.aoAcionar());
-
-    expect(result.current.novo).toBeDefined();
-    expect(refresh).not.toHaveBeenCalled();
-  });
-
-  it("com link ativo, oferece revogar e gerar outro", async () => {
+  it("com link ativo, mostra o endereço gravado e oferece só revogar", async () => {
     jest.mocked(obterLinkAction).mockResolvedValue({ ok: true, data: ATIVO });
     const { result } = montar();
 
-    await waitFor(() => expect(result.current.revogar).toBeDefined());
-    expect(result.current.gerarOutro).toBeDefined();
+    await waitFor(() => expect(result.current.link).toBeDefined());
+
+    expect(result.current.link?.url).toBe(`${window.location.origin}/ficha/abc`);
+    expect(result.current.revogar).toBeDefined();
     expect(result.current.gerar).toBeUndefined();
-    expect(result.current.reabrir).toBeUndefined();
   });
 
-  it("com link revogado, oferece reabrir e a recusa aparece", async () => {
+  it("copia o endereço e avisa quando não consegue", async () => {
+    const writeText = jest.fn().mockResolvedValue(undefined);
+    comAreaDeTransferencia(writeText);
+    jest.mocked(obterLinkAction).mockResolvedValue({ ok: true, data: ATIVO });
+    const { result } = montar();
+    await waitFor(() => expect(result.current.link).toBeDefined());
+
+    await act(async () => result.current.link?.aoCopiar());
+
+    expect(writeText).toHaveBeenCalledWith(`${window.location.origin}/ficha/abc`);
+    expect(result.current.link?.aviso).toBe("Copiado.");
+
+    writeText.mockRejectedValue(new Error("negado"));
+    await act(async () => result.current.link?.aoCopiar());
+
+    expect(result.current.link?.aviso).toContain("Selecione o endereço");
+  });
+
+  it("no formulário criado agora, gera sem recarregar a tela", async () => {
+    comAreaDeTransferencia(jest.fn().mockResolvedValue(undefined));
+    const marcarLinkNaFichaNova = jest.fn();
+    const { result } = montar({ fichaId: null, jaGravada: false, marcarLinkNaFichaNova });
+
+    await act(async () => result.current.gerar?.aoAcionar());
+
+    expect(marcarLinkNaFichaNova).toHaveBeenCalledWith(true);
+    expect(refresh).not.toHaveBeenCalled();
+  });
+
+  it("com link revogado, não mostra endereço, oferece gerar e a recusa aparece", async () => {
     jest
       .mocked(obterLinkAction)
-      .mockResolvedValue({ ok: true, data: { ...ATIVO, estado: "revogado" } });
+      .mockResolvedValue({ ok: true, data: { ...ATIVO, estado: "revogado", token: null } });
     jest.mocked(gerirLinkAction).mockResolvedValue({
       ok: false,
-      error: { code: "CONFLICT", message: "O estado da Ficha não permite esta ação." },
+      error: { code: "CONFLICT", message: "O estado do formulário não permite esta ação." },
     });
     const { result } = montar();
-    await waitFor(() => expect(result.current.reabrir).toBeDefined());
+    await waitFor(() => expect(result.current.carregando).toBe(false));
 
-    await act(async () => result.current.reabrir?.aoAcionar());
+    expect(result.current.link).toBeUndefined();
+    await act(async () => result.current.gerar?.aoAcionar());
 
-    expect(result.current.erro).toBe("O estado da Ficha não permite esta ação.");
+    expect(result.current.erro).toBe("O estado do formulário não permite esta ação.");
     expect(result.current.revogar).toBeUndefined();
   });
 });

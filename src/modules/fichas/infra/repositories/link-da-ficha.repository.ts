@@ -24,9 +24,9 @@ function erroDaEscrita(error: { code?: string }): AppError {
     error.code,
     {
       [PG_SEM_PERMISSAO]: new ForbiddenError("Você não cuida deste link."),
-      [PG_NAO_ENCONTRADO]: new NotFoundError("Ficha não encontrada."),
+      [PG_NAO_ENCONTRADO]: new NotFoundError("Formulário não encontrado."),
       [PG_ESTADO_INVALIDO]: new ConflictError(
-        "O estado da Ficha ou do link não permite esta ação.",
+        "O estado do formulário ou do link não permite esta ação.",
       ),
     },
     "Não foi possível salvar o link. Tente novamente.",
@@ -48,11 +48,21 @@ export class SupabaseLinkDaFichaRepository implements LinkDaFichaRepository {
       geradoEm: linha.gerado_em,
       expiraEm: linha.expira_em,
       revogadoEm: linha.revogado_em,
+      tokenHash: linha.token_hash,
+      semente: linha.semente,
     });
   }
 
-  async gerar(fichaId: string, tokenHash: string): Promise<Result<void, AppError>> {
-    return this.escrever("gerar_link_da_ficha", { p_ficha_id: fichaId, p_token_hash: tokenHash });
+  async gerar(
+    fichaId: string,
+    tokenHash: string,
+    semente: string,
+  ): Promise<Result<void, AppError>> {
+    return this.escrever("gerar_link_da_ficha", {
+      p_ficha_id: fichaId,
+      p_token_hash: tokenHash,
+      p_semente: semente,
+    });
   }
 
   async revogar(fichaId: string): Promise<Result<void, AppError>> {

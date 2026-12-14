@@ -24,14 +24,14 @@ export class ConcluirFicha implements ConcluirFichaPort {
   async execute(input: ConcluirFichaInput): Promise<Result<ConcluirFichaOutput, AppError>> {
     const ator = await this.sessao.usuarioAtual();
     if (!ator || !pode(ator, "concluir_ficha")) {
-      return err(new ForbiddenError("Só o Societário conclui a Ficha."));
+      return err(new ForbiddenError("Só o Societário conclui o formulário."));
     }
     if (!cnpjValido(input.cnpj)) {
       return err(new ValidationError("Informe um CNPJ válido.", { cnpj: ["CNPJ inválido."] }));
     }
     const lida = await this.fichas.buscarPorId(input.fichaId);
     if (!lida.ok) return lida;
-    if (!lida.value) return err(new NotFoundError("Ficha não encontrada."));
+    if (!lida.value) return err(new NotFoundError("Formulário não encontrado."));
 
     const concluida = lida.value.concluir(ator);
     if (!concluida.ok) return concluida;

@@ -20,9 +20,9 @@ describe("Ficha", () => {
   it("nasce em rascunho e exige id, tipo e autor", () => {
     const sem = Ficha.builder().build();
 
-    expect(!sem.ok && sem.error.message).toContain("Ficha sem id.");
-    expect(!sem.ok && sem.error.message).toContain("Ficha sem autor.");
-    expect(!sem.ok && sem.error.message).toContain("Tipo de Ficha inválido");
+    expect(!sem.ok && sem.error.message).toContain("Formulário sem id.");
+    expect(!sem.ok && sem.error.message).toContain("Formulário sem autor.");
+    expect(!sem.ok && sem.error.message).toContain("Tipo de formulário inválido");
   });
 
   it("recusa estado e passo desconhecidos ao restaurar", () => {

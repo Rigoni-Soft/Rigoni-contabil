@@ -65,8 +65,8 @@ export class FichaBuilder {
 
   build(): Result<Ficha, ValidationError> {
     const erros: string[] = [];
-    if (!this.id) erros.push("Ficha sem id.");
-    if (!this.criadaPor) erros.push("Ficha sem autor.");
+    if (!this.id) erros.push("Formulário sem id.");
+    if (!this.criadaPor) erros.push("Formulário sem autor.");
     const tipo = TipoDeFicha.criar(this.tipo ?? "");
     if (!tipo.ok) erros.push(tipo.error.message);
     const estado = EstadoDaFicha.criar(this.estado);

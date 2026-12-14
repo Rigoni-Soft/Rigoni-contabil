@@ -33,12 +33,12 @@ import { MENSAGEM_DO_MOTIVO } from "@/shared/kernel/minimos-da-ficha";
 import { err, ok, type Result } from "@/shared/kernel/result";
 
 const LIMITE_DA_LISTA = 200;
-const FORMATO_INESPERADO = "A Ficha veio num formato inesperado.";
+const FORMATO_INESPERADO = "O formulário veio num formato inesperado.";
 const MENSAGENS_DE_CHECK: Record<string, string> = {
   "faltam o nome, a data e o Regime": "Faltam nome, data e Regime.",
-  "faltam campos obrigatórios": "Faltam campos obrigatórios para confirmar a Ficha.",
+  "faltam campos obrigatórios": "Faltam campos obrigatórios para confirmar o formulário.",
   "informe o motivo": MENSAGEM_DO_MOTIVO,
-  "delegado inválido": "Essa pessoa não pode confirmar esta Ficha.",
+  "delegado inválido": "Essa pessoa não pode confirmar este formulário.",
 };
 
 type ErroDoBanco = { code?: string; message: string };
@@ -53,14 +53,14 @@ function erroDaEscrita(error: ErroDoBanco): AppError {
   return erroDoBanco(
     error.code,
     {
-      [PG_SEM_PERMISSAO]: new ForbiddenError("Você não pode fazer isso na Ficha."),
-      [PG_NAO_ENCONTRADO]: new NotFoundError("Ficha não encontrada."),
-      [PG_ESTADO_INVALIDO]: new ConflictError("O estado da Ficha não permite esta ação."),
+      [PG_SEM_PERMISSAO]: new ForbiddenError("Você não pode fazer isso no formulário."),
+      [PG_NAO_ENCONTRADO]: new NotFoundError("Formulário não encontrado."),
+      [PG_ESTADO_INVALIDO]: new ConflictError("O estado do formulário não permite esta ação."),
       [PG_VIOLACAO_DE_CHECK]: new ValidationError(
         MENSAGENS_DE_CHECK[error.message] ?? "Os dados do passo não são válidos.",
       ),
     },
-    "Não foi possível salvar a Ficha. Tente novamente.",
+    "Não foi possível salvar o formulário. Tente novamente.",
   );
 }
 
@@ -83,7 +83,7 @@ export class SupabaseFichaRepository implements FichaRepository {
       )
       .eq("id", id)
       .maybeSingle();
-    if (error) return err(new ConsultaError(`Erro ao buscar a Ficha: ${error.message}`));
+    if (error) return err(new ConsultaError(`Erro ao buscar o formulário: ${error.message}`));
     if (!data) return ok(null);
 
     const lida = fichaRowSchema.safeParse(data);
@@ -171,7 +171,7 @@ export class SupabaseFichaRepository implements FichaRepository {
     if (filtro.estado) consulta = consulta.eq("estado", filtro.estado);
 
     const { data, error } = await consulta;
-    if (error) return err(new ConsultaError(`Erro ao listar as Fichas: ${error.message}`));
+    if (error) return err(new ConsultaError(`Erro ao listar os formulários: ${error.message}`));
     const lidas = z.array(resumoRowSchema).safeParse(data);
     if (!lidas.success) return err(new ConsultaError(FORMATO_INESPERADO));
     return ok(

@@ -14,7 +14,7 @@ async function trocarDeUsuario(page: Page, email: string, senha: string) {
   await expect(page).not.toHaveURL(/\/login/);
 }
 
-test.describe("Ficha de abertura até o Cliente", () => {
+test.describe("Formulário de abertura até o Cliente", () => {
   test("o ADM preenche, o Admin confirma, o Societário conclui e o Cliente existe", async ({
     page,
   }) => {
@@ -32,13 +32,13 @@ test.describe("Ficha de abertura até o Cliente", () => {
 
     await login(page, ...ADM);
     await expect(page).toHaveURL("/administrativo");
-    await page.goto("/fichas/nova");
+    await page.goto("/admin/formularios/nova");
     await page.getByLabel(/Razão social, 1ª opção/).fill(razaoSocial);
     await page.getByLabel(/Data de início/).fill("2026-12-15");
     await page.getByLabel(/Regime/).selectOption("simples_nacional");
 
     await page.getByRole("button", { name: /Atividade/ }).click();
-    await expect(page).toHaveURL(/\/fichas\/[0-9a-f-]{36}$/);
+    await expect(page).toHaveURL(/\/admin\/formularios\/[0-9a-f-]{36}$/);
     const urlDaFicha = page.url();
     await page.getByLabel("Descrição ou CNAE").fill("4721102");
     await page
@@ -60,17 +60,17 @@ test.describe("Ficha de abertura até o Cliente", () => {
 
     await page.getByRole("button", { name: /Revisão/ }).click();
     await page.getByRole("button", { name: "Enviar" }).click();
-    await expect(page.getByText("A Ficha foi enviada.")).toBeVisible();
+    await expect(page.getByText("O formulário foi enviado.")).toBeVisible();
 
     await trocarDeUsuario(page, ...ADMIN);
-    await page.goto("/fichas");
+    await page.goto("/");
     await page.getByRole("link", { name: /Aguardando confirmação \d+/ }).click();
     await expect(page).toHaveURL(/fila=confirmar/);
     await page.getByRole("link", { name: new RegExp(razaoSocial) }).click();
     await expect(page).toHaveURL(urlDaFicha);
     await page.getByRole("button", { name: "Confirmar", exact: true }).click();
-    const situacao = page.getByRole("region", { name: "Situação da Ficha" });
-    await expect(situacao.getByText("Confirmada", { exact: true })).toBeVisible();
+    const situacao = page.getByRole("region", { name: "Situação do formulário" });
+    await expect(situacao.getByText("Confirmado", { exact: true })).toBeVisible();
 
     await trocarDeUsuario(page, societario, SENHA_DE_TESTE);
     await page.goto(urlDaFicha);

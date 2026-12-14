@@ -25,7 +25,7 @@ export class TransitarFicha implements TransitarFichaPort {
     }
     const lida = await this.fichas.buscarPorId(input.fichaId);
     if (!lida.ok) return lida;
-    if (!lida.value) return err(new NotFoundError("Ficha não encontrada."));
+    if (!lida.value) return err(new NotFoundError("Formulário não encontrado."));
     return this.aplicar(lida.value, ator, input);
   }
 
@@ -55,7 +55,7 @@ export class TransitarFicha implements TransitarFichaPort {
     const lideres = await this.fichas.delegaveis(ficha.id);
     if (!lideres.ok) return lideres;
     const lider = lideres.value.find((item) => item.id === liderId);
-    if (!lider) return err(new ValidationError("Essa pessoa não pode confirmar esta Ficha."));
+    if (!lider) return err(new ValidationError("Essa pessoa não pode confirmar este formulário."));
     const delegada = ficha.delegar(ator, { ...lider, papel: "lider_setor" });
     return delegada.ok ? this.fichas.delegar(ficha.id, liderId) : delegada;
   }

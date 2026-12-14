@@ -177,7 +177,7 @@ describe("ficha.presenter", () => {
       },
     ]);
 
-    expect(evento).toMatchObject({ rotulo: "Ficha criada", autor: "Ana" });
+    expect(evento).toMatchObject({ rotulo: "Formulário criado", autor: "Ana" });
     expect(evento.quando).toContain("10/12/2026");
   });
 });

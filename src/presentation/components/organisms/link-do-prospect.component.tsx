@@ -1,128 +1,84 @@
+import { Copy, Link2, Trash2 } from "lucide-react";
+
 import { AvisoDeStatus } from "@/presentation/components/atoms/aviso-de-status.component";
-import {
-  BotaoOcupado,
-  type AcaoOcupavel,
-} from "@/presentation/components/atoms/botao-ocupado.component";
+import { type AcaoOcupavel } from "@/presentation/components/atoms/botao-ocupado.component";
 import { Linha, Pilha } from "@/presentation/components/atoms/caixa.component";
 import { Etiqueta } from "@/presentation/components/atoms/etiqueta.component";
 import { Texto } from "@/presentation/components/atoms/texto.component";
-import {
-  ConfirmacaoEmModal,
-  type ConfirmacaoControlada,
-} from "@/presentation/components/molecules/confirmacao-em-modal.component";
-import { TextoCopiavel } from "@/presentation/components/molecules/texto-copiavel.component";
-import { MOLDURA_DO_CARTAO } from "@/presentation/lib/moldura-do-cartao";
+import { Button } from "@/presentation/components/ui/button";
 
 export type LinkDoProspectProps = {
   carregando: boolean;
-  situacao?: { rotulo: string; detalhe: string };
-  novo?: {
+  situacao?: { rotulo?: string; detalhe: string };
+  link?: {
     url: string;
-    mensagem: string;
-    avisoDoLink?: string;
-    avisoDaMensagem?: string;
-    aoCopiar: (qual: "url" | "mensagem") => void;
+    aviso?: string;
+    aoCopiar: () => void;
   };
   erro?: string;
-  refDoTitulo?: React.Ref<HTMLElement>;
   gerar?: AcaoOcupavel;
-  gerarOutro?: ConfirmacaoControlada;
   revogar?: AcaoOcupavel;
-  reabrir?: AcaoOcupavel;
 };
 
 export function LinkDoProspect({
   carregando,
   situacao,
-  novo,
+  link,
   erro,
-  refDoTitulo,
   gerar,
-  gerarOutro,
   revogar,
-  reabrir,
 }: LinkDoProspectProps) {
+  const acao = revogar ?? gerar;
+  const ocupado = carregando || !acao || acao.ocupado;
+  const rotulo = revogar
+    ? revogar.ocupado
+      ? "Revogando…"
+      : "Revogar link"
+    : gerar?.ocupado
+      ? "Gerando…"
+      : "Link de formulário";
   return (
-    <Pilha
-      espaco={3}
-      como="section"
-      aria-labelledby="link-do-prospect"
-      className={MOLDURA_DO_CARTAO}
-    >
-      <Linha espaco={3} alinhar="centro" quebra>
-        <Texto
-          como="h2"
-          variante="subtela"
-          id="link-do-prospect"
-          ref={refDoTitulo}
-          tabIndex={-1}
-          className="rounded-sm"
-        >
-          Link do prospect
-        </Texto>
-        {situacao && <Etiqueta>{situacao.rotulo}</Etiqueta>}
-      </Linha>
-      <Texto variante="apoio">
-        {carregando
-          ? "Carregando o link…"
-          : (situacao?.detalhe ??
-            (gerar &&
-              "Gere um link para o futuro cliente preencher a própria Ficha, sem entrar no sistema."))}
-      </Texto>
-      {novo && (
-        <Pilha espaco={4}>
-          <TextoCopiavel
-            id="link-url"
-            rotulo="Link"
-            texto={novo.url}
-            rotuloDoBotao="Copiar link"
-            aviso={novo.avisoDoLink}
-            aoCopiar={() => novo.aoCopiar("url")}
-          />
-          <TextoCopiavel
-            id="link-mensagem"
-            rotulo="Mensagem sugerida para o WhatsApp"
-            texto={novo.mensagem}
-            rotuloDoBotao="Copiar mensagem"
-            linhas={6}
-            aviso={novo.avisoDaMensagem}
-            aoCopiar={() => novo.aoCopiar("mensagem")}
-          />
-        </Pilha>
-      )}
-      {erro && <AvisoDeStatus tipo="erro" legivel texto={erro} />}
-      <Linha espaco={3} quebra alinhar="centro">
-        {gerar && <BotaoOcupado {...gerar} rotulo="Gerar link" rotuloEmCurso="Gerando…" />}
-        {reabrir && (
-          <BotaoOcupado
-            {...reabrir}
-            rotulo="Reabrir o mesmo link"
-            rotuloEmCurso="Reabrindo…"
-            variante="outline"
-          />
-        )}
-        {gerarOutro && (
-          <ConfirmacaoEmModal
-            {...gerarOutro}
-            titulo="Gerar outro link"
-            rotulo="Gerar outro link"
-            rotuloEmCurso="Gerando…"
-            variante="outline"
+    <Pilha espaco="campo" className="min-w-0 items-end">
+      <Linha espaco={2} alinhar="inicio" justificar="fim" quebra>
+        <Linha espaco={2} alinhar="centro" justificar="fim" quebra className="min-h-9 min-w-0">
+          {link && (
+            <>
+              <Texto variante="nota" role="status">
+                {link.aviso}
+              </Texto>
+              <Button
+                type="button"
+                variant="link"
+                aria-label={`Copiar link ${link.url}`}
+                title="Copiar link"
+                onClick={link.aoCopiar}
+                className="max-w-64 min-w-0 justify-start px-0"
+              >
+                <Texto como="span" variante="apoio" className="truncate text-primary">
+                  {link.url}
+                </Texto>
+                <Copy aria-hidden="true" />
+              </Button>
+            </>
+          )}
+          {situacao?.rotulo && <Etiqueta>{situacao.rotulo}</Etiqueta>}
+        </Linha>
+        <Pilha espaco="campo" className="items-end">
+          <Button
+            type="button"
+            variant="ghost"
+            aria-disabled={ocupado || undefined}
+            aria-busy={acao?.ocupado || undefined}
+            onClick={ocupado ? undefined : acao.aoAcionar}
+            className={revogar && "text-destructive hover:text-destructive"}
           >
-            <Texto variante="corpo">
-              O link atual é revogado e deixa de abrir a Ficha. Quem já o recebeu precisa do novo.
-            </Texto>
-          </ConfirmacaoEmModal>
-        )}
-        {revogar && (
-          <BotaoOcupado
-            {...revogar}
-            rotulo="Revogar link"
-            rotuloEmCurso="Revogando…"
-            variante="destructive"
-          />
-        )}
+            {revogar ? <Trash2 aria-hidden="true" /> : <Link2 aria-hidden="true" />}
+            {rotulo}
+          </Button>
+          {situacao && <Texto variante="nota">{situacao.detalhe}</Texto>}
+        </Pilha>
       </Linha>
+      {erro && <AvisoDeStatus tipo="erro" legivel texto={erro} />}
     </Pilha>
   );
 }

@@ -57,18 +57,18 @@ afterAll(async () => {
 });
 
 describe("link do prospect no banco", () => {
-  it("guarda só o hash, mantém um ativo e audita quem gerou", async () => {
+  it("guarda o hash e a semente, nunca o token, mantém um ativo e audita quem gerou", async () => {
     const adm = await linksDe("Líder do ADM");
 
-    expect((await adm.gerar(fichaId, await hashDoToken(gerarToken()))).ok).toBe(true);
-    expect((await adm.gerar(fichaId, hash)).ok).toBe(true);
+    expect((await adm.gerar(fichaId, await hashDoToken(gerarToken()), "semente-1")).ok).toBe(true);
+    expect((await adm.gerar(fichaId, hash, "semente-2")).ok).toBe(true);
 
     const linhas = await gravados();
     expect(linhas.map((linha) => linha.revogado_em !== null)).toEqual([true, false]);
     expect(linhas[1].token_hash).toBe(hash);
     const lido = await adm.buscar(fichaId);
     expect(lido.ok && lido.value?.geradoPorNome).toBeTruthy();
-    expect(JSON.stringify(lido)).not.toContain(hash);
+    expect(lido.ok && lido.value).toMatchObject({ tokenHash: hash, semente: "semente-2" });
     const auditoria = await adminDoBanco()
       .from("registros_auditoria")
       .select("acao")
@@ -134,7 +134,7 @@ describe("link do prospect no banco", () => {
     async (nome) => {
       const links = await linksDe(nome);
 
-      const gerado = await links.gerar(fichaId, await hashDoToken(gerarToken()));
+      const gerado = await links.gerar(fichaId, await hashDoToken(gerarToken()), "semente-3");
       const lido = await links.buscar(fichaId);
 
       expect(!gerado.ok && gerado.error).toBeInstanceOf(ForbiddenError);

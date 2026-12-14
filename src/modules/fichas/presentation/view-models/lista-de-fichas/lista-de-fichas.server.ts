@@ -10,19 +10,15 @@ import type { AppError } from "@/shared/errors/app.error";
 import { ok, type Result } from "@/shared/kernel/result";
 
 export async function carregarTelaDeFichas(filas: Fila[], filaPedida?: string | string[]) {
+  const escolhida = filas.find(({ id }) => id === filaPedida);
+  const fichas = escolhida ? await carregarFila(escolhida.estados) : await carregarFichas();
+  return fichas.ok ? { fichas: fichas.value, escolhida } : null;
+}
+
+export async function carregarCardsDasFilas(filas: Fila[]) {
   const porFila = await Promise.all(filas.map(({ estados }) => carregarFila(estados)));
-  const indice = filas.findIndex(({ id }) => id === filaPedida);
-  const fichas = indice >= 0 ? porFila[indice]! : await carregarFichas();
-  if (!fichas.ok || porFila.some((resultado) => !resultado.ok)) return null;
-  return {
-    fichas: fichas.value,
-    escolhida: filas[indice],
-    cards: cardsDasFilas(
-      filas,
-      porFila.map((resultado) => (resultado.ok ? resultado.value : [])),
-      filas[indice]?.id,
-    ),
-  };
+  const lidas = porFila.flatMap((resultado) => (resultado.ok ? [resultado.value] : []));
+  return lidas.length === filas.length ? cardsDasFilas(filas, lidas) : null;
 }
 
 async function carregarFichas() {

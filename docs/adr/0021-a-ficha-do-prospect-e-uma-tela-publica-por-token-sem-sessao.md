@@ -12,7 +12,7 @@ parte do sistema. A tela grava dados de sócios e documentos, então é a primei
 
 - **Uma rota só, `/ficha/[token]`, com layout próprio:** sem cabeçalho, menu, avatar, sino nem link ou botão para outra
   tela. Nenhuma outra rota reconhece o token. A rota entra na lista de páginas públicas do CI.
-- **O token é a credencial:** aleatório, de 256 bits, só o hash fica guardado. Sem login e sem segundo fator. Vale **7
+- **O token é a credencial:** de 256 bits. O banco guarda o hash e uma semente aleatória; o token é o HMAC da semente com um segredo do servidor, para o escritório rever o link enquanto ele está ativo sem que o banco sozinho o revele (decisão do dono, 14/12/2026). Sem login e sem segundo fator. Vale **7
   dias**, serve a **uma ficha**, há **um link ativo por ficha**; gerar outro revoga o anterior, e o ADM ou o Admin
   revoga ou **reabre** (mais 7 dias, auditado). Expirado ou revogado, a tela mostra só "Este link não está mais
   disponível" e nenhum dado.

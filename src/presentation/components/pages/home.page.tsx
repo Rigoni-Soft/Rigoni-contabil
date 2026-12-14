@@ -1,17 +1,15 @@
-import { Linha, Pilha } from "@/presentation/components/atoms/caixa.component";
-import { LinkDeAcao } from "@/presentation/components/atoms/link-de-acao.component";
+import { Pilha } from "@/presentation/components/atoms/caixa.component";
 import { Texto } from "@/presentation/components/atoms/texto.component";
 import { TelaDeTrabalhoTemplate } from "@/presentation/components/templates/tela-de-trabalho-template.component";
-import { ROTA_FICHAS } from "@/shared/kernel/rotas";
 
 type HomePageProps = {
   header: React.ReactNode;
   nav: React.ReactNode;
   busca: React.ReactNode;
-  comFormularios?: boolean;
+  formularios?: React.ReactNode;
 };
 
-export function HomePage({ header, nav, busca, comFormularios }: HomePageProps) {
+export function HomePage({ header, nav, busca, formularios }: HomePageProps) {
   return (
     <TelaDeTrabalhoTemplate
       header={header}
@@ -23,16 +21,10 @@ export function HomePage({ header, nav, busca, comFormularios }: HomePageProps) 
         </Texto>
       }
       conteudo={
-        comFormularios ? (
-          <Pilha espaco={8}>
-            <Linha como="nav" aria-label="Formulários" espaco={2} quebra>
-              <LinkDeAcao href={ROTA_FICHAS}>Formulários</LinkDeAcao>
-            </Linha>
-            {busca}
-          </Pilha>
-        ) : (
-          busca
-        )
+        <Pilha espaco={8}>
+          {busca}
+          {formularios}
+        </Pilha>
       }
     />
   );

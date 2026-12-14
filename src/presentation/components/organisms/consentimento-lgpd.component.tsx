@@ -18,7 +18,7 @@ const ITENS = [
   {
     titulo: "Por quanto tempo guardamos",
     texto:
-      "Enquanto for preciso para a abertura e para as obrigações legais. Uma ficha não enviada é cancelada 7 dias depois de o link vencer.",
+      "Enquanto for preciso para a abertura e para as obrigações legais. Um formulário não enviado é cancelado 7 dias depois de o link vencer.",
   },
   {
     titulo: "Quem vê",

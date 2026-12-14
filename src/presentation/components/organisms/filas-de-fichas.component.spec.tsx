@@ -20,25 +20,22 @@ describe("FilasDeFichas", () => {
 
     expect(screen.getByRole("link", { name: `${titulo} 1` })).toHaveAttribute(
       "href",
-      `/fichas?fila=${fila}`,
+      `/admin/formularios?fila=${fila}`,
     );
+  });
+
+  it.each([
+    ["ADM", { papel: "funcionario", setor: "administrativo" }, "Para completar"],
+    ["Admin", { papel: "admin", setor: "administrativo" }, "Aguardando confirmação"],
+  ])("o %s também acompanha os devolvidos e os confirmados", (_, ator, primeira) => {
+    expect(filasDoAtor(ator).map(({ titulo }) => titulo)).toEqual([
+      primeira,
+      "Devolvidos",
+      "Confirmados",
+    ]);
   });
 
   it("o RH não tem fila", () => {
     expect(filasDoAtor({ papel: "funcionario", setor: "rh" })).toEqual([]);
-  });
-
-  it("na fila escolhida, marca o card e oferece voltar a todas", () => {
-    const admin = filasDoAtor({ papel: "admin", setor: "administrativo" });
-    render(<FilasDeFichas filas={cardsDasFilas(admin, [[]], "confirmar")} hrefDeTodas="/fichas" />);
-
-    expect(screen.getByRole("link", { name: "Aguardando confirmação 0" })).toHaveAttribute(
-      "aria-current",
-      "page",
-    );
-    expect(screen.getByRole("link", { name: "Ver todas as Fichas" })).toHaveAttribute(
-      "href",
-      "/fichas",
-    );
   });
 });

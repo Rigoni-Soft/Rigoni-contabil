@@ -6,11 +6,13 @@ export type LinkGravadoDto = {
   geradoEm: string;
   expiraEm: string;
   revogadoEm: string | null;
+  tokenHash: string;
+  semente: string | null;
 };
 
 export interface LinkDaFichaRepository {
   buscar(fichaId: string): Promise<Result<LinkGravadoDto | null, AppError>>;
-  gerar(fichaId: string, tokenHash: string): Promise<Result<void, AppError>>;
+  gerar(fichaId: string, tokenHash: string, semente: string): Promise<Result<void, AppError>>;
   revogar(fichaId: string): Promise<Result<void, AppError>>;
   reabrir(fichaId: string): Promise<Result<void, AppError>>;
 }

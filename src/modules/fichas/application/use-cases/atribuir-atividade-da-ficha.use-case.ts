@@ -27,14 +27,14 @@ export class AtribuirAtividadeDaFicha implements AtribuirAtividadeDaFichaPort {
   ): Promise<Result<AtribuirAtividadeDaFichaOutput, AppError>> {
     const ator = await this.sessao.usuarioAtual();
     if (!ator || !pode(ator, "preencher_ficha")) {
-      return err(new ForbiddenError("Você não preenche Ficha."));
+      return err(new ForbiddenError("Você não preenche formulário."));
     }
     const cnae = input.cnae.replace(/\D/g, "");
     if (!CNAE_COM_SETE_DIGITOS.test(cnae)) return err(new ValidationError("CNAE inválido."));
 
     const lida = await this.fichas.buscarPorId(input.fichaId);
     if (!lida.ok) return lida;
-    if (!lida.value) return err(new NotFoundError("Ficha não encontrada."));
+    if (!lida.value) return err(new NotFoundError("Formulário não encontrado."));
     const escolhida = await this.atividades.buscarPorCnae(cnae);
     if (!escolhida.ok) return escolhida;
     if (!escolhida.value) return err(new NotFoundError("Atividade não encontrada."));

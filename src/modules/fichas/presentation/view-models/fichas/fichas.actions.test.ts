@@ -114,7 +114,7 @@ describe("fichas.actions: documentos (integração)", () => {
   });
 
   it("remover traduz a recusa do caso de uso", async () => {
-    executar.removerDocumento.mockResolvedValue(err(new ForbiddenError("Ficha enviada.")));
+    executar.removerDocumento.mockResolvedValue(err(new ForbiddenError("Formulário enviado.")));
 
     const resultado = await removerDocumentoAction({ fichaId: FICHA, documentoId: DOCUMENTO });
 
@@ -175,7 +175,7 @@ describe("fichas.actions: atividades e busca (integração)", () => {
     expect(removida.ok).toBe(true);
     expect(executar.removerAtividade).toHaveBeenCalledWith({ fichaId: FICHA, cnae: "4721102" });
 
-    executar.removerAtividade.mockResolvedValue(err(new ForbiddenError("Ficha enviada.")));
+    executar.removerAtividade.mockResolvedValue(err(new ForbiddenError("Formulário enviado.")));
     expect(recusado(await removerAtividadeAction({ fichaId: FICHA, cnae: "4721102" }))).toBe(
       "FORBIDDEN",
     );

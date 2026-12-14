@@ -21,12 +21,12 @@ export class EnviarFicha implements EnviarFichaPort {
   async execute(input: EnviarFichaInput): Promise<Result<void, AppError>> {
     const ator = await this.sessao.usuarioAtual();
     if (!ator || !pode(ator, "preencher_ficha")) {
-      return err(new ForbiddenError("Você não envia Ficha."));
+      return err(new ForbiddenError("Você não envia formulário."));
     }
 
     const lida = await this.fichas.buscarPorId(input.fichaId);
     if (!lida.ok) return lida;
-    if (!lida.value) return err(new NotFoundError("Ficha não encontrada."));
+    if (!lida.value) return err(new NotFoundError("Formulário não encontrado."));
 
     const enviada = lida.value.enviar(ator);
     if (!enviada.ok) return enviada;

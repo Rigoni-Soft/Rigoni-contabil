@@ -86,7 +86,7 @@ const EXTENSAO_POR_TIPO_DE_DOCUMENTO: Readonly<Record<string, string>> = {
 export const DOCUMENTO_TIPO_RECUSADO = "Envie PDF, DOC, DOCX, JPEG ou PNG.";
 export const DOCUMENTO_VAZIO_RECUSADO = "O arquivo está vazio.";
 export const DOCUMENTO_TAMANHO_RECUSADO = ANEXO_TAMANHO_RECUSADO;
-export const DOCUMENTOS_DA_FICHA_TAMANHO_RECUSADO = "A Ficha aceita até 50 MB de documentos.";
+export const DOCUMENTOS_DA_FICHA_TAMANHO_RECUSADO = "O formulário aceita até 50 MB de documentos.";
 
 export function ehCategoriaDeDocumento(valor: string): valor is CategoriaDeDocumento {
   return (CATEGORIAS_DE_DOCUMENTO as readonly string[]).includes(valor);

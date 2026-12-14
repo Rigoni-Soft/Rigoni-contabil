@@ -58,7 +58,7 @@ describe("ConsultarCep", () => {
     expect(!resultado.ok && resultado.error).toBeInstanceOf(ServicoExternoError);
   });
 
-  it("recusa quem não preenche Ficha", async () => {
+  it("recusa quem não preenche formulário", async () => {
     const { consultados, consultor } = consultorEspiao();
 
     const resultado = await new ConsultarCep(sessaoDe(FUNCIONARIO_RECEPCAO), consultor).execute(

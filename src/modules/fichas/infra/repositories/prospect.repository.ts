@@ -29,7 +29,7 @@ function erroDaEscrita(error: { code?: string }): AppError {
     error.code,
     {
       [PG_NAO_ENCONTRADO]: new NotFoundError(INDISPONIVEL),
-      [PG_ESTADO_INVALIDO]: new ConflictError("A Ficha já foi recebida."),
+      [PG_ESTADO_INVALIDO]: new ConflictError("O formulário já foi recebido."),
       [PG_SEM_PERMISSAO]: new ForbiddenError("Isso não se preenche por aqui."),
       [PG_VIOLACAO_DE_CHECK]: new ValidationError(
         "Informe o seu nome, o nome da empresa e a data.",

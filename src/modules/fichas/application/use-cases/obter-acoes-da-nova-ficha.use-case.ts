@@ -15,7 +15,7 @@ export class ObterAcoesDaNovaFicha implements ObterAcoesDaNovaFichaPort {
   async execute(): Promise<Result<AcoesDaNovaFicha, AppError>> {
     const ator = await this.sessao.usuarioAtual();
     if (!ator || !pode(ator, "criar_ficha_de_abertura")) {
-      return err(new ForbiddenError("Só o Admin e o ADM criam Ficha de abertura."));
+      return err(new ForbiddenError("Só o Admin e o ADM criam formulário de abertura."));
     }
     const rascunho = (comOProspect: boolean) =>
       Ficha.builder()

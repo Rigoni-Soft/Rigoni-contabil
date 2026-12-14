@@ -25,3 +25,15 @@ describe("TrilhaDaFichaContainer", () => {
     expect(irPara).toHaveBeenCalledWith("endereco");
   });
 });
+
+describe("TrilhaDaFichaContainer com o formulário devolvido ao ADM", () => {
+  it("quem não corrige não vê os passos", () => {
+    const { container } = render(
+      <FichaContext value={{ comOAdm: true } as FichaDoContexto}>
+        <TrilhaDaFichaContainer />
+      </FichaContext>,
+    );
+
+    expect(container).toBeEmptyDOMElement();
+  });
+});

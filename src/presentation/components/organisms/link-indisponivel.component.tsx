@@ -10,7 +10,7 @@ export function LinkIndisponivel({
   return (
     <AvisoDeEncerramento
       ref={ref}
-      titulo={falhou ? "Não foi possível abrir a ficha" : "Este link não está mais disponível"}
+      titulo={falhou ? "Não foi possível abrir o formulário" : "Este link não está mais disponível"}
       texto={
         falhou
           ? "Atualize a página em alguns instantes."

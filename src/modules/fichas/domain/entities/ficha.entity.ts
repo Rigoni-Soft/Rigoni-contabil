@@ -64,10 +64,10 @@ const ANTES_DA_CONFIRMACAO: readonly EstadoDaFichaValor[] = [
 ];
 const NA_MESA_DO_ADMIN: readonly EstadoDaFichaValor[] = ["enviada", "aguardando_confirmacao"];
 
-const PREENCHEU_NAO_CONFIRMA = "Quem preencheu ou completou a Ficha não pode confirmá-la.";
-const foraDoEstado = () => err(new ConflictError("O estado da Ficha não permite esta ação."));
+const PREENCHEU_NAO_CONFIRMA = "Quem preencheu ou completou o formulário não pode confirmá-lo.";
+const foraDoEstado = () => err(new ConflictError("O estado do formulário não permite esta ação."));
 const estaComOProspect = () =>
-  err(new ConflictError("A Ficha está com o prospect. Para preenchê-la, revogue o link."));
+  err(new ConflictError("O formulário está com o prospect. Para preenchê-lo, revogue o link."));
 
 export class Ficha {
   private constructor(private readonly props: Readonly<FichaProps>) {}
@@ -227,19 +227,19 @@ export class Ficha {
     if (valor === "confirmada") {
       return pode(ator, "concluir_ficha")
         ? ok(undefined)
-        : err(new ConflictError("A Ficha confirmada só é alterada pelo Societário."));
+        : err(new ConflictError("O formulário confirmado só é alterado pelo Societário."));
     }
     if (!pode(ator, this.acaoDePreencher())) {
-      return err(new ForbiddenError("Você não preenche esta Ficha."));
+      return err(new ForbiddenError("Você não preenche este formulário."));
     }
     return ANTES_DA_CONFIRMACAO.includes(valor)
       ? ok(undefined)
-      : err(new ConflictError("A Ficha já foi enviada e não aceita mais alteração."));
+      : err(new ConflictError("O formulário já foi enviado e não aceita mais alteração."));
   }
 
   private autorizaEnvio(ator: AtorDaFicha): Result<void, Recusa> {
     if (!pode(ator, this.acaoDePreencher())) {
-      return err(new ForbiddenError("Você não envia esta Ficha."));
+      return err(new ForbiddenError("Você não envia este formulário."));
     }
     const livre = this.livreParaEscrita(ator);
     if (!livre.ok) return livre;
@@ -247,7 +247,7 @@ export class Ficha {
     const jaEstaComOAdm = ator.papel === "admin" && valor === "em_complemento_do_adm";
     return ANTES_DA_CONFIRMACAO.includes(valor) && !jaEstaComOAdm
       ? ok(undefined)
-      : err(new ConflictError("A Ficha já foi enviada."));
+      : err(new ConflictError("O formulário já foi enviado."));
   }
 
   private autorizaConfirmacao(ator: AtorDaFicha): Result<void, Recusa> {
@@ -284,7 +284,7 @@ export class Ficha {
       valor === "confirmada"
         ? pode(ator, "concluir_ficha")
         : pode(ator, "confirmar_ficha", { delegadoDaFicha });
-    if (!podeDevolver) return err(new ForbiddenError("Você não devolve esta Ficha."));
+    if (!podeDevolver) return err(new ForbiddenError("Você não devolve este formulário."));
     return valor === "confirmada" || NA_MESA_DO_ADMIN.includes(valor)
       ? ok(undefined)
       : foraDoEstado();
@@ -292,7 +292,7 @@ export class Ficha {
 
   private autorizaConclusao(ator: AtorDaFicha): Result<void, Recusa> {
     if (!pode(ator, "concluir_ficha")) {
-      return err(new ForbiddenError("Só o Societário conclui a Ficha."));
+      return err(new ForbiddenError("Só o Societário conclui o formulário."));
     }
     const conclui =
       this.props.estado.valor === "confirmada" && this.props.tipo.valor === "abertura";
@@ -311,7 +311,7 @@ export class Ficha {
     if (!autorizada.ok) return autorizada;
     return this.props.delegadoId
       ? ok(undefined)
-      : err(new ConflictError("A Ficha não tem delegação."));
+      : err(new ConflictError("O formulário não tem delegação."));
   }
 
   private acaoDePreencher(): "completar_ficha" | "preencher_ficha" {

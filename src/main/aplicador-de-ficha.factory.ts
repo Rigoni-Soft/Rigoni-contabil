@@ -23,11 +23,11 @@ export class AplicadorDeFichaNoClienteAdapter implements AplicadorDeFichaNoClien
 
   async aplicar(ficha: FichaConcluidaDto): Promise<Result<{ clienteId: string }, AppError>> {
     if (ficha.tipo !== "abertura") {
-      return err(new ConflictError("Este tipo de Ficha ainda não se conclui."));
+      return err(new ConflictError("Este tipo de formulário ainda não se conclui."));
     }
     const lida = await this.fichas.buscarPorId(ficha.fichaId);
     if (!lida.ok) return lida;
-    if (!lida.value) return err(new NotFoundError("Ficha não encontrada."));
+    if (!lida.value) return err(new NotFoundError("Formulário não encontrado."));
 
     const clienteId = crypto.randomUUID();
     const gravado = await this.clientes.gravar(

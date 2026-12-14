@@ -240,6 +240,33 @@ describe("devolver", () => {
     expect(await estadoDe(id)).toBe("aguardando_confirmacao");
   });
 
+  it("a devolução avisa o ADM no sino com o motivo, e não o Admin que devolveu", async () => {
+    const id = await fichaPronta();
+
+    await (await repositorioDe("Admin")).devolver(id, "Falta o telefone.");
+
+    const banco = adminDoBanco();
+    const { data: avisos } = await banco
+      .from("notificacoes")
+      .select("destinatario_id, tipo, mensagem")
+      .eq("ficha_id", id);
+    const { data: perfis } = await banco
+      .from("perfis")
+      .select("setor, papel")
+      .in(
+        "id",
+        (avisos ?? []).map((aviso) => aviso.destinatario_id),
+      );
+
+    expect(avisos?.length).toBeGreaterThan(0);
+    expect(avisos?.[0]).toMatchObject({
+      tipo: "formulario_devolvido",
+      mensagem: "Falta o telefone.",
+    });
+    expect(new Set(perfis?.map((perfil) => perfil.setor))).toEqual(new Set(["administrativo"]));
+    expect(perfis?.map((perfil) => perfil.papel)).not.toContain("admin");
+  });
+
   it("sem motivo o banco recusa", async () => {
     const id = await fichaPronta();
 

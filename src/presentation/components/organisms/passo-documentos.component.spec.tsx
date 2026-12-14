@@ -47,7 +47,7 @@ describe("PassoDocumentos", () => {
     montar();
 
     expect(screen.getByText(/Não coloque senha nem dados de acesso/)).toBeInTheDocument();
-    expect(screen.getByText(/até 10 MB cada e 50 MB por Ficha/)).toBeInTheDocument();
+    expect(screen.getByText(/até 10 MB cada e 50 MB por formulário/)).toBeInTheDocument();
   });
 
   it("a linha mostra pendente, ou anexado com versão, e o histórico das anteriores", () => {

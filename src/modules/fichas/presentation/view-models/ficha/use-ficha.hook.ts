@@ -36,6 +36,7 @@ export type FichaDoAssistente = {
   veValores: boolean;
   acoes: FichaDto["acoes"];
   comOProspect?: boolean;
+  comOAdm?: boolean;
   acoesComOProspect?: FichaDto["acoes"];
   delegadoNome?: string;
   motivo?: string;
@@ -44,7 +45,7 @@ export type FichaDoAssistente = {
 const ESTADOS_COM_QUEM_PREENCHE = ["rascunho", "devolvida"];
 
 const ERRO_AO_SALVAR = "Não foi possível salvar o rascunho. Tente novamente.";
-const ERRO_AO_ENVIAR = "Não foi possível enviar a Ficha. Tente novamente.";
+const ERRO_AO_ENVIAR = "Não foi possível enviar o formulário. Tente novamente.";
 const AVISO_DO_CEP = "Não foi possível consultar o CEP agora. Preencha o endereço à mão.";
 
 export function useFicha({
@@ -57,6 +58,7 @@ export function useFicha({
   acoesComOProspect,
   delegadoNome,
   motivo,
+  comOAdm = false,
 }: FichaDoAssistente) {
   const router = useRouter();
   const [linkNaFichaNova, setLinkNaFichaNova] = useState(false);
@@ -67,7 +69,10 @@ export function useFicha({
   const fichaId = idCriado ?? id;
   const [dados, setDados] = useState<DadosDaFicha>(() => dadosIniciais(passos));
   const [passoAtual, setPassoAtual] = useState<PassoDoAssistente>(
-    () => (estado === "rascunho" ? "empresa" : passosDoAssistente(veValores).at(-1)) ?? "empresa",
+    () =>
+      (estado === "rascunho" || !acoesDoServidor.enviar
+        ? "empresa"
+        : passosDoAssistente(veValores).at(-1)) ?? "empresa",
   );
   const [sujos, setSujos] = useState<ReadonlySet<PassoComDados>>(new Set());
   const assinatura = JSON.stringify(passos);
@@ -149,7 +154,7 @@ export function useFicha({
     try {
       return await operacao();
     } catch (falha) {
-      console.error("Falha ao salvar ou enviar a Ficha", falha);
+      console.error("Falha ao salvar ou enviar o formulário", falha);
       setErro(mensagemDaFalha(falha));
       return undefined;
     } finally {
@@ -248,9 +253,11 @@ export function useFicha({
     salvando,
     enviando,
     enviada,
+    enviadaAgora: enviadaNoEstado !== null,
     estado,
     acoes,
     comOProspect,
+    comOAdm,
     marcarLinkNaFichaNova: setLinkNaFichaNova,
     delegadoNome,
     motivo,

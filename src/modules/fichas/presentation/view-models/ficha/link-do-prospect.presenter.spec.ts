@@ -1,33 +1,42 @@
-import { linkParaEnviar, situacaoDoLink } from "./link-do-prospect.presenter";
+import { enderecoDoLink, situacaoDoLink } from "./link-do-prospect.presenter";
 
 const LINK = {
   geradoPorNome: "Marta",
   geradoEm: "2026-12-14T12:00:00Z",
   expiraEm: "2026-12-21T12:00:00Z",
+  token: "abc" as string | null,
 };
 
 describe("link do prospect", () => {
-  it("monta o endereço e a mensagem sugerida com ele", () => {
-    const { url, mensagem } = linkParaEnviar("https://sistema.exemplo", "abc");
-
-    expect(url).toBe("https://sistema.exemplo/ficha/abc");
-    expect(mensagem).toContain(url);
-    expect(mensagem).toContain("7 dias");
+  it("monta o endereço público com o token", () => {
+    expect(enderecoDoLink("https://sistema.exemplo", "abc")).toBe(
+      "https://sistema.exemplo/ficha/abc",
+    );
   });
 
-  it.each([
-    ["ativo", "Ativo", "Expira em 21/12/2026"],
-    ["expirado", "Expirado", "Expirou em 21/12/2026"],
-    ["revogado", "Revogado", "Não abre mais a Ficha."],
-  ] as const)("no estado %s diz a situação e a validade", (estado, rotulo, trecho) => {
-    const situacao = situacaoDoLink({ ...LINK, estado });
+  it("ativo diz a etiqueta e até quando vale", () => {
+    const situacao = situacaoDoLink({ ...LINK, estado: "ativo" });
 
-    expect(situacao?.rotulo).toBe(rotulo);
-    expect(situacao?.detalhe).toContain("Gerado por Marta");
-    expect(situacao?.detalhe).toContain(trecho);
+    expect(situacao?.rotulo).toBe("Ativo");
+    expect(situacao?.detalhe).toContain("Expira em 21/12/2026");
   });
 
-  it("sem link, não há situação", () => {
+  it("ativo sem como remontar o endereço pede para revogar, sem etiqueta", () => {
+    const situacao = situacaoDoLink({ ...LINK, estado: "ativo", token: null });
+
+    expect(situacao?.rotulo).toBeUndefined();
+    expect(situacao?.detalhe).toContain("Revogue para gerar outro");
+  });
+
+  it("expirado diz quando venceu, sem etiqueta", () => {
+    const situacao = situacaoDoLink({ ...LINK, estado: "expirado" });
+
+    expect(situacao?.rotulo).toBeUndefined();
+    expect(situacao?.detalhe).toContain("expirou em 21/12/2026");
+  });
+
+  it("sem link ou revogado, não há situação", () => {
     expect(situacaoDoLink(null)).toBeUndefined();
+    expect(situacaoDoLink({ ...LINK, estado: "revogado" })).toBeUndefined();
   });
 });

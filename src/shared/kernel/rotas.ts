@@ -1,2 +1,2 @@
 export const ROTA_ATENDIMENTO = "/atendimento";
-export const ROTA_FICHAS = "/fichas";
+export const ROTA_FICHAS = "/admin/formularios";

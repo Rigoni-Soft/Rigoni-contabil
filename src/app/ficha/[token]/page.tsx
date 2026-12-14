@@ -7,7 +7,7 @@ import { ProspectContainer } from "@/modules/fichas/presentation/view-models/pro
 import { carregarLinkDoProspect } from "@/modules/fichas/presentation/view-models/prospect/prospect.server";
 
 export const metadata: Metadata = {
-  title: "Ficha de abertura",
+  title: "Formulário de abertura",
   robots: { index: false, follow: false },
 };
 
@@ -17,7 +17,7 @@ export default async function Page({ params }: { params: Promise<{ token: string
   const ficha = link.ok ? link.data : null;
 
   return (
-    <PublicoTemplate marca="Rigoni Contabilidade" titulo="Ficha de abertura da sua empresa">
+    <PublicoTemplate marca="Rigoni Contabilidade" titulo="Formulário de abertura da sua empresa">
       {ficha?.situacao === "aberta" ? (
         <ProspectContainer token={token} ficha={ficha} />
       ) : ficha?.situacao === "recebida" ? (

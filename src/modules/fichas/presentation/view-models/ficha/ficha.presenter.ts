@@ -22,7 +22,7 @@ import { REGIME_LABEL, REGIMES } from "@/shared/kernel/regimes";
 import { ROTA_FICHAS } from "@/shared/kernel/rotas";
 
 export const dadosDoProspect = ({ nome, contato }: { nome: string; contato: string }) => [
-  { rotulo: "Preenchida pelo prospect", valor: nome },
+  { rotulo: "Preenchido pelo prospect", valor: nome },
   { rotulo: "Contato", valor: contato },
 ];
 
@@ -105,30 +105,30 @@ const TIPOS: Record<string, string> = {
 };
 const ESTADOS: Record<string, string> = {
   rascunho: "Rascunho",
-  enviada: "Enviada",
+  enviada: "Preenchido pelo prospect",
   em_complemento_do_adm: "Em complemento do ADM",
   aguardando_confirmacao: "Aguardando confirmação",
-  confirmada: "Confirmada",
-  concluida: "Concluída",
-  devolvida: "Devolvida",
-  cancelada: "Cancelada",
+  confirmada: "Confirmado",
+  concluida: "Concluído",
+  devolvida: "Devolvido",
+  cancelada: "Cancelado",
 };
 const EVENTOS: Record<string, string> = {
-  criada: "Ficha criada",
-  enviada: "Ficha enviada",
-  enviada_ao_adm: "Ficha enviada ao ADM",
-  confirmada: "Ficha confirmada",
-  devolvida: "Ficha devolvida",
+  criada: "Formulário criado",
+  enviada: "Formulário enviado",
+  enviada_ao_adm: "Formulário enviado ao ADM",
+  confirmada: "Formulário confirmado",
+  devolvida: "Formulário devolvido",
   delegada: "Confirmação delegada",
   delegacao_revogada: "Delegação revogada",
   concluida: "Abertura concluída",
-  link_gerado: "Link do prospect gerado",
-  link_revogado: "Link do prospect revogado",
-  link_reaberto: "Link do prospect reaberto",
-  preenchida_pelo_prospect: "Preenchida pelo prospect",
-  enviada_pelo_prospect: "Enviada pelo prospect",
-  cancelada: "Ficha cancelada",
-  cancelada_por_abandono: "Ficha cancelada por abandono",
+  link_gerado: "Link de formulário gerado",
+  link_revogado: "Link de formulário revogado",
+  link_reaberto: "Link de formulário reaberto",
+  preenchida_pelo_prospect: "Preenchido pelo prospect",
+  enviada_pelo_prospect: "Enviado pelo prospect",
+  cancelada: "Formulário cancelado",
+  cancelada_por_abandono: "Formulário cancelado por abandono",
 };
 const COM_ENVOLVIDO: Record<string, string> = {
   delegada: "a",
@@ -183,7 +183,9 @@ export function atalhoDoCnpjEmUso(
   const cliente = campos?.clienteId?.[0];
   if (cliente) return { href: hrefDoClienteCriado(cliente), rotulo: "Abrir o Cliente" };
   const outra = campos?.fichaId?.[0];
-  return outra ? { href: `${ROTA_FICHAS}/${outra}`, rotulo: "Abrir a outra Ficha" } : undefined;
+  return outra
+    ? { href: `${ROTA_FICHAS}/${outra}`, rotulo: "Abrir o outro formulário" }
+    : undefined;
 }
 
 export const rotuloDoLider = ({ nome, setor }: { nome: string; setor: string }): string =>

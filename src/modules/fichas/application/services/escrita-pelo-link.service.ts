@@ -38,7 +38,7 @@ export async function abrirParaEscrever(
   if (!lida.ok) return lida;
   if (!lida.value) return err(new NotFoundError(INDISPONIVEL));
   const { hash, ficha, situacao } = lida.value;
-  if (situacao === "recebida") return err(new ConflictError("A Ficha já foi recebida."));
+  if (situacao === "recebida") return err(new ConflictError("O formulário já foi recebido."));
 
   const dentro = await prospects.consumir(hash, limite.tipo, limite.maximo);
   if (!dentro.ok) return dentro;

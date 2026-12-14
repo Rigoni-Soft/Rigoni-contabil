@@ -13,9 +13,10 @@ test.describe("Link do prospect", () => {
 
     await login(page, ...ADM);
     await expect(page).toHaveURL("/administrativo");
-    await page.goto("/fichas/nova");
-    await page.getByRole("button", { name: "Gerar link" }).click();
-    const endereco = await page.getByLabel("Link", { exact: true }).inputValue();
+    await page.goto("/admin/formularios/nova");
+    await page.getByRole("button", { name: "Link de formulário" }).click();
+    const copiar = page.getByRole("button", { name: /^Copiar link / });
+    const endereco = (await copiar.innerText()).trim();
     expect(endereco).toMatch(/\/ficha\/[\w-]+$/);
 
     const celular = await browser.newContext({ viewport: { width: 390, height: 844 } });
@@ -59,7 +60,7 @@ test.describe("Link do prospect", () => {
     await expect(prospect.getByText("Recebido", { exact: true })).toBeVisible();
     await expect(prospect.getByRole("textbox")).toHaveCount(0);
 
-    await prospect.goto(new URL("/fichas", endereco).href);
+    await prospect.goto(new URL("/admin/formularios", endereco).href);
     await expect(prospect).toHaveURL(/\/login/);
     await prospect.goto(new URL(`/ficha/${"x".repeat(43)}`, endereco).href);
     await expect(

@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 
 import { AcaoDeNovaFicha } from "@/presentation/components/molecules/acao-de-nova-ficha.component";
 import { FalhaDeCarga } from "@/presentation/components/molecules/falha-de-carga.component";
-import { FilasDeFichas } from "@/presentation/components/organisms/filas-de-fichas.component";
+import { FilaEscolhida } from "@/presentation/components/molecules/fila-escolhida.component";
 import { FichasPage } from "@/presentation/components/pages/fichas.page";
 import { CabecalhoDoShellContainer } from "@/presentation/view-models/shell/cabecalho-do-shell.container";
 import {
@@ -38,8 +38,10 @@ export default async function Page({
       }
       nav={<ShellNavContainer setores={navegacao} />}
       acao={pode(sessao, "criar_ficha_de_abertura") ? <AcaoDeNovaFicha /> : null}
-      filas={
-        tela && <FilasDeFichas filas={tela.cards} hrefDeTodas={tela.escolhida && ROTA_FICHAS} />
+      filtro={
+        tela?.escolhida && (
+          <FilaEscolhida titulo={tela.escolhida.titulo} hrefDeTodas={ROTA_FICHAS} />
+        )
       }
       conteudo={
         tela ? (

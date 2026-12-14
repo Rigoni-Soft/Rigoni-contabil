@@ -19,7 +19,7 @@ export class CriarFichaDeAbertura implements CriarFichaDeAberturaPort {
   async execute(): Promise<Result<CriarFichaDeAberturaOutput, AppError>> {
     const ator = await this.sessao.usuarioAtual();
     if (!ator || !pode(ator, "criar_ficha_de_abertura")) {
-      return err(new ForbiddenError("Só o Admin e o ADM criam Ficha de abertura."));
+      return err(new ForbiddenError("Só o Admin e o ADM criam formulário de abertura."));
     }
 
     const id = crypto.randomUUID();

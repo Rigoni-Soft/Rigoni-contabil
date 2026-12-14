@@ -28,17 +28,17 @@ const semDesfechoConhecido = (status: number) => status === 0 || status >= 502;
 function cnpjEmUso(onde: string, id: string): ValidationError {
   return onde === "cliente"
     ? new ValidationError("Já existe um Cliente com este CNPJ.", { clienteId: [id] })
-    : new ValidationError("Já existe uma Ficha em andamento com este CNPJ.", { fichaId: [id] });
+    : new ValidationError("Já existe um formulário em andamento com este CNPJ.", { fichaId: [id] });
 }
 
 function erroDaGravacao(error: ErroDoBanco, status: number): AppError {
   if (error.code === PG_SEM_PERMISSAO) return new ForbiddenError("Só o Societário conclui.");
   if (error.code === PG_ESTADO_INVALIDO) {
-    return new ConflictError("O estado da Ficha não permite concluir.");
+    return new ConflictError("O estado do formulário não permite concluir.");
   }
   if (error.code === FICHA_MUDOU_DESDE_A_LEITURA) {
     return new ConflictError(
-      "A Ficha mudou enquanto era concluída. Recarregue a página, confira e conclua de novo.",
+      "O formulário mudou enquanto era concluído. Recarregue a página, confira e conclua de novo.",
     );
   }
   if (error.code === PG_VIOLACAO_DE_UNICIDADE) {
@@ -47,18 +47,18 @@ function erroDaGravacao(error: ErroDoBanco, status: number): AppError {
     if (error.message.includes("clientes_cnpj_key")) {
       return new ValidationError("Já existe um Cliente com este CNPJ.");
     }
-    return new ValidationError("Há contatos com o mesmo WhatsApp ou e-mail na Ficha.");
+    return new ValidationError("Há contatos com o mesmo WhatsApp ou e-mail no formulário.");
   }
   if (error.code === PG_PARAMETRO_INVALIDO) {
-    return new ValidationError("Um contato da Ficha está com o WhatsApp sem DDD.");
+    return new ValidationError("Um contato do formulário está com o WhatsApp sem DDD.");
   }
   if (error.code === PG_VIOLACAO_DE_CHECK) {
-    return new ValidationError("Há dados na Ficha que o cadastro do Cliente não aceita.");
+    return new ValidationError("Há dados no formulário que o cadastro do Cliente não aceita.");
   }
   if (semDesfechoConhecido(status)) {
     return new ResultadoIncertoError("Não foi possível confirmar o cadastro do Cliente.");
   }
-  return new PersistenciaError("Não foi possível concluir a Ficha. Tente novamente.");
+  return new PersistenciaError("Não foi possível concluir o formulário. Tente novamente.");
 }
 
 export class SupabaseClienteDaFichaRepository implements ClienteDaFichaRepository {

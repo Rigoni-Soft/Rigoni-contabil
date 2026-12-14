@@ -4,6 +4,7 @@ export type NotificacaoDto = {
   id: string;
   tipo: TipoDeNotificacaoValor;
   clienteId: string | null;
+  fichaId: string | null;
   alteracaoId: string | null;
   alteracaoNumero: number | null;
   mensagem: string | null;

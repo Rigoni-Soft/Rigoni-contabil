@@ -12,7 +12,7 @@ describe("TrilhaDePassos", () => {
   it("lista os passos com o indicador do que falta", () => {
     render(<TrilhaDePassos passos={PASSOS} aoEscolher={jest.fn()} />);
 
-    const trilha = screen.getByRole("navigation", { name: "Passos da Ficha" });
+    const trilha = screen.getByRole("navigation", { name: "Passos do formulário" });
     expect(trilha).toHaveTextContent("Falta preencher");
     expect(trilha).toHaveTextContent("Sem pendência");
   });

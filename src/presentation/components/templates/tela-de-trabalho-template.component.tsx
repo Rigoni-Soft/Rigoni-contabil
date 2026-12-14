@@ -10,6 +10,7 @@ const LARGURA = {
   lista: "max-w-3xl",
   cadastro: "w-full max-w-4xl",
   conteudo: "w-[90%]",
+  ficha: "w-[90%] max-w-[73.5rem]",
   ampla: "w-full max-w-screen-2xl",
 } as const;
 

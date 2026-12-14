@@ -12,8 +12,8 @@ import { TAMANHO_MINIMO_DO_TERMO_DE_BUSCA } from "@/shared/kernel/texto";
 import { fichasDaBusca, fichasDaLista } from "./lista-de-fichas.presenter";
 import { fichasKeys, type FiltroDeFichas } from "./lista-de-fichas.queries";
 
-const ERRO_DA_LISTA = "Não foi possível carregar as Fichas. Tente novamente.";
-const ERRO_DA_BUSCA = "Não foi possível buscar as Fichas. Tente novamente.";
+const ERRO_DA_LISTA = "Não foi possível carregar os formulários. Tente novamente.";
+const ERRO_DA_BUSCA = "Não foi possível buscar os formulários. Tente novamente.";
 
 export function useListaDeFichas(iniciais: FichaResumoDto[], estadosDaFila?: string[]) {
   const [tipo, aoMudarTipo] = useState("");

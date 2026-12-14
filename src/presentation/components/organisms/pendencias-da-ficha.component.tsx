@@ -19,7 +19,7 @@ export function PendenciasDaFicha({
   instrucao = "Confira o que falta. Para enviar bastam o nome, a data e o Regime.",
   aoIrParaPasso,
 }: PendenciasDaFichaProps) {
-  if (enviada) return <AvisoDeStatus tipo="sucesso" legivel texto="A Ficha foi enviada." />;
+  if (enviada) return <AvisoDeStatus tipo="sucesso" legivel texto="O formulário foi enviado." />;
   if (pendencias.length === 0) {
     return <AvisoDeStatus tipo="sucesso" legivel texto="Nada pendente." />;
   }

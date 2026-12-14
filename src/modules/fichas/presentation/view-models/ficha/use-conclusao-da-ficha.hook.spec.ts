@@ -89,7 +89,7 @@ describe("useConclusaoDaFicha", () => {
 
   it.each([
     [{ clienteId: ["c9"] }, { href: "/clientes/c9", rotulo: "Abrir o Cliente" }],
-    [{ fichaId: ["f9"] }, { href: "/fichas/f9", rotulo: "Abrir a outra Ficha" }],
+    [{ fichaId: ["f9"] }, { href: "/admin/formularios/f9", rotulo: "Abrir o outro formulário" }],
   ])("CNPJ em uso %p leva ao atalho certo", async (fields, atalho) => {
     recusar(fields);
     const { result } = montar();

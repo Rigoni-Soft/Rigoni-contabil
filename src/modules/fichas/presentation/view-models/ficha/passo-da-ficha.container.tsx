@@ -28,19 +28,32 @@ export function PassoDaFichaContainer() {
   const { dados, mudar, passoAtual } = ficha;
   const revisao = ficha.ehRevisao;
 
+  if (ficha.comOAdm) {
+    return (
+      <AvisoDeStatus
+        tipo="atencao"
+        legivel
+        texto="O formulário está com o ADM para correção. Ele volta a aparecer aqui quando for reenviado."
+      />
+    );
+  }
+
+  if (ficha.comOProspect) {
+    return (
+      <AvisoDeStatus
+        tipo="atencao"
+        legivel
+        texto={
+          ficha.acoes.gerenciarLink
+            ? "O formulário está com o prospect. Para preenchê-lo aqui, revogue o link."
+            : "O formulário está com o prospect."
+        }
+      />
+    );
+  }
+
   return (
     <Pilha espaco={4}>
-      {ficha.comOProspect && (
-        <AvisoDeStatus
-          tipo="atencao"
-          legivel
-          texto={
-            ficha.acoes.gerenciarLink
-              ? "A Ficha está com o prospect. Para preenchê-la aqui, revogue o link."
-              : "A Ficha está com o prospect."
-          }
-        />
-      )}
       {!revisao ? (
         <Caixa como="fieldset" disabled={!ficha.podeEditar} className="min-w-0">
           {passoAtual === "empresa" && (
@@ -110,7 +123,8 @@ export function PassoDaFichaContainer() {
       ) : (
         <PendenciasDaFicha
           pendencias={ficha.pendencias}
-          enviada={ficha.enviada}
+          enviada={ficha.enviadaAgora}
+          instrucao={ficha.enviada ? "Confira o que falta." : undefined}
           aoIrParaPasso={(passoId) => void ficha.irPara(passoId as PassoDoAssistente)}
         />
       )}
@@ -123,6 +137,7 @@ export function PassoDaFichaContainer() {
             ? () => void ficha.enviar()
             : undefined
         }
+        rotuloDoEnviar="Enviar ao Admin"
         podeEnviar={ficha.podeEnviar}
         enviando={ficha.enviando}
         salvando={ficha.salvando}

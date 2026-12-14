@@ -1,5 +1,4 @@
 import { Caixa, Grade, Pilha } from "@/presentation/components/atoms/caixa.component";
-import { LinkDeAcao } from "@/presentation/components/atoms/link-de-acao.component";
 import { CardDeContagem } from "@/presentation/components/molecules/card-de-contagem.component";
 
 type FilaDeFichas = {
@@ -7,15 +6,12 @@ type FilaDeFichas = {
   titulo: string;
   quantidade: number;
   href: string;
-  atual: boolean;
 };
 
-type FilasDeFichasProps = { filas: FilaDeFichas[]; hrefDeTodas?: string };
-
-export function FilasDeFichas({ filas, hrefDeTodas }: FilasDeFichasProps) {
+export function FilasDeFichas({ filas }: { filas: FilaDeFichas[] }) {
   if (filas.length === 0) return null;
   return (
-    <Pilha espaco={2} como="nav" aria-label="Filas de Fichas">
+    <Pilha espaco={2} como="nav" aria-label="Filas de formulários">
       <Grade colunas="1>2>4" como="ul" className="gap-3">
         {filas.map(({ id, ...fila }) => (
           <Caixa como="li" key={id}>
@@ -23,15 +19,6 @@ export function FilasDeFichas({ filas, hrefDeTodas }: FilasDeFichasProps) {
           </Caixa>
         ))}
       </Grade>
-      {hrefDeTodas && (
-        <LinkDeAcao
-          href={hrefDeTodas}
-          variant="link"
-          className="h-auto self-start p-0 pointer-coarse:py-3"
-        >
-          Ver todas as Fichas
-        </LinkDeAcao>
-      )}
     </Pilha>
   );
 }

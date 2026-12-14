@@ -37,7 +37,7 @@ export class ObterFicha implements ObterFichaPort {
       this.fichas.linhaDoTempo(fichaId),
     ]);
     if (!lida.ok) return lida;
-    if (!lida.value) return err(new NotFoundError("Ficha não encontrada."));
+    if (!lida.value) return err(new NotFoundError("Formulário não encontrado."));
     if (!linhaDoTempo.ok) return linhaDoTempo;
 
     const ficha = lida.value;

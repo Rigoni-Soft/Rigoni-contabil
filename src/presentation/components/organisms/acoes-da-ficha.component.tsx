@@ -33,6 +33,7 @@ export type AcoesDaFichaProps = {
   devolver?: Devolucao;
   delegar?: PainelDeDelegacaoProps;
   revogar?: AcaoOcupavel;
+  conclusao?: React.ReactNode;
 };
 
 export function AcoesDaFicha({
@@ -46,69 +47,77 @@ export function AcoesDaFicha({
   devolver,
   delegar,
   revogar,
+  conclusao,
 }: AcoesDaFichaProps) {
   const temAcao = confirmar || enviarAoAdm || devolver || delegar || revogar;
+  const temQuadro = temAcao || delegadoNome || conclusao;
+  const temAviso = motivoDaDevolucao || erro;
   return (
-    <Pilha espaco={3} como="section" aria-label="Situação da Ficha" className={MOLDURA_DO_CARTAO}>
-      <Texto variante="destaque" ref={refDaSituacao} tabIndex={-1} className="rounded-sm">
+    <Pilha
+      espaco={3}
+      como="section"
+      aria-label="Situação do formulário"
+      className={temQuadro || temAviso ? undefined : "sr-only"}
+    >
+      <Texto variante="somenteLeitor" ref={refDaSituacao} tabIndex={-1}>
         {situacao}
-        {delegadoNome && (
-          <Texto variante="apoio" como="span" className="font-normal">
-            {" "}
-            · confirmação delegada a {delegadoNome}
-          </Texto>
-        )}
       </Texto>
       {motivoDaDevolucao && (
         <AvisoDeStatus tipo="atencao" legivel texto={`Motivo da devolução: ${motivoDaDevolucao}`} />
       )}
       {erro && <AvisoDeStatus tipo="erro" legivel texto={erro} />}
-      {temAcao && (
-        <Linha espaco={3} quebra alinhar="centro">
-          {confirmar && <BotaoOcupado {...confirmar} rotuloEmCurso="Confirmando…" />}
-          {enviarAoAdm && (
-            <BotaoOcupado
-              {...enviarAoAdm}
-              rotulo="Enviar ao ADM"
-              rotuloEmCurso="Enviando…"
-              variante="outline"
-            />
+      {temQuadro && (
+        <Pilha espaco={3} className={MOLDURA_DO_CARTAO}>
+          {delegadoNome && <Texto variante="apoio">Confirmação delegada a {delegadoNome}</Texto>}
+          {conclusao}
+          {temAcao && (
+            <Linha espaco={3} quebra alinhar="centro">
+              {confirmar && <BotaoOcupado {...confirmar} rotuloEmCurso="Confirmando…" />}
+              {enviarAoAdm && (
+                <BotaoOcupado
+                  {...enviarAoAdm}
+                  rotulo="Enviar ao ADM"
+                  rotuloEmCurso="Enviando…"
+                  variante="outline"
+                />
+              )}
+              {devolver && (
+                <ConfirmacaoEmModal
+                  painelId={devolver.painelId}
+                  pendente={devolver.pendente}
+                  erro={devolver.erro}
+                  aoAbrir={devolver.aoAbrir}
+                  aoFechar={devolver.aoFechar}
+                  aoConfirmar={devolver.aoConfirmar}
+                  titulo="Devolver o formulário"
+                  rotulo="Devolver"
+                  rotuloEmCurso="Devolvendo…"
+                  variante="destructive"
+                  impedido={!devolver.motivo.trim()}
+                >
+                  <CampoTextarea
+                    id={`${devolver.painelId}-motivo`}
+                    rotulo="Motivo da devolução (obrigatório)"
+                    required
+                    rows={4}
+                    maxLength={devolver.tamanhoMaximo}
+                    value={devolver.motivo}
+                    onChange={(evento) => devolver.aoMudarMotivo(evento.target.value)}
+                  />
+                </ConfirmacaoEmModal>
+              )}
+              {delegar && <PainelDeDelegacao {...delegar} />}
+              {revogar && (
+                <BotaoOcupado
+                  {...revogar}
+                  rotulo="Revogar delegação"
+                  rotuloEmCurso="Revogando…"
+                  variante="outline"
+                />
+              )}
+            </Linha>
           )}
-          {devolver && (
-            <ConfirmacaoEmModal
-              painelId={devolver.painelId}
-              pendente={devolver.pendente}
-              erro={devolver.erro}
-              aoAbrir={devolver.aoAbrir}
-              aoFechar={devolver.aoFechar}
-              aoConfirmar={devolver.aoConfirmar}
-              titulo="Devolver a Ficha"
-              rotulo="Devolver"
-              rotuloEmCurso="Devolvendo…"
-              variante="destructive"
-              impedido={!devolver.motivo.trim()}
-            >
-              <CampoTextarea
-                id={`${devolver.painelId}-motivo`}
-                rotulo="Motivo da devolução (obrigatório)"
-                required
-                rows={4}
-                maxLength={devolver.tamanhoMaximo}
-                value={devolver.motivo}
-                onChange={(evento) => devolver.aoMudarMotivo(evento.target.value)}
-              />
-            </ConfirmacaoEmModal>
-          )}
-          {delegar && <PainelDeDelegacao {...delegar} />}
-          {revogar && (
-            <BotaoOcupado
-              {...revogar}
-              rotulo="Revogar delegação"
-              rotuloEmCurso="Revogando…"
-              variante="outline"
-            />
-          )}
-        </Linha>
+        </Pilha>
       )}
     </Pilha>
   );

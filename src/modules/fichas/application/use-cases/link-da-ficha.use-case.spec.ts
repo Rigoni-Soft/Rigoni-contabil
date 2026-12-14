@@ -19,9 +19,11 @@ function cenario(estado = "rascunho", ator = LIDER_ADM) {
   const fichas = new FichaRepositoryEmMemoria();
   fichas.fichas.set("ficha-1", fichaDeAbertura({}, estado));
   const links = new LinkDaFichaRepositoryEmMemoria();
-  const gerir = new GerirLinkDaFicha(sessaoDe(ator), fichas, links);
+  const gerir = new GerirLinkDaFicha(sessaoDe(ator), fichas, links, "segredo");
   const ver = async (agora = links.agora) => {
-    const lido = await new ObterLinkDaFicha(sessaoDe(ator), links, () => agora).execute("ficha-1");
+    const lido = await new ObterLinkDaFicha(sessaoDe(ator), links, "segredo", () => agora).execute(
+      "ficha-1",
+    );
     if (!lido.ok) throw lido.error;
     return lido.value;
   };
@@ -44,7 +46,30 @@ describe("link do prospect", () => {
     expect((await ver())?.estado).toBe("ativo");
   });
 
-  it("gerar outro revoga o anterior: há um ativo por Ficha", async () => {
+  it("o endereço pode ser revisto enquanto ativo, e some ao revogar", async () => {
+    const { executar, ver } = cenario();
+    const gerado = await executar("gerar");
+
+    expect((await ver())?.token).toBe(gerado.ok && gerado.value.token);
+    await executar("revogar");
+    expect((await ver())?.token).toBeNull();
+  });
+
+  it("com outro segredo do servidor o endereço gravado não é remontado", async () => {
+    const { links, executar } = cenario();
+    await executar("gerar");
+
+    const lido = await new ObterLinkDaFicha(
+      sessaoDe(LIDER_ADM),
+      links,
+      "outro-segredo",
+      () => links.agora,
+    ).execute("ficha-1");
+
+    expect(lido.ok && lido.value?.token).toBeNull();
+  });
+
+  it("gerar outro revoga o anterior: há um ativo por formulário", async () => {
     const { links, executar } = cenario();
 
     await executar("gerar");

@@ -46,6 +46,7 @@ async function fichaComLink(passoDaEmpresa?: Record<string, unknown>) {
   const link = await new SupabaseLinkDaFichaRepository(supabase).gerar(
     id,
     await hashDoToken(token),
+    "semente",
   );
   if (!criada.ok || !link.ok) throw new Error("setup inválido");
   return { id, token };

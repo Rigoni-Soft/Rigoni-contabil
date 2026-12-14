@@ -45,7 +45,7 @@ export function PassoDocumentos({
   return (
     <CartaoDoPasso
       titulo="Documentos"
-      apoio="Anexe PDF, DOC, DOCX, JPEG ou PNG, até 10 MB cada e 50 MB por Ficha. Documento que falta não impede o envio."
+      apoio="Anexe PDF, DOC, DOCX, JPEG ou PNG, até 10 MB cada e 50 MB por formulário. Documento que falta não impede o envio."
       colunas={false}
     >
       <Pilha espaco={4}>

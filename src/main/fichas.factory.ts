@@ -1,5 +1,6 @@
 import "server-only";
 
+import { SUPABASE_SERVICE_ROLE_KEY } from "@/env";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { makeAplicadorDeFichaNoCliente } from "@/main/aplicador-de-ficha.factory";
@@ -164,6 +165,7 @@ export async function makeGerirLinkDaFicha(): Promise<GerirLinkDaFichaPort> {
     sessaoViaUsuarios(supabase),
     new SupabaseFichaRepository(supabase),
     new SupabaseLinkDaFichaRepository(supabase),
+    SUPABASE_SERVICE_ROLE_KEY,
   );
 }
 
@@ -172,6 +174,7 @@ export async function makeObterLinkDaFicha(): Promise<ObterLinkDaFichaPort> {
   return new ObterLinkDaFicha(
     sessaoViaUsuarios(supabase),
     new SupabaseLinkDaFichaRepository(supabase),
+    SUPABASE_SERVICE_ROLE_KEY,
   );
 }
 

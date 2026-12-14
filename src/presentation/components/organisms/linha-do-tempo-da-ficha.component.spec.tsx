@@ -7,8 +7,8 @@ describe("LinhaDoTempoDaFicha", () => {
     render(
       <LinhaDoTempoDaFicha
         eventos={[
-          { id: "1", rotulo: "Ficha criada", autor: "Ana", quando: "10/12/2026 10:00" },
-          { id: "2", rotulo: "Ficha enviada", autor: "Ana", quando: "10/12/2026 10:05" },
+          { id: "1", rotulo: "Formulário criado", autor: "Ana", quando: "10/12/2026 10:00" },
+          { id: "2", rotulo: "Formulário enviado", autor: "Ana", quando: "10/12/2026 10:05" },
         ]}
       />,
     );

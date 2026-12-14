@@ -148,7 +148,7 @@ describe("criar, salvar passo e enviar", () => {
 
 describe("quem pode o quê no banco", () => {
   it.each(["Funcionário do Societário", "Líder do SN", "Líder da Recepção", "Líder do Tributário"])(
-    "%s não cria Ficha de abertura",
+    "%s não cria Formulário de abertura",
     async (nome) => {
       const { criada } = await criarFichaComo(nome);
 

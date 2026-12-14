@@ -8,7 +8,10 @@ import {
   exigirSessao,
 } from "@/presentation/view-models/shell/shell.server";
 import { ShellNavContainer } from "@/modules/atendimento/presentation/view-models/atendimento-central/shell-nav.container";
-import { AcoesDaFichaContainer } from "@/modules/fichas/presentation/view-models/ficha/acoes-da-ficha.container";
+import {
+  AcoesDaFichaContainer,
+  EtapaDaFichaContainer,
+} from "@/modules/fichas/presentation/view-models/ficha/acoes-da-ficha.container";
 import { FichaProviderContainer } from "@/modules/fichas/presentation/view-models/ficha/ficha-provider.container";
 import { carregarAcoesDaNovaFicha } from "@/modules/fichas/presentation/view-models/ficha/ficha.server";
 import { LinkDoProspectContainer } from "@/modules/fichas/presentation/view-models/ficha/link-do-prospect.container";
@@ -47,14 +50,15 @@ export default async function Page() {
           />
         }
         nav={<ShellNavContainer setores={navegacao} />}
-        titulo="Ficha de abertura"
+        titulo="Formulário de abertura"
         voltarHref={ROTA_FICHAS}
+        etapa={<EtapaDaFichaContainer />}
+        acaoDoTitulo={<LinkDoProspectContainer />}
         trilha={<TrilhaDaFichaContainer />}
         acoes={<AcoesDaFichaContainer />}
         passo={
           <>
             <PassoDaFichaContainer />
-            <LinkDoProspectContainer />
           </>
         }
         linhaDoTempo={<LinhaDoTempoDaFicha eventos={[]} />}

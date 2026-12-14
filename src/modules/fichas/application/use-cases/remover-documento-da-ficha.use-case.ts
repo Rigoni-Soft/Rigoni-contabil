@@ -30,11 +30,11 @@ export class RemoverDocumentoDaFicha implements RemoverDocumentoDaFichaPort {
   async execute(input: RemoverDocumentoDaFichaInput): Promise<Result<void, AppError>> {
     const ator = await this.sessao.usuarioAtual();
     if (!ator || !pode(ator, "ver_ficha")) {
-      return err(new ForbiddenError("Você não remove documento da Ficha."));
+      return err(new ForbiddenError("Você não remove documento do formulário."));
     }
     const lida = await this.fichas.buscarPorId(input.fichaId);
     if (!lida.ok) return lida;
-    if (!lida.value) return err(new NotFoundError("Ficha não encontrada."));
+    if (!lida.value) return err(new NotFoundError("Formulário não encontrado."));
 
     const existentes = await this.documentos.listar(input.fichaId);
     if (!existentes.ok) return existentes;
@@ -44,7 +44,7 @@ export class RemoverDocumentoDaFicha implements RemoverDocumentoDaFichaPort {
     const permitido =
       ehCategoriaDeDocumento(documento.categoria) &&
       podeAnexarDocumentoNaFicha(ator, documento.categoria, lida.value.tipo.valor);
-    if (!permitido) return err(new ForbiddenError("Você não remove este documento da Ficha."));
+    if (!permitido) return err(new ForbiddenError("Você não remove este documento do formulário."));
     if (ESTADOS_SEM_REMOCAO.includes(lida.value.estado.valor)) {
       return err(new ConflictError("Depois da confirmação o documento só ganha nova versão."));
     }

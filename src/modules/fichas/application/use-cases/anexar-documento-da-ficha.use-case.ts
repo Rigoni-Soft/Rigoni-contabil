@@ -35,7 +35,7 @@ export class AnexarDocumentoDaFicha implements AnexarDocumentoDaFichaPort {
   ): Promise<Result<AnexarDocumentoDaFichaOutput, AppError>> {
     const ator = await this.sessao.usuarioAtual();
     if (!ator || !pode(ator, "ver_ficha")) {
-      return err(new ForbiddenError("Você não anexa documento na Ficha."));
+      return err(new ForbiddenError("Você não anexa documento no formulário."));
     }
     if (!ehCategoriaDeDocumento(input.categoria)) {
       return err(new ValidationError("Categoria de documento inválida."));
@@ -45,12 +45,12 @@ export class AnexarDocumentoDaFicha implements AnexarDocumentoDaFichaPort {
 
     const lida = await this.fichas.buscarPorId(input.fichaId);
     if (!lida.ok) return lida;
-    if (!lida.value) return err(new NotFoundError("Ficha não encontrada."));
+    if (!lida.value) return err(new NotFoundError("Formulário não encontrado."));
     if (lida.value.estado.valor === "cancelada") {
-      return err(new ConflictError("A Ficha foi cancelada e não aceita documento."));
+      return err(new ConflictError("O formulário foi cancelado e não aceita documento."));
     }
     if (!podeAnexarDocumentoNaFicha(ator, input.categoria, lida.value.tipo.valor)) {
-      return err(new ForbiddenError("Você não anexa este documento na Ficha."));
+      return err(new ForbiddenError("Você não anexa este documento no formulário."));
     }
 
     const existentes = await this.documentos.listar(input.fichaId);
