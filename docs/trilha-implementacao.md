@@ -64,14 +64,14 @@ Prioridade, nesta ordem, **sem intercalar**: (A) a **Ficha de ponta a ponta**, d
 
 - [ ] **A7: Confirmação e conclusão da abertura** (spec #372; depende de A1, A3, A4; 4 tickets)
   - Nota: MARCO 1: o Cliente nasce pela Ficha e o sino avisa os Setores (confira que o gatilho do #445 dispara na conclusão do #462).
-    - [ ] #460 (backend): Complemento do ADM, confirmação do Admin, devolução e delegação (espera #456, #454)
+    - [x] #460 (backend): Complemento do ADM, confirmação do Admin, devolução e delegação (espera #456, #454)
     - [ ] #461 (frontend): Confirmar, devolver e delegar na Ficha, com os cards por papel (espera #455, #460)
-    - [ ] #462 (backend): Conclusão da abertura numa RPC única: Cliente, tabelas ligadas, eventos e Ficha concluída (espera #460, #458, #453)
+    - [x] #462 (backend): Conclusão da abertura numa RPC única: Cliente, tabelas ligadas, eventos e Ficha concluída (espera #460, #458, #453)
     - [ ] #463 (frontend): Societário conclui a abertura; sai o "Cadastrar Cliente"; E2E da abertura ponta a ponta (espera #457, #459, #461, #462)
 
 - [ ] **A11: Link do prospect** (spec #372; depende de A1, A3, A4; 4 tickets)
   - Nota: Preenchimento externo do prospect. Fica depois da A7 na ordem de prioridade: a Ficha funciona sem ele (preenchimento interno).
-    - [ ] #472 (backend): Link do prospect: gerar, revogar e reabrir (espera #454)
+    - [x] #472 (backend): Link do prospect: gerar, revogar e reabrir (espera #454)
     - [ ] #473 (frontend): Gerar, copiar, revogar e reabrir o link do prospect na Ficha (espera #455, #472)
     - [ ] #474 (backend): Ações por token do prospect: consentimento, preencher, anexar e enviar (espera #456, #458, #472)
     - [ ] #475 (frontend): Tela pública isolada do prospect, com o E2E do link (espera #457, #459, #474)
