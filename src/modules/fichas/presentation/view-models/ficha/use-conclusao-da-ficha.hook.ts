@@ -1,0 +1,63 @@
+import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+
+import { mensagemDaFalha } from "@/presentation/lib/mensagem-da-falha";
+import { concluirFichaAction } from "@/modules/fichas/presentation/view-models/fichas/fichas.actions";
+import { CARACTERES_DO_CNPJ, normalizarCnpj } from "@/shared/kernel/cnpj";
+
+import { useFichaDoContexto } from "./ficha.context";
+import { atalhoDoCnpjEmUso, hrefDoClienteCriado } from "./ficha.presenter";
+
+const ERRO_DA_CONCLUSAO = "Não foi possível concluir a Ficha. Tente novamente.";
+
+type ErroDaConclusao = { texto: string; atalho?: { href: string; rotulo: string } };
+
+export function useConclusaoDaFicha() {
+  const ficha = useFichaDoContexto();
+  const router = useRouter();
+  const refDoResultado = useRef<HTMLParagraphElement>(null);
+  const [cnpj, aoMudarCnpj] = useState("");
+  const [concluindo, setConcluindo] = useState(false);
+  const [erro, setErro] = useState<ErroDaConclusao | undefined>();
+  const [clienteId, setClienteId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (clienteId) refDoResultado.current?.focus();
+  }, [clienteId]);
+
+  const concluir = async () => {
+    setConcluindo(true);
+    setErro(undefined);
+    try {
+      const fichaId = await ficha.salvarPendentes();
+      if (!fichaId) return;
+      const resultado = await concluirFichaAction({ fichaId, cnpj });
+      if (!resultado.ok) {
+        setErro({
+          texto: resultado.error.message || ERRO_DA_CONCLUSAO,
+          atalho: atalhoDoCnpjEmUso(resultado.error.fields),
+        });
+        return;
+      }
+      setClienteId(resultado.data.clienteId);
+      router.refresh();
+    } catch (falha) {
+      console.error("Falha ao concluir a Ficha", falha);
+      setErro({ texto: mensagemDaFalha(falha) });
+    } finally {
+      setConcluindo(false);
+    }
+  };
+
+  return {
+    visivel: ficha.acoes.concluir || !!clienteId,
+    cnpj,
+    aoMudarCnpj,
+    podeConcluir: normalizarCnpj(cnpj).length === CARACTERES_DO_CNPJ,
+    concluindo,
+    aoConcluir: () => void concluir(),
+    erro,
+    hrefDoCliente: clienteId ? hrefDoClienteCriado(clienteId) : undefined,
+    refDoResultado,
+  };
+}

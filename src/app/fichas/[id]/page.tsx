@@ -11,6 +11,7 @@ import {
 } from "@/presentation/view-models/shell/shell.server";
 import { ShellNavContainer } from "@/modules/atendimento/presentation/view-models/atendimento-central/shell-nav.container";
 import { AcoesDaFichaContainer } from "@/modules/fichas/presentation/view-models/ficha/acoes-da-ficha.container";
+import { ConclusaoDaFichaContainer } from "@/modules/fichas/presentation/view-models/ficha/conclusao-da-ficha.container";
 import { FichaProviderContainer } from "@/modules/fichas/presentation/view-models/ficha/ficha-provider.container";
 import {
   eventosDaFicha,
@@ -77,7 +78,12 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
         voltarHref={ROTA_FICHAS}
         trilha={<TrilhaDaFichaContainer />}
         acoes={<AcoesDaFichaContainer />}
-        passo={<PassoDaFichaContainer />}
+        passo={
+          <>
+            <PassoDaFichaContainer />
+            <ConclusaoDaFichaContainer />
+          </>
+        }
         linhaDoTempo={<LinhaDoTempoDaFicha eventos={eventosDaFicha(ficha.value.linhaDoTempo)} />}
       />
     </FichaProviderContainer>

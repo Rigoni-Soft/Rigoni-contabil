@@ -14,6 +14,7 @@ describe("FilasDeFichas", () => {
   it.each([
     ["ADM", { papel: "funcionario", setor: "administrativo" }, "Para completar", "completar"],
     ["Admin", { papel: "admin", setor: "administrativo" }, "Aguardando confirmação", "confirmar"],
+    ["Societário", { papel: "funcionario", setor: "societario" }, "Para concluir", "concluir"],
   ])("o card do %s leva à lista filtrada", (_, ator, titulo, fila) => {
     render(<FilasDeFichas filas={cardsDasFilas(filasDoAtor(ator), [UMA])} />);
 
@@ -23,8 +24,8 @@ describe("FilasDeFichas", () => {
     );
   });
 
-  it("o Societário não tem fila de confirmação nem de complemento", () => {
-    expect(filasDoAtor({ papel: "funcionario", setor: "societario" })).toEqual([]);
+  it("o RH não tem fila", () => {
+    expect(filasDoAtor({ papel: "funcionario", setor: "rh" })).toEqual([]);
   });
 
   it("na fila escolhida, marca o card e oferece voltar a todas", () => {

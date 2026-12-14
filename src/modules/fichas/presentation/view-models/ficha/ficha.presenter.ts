@@ -19,6 +19,7 @@ import {
   pendenciasMinimasDaAbertura,
 } from "@/shared/kernel/minimos-da-ficha";
 import { REGIME_LABEL, REGIMES } from "@/shared/kernel/regimes";
+import { ROTA_FICHAS } from "@/shared/kernel/rotas";
 
 export const PASSO_DA_REVISAO = "revisao";
 
@@ -167,6 +168,17 @@ export function motivoDaDevolucao(
 ): string | undefined {
   if (estado !== "devolvida") return undefined;
   return eventos.findLast((evento) => evento.evento === "devolvida")?.motivo ?? undefined;
+}
+
+export const hrefDoClienteCriado = (clienteId: string): string => `/clientes/${clienteId}`;
+
+export function atalhoDoCnpjEmUso(
+  campos?: Record<string, string[]>,
+): { href: string; rotulo: string } | undefined {
+  const cliente = campos?.clienteId?.[0];
+  if (cliente) return { href: hrefDoClienteCriado(cliente), rotulo: "Abrir o Cliente" };
+  const outra = campos?.fichaId?.[0];
+  return outra ? { href: `${ROTA_FICHAS}/${outra}`, rotulo: "Abrir a outra Ficha" } : undefined;
 }
 
 export const rotuloDoLider = ({ nome, setor }: { nome: string; setor: string }): string =>

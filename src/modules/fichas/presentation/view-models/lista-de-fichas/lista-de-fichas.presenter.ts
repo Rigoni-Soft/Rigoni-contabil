@@ -10,7 +10,11 @@ import { ROTA_FICHAS } from "@/shared/kernel/rotas";
 
 export const hrefDaFicha = (id: string): string => `${ROTA_FICHAS}/${id}`;
 
-export type Fila = { id: "completar" | "confirmar"; titulo: string; estados: string[] };
+export type Fila = {
+  id: "completar" | "confirmar" | "concluir";
+  titulo: string;
+  estados: string[];
+};
 
 const PARA_COMPLETAR: Fila = {
   id: "completar",
@@ -23,9 +27,12 @@ const AGUARDANDO_CONFIRMACAO: Fila = {
   estados: ["aguardando_confirmacao"],
 };
 
+const PARA_CONCLUIR: Fila = { id: "concluir", titulo: "Para concluir", estados: ["confirmada"] };
+
 export function filasDoAtor(ator: { papel: string; setor: string }): Fila[] {
   if (ator.papel === "admin") return [AGUARDANDO_CONFIRMACAO];
-  return pode(ator, "completar_ficha") ? [PARA_COMPLETAR] : [];
+  if (pode(ator, "completar_ficha")) return [PARA_COMPLETAR];
+  return pode(ator, "concluir_ficha") ? [PARA_CONCLUIR] : [];
 }
 
 export function cardsDasFilas(

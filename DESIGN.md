@@ -1186,8 +1186,12 @@ que não atribui, vê uma por Setor em que falta ("… no Setor Contábil", `Fai
   `PainelDeDelegacao` (select dos Líderes do ADM e do Societário, carregado ao abrir). Depois de uma transição o foco
   vai para a situação, porque o botão clicado pode sumir. A linha do tempo mostra o motivo da devolução e o nome de
   quem recebeu ou perdeu a delegação.
+- **Conclusão** (#463, `ConclusaoDaFicha`, abaixo do passo, só na Ficha confirmada e para quem conclui): cartão
+  "Concluir a abertura" com `CampoDeCnpj` obrigatório e o botão primário "Concluir" (`aria-disabled` com o CNPJ
+  incompleto). CNPJ já usado mostra o erro com o atalho para o Cliente ou para a outra Ficha. Concluída, o cartão troca
+  o formulário pelo aviso de sucesso, que recebe o foco, e por "Abrir o Cliente".
 - **Filas** (#461, `FilasDeFichas` e `CardDeContagem`, acima da lista): o ADM vê "Para completar" (em complemento do
-  ADM, enviada e devolvida) e o Admin, "Aguardando confirmação". O card é um link para `/fichas?fila=…`, leva
+  ADM, enviada e devolvida), o Admin, "Aguardando confirmação", e o Societário, "Para concluir" (#463). O card é um link para `/fichas?fila=…`, leva
   `aria-current="page"` quando aberto, e "Ver todas as Fichas" volta à lista inteira; na fila, o filtro de Estado só
   oferece os estados dela.
 
