@@ -18,6 +18,13 @@ export type FichaResumoDto = {
   atualizadaEm: string;
 };
 
+export type LinkDaFichaDto = {
+  estado: "ativo" | "expirado" | "revogado";
+  geradoPorNome: string;
+  geradoEm: string;
+  expiraEm: string;
+};
+
 export type DelegavelDto = { id: string; nome: string; setor: string };
 
 export type FichaDto = {
@@ -36,6 +43,7 @@ export type FichaDto = {
     delegar: boolean;
     revogarDelegacao: boolean;
     concluir: boolean;
+    gerenciarLink: boolean;
   };
   linhaDoTempo: EventoDaLinhaDoTempoDto[];
 };

@@ -141,6 +141,7 @@ describe("delegação", () => {
       delegar: false,
       revogarDelegacao: false,
       concluir: false,
+      gerenciarLink: false,
     });
     expect(estadoDe(ficha.confirmar(LIDER_SOCIETARIO))).toBe("confirmada");
   });

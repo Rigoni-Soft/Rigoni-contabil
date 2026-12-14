@@ -35,6 +35,7 @@ export type AcoesNaFicha = {
   delegar: boolean;
   revogarDelegacao: boolean;
   concluir: boolean;
+  gerenciarLink: boolean;
 };
 
 export type FichaProps = {
@@ -111,6 +112,7 @@ export class Ficha {
       delegar: this.autorizaDelegacao(ator).ok,
       revogarDelegacao: this.autorizaRevogacao(ator).ok,
       concluir: this.autorizaConclusao(ator).ok,
+      gerenciarLink: this.autorizaLink(ator, "gerar").ok,
     };
   }
 
@@ -189,6 +191,15 @@ export class Ficha {
   revogarDelegacao(ator: AtorDaFicha): Result<Ficha, Recusa> {
     const autorizada = this.autorizaRevogacao(ator);
     return autorizada.ok ? ok(this.com({ delegadoId: null })) : autorizada;
+  }
+
+  autorizaLink(ator: AtorDaFicha, acao: "gerar" | "revogar" | "reabrir"): Result<void, Recusa> {
+    if (!pode(ator, "gerar_link_da_ficha")) {
+      return err(new ForbiddenError("Só o Admin e o ADM cuidam do link do prospect."));
+    }
+    const temLink = this.acaoDePreencher() === "completar_ficha";
+    const noEstado = acao === "revogar" || this.props.estado.emRascunho;
+    return temLink && noEstado ? ok(undefined) : foraDoEstado();
   }
 
   private autorizaEdicao(ator: AtorDaFicha): Result<void, Recusa> {

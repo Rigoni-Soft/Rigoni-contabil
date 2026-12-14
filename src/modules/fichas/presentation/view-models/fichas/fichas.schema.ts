@@ -116,6 +116,13 @@ export const transitarFichaSchema = z.discriminatedUnion("acao", [
 
 export const concluirFichaSchema = z.object({ fichaId: z.guid(), cnpj: texto(18) });
 
+export const gerirLinkSchema = z.object({
+  fichaId: z.guid(),
+  acao: z.enum(["gerar", "revogar", "reabrir"]),
+});
+
+export const obterLinkSchema = z.object({ fichaId: z.guid() });
+
 export const listarDelegaveisSchema = z.object({ fichaId: z.guid() });
 
 export const obterFichaSchema = z.object({ fichaId: z.guid() });

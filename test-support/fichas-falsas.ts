@@ -12,6 +12,10 @@ import type {
 } from "@/modules/fichas/application/ports/out/documento-da-ficha.repository";
 import type { FichaRepository } from "@/modules/fichas/application/ports/out/ficha.repository";
 import type {
+  LinkDaFichaRepository,
+  LinkGravadoDto,
+} from "@/modules/fichas/application/ports/out/link-da-ficha.repository";
+import type {
   EventoDeFicha,
   NotificadorPort,
 } from "@/modules/fichas/application/ports/out/notificador.provider";
@@ -133,6 +137,55 @@ export class FichaRepositoryEmMemoria implements FichaRepository {
 
   async linhaDoTempo(): Promise<Result<EventoDaLinhaDoTempoDto[], AppError>> {
     return ok([]);
+  }
+}
+
+export class LinkDaFichaRepositoryEmMemoria implements LinkDaFichaRepository {
+  agora = new Date("2026-12-14T12:00:00Z");
+  readonly hashes: string[] = [];
+  readonly links: LinkGravadoDto[] = [];
+
+  async buscar(): Promise<Result<LinkGravadoDto | null, AppError>> {
+    return ok(this.links.at(-1) ?? null);
+  }
+
+  async gerar(_fichaId: string, tokenHash: string): Promise<Result<void, AppError>> {
+    this.revogarAtivo();
+    this.hashes.push(tokenHash);
+    this.links.push({
+      geradoPorNome: "ADM",
+      geradoEm: this.agora.toISOString(),
+      expiraEm: this.emSeteDias(),
+      revogadoEm: null,
+    });
+    return ok(undefined);
+  }
+
+  async revogar(): Promise<Result<void, AppError>> {
+    this.revogarAtivo();
+    return ok(undefined);
+  }
+
+  async reabrir(): Promise<Result<void, AppError>> {
+    const atual = this.links.at(-1);
+    if (atual) {
+      this.links[this.links.length - 1] = {
+        ...atual,
+        expiraEm: this.emSeteDias(),
+        revogadoEm: null,
+      };
+    }
+    return ok(undefined);
+  }
+
+  private revogarAtivo(): void {
+    this.links.forEach((link, indice) => {
+      this.links[indice] = { ...link, revogadoEm: link.revogadoEm ?? this.agora.toISOString() };
+    });
+  }
+
+  private emSeteDias(): string {
+    return new Date(this.agora.getTime() + 7 * 86_400_000).toISOString();
   }
 }
 

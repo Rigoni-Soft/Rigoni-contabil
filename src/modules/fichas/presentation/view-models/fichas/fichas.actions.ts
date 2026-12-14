@@ -8,10 +8,12 @@ import {
   makeConsultarCep,
   makeCriarFichaDeAbertura,
   makeEnviarFicha,
+  makeGerirLinkDaFicha,
   makeListarDelegaveisDaFicha,
   makeListarDocumentosDaFicha,
   makeListarFichas,
   makeObterFicha,
+  makeObterLinkDaFicha,
   makeRemoverAtividadeDaFicha,
   makeRemoverDocumentoDaFicha,
   makeSalvarPassoDaFicha,
@@ -23,11 +25,13 @@ import type {
   EnderecoPorCepDto,
   FichaDto,
   FichaResumoDto,
+  LinkDaFichaDto,
 } from "@/modules/fichas/application/dtos/ficha.dto";
 import type { AnexarDocumentoDaFichaOutput } from "@/modules/fichas/application/ports/in/anexar-documento-da-ficha.provider";
 import type { AtribuirAtividadeDaFichaOutput } from "@/modules/fichas/application/ports/in/atribuir-atividade-da-ficha.provider";
 import type { ConcluirFichaOutput } from "@/modules/fichas/application/ports/in/concluir-ficha.provider";
 import type { CriarFichaDeAberturaOutput } from "@/modules/fichas/application/ports/in/criar-ficha-de-abertura.provider";
+import type { GerirLinkDaFichaOutput } from "@/modules/fichas/application/ports/in/gerir-link-da-ficha.provider";
 import type { SalvarPassoDaFichaOutput } from "@/modules/fichas/application/ports/in/salvar-passo-da-ficha.provider";
 import {
   anexarDocumentoSchema,
@@ -36,10 +40,12 @@ import {
   concluirFichaSchema,
   consultarCepSchema,
   enviarFichaSchema,
+  gerirLinkSchema,
   listarDelegaveisSchema,
   listarDocumentosSchema,
   listarFichasSchema,
   obterFichaSchema,
+  obterLinkSchema,
   removerAtividadeSchema,
   removerDocumentoSchema,
   salvarPassoSchema,
@@ -88,6 +94,22 @@ export async function concluirFichaAction(
   const parsed = concluirFichaSchema.safeParse(input);
   if (!parsed.success) return entradaInvalida;
   return toActionResult(await (await makeConcluirFicha()).execute(parsed.data));
+}
+
+export async function gerirLinkAction(
+  input: unknown,
+): Promise<ActionResult<GerirLinkDaFichaOutput>> {
+  const parsed = gerirLinkSchema.safeParse(input);
+  if (!parsed.success) return entradaInvalida;
+  return toActionResult(await (await makeGerirLinkDaFicha()).execute(parsed.data));
+}
+
+export async function obterLinkAction(
+  input: unknown,
+): Promise<ActionResult<LinkDaFichaDto | null>> {
+  const parsed = obterLinkSchema.safeParse(input);
+  if (!parsed.success) return entradaInvalida;
+  return toActionResult(await (await makeObterLinkDaFicha()).execute(parsed.data.fichaId));
 }
 
 export async function listarDelegaveisAction(
