@@ -1121,7 +1121,7 @@ que não atribui, vê uma por Setor em que falta ("… no Setor Contábil", `Fai
   "Salvando o rascunho…" vai numa região `role="status"`.
 - **Revisão** (último passo da trilha, na mesma tela do assistente: troca o cartão do passo pelas pendências e o
   "Próximo" pelo "Enviar ao Admin"): `PendenciasDaFicha` lista por passo o que falta, cada item com "Ir para o passo"; sem
-  pendência mostra "Nada pendente.". "O formulário foi enviado." só aparece logo depois de enviar. Quem não envia abre no passo Empresa. O "Enviar ao Admin" (primário) fica na
+  pendência mostra "Nada pendente.". "O formulário foi enviado." só aparece logo depois de enviar. Quem não envia abre no passo Empresa. O "Enviar ao Admin" ("Enviar ao ADM" quando quem envia é o Admin; primário) fica na
   `NavegacaoDoPasso`, inativo (`aria-disabled`) sem o nome, a data e o Regime; o erro do envio aparece acima dos
   botões. Enviada, a Ficha fica só para leitura (campos desabilitados, sem o botão de enviar). `LinhaDoTempoDaFicha` mostra, abaixo do passo, cada evento com autor
   e data.
