@@ -62,6 +62,17 @@ describe("useLinkDoProspect", () => {
     expect(obterLinkAction).not.toHaveBeenCalled();
   });
 
+  it("sem saber se há link, não oferece gerar", async () => {
+    jest
+      .mocked(obterLinkAction)
+      .mockResolvedValue({ ok: false, error: { code: "UNEXPECTED", message: "Falhou." } });
+    const { result } = montar();
+
+    await waitFor(() => expect(result.current.erro).toBeDefined());
+
+    expect(result.current.gerar).toBeUndefined();
+  });
+
   it("sem link, gera e entrega o endereço e a mensagem", async () => {
     const { result } = montar();
     await waitFor(() => expect(result.current.gerar).toBeDefined());

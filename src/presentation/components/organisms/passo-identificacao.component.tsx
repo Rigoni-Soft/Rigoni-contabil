@@ -3,17 +3,28 @@ import { CartaoDoPasso } from "@/presentation/components/molecules/cartao-do-pas
 
 type ValoresDoPassoIdentificacao = { nome: string; contato: string };
 
+type CampoDaIdentificacao = keyof ValoresDoPassoIdentificacao;
+
 type PassoIdentificacaoProps = {
+  erros?: Partial<ValoresDoPassoIdentificacao>;
+  aoSair?: (campo: CampoDaIdentificacao) => void;
   valores: ValoresDoPassoIdentificacao;
   aoMudar: (parcial: Partial<ValoresDoPassoIdentificacao>) => void;
 };
 
-export function PassoIdentificacao({ valores, aoMudar }: PassoIdentificacaoProps) {
+export function PassoIdentificacao({
+  valores,
+  aoMudar,
+  erros = {},
+  aoSair,
+}: PassoIdentificacaoProps) {
   return (
     <CartaoDoPasso titulo="Quem está preenchendo" apoio="É por este contato que falamos com você.">
       <CampoDeTexto
         id="prospect-nome"
         rotulo="Seu nome"
+        erro={erros.nome}
+        onBlur={() => aoSair?.("nome")}
         obrigatorio
         autoComplete="name"
         maxLength={120}
@@ -24,6 +35,8 @@ export function PassoIdentificacao({ valores, aoMudar }: PassoIdentificacaoProps
       <CampoDeTexto
         id="prospect-contato"
         rotulo="Telefone ou e-mail"
+        erro={erros.contato}
+        onBlur={() => aoSair?.("contato")}
         obrigatorio
         maxLength={120}
         value={valores.contato}

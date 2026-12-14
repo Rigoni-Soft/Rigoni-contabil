@@ -92,7 +92,8 @@ export function LinkDoProspect({
         {carregando
           ? "Carregando o link…"
           : (situacao?.detalhe ??
-            "Gere um link para o futuro cliente preencher a própria Ficha, sem entrar no sistema.")}
+            (gerar &&
+              "Gere um link para o futuro cliente preencher a própria Ficha, sem entrar no sistema."))}
       </Texto>
       {novo && (
         <Pilha espaco={4}>

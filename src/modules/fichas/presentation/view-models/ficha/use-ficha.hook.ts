@@ -68,6 +68,7 @@ export function useFicha({
   const enviada =
     enviadaNoEstado === estado || (!acoes.enviar && !ESTADOS_COM_QUEM_PREENCHE.includes(estado));
   const [erro, setErro] = useState<string | undefined>();
+  const [erroNaBarra, setErroNaBarra] = useState(false);
   const [buscandoCep, setBuscandoCep] = useState(false);
   const [avisoDoCep, setAvisoDoCep] = useState<string | undefined>();
   const [tocados, setTocados] = useState<ReadonlySet<CampoObrigatorioDaEmpresa>>(new Set());
@@ -123,9 +124,11 @@ export function useFicha({
   const executar = async <T>(
     marcar: (ativo: boolean) => void,
     operacao: () => Promise<T>,
+    daBarra = false,
   ): Promise<T | undefined> => {
     marcar(true);
     setErro(undefined);
+    setErroNaBarra(daBarra);
     try {
       return await operacao();
     } catch (falha) {
@@ -173,30 +176,39 @@ export function useFicha({
     }
   };
 
-  const enviar = async () => {
-    const enviadaAgora = await executar(setEnviando, async () => {
-      const alvo = await salvarSujos();
-      if (!alvo) {
-        setErro((atual) => atual ?? ERRO_AO_ENVIAR);
-        return false;
-      }
-      const resultado = await enviarFichaAction({ fichaId: alvo });
-      if (!resultado.ok) {
-        setErro(resultado.error.message || ERRO_AO_ENVIAR);
-        return false;
-      }
-      return true;
-    });
-    if (!enviadaAgora) return;
+  const enviar = async (daBarra = false): Promise<boolean> => {
+    const enviadaAgora = await executar(
+      setEnviando,
+      async () => {
+        const alvo = await salvarSujos();
+        if (!alvo) {
+          setErro((atual) => atual ?? ERRO_AO_ENVIAR);
+          return false;
+        }
+        const resultado = await enviarFichaAction({ fichaId: alvo });
+        if (!resultado.ok) {
+          setErro(resultado.error.message || ERRO_AO_ENVIAR);
+          return false;
+        }
+        return true;
+      },
+      daBarra,
+    );
+    if (!enviadaAgora) return false;
     setEnviadaNoEstado(estado);
     router.refresh();
+    return true;
   };
 
-  const salvarPendentes = async (): Promise<string | null> => {
-    const alvo = await executar(setSalvando, async () => {
-      const salva = await salvarSujos();
-      return salva ?? (sujos.size === 0 ? await garantirFicha() : null);
-    });
+  const salvarPendentes = async (daBarra = false): Promise<string | null> => {
+    const alvo = await executar(
+      setSalvando,
+      async () => {
+        const salva = await salvarSujos();
+        return salva ?? (sujos.size === 0 ? await garantirFicha() : null);
+      },
+      daBarra,
+    );
     return alvo ?? null;
   };
 
@@ -228,7 +240,8 @@ export function useFicha({
     salvarPendentes,
     podeEditar: acoes.editar,
     podeEnviarDaqui: acoes.enviar && !enviada,
-    erro,
+    erro: erroNaBarra ? undefined : erro,
+    erroDaBarra: erroNaBarra ? erro : undefined,
     buscandoCep,
     avisoDoCep,
     buscarCep,

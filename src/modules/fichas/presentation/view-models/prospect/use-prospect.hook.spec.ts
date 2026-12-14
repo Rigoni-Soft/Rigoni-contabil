@@ -140,6 +140,52 @@ describe("useProspect", () => {
     expect(abrirLinkDoProspectAction).toHaveBeenCalled();
   });
 
+  it("o que se digita durante o salvamento é salvo na troca seguinte", async () => {
+    const { result } = montar();
+    let liberar = () => {};
+    jest.mocked(preencherPeloLinkAction).mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          liberar = () => resolve({ ok: true, data: null });
+        }),
+    );
+    act(() => result.current.mudar("empresa", { nomeFantasia: "Pão" }));
+
+    let troca = Promise.resolve();
+    act(() => {
+      troca = result.current.irPara("endereco");
+    });
+    act(() => result.current.mudar("empresa", { nomeFantasia: "Pão Quente" }));
+    await act(async () => {
+      liberar();
+      await troca;
+    });
+    await act(() => result.current.irPara("atividade"));
+
+    expect(preencherPeloLinkAction).toHaveBeenCalledTimes(2);
+  });
+
+  it("o erro do anexo fica junto dos documentos, não no rodapé", async () => {
+    const { result } = montar();
+
+    await act(async () =>
+      result.current.avulso.aoEscolher(new File(["x"], "p.exe", { type: "application/x-exe" })),
+    );
+
+    expect(result.current.erroDoAnexo).toBeDefined();
+    expect(result.current.erro).toBeUndefined();
+  });
+
+  it("o obrigatório vazio avisa ao sair do campo", () => {
+    const { result } = montar({ nome: "", contato: "" });
+    expect(result.current.errosDaIdentificacao.nome).toBeUndefined();
+
+    act(() => result.current.aoSairDoCampo("nome"));
+
+    expect(result.current.errosDaIdentificacao.nome).toBe("Informe o seu nome.");
+    expect(result.current.errosDaIdentificacao.contato).toBeUndefined();
+  });
+
   it("na abertura, a empresa não tem documentos que ainda não existem", () => {
     expect(montar().result.current.documentosDaEmpresa).toEqual([]);
   });

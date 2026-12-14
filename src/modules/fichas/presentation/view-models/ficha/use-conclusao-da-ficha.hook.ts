@@ -17,6 +17,7 @@ export function useConclusaoDaFicha() {
   const router = useRouter();
   const refDoResultado = useRef<HTMLParagraphElement>(null);
   const [cnpj, aoMudarCnpj] = useState("");
+  const [saiuDoCnpj, setSaiuDoCnpj] = useState(false);
   const [concluindo, setConcluindo] = useState(false);
   const [erro, setErro] = useState<ErroDaConclusao | undefined>();
   const [clienteId, setClienteId] = useState<string | null>(null);
@@ -49,14 +50,21 @@ export function useConclusaoDaFicha() {
     }
   };
 
+  const completo = normalizarCnpj(cnpj).length === CARACTERES_DO_CNPJ;
+  const erroDoCnpj =
+    saiuDoCnpj && !completo
+      ? { texto: cnpj ? "Informe o CNPJ completo." : "Informe o CNPJ emitido." }
+      : undefined;
+
   return {
     visivel: ficha.acoes.concluir || !!clienteId,
     cnpj,
     aoMudarCnpj,
-    podeConcluir: normalizarCnpj(cnpj).length === CARACTERES_DO_CNPJ,
+    podeConcluir: completo,
+    aoSairDoCnpj: () => setSaiuDoCnpj(true),
     concluindo,
     aoConcluir: () => void concluir(),
-    erro,
+    erro: erroDoCnpj ?? erro,
     hrefDoCliente: clienteId ? hrefDoClienteCriado(clienteId) : undefined,
     refDoResultado,
   };

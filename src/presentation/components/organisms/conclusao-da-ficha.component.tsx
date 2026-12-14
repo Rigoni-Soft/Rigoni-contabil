@@ -13,6 +13,7 @@ export type ConclusaoDaFichaProps = {
   podeConcluir: boolean;
   concluindo: boolean;
   aoConcluir: () => void;
+  aoSairDoCnpj?: () => void;
   erro?: { texto: string; atalho?: { href: string; rotulo: string } };
   hrefDoCliente?: string;
   refDoResultado?: React.Ref<HTMLParagraphElement>;
@@ -26,6 +27,7 @@ export function ConclusaoDaFicha({
   podeConcluir,
   concluindo,
   aoConcluir,
+  aoSairDoCnpj,
   erro,
   hrefDoCliente,
   refDoResultado,
@@ -55,7 +57,8 @@ export function ConclusaoDaFicha({
       className={MOLDURA_DO_CARTAO}
       onSubmit={(evento: React.FormEvent) => {
         evento.preventDefault();
-        if (podeConcluir && !concluindo) aoConcluir();
+        if (!podeConcluir) aoSairDoCnpj?.();
+        else if (!concluindo) aoConcluir();
       }}
     >
       <Texto como="h2" variante="subtela" id="conclusao-da-ficha">
@@ -69,17 +72,14 @@ export function ConclusaoDaFicha({
         obrigatorio
         value={cnpj}
         onChange={aoMudarCnpj}
+        onBlur={aoSairDoCnpj}
+        erro={erro?.texto}
         className="sm:max-w-xs"
       />
-      {erro && (
-        <Linha espaco={2} alinhar="centro" quebra>
-          <AvisoDeStatus tipo="erro" legivel texto={erro.texto} />
-          {erro.atalho && (
-            <Link href={erro.atalho.href} className={ATALHO}>
-              {erro.atalho.rotulo}
-            </Link>
-          )}
-        </Linha>
+      {erro?.atalho && (
+        <Link href={erro.atalho.href} className={`self-start ${ATALHO}`}>
+          {erro.atalho.rotulo}
+        </Link>
       )}
       <Button
         type="submit"

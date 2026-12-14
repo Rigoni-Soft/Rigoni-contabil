@@ -13,6 +13,7 @@ const comVisivel = (visivel: boolean) =>
     podeConcluir: false,
     concluindo: false,
     aoConcluir: jest.fn(),
+    aoSairDoCnpj: jest.fn(),
     erro: undefined,
     hrefDoCliente: undefined,
     refDoResultado: { current: null },

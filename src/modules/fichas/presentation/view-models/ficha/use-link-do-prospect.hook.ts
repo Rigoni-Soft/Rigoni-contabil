@@ -96,7 +96,7 @@ export function useLinkDoProspect() {
     erro: erro ?? (consulta.isError ? ERRO_AO_CARREGAR : undefined),
     refDoTitulo,
     gerar:
-      !carregando && !link
+      !carregando && !consulta.isError && !link
         ? { ocupado: emCurso === "gerar", aoAcionar: () => void agir("gerar") }
         : undefined,
     reabrir:

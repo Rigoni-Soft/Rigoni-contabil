@@ -21,6 +21,8 @@ import { PORTES } from "@/modules/fichas/presentation/view-models/ficha/ficha.pr
 import type { PassoDoProspect } from "./prospect.presenter";
 import { useProspect, type FichaAbertaDoProspect } from "./use-prospect.hook";
 
+const focar = (elemento: HTMLElement | null) => elemento?.focus();
+
 export function ProspectContainer({
   token,
   ficha,
@@ -32,7 +34,7 @@ export function ProspectContainer({
   const { dados, mudar, passo } = prospect;
 
   if (prospect.situacao === "indisponivel") return <LinkIndisponivel />;
-  if (prospect.situacao === "recebida") return <RecebidoDoProspect />;
+  if (prospect.situacao === "recebida") return <RecebidoDoProspect ref={focar} />;
   if (!prospect.aceitou) return <ConsentimentoLgpd {...prospect.consentimento} />;
 
   return (
@@ -45,12 +47,16 @@ export function ProspectContainer({
           <PassoIdentificacao
             valores={prospect.identificacao}
             aoMudar={prospect.mudarIdentificacao}
+            erros={prospect.errosDaIdentificacao}
+            aoSair={prospect.aoSairDoCampo}
           />
         )}
         {passo === "empresa" && (
           <PassoEmpresa
             valores={dados.empresa}
             portes={PORTES}
+            erros={prospect.errosDaEmpresa}
+            aoSair={prospect.aoSairDoCampo}
             aoMudar={(parcial) => mudar("empresa", parcial)}
           />
         )}
@@ -81,6 +87,7 @@ export function ProspectContainer({
               grupos: prospect.documentosDosSocios,
               aceitar: ACEITAR_DOCUMENTO,
               ocupado: prospect.ocupado,
+              erro: prospect.erroDoAnexo,
             }}
           />
         )}
@@ -90,6 +97,7 @@ export function ProspectContainer({
             avulso={prospect.avulso}
             aceitar={ACEITAR_DOCUMENTO}
             ocupado={prospect.ocupado}
+            erro={prospect.erroDoAnexo}
           />
         )}
         {prospect.ehRevisao && (

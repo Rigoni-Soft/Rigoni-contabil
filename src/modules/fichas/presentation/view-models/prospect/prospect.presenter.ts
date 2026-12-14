@@ -44,13 +44,29 @@ export function dadosDoPassoDoProspect(
   return Object.fromEntries(Object.entries(prontos).filter(([campo]) => campo !== "regime"));
 }
 
+const MENSAGENS_DA_IDENTIFICACAO = {
+  nome: "Informe o seu nome.",
+  contato: "Informe um telefone ou e-mail.",
+};
+
+export function errosDaIdentificacao(
+  identificacao: { nome: string; contato: string },
+  tocados: ReadonlySet<string>,
+): { nome?: string; contato?: string } {
+  const erro = (campo: "nome" | "contato") =>
+    tocados.has(campo) && !identificacao[campo].trim()
+      ? MENSAGENS_DA_IDENTIFICACAO[campo]
+      : undefined;
+  return { nome: erro("nome"), contato: erro("contato") };
+}
+
 export function pendenciasDoProspect(
   identificacao: { nome: string; contato: string },
   dados: DadosDaFicha,
 ): PendenciaDoPasso[] {
   const voce = [
-    ...(identificacao.nome.trim() ? [] : ["Informe o seu nome."]),
-    ...(identificacao.contato.trim() ? [] : ["Informe um telefone ou e-mail."]),
+    ...(identificacao.nome.trim() ? [] : [MENSAGENS_DA_IDENTIFICACAO.nome]),
+    ...(identificacao.contato.trim() ? [] : [MENSAGENS_DA_IDENTIFICACAO.contato]),
   ];
   const empresa = [
     ...(dados.empresa.razaoSocial[0]?.trim() ? [] : [MENSAGEM_NOME]),

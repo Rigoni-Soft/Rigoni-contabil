@@ -50,7 +50,7 @@ export function useAcoesDaFicha() {
     setFalha(null);
     try {
       const fichaId =
-        transicao.acao === "confirmar" ? await ficha.salvarPendentes() : ficha.fichaId;
+        transicao.acao === "confirmar" ? await ficha.salvarPendentes(true) : ficha.fichaId;
       if (!fichaId) return;
       const resultado = await transitarFichaAction({ fichaId, ...transicao });
       if (!resultado.ok) {
@@ -70,6 +70,11 @@ export function useAcoesDaFicha() {
     }
   };
 
+  const enviarDaBarra = async () => {
+    setFalha(null);
+    if (await ficha.enviar(true)) refDaSituacao.current?.focus();
+  };
+
   const erroDe = (acao: Transicao["acao"]) => (falha?.acao === acao ? falha.texto : undefined);
   const { acoes, estado } = ficha;
 
@@ -78,7 +83,7 @@ export function useAcoesDaFicha() {
     delegadoNome: ficha.delegadoNome,
     motivoDaDevolucao: ficha.motivo,
     refDaSituacao,
-    erro: erroDe("confirmar") ?? erroDe("revogar_delegacao"),
+    erro: erroDe("confirmar") ?? erroDe("revogar_delegacao") ?? ficha.erroDaBarra,
     confirmar: acoes.confirmar
       ? {
           rotulo: estado === "rascunho" ? "Confirmar agora" : "Confirmar",
@@ -88,7 +93,7 @@ export function useAcoesDaFicha() {
       : undefined,
     enviarAoAdm:
       acoes.confirmar && ficha.podeEnviarDaqui
-        ? { ocupado: ficha.enviando, aoAcionar: () => void ficha.enviar() }
+        ? { ocupado: ficha.enviando, aoAcionar: () => void enviarDaBarra() }
         : undefined,
     devolver: acoes.devolver
       ? {
@@ -118,6 +123,7 @@ export function useAcoesDaFicha() {
           aoAbrir: () => {
             setFalha(null);
             setDelegando(true);
+            if (lideres.isError) void lideres.refetch();
             abrirModal(PAINEL_DA_DELEGACAO);
           },
           aoFechar: () => fecharModal(PAINEL_DA_DELEGACAO),

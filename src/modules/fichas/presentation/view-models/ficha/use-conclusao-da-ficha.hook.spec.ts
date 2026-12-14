@@ -45,6 +45,16 @@ describe("useConclusaoDaFicha", () => {
     expect(montar(true).result.current.visivel).toBe(true);
   });
 
+  it("avisa o CNPJ incompleto ao sair do campo", () => {
+    const { result } = montar();
+    act(() => result.current.aoMudarCnpj("11.222"));
+    expect(result.current.erro).toBeUndefined();
+
+    act(() => result.current.aoSairDoCnpj());
+
+    expect(result.current.erro).toEqual({ texto: "Informe o CNPJ completo." });
+  });
+
   it("conclui e passa a oferecer o Cliente criado", async () => {
     const { result } = montar();
 

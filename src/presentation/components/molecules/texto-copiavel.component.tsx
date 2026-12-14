@@ -31,6 +31,7 @@ export function TextoCopiavel({
         readOnly
         rows={linhas}
         value={texto}
+        className="read-only:cursor-text read-only:opacity-100"
         onFocus={(evento) => evento.target.select()}
       />
       <Linha espaco={3} alinhar="centro" quebra>

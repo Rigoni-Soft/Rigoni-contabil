@@ -10,6 +10,8 @@ import {
 } from "@/modules/fichas/presentation/view-models/ficha/documentos.presenter";
 import {
   dadosIniciais,
+  errosDaEmpresa,
+  type CampoObrigatorioDaEmpresa,
   type DadosDaFicha,
   type PassoComDados,
 } from "@/modules/fichas/presentation/view-models/ficha/ficha.presenter";
@@ -33,6 +35,7 @@ import {
   atividadesSalvas,
   dadosDoPassoDoProspect,
   documentosDoProspect,
+  errosDaIdentificacao,
   PASSOS_DO_PROSPECT,
   pendenciasDoProspect,
   type PassoDoProspect,
@@ -63,18 +66,21 @@ export function useProspect(token: string, ficha: FichaAbertaDoProspect) {
   const [ocupado, setOcupado] = useState(false);
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState<string | undefined>();
+  const [erroNoAnexo, setErroNoAnexo] = useState(false);
+  const [tocados, setTocados] = useState<ReadonlySet<string>>(new Set());
   const [termo, aoMudarTermo] = useState("");
   const [rotuloAvulso, setRotuloAvulso] = useState("");
   const refDoPasso = useRef<HTMLDivElement>(null);
-  const passoAnterior = useRef(passo);
+  const telaAtual = `${aceitou}:${passo}`;
+  const telaAnterior = useRef(telaAtual);
   const termoAdiado = useTermoDeBuscaAdiado(termo);
   const buscaLigada = termoAdiado.length >= TAMANHO_MINIMO_DO_TERMO_DE_BUSCA;
 
   useEffect(() => {
-    if (passoAnterior.current === passo) return;
-    passoAnterior.current = passo;
+    if (telaAnterior.current === telaAtual) return;
+    telaAnterior.current = telaAtual;
     refDoPasso.current?.focus();
-  }, [passo]);
+  }, [telaAtual]);
 
   const busca = useQuery({
     queryKey: ["prospect", "atividades", termoAdiado],
@@ -108,9 +114,11 @@ export function useProspect(token: string, ficha: FichaAbertaDoProspect) {
   const executar = async (
     marcar: (ativo: boolean) => void,
     operacao: () => Promise<boolean>,
+    noAnexo = false,
   ): Promise<boolean> => {
     marcar(true);
     setErro(undefined);
+    setErroNoAnexo(noAnexo);
     try {
       return await operacao();
     } catch (falha) {
@@ -123,7 +131,6 @@ export function useProspect(token: string, ficha: FichaAbertaDoProspect) {
   };
 
   const salvarSujos = async (): Promise<boolean> => {
-    const pendentes = new Set(sujos);
     const identificado = identificacao.nome.trim() !== "" && identificacao.contato.trim() !== "";
     for (const alvo of sujos) {
       if (alvo === "identificacao" && !identificado) continue;
@@ -136,14 +143,22 @@ export function useProspect(token: string, ficha: FichaAbertaDoProspect) {
               passo: alvo,
               dados: dadosDoPassoDoProspect(alvo, dados),
             };
-      if (!(await conferir(await preencherPeloLinkAction(entrada)))) return false;
-      pendentes.delete(alvo);
+      desmarcar(alvo);
+      let salvo = false;
+      try {
+        salvo = await conferir(await preencherPeloLinkAction(entrada));
+      } finally {
+        if (!salvo) marcarSujo(alvo);
+      }
+      if (!salvo) return false;
     }
-    setSujos(pendentes);
     return true;
   };
 
   const marcarSujo = (alvo: PassoSalvavel) => setSujos((atual) => new Set(atual).add(alvo));
+
+  const desmarcar = (alvo: PassoSalvavel) =>
+    setSujos((atual) => new Set([...atual].filter((passoSujo) => passoSujo !== alvo)));
 
   const irPara = async (destino: PassoDoProspect) => {
     if (destino === passo) return;
@@ -179,20 +194,25 @@ export function useProspect(token: string, ficha: FichaAbertaDoProspect) {
     const validacao = validarDocumentoDaFicha(arquivo.type, arquivo.size, jaNaFicha);
     if (validacao.erro) {
       setErro(validacao.erro);
+      setErroNoAnexo(true);
       return;
     }
-    void executar(setOcupado, async () => {
-      if (!(await salvarSujos())) return false;
-      const formulario = new FormData();
-      formulario.set("token", token);
-      formulario.set("categoria", categoria);
-      if (extra.socioRef) formulario.set("socioRef", extra.socioRef);
-      if (extra.rotulo) formulario.set("rotulo", extra.rotulo);
-      formulario.set("arquivo", arquivo);
-      const feito = await conferir(await anexarPeloLinkAction(formulario));
-      if (feito) await recarregar();
-      return feito;
-    });
+    void executar(
+      setOcupado,
+      async () => {
+        if (!(await salvarSujos())) return false;
+        const formulario = new FormData();
+        formulario.set("token", token);
+        formulario.set("categoria", categoria);
+        if (extra.socioRef) formulario.set("socioRef", extra.socioRef);
+        if (extra.rotulo) formulario.set("rotulo", extra.rotulo);
+        formulario.set("arquivo", arquivo);
+        const feito = await conferir(await anexarPeloLinkAction(formulario));
+        if (feito) await recarregar();
+        return feito;
+      },
+      true,
+    );
   };
 
   const enviar = () =>
@@ -233,6 +253,13 @@ export function useProspect(token: string, ficha: FichaAbertaDoProspect) {
     progresso: `Passo ${posicao + 1} de ${ordem.length}: ${PASSOS_DO_PROSPECT[posicao]![1]}`,
     refDoPasso,
     identificacao,
+    errosDaIdentificacao: errosDaIdentificacao(identificacao, tocados),
+    errosDaEmpresa: errosDaEmpresa(
+      dados.empresa,
+      tocados as ReadonlySet<CampoObrigatorioDaEmpresa>,
+    ),
+    aoSairDoCampo: (campo: "nome" | "contato" | CampoObrigatorioDaEmpresa) =>
+      setTocados((atual) => new Set(atual).add(campo)),
     mudarIdentificacao: (parcial: Partial<typeof identificacao>) => {
       setIdentificacao((atual) => ({ ...atual, ...parcial }));
       marcarSujo("identificacao");
@@ -280,6 +307,7 @@ export function useProspect(token: string, ficha: FichaAbertaDoProspect) {
     enviar,
     ocupado,
     enviando,
-    erro,
+    erro: erroNoAnexo ? undefined : erro,
+    erroDoAnexo: erroNoAnexo ? erro : undefined,
   };
 }

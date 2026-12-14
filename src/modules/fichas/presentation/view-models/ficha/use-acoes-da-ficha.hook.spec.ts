@@ -139,6 +139,12 @@ describe("useAcoesDaFicha: transições", () => {
     });
   });
 
+  it("a falha ao enviar ao ADM aparece na barra", () => {
+    const { result } = montar({ erroDaBarra: "Não deu para enviar." });
+
+    expect(result.current.erro).toBe("Não deu para enviar.");
+  });
+
   it("delegar só carrega os Líderes ao abrir e manda a escolha", async () => {
     const { result } = montar({ acoes: { ...NENHUMA, delegar: true } });
     expect(listarDelegaveisAction).not.toHaveBeenCalled();

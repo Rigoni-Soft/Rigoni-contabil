@@ -37,6 +37,10 @@ export function PainelDeDelegacao({
         <Texto variante="apoio" role="status">
           Carregando os Líderes…
         </Texto>
+      ) : lideres?.length === 0 ? (
+        <Texto variante="apoio" role="status">
+          Nenhum Líder disponível para receber a delegação.
+        </Texto>
       ) : (
         <CampoSelect
           id={`${modal.painelId}-lider`}
