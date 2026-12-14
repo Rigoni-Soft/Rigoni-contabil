@@ -16,10 +16,11 @@ export function useConclusaoDaFicha() {
   const ficha = useFichaDoContexto();
   const router = useRouter();
   const refDoResultado = useRef<HTMLParagraphElement>(null);
-  const [cnpj, aoMudarCnpj] = useState("");
+  const [cnpj, setCnpj] = useState("");
   const [saiuDoCnpj, setSaiuDoCnpj] = useState(false);
   const [concluindo, setConcluindo] = useState(false);
   const [erro, setErro] = useState<ErroDaConclusao | undefined>();
+  const [falha, setFalha] = useState<string | undefined>();
   const [clienteId, setClienteId] = useState<string | null>(null);
 
   useEffect(() => {
@@ -29,22 +30,23 @@ export function useConclusaoDaFicha() {
   const concluir = async () => {
     setConcluindo(true);
     setErro(undefined);
+    setFalha(undefined);
     try {
       const fichaId = await ficha.salvarPendentes();
       if (!fichaId) return;
       const resultado = await concluirFichaAction({ fichaId, cnpj });
       if (!resultado.ok) {
-        setErro({
-          texto: resultado.error.message || ERRO_DA_CONCLUSAO,
-          atalho: atalhoDoCnpjEmUso(resultado.error.fields),
-        });
+        const texto = resultado.error.message || ERRO_DA_CONCLUSAO;
+        const { fields } = resultado.error;
+        if (fields) setErro({ texto, atalho: atalhoDoCnpjEmUso(fields) });
+        else setFalha(texto);
         return;
       }
       setClienteId(resultado.data.clienteId);
       router.refresh();
-    } catch (falha) {
-      console.error("Falha ao concluir a Ficha", falha);
-      setErro({ texto: mensagemDaFalha(falha) });
+    } catch (excecao) {
+      console.error("Falha ao concluir a Ficha", excecao);
+      setFalha(mensagemDaFalha(excecao));
     } finally {
       setConcluindo(false);
     }
@@ -59,12 +61,17 @@ export function useConclusaoDaFicha() {
   return {
     visivel: ficha.acoes.concluir || !!clienteId,
     cnpj,
-    aoMudarCnpj,
+    aoMudarCnpj: (novo: string) => {
+      setCnpj(novo);
+      setErro(undefined);
+      setFalha(undefined);
+    },
     podeConcluir: completo,
     aoSairDoCnpj: () => setSaiuDoCnpj(true),
     concluindo,
     aoConcluir: () => void concluir(),
     erro: erroDoCnpj ?? erro,
+    falha,
     hrefDoCliente: clienteId ? hrefDoClienteCriado(clienteId) : undefined,
     refDoResultado,
   };

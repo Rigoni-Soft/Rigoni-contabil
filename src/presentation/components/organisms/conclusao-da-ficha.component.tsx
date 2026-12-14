@@ -15,6 +15,7 @@ export type ConclusaoDaFichaProps = {
   aoConcluir: () => void;
   aoSairDoCnpj?: () => void;
   erro?: { texto: string; atalho?: { href: string; rotulo: string } };
+  falha?: string;
   hrefDoCliente?: string;
   refDoResultado?: React.Ref<HTMLParagraphElement>;
 };
@@ -29,6 +30,7 @@ export function ConclusaoDaFicha({
   aoConcluir,
   aoSairDoCnpj,
   erro,
+  falha,
   hrefDoCliente,
   refDoResultado,
 }: ConclusaoDaFichaProps) {
@@ -76,6 +78,7 @@ export function ConclusaoDaFicha({
         erro={erro?.texto}
         className="sm:max-w-xs"
       />
+      {falha && <AvisoDeStatus tipo="erro" legivel texto={falha} />}
       {erro?.atalho && (
         <Link href={erro.atalho.href} className={`self-start ${ATALHO}`}>
           {erro.atalho.rotulo}

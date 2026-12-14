@@ -55,6 +55,19 @@ describe("useConclusaoDaFicha", () => {
     expect(result.current.erro).toEqual({ texto: "Informe o CNPJ completo." });
   });
 
+  it("falha sem campo não marca o CNPJ, e digitar limpa o aviso", async () => {
+    recusar();
+    const { result } = montar();
+
+    await act(async () => result.current.aoConcluir());
+
+    expect(result.current.erro).toBeUndefined();
+    expect(result.current.falha).toBe("Já existe.");
+
+    act(() => result.current.aoMudarCnpj("11.222"));
+    expect(result.current.falha).toBeUndefined();
+  });
+
   it("conclui e passa a oferecer o Cliente criado", async () => {
     const { result } = montar();
 
@@ -71,7 +84,6 @@ describe("useConclusaoDaFicha", () => {
   it.each([
     [{ clienteId: ["c9"] }, { href: "/clientes/c9", rotulo: "Abrir o Cliente" }],
     [{ fichaId: ["f9"] }, { href: "/fichas/f9", rotulo: "Abrir a outra Ficha" }],
-    [undefined, undefined],
   ])("CNPJ em uso %p leva ao atalho certo", async (fields, atalho) => {
     recusar(fields);
     const { result } = montar();

@@ -33,7 +33,7 @@ export function ProspectContainer({
   const { refDoPasso, ...prospect } = useProspect(token, ficha);
   const { dados, mudar, passo } = prospect;
 
-  if (prospect.situacao === "indisponivel") return <LinkIndisponivel />;
+  if (prospect.situacao === "indisponivel") return <LinkIndisponivel ref={focar} />;
   if (prospect.situacao === "recebida") return <RecebidoDoProspect ref={focar} />;
   if (!prospect.aceitou) return <ConsentimentoLgpd {...prospect.consentimento} />;
 
