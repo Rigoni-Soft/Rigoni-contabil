@@ -1,6 +1,5 @@
-import Link from "next/link";
-
 import { Caixa, Grade, Pilha } from "@/presentation/components/atoms/caixa.component";
+import { LinkDeAcao } from "@/presentation/components/atoms/link-de-acao.component";
 import { CardDeContagem } from "@/presentation/components/molecules/card-de-contagem.component";
 
 type FilaDeFichas = {
@@ -25,12 +24,13 @@ export function FilasDeFichas({ filas, hrefDeTodas }: FilasDeFichasProps) {
         ))}
       </Grade>
       {hrefDeTodas && (
-        <Link
+        <LinkDeAcao
           href={hrefDeTodas}
-          className="self-start text-sm underline underline-offset-4 pointer-coarse:py-3"
+          variant="link"
+          className="h-auto self-start p-0 pointer-coarse:py-3"
         >
           Ver todas as Fichas
-        </Link>
+        </LinkDeAcao>
       )}
     </Pilha>
   );

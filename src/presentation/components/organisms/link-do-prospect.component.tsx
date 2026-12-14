@@ -1,16 +1,17 @@
 import { AvisoDeStatus } from "@/presentation/components/atoms/aviso-de-status.component";
-import { BotaoOcupado } from "@/presentation/components/atoms/botao-ocupado.component";
+import {
+  BotaoOcupado,
+  type AcaoOcupavel,
+} from "@/presentation/components/atoms/botao-ocupado.component";
 import { Linha, Pilha } from "@/presentation/components/atoms/caixa.component";
 import { Etiqueta } from "@/presentation/components/atoms/etiqueta.component";
 import { Texto } from "@/presentation/components/atoms/texto.component";
 import {
   ConfirmacaoEmModal,
-  type ConfirmacaoEmModalProps,
+  type ConfirmacaoControlada,
 } from "@/presentation/components/molecules/confirmacao-em-modal.component";
 import { TextoCopiavel } from "@/presentation/components/molecules/texto-copiavel.component";
 import { MOLDURA_DO_CARTAO } from "@/presentation/lib/moldura-do-cartao";
-
-type Acao = { ocupado: boolean; aoAcionar: () => void };
 
 export type LinkDoProspectProps = {
   carregando: boolean;
@@ -24,13 +25,10 @@ export type LinkDoProspectProps = {
   };
   erro?: string;
   refDoTitulo?: React.Ref<HTMLElement>;
-  gerar?: Acao;
-  gerarOutro?: Pick<
-    ConfirmacaoEmModalProps,
-    "painelId" | "pendente" | "erro" | "aoAbrir" | "aoFechar" | "aoConfirmar"
-  >;
-  revogar?: Acao;
-  reabrir?: Acao;
+  gerar?: AcaoOcupavel;
+  gerarOutro?: ConfirmacaoControlada;
+  revogar?: AcaoOcupavel;
+  reabrir?: AcaoOcupavel;
 };
 
 export function LinkDoProspect({

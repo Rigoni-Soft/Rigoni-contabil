@@ -1,5 +1,5 @@
 import { atividadesDoPasso } from "@/modules/fichas/domain/services/atividades-da-ficha.service";
-import { estadoDoLink } from "@/modules/fichas/domain/value-objects/estado-do-link.vo";
+import { estadoDoLink } from "@/modules/fichas/domain/services/estado-do-link.service";
 import type { TipoDeFichaValor } from "@/modules/fichas/domain/value-objects/tipo-de-ficha.vo";
 import type { DadosDosPassos } from "@/shared/kernel/minimos-da-ficha";
 

@@ -46,7 +46,10 @@ export class AnexarPeloLink implements AnexarPeloLinkPort {
     }
     const identificacao = identificarDocumento(input.categoria, input.socioRef, input.rotulo);
     if (!identificacao.ok) return identificacao;
-    const jaNaFicha = ficha.documentos.reduce((soma, doc) => soma + doc.tamanhoEmBytes, 0);
+    const jaNaFicha = ficha.documentos.reduce(
+      (soma, documento) => soma + documento.tamanhoEmBytes,
+      0,
+    );
     const arquivo = validarDocumentoDaFicha(input.arquivo.type, input.arquivo.size, jaNaFicha);
     if (arquivo.erro !== undefined) return err(new ValidationError(arquivo.erro));
 

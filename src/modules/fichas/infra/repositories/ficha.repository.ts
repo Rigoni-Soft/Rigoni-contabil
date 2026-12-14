@@ -16,21 +16,23 @@ import {
   resumoRowSchema,
   type passoRowSchema,
 } from "@/modules/fichas/infra/dtos/ficha-row.dto";
+import {
+  erroDoBanco,
+  PG_ESTADO_INVALIDO,
+  PG_NAO_ENCONTRADO,
+  PG_SEM_PERMISSAO,
+  PG_VIOLACAO_DE_CHECK,
+} from "@/modules/fichas/infra/mappers/erro-do-banco.mapper";
 import type { AppError } from "@/shared/errors/app.error";
 import { ConflictError } from "@/shared/errors/conflict.error";
 import { ConsultaError } from "@/shared/errors/consulta.error";
 import { ForbiddenError } from "@/shared/errors/forbidden.error";
 import { NotFoundError } from "@/shared/errors/not-found.error";
-import { PersistenciaError } from "@/shared/errors/persistencia.error";
 import { ValidationError } from "@/shared/errors/validation.error";
 import { MENSAGEM_DO_MOTIVO } from "@/shared/kernel/minimos-da-ficha";
 import { err, ok, type Result } from "@/shared/kernel/result";
 
 const LIMITE_DA_LISTA = 200;
-const PG_SEM_PERMISSAO = "42501";
-const PG_NAO_ENCONTRADO = "P0002";
-const PG_ESTADO_INVALIDO = "55000";
-const PG_VIOLACAO_DE_CHECK = "23514";
 const FORMATO_INESPERADO = "A Ficha veio num formato inesperado.";
 const MENSAGENS_DE_CHECK: Record<string, string> = {
   "faltam o nome, a data e o Regime": "Faltam nome, data e Regime.",
@@ -48,18 +50,18 @@ function nomeDaEmpresa(passos: z.infer<typeof passoRowSchema>[]): string | null 
 }
 
 function erroDaEscrita(error: ErroDoBanco): AppError {
-  if (error.code === PG_SEM_PERMISSAO)
-    return new ForbiddenError("Você não pode fazer isso na Ficha.");
-  if (error.code === PG_NAO_ENCONTRADO) return new NotFoundError("Ficha não encontrada.");
-  if (error.code === PG_ESTADO_INVALIDO) {
-    return new ConflictError("O estado da Ficha não permite esta ação.");
-  }
-  if (error.code === PG_VIOLACAO_DE_CHECK) {
-    return new ValidationError(
-      MENSAGENS_DE_CHECK[error.message] ?? "Os dados do passo não são válidos.",
-    );
-  }
-  return new PersistenciaError("Não foi possível salvar a Ficha. Tente novamente.");
+  return erroDoBanco(
+    error.code,
+    {
+      [PG_SEM_PERMISSAO]: new ForbiddenError("Você não pode fazer isso na Ficha."),
+      [PG_NAO_ENCONTRADO]: new NotFoundError("Ficha não encontrada."),
+      [PG_ESTADO_INVALIDO]: new ConflictError("O estado da Ficha não permite esta ação."),
+      [PG_VIOLACAO_DE_CHECK]: new ValidationError(
+        MENSAGENS_DE_CHECK[error.message] ?? "Os dados do passo não são válidos.",
+      ),
+    },
+    "Não foi possível salvar a Ficha. Tente novamente.",
+  );
 }
 
 export class SupabaseFichaRepository implements FichaRepository {

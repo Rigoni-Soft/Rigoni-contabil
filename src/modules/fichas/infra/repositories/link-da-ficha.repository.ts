@@ -6,25 +6,31 @@ import type {
   LinkGravadoDto,
 } from "@/modules/fichas/application/ports/out/link-da-ficha.repository";
 import { linkDaFichaRowSchema } from "@/modules/fichas/infra/dtos/ficha-row.dto";
+import {
+  erroDoBanco,
+  PG_ESTADO_INVALIDO,
+  PG_NAO_ENCONTRADO,
+  PG_SEM_PERMISSAO,
+} from "@/modules/fichas/infra/mappers/erro-do-banco.mapper";
 import type { AppError } from "@/shared/errors/app.error";
 import { ConflictError } from "@/shared/errors/conflict.error";
 import { ConsultaError } from "@/shared/errors/consulta.error";
 import { ForbiddenError } from "@/shared/errors/forbidden.error";
 import { NotFoundError } from "@/shared/errors/not-found.error";
-import { PersistenciaError } from "@/shared/errors/persistencia.error";
 import { err, ok, type Result } from "@/shared/kernel/result";
 
-const PG_SEM_PERMISSAO = "42501";
-const PG_NAO_ENCONTRADO = "P0002";
-const PG_ESTADO_INVALIDO = "55000";
-
 function erroDaEscrita(error: { code?: string }): AppError {
-  if (error.code === PG_SEM_PERMISSAO) return new ForbiddenError("Você não cuida deste link.");
-  if (error.code === PG_NAO_ENCONTRADO) return new NotFoundError("Ficha não encontrada.");
-  if (error.code === PG_ESTADO_INVALIDO) {
-    return new ConflictError("O estado da Ficha ou do link não permite esta ação.");
-  }
-  return new PersistenciaError("Não foi possível salvar o link. Tente novamente.");
+  return erroDoBanco(
+    error.code,
+    {
+      [PG_SEM_PERMISSAO]: new ForbiddenError("Você não cuida deste link."),
+      [PG_NAO_ENCONTRADO]: new NotFoundError("Ficha não encontrada."),
+      [PG_ESTADO_INVALIDO]: new ConflictError(
+        "O estado da Ficha ou do link não permite esta ação.",
+      ),
+    },
+    "Não foi possível salvar o link. Tente novamente.",
+  );
 }
 
 export class SupabaseLinkDaFichaRepository implements LinkDaFichaRepository {

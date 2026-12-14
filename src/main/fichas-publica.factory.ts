@@ -3,6 +3,7 @@ import "server-only";
 import { CRON_SECRET } from "@/env";
 
 import { createSupabaseAdmin } from "@/main/supabase-admin.factory";
+import type { AutenticacaoJobPort } from "@/modules/atendimento/application/ports/out/autenticacao-job.provider";
 import { BearerAutenticacaoJobGateway } from "@/modules/atendimento/infra/gateways/bearer-autenticacao-job.gateway";
 import { Buscar } from "@/modules/busca/application/use-cases/buscar.use-case";
 import type { AbrirLinkDoProspectPort } from "@/modules/fichas/application/ports/in/abrir-link-do-prospect.provider";
@@ -53,5 +54,6 @@ export function makeCancelarFichasAbandonadas(): CancelarFichasAbandonadasPort {
   return new CancelarFichasAbandonadas(new SupabaseProspectRepository(createSupabaseAdmin()));
 }
 
-export const jobDasFichasAutorizado = (authorization: string | null): boolean =>
-  new BearerAutenticacaoJobGateway(CRON_SECRET).autorizado(authorization);
+export function makeAutenticacaoJobDasFichas(): AutenticacaoJobPort {
+  return new BearerAutenticacaoJobGateway(CRON_SECRET);
+}

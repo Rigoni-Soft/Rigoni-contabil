@@ -1,4 +1,3 @@
-
 import "server-only";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -15,6 +14,7 @@ import type { GerirLinkDaFichaPort } from "@/modules/fichas/application/ports/in
 import type { ListarDelegaveisDaFichaPort } from "@/modules/fichas/application/ports/in/listar-delegaveis-da-ficha.provider";
 import type { ListarDocumentosDaFichaPort } from "@/modules/fichas/application/ports/in/listar-documentos-da-ficha.provider";
 import type { ListarFichasPort } from "@/modules/fichas/application/ports/in/listar-fichas.provider";
+import type { ObterAcoesDaNovaFichaPort } from "@/modules/fichas/application/ports/in/obter-acoes-da-nova-ficha.provider";
 import type { ObterFichaPort } from "@/modules/fichas/application/ports/in/obter-ficha.provider";
 import type { ObterLinkDaFichaPort } from "@/modules/fichas/application/ports/in/obter-link-da-ficha.provider";
 import type { RemoverAtividadeDaFichaPort } from "@/modules/fichas/application/ports/in/remover-atividade-da-ficha.provider";
@@ -32,6 +32,7 @@ import { GerirLinkDaFicha } from "@/modules/fichas/application/use-cases/gerir-l
 import { ListarDelegaveisDaFicha } from "@/modules/fichas/application/use-cases/listar-delegaveis-da-ficha.use-case";
 import { ListarDocumentosDaFicha } from "@/modules/fichas/application/use-cases/listar-documentos-da-ficha.use-case";
 import { ListarFichas } from "@/modules/fichas/application/use-cases/listar-fichas.use-case";
+import { ObterAcoesDaNovaFicha } from "@/modules/fichas/application/use-cases/obter-acoes-da-nova-ficha.use-case";
 import { ObterFicha } from "@/modules/fichas/application/use-cases/obter-ficha.use-case";
 import { ObterLinkDaFicha } from "@/modules/fichas/application/use-cases/obter-link-da-ficha.use-case";
 import { RemoverAtividadeDaFicha } from "@/modules/fichas/application/use-cases/remover-atividade-da-ficha.use-case";
@@ -177,6 +178,10 @@ export async function makeObterLinkDaFicha(): Promise<ObterLinkDaFichaPort> {
 export async function makeListarFichas(): Promise<ListarFichasPort> {
   const supabase = await createSupabaseServer();
   return new ListarFichas(sessaoViaUsuarios(supabase), new SupabaseFichaRepository(supabase));
+}
+
+export async function makeObterAcoesDaNovaFicha(): Promise<ObterAcoesDaNovaFichaPort> {
+  return new ObterAcoesDaNovaFicha(sessaoViaUsuarios(await createSupabaseServer()));
 }
 
 export async function makeObterFicha(): Promise<ObterFichaPort> {

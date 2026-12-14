@@ -8,6 +8,8 @@ type BotaoOcupadoProps = {
   variante?: "default" | "outline" | "destructive";
 };
 
+export type AcaoOcupavel = { ocupado: boolean; aoAcionar: () => void };
+
 export function BotaoOcupado({
   ocupado,
   aoAcionar,

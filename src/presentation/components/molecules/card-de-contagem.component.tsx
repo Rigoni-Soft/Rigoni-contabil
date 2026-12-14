@@ -1,6 +1,8 @@
 import Link from "next/link";
 
 import { Texto } from "@/presentation/components/atoms/texto.component";
+import { CARTAO_CLICAVEL, MOLDURA_DO_CARTAO } from "@/presentation/lib/moldura-do-cartao";
+import { cn } from "@/presentation/lib/utils";
 
 type CardDeContagemProps = {
   href: string;
@@ -14,7 +16,11 @@ export function CardDeContagem({ href, titulo, quantidade, atual = false }: Card
     <Link
       href={href}
       aria-current={atual ? "page" : undefined}
-      className="flex h-full min-h-11 items-center justify-between gap-3 rounded-xl border border-border bg-card p-4 shadow-sm transition-colors hover:border-ring hover:bg-accent/50 aria-[current=page]:border-ring aria-[current=page]:bg-accent"
+      className={cn(
+        MOLDURA_DO_CARTAO,
+        CARTAO_CLICAVEL,
+        "flex h-full min-h-11 items-center justify-between gap-3 p-4 aria-[current=page]:border-ring aria-[current=page]:bg-accent",
+      )}
     >
       <Texto variante="corpo" como="span" className="font-semibold">
         {titulo}

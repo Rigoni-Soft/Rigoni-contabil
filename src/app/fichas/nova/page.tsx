@@ -10,6 +10,7 @@ import {
 import { ShellNavContainer } from "@/modules/atendimento/presentation/view-models/atendimento-central/shell-nav.container";
 import { AcoesDaFichaContainer } from "@/modules/fichas/presentation/view-models/ficha/acoes-da-ficha.container";
 import { FichaProviderContainer } from "@/modules/fichas/presentation/view-models/ficha/ficha-provider.container";
+import { carregarAcoesDaNovaFicha } from "@/modules/fichas/presentation/view-models/ficha/ficha.server";
 import { LinkDoProspectContainer } from "@/modules/fichas/presentation/view-models/ficha/link-do-prospect.container";
 import { PassoDaFichaContainer } from "@/modules/fichas/presentation/view-models/ficha/passo-da-ficha.container";
 import { TrilhaDaFichaContainer } from "@/modules/fichas/presentation/view-models/ficha/trilha-da-ficha.container";
@@ -21,7 +22,11 @@ export default async function Page() {
   const sessao = await exigirSessao();
   if (!pode(sessao, "criar_ficha_de_abertura")) redirect(ROTA_FICHAS);
 
-  const navegacao = await carregarSetoresDaNavegacao();
+  const [navegacao, acoes] = await Promise.all([
+    carregarSetoresDaNavegacao(),
+    carregarAcoesDaNovaFicha(),
+  ]);
+  if (!acoes.ok) redirect(ROTA_FICHAS);
 
   return (
     <FichaProviderContainer
@@ -30,16 +35,7 @@ export default async function Page() {
         estado: "rascunho",
         passos: {},
         veValores: pode(sessao, "ver_valores_da_ficha"),
-        acoes: {
-          editar: true,
-          enviar: true,
-          confirmar: sessao.papel === "admin",
-          devolver: false,
-          delegar: false,
-          revogarDelegacao: false,
-          concluir: false,
-          gerenciarLink: true,
-        },
+        acoes: acoes.value,
       }}
     >
       <FichaPage

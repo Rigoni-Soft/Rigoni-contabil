@@ -64,6 +64,7 @@ const ANTES_DA_CONFIRMACAO: readonly EstadoDaFichaValor[] = [
 ];
 const NA_MESA_DO_ADMIN: readonly EstadoDaFichaValor[] = ["enviada", "aguardando_confirmacao"];
 
+const PREENCHEU_NAO_CONFIRMA = "Quem preencheu ou completou a Ficha não pode confirmá-la.";
 const foraDoEstado = () => err(new ConflictError("O estado da Ficha não permite esta ação."));
 const estaComOProspect = () =>
   err(new ConflictError("A Ficha está com o prospect. Para preenchê-la, revogue o link."));
@@ -199,7 +200,7 @@ export class Ficha {
       return err(new ValidationError("Só se delega a um Líder do ADM ou do Societário."));
     }
     if (this.props.preenchidaPor.includes(lider.id)) {
-      return err(new ValidationError("Quem preencheu ou completou a Ficha não pode confirmá-la."));
+      return err(new ValidationError(PREENCHEU_NAO_CONFIRMA));
     }
     return ok(this.com({ delegadoId: lider.id }));
   }
@@ -257,7 +258,7 @@ export class Ficha {
     if (this.props.comOProspect) return estaComOProspect();
     const ehAdmin = ator.papel === "admin";
     if (!ehAdmin && this.props.preenchidaPor.includes(ator.id)) {
-      return err(new ForbiddenError("Quem preencheu ou completou a Ficha não pode confirmá-la."));
+      return err(new ForbiddenError(PREENCHEU_NAO_CONFIRMA));
     }
     const { valor } = this.props.estado;
     const preenchidaPeloProprioAdmin =

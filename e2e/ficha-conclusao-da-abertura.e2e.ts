@@ -15,7 +15,7 @@ async function trocarDeUsuario(page: Page, email: string, senha: string) {
 }
 
 test.describe("Ficha de abertura até o Cliente", () => {
-  test("o ADM preenche, o Admin confirma, o Societário conclui e o Cliente existe @smoke", async ({
+  test("o ADM preenche, o Admin confirma, o Societário conclui e o Cliente existe", async ({
     page,
   }) => {
     test.setTimeout(240_000);

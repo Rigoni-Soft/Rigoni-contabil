@@ -3,13 +3,10 @@ import { Texto } from "@/presentation/components/atoms/texto.component";
 import { CampoSelect } from "@/presentation/components/molecules/campo-select.component";
 import {
   ConfirmacaoEmModal,
-  type ConfirmacaoEmModalProps,
+  type ConfirmacaoControlada,
 } from "@/presentation/components/molecules/confirmacao-em-modal.component";
 
-export type PainelDeDelegacaoProps = Pick<
-  ConfirmacaoEmModalProps,
-  "painelId" | "pendente" | "erro" | "aoAbrir" | "aoFechar" | "aoConfirmar"
-> & {
+export type PainelDeDelegacaoProps = ConfirmacaoControlada & {
   lideres?: Array<{ id: string; rotulo: string }>;
   liderId: string;
   aoEscolher: (liderId: string) => void;

@@ -2,7 +2,7 @@ import type { LinkDaFichaDto } from "@/modules/fichas/application/dtos/ficha.dto
 import type { ObterLinkDaFichaPort } from "@/modules/fichas/application/ports/in/obter-link-da-ficha.provider";
 import type { LinkDaFichaRepository } from "@/modules/fichas/application/ports/out/link-da-ficha.repository";
 import type { SessaoPort } from "@/modules/fichas/application/ports/out/sessao.provider";
-import { estadoDoLink } from "@/modules/fichas/domain/value-objects/estado-do-link.vo";
+import { estadoDoLink } from "@/modules/fichas/domain/services/estado-do-link.service";
 import type { AppError } from "@/shared/errors/app.error";
 import { ForbiddenError } from "@/shared/errors/forbidden.error";
 import { pode } from "@/shared/kernel/acesso-ao-cliente";

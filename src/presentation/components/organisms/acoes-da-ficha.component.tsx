@@ -1,11 +1,14 @@
 import { AvisoDeStatus } from "@/presentation/components/atoms/aviso-de-status.component";
-import { BotaoOcupado } from "@/presentation/components/atoms/botao-ocupado.component";
+import {
+  BotaoOcupado,
+  type AcaoOcupavel,
+} from "@/presentation/components/atoms/botao-ocupado.component";
 import { Linha, Pilha } from "@/presentation/components/atoms/caixa.component";
 import { Texto } from "@/presentation/components/atoms/texto.component";
 import { CampoTextarea } from "@/presentation/components/molecules/campo-textarea.component";
 import {
   ConfirmacaoEmModal,
-  type ConfirmacaoEmModalProps,
+  type ConfirmacaoControlada,
 } from "@/presentation/components/molecules/confirmacao-em-modal.component";
 import {
   PainelDeDelegacao,
@@ -13,12 +16,7 @@ import {
 } from "@/presentation/components/organisms/painel-de-delegacao.component";
 import { MOLDURA_DO_CARTAO } from "@/presentation/lib/moldura-do-cartao";
 
-type Acao = { ocupado: boolean; aoAcionar: () => void };
-
-type Devolucao = Pick<
-  ConfirmacaoEmModalProps,
-  "painelId" | "pendente" | "erro" | "aoAbrir" | "aoFechar" | "aoConfirmar"
-> & {
+type Devolucao = ConfirmacaoControlada & {
   motivo: string;
   tamanhoMaximo: number;
   aoMudarMotivo: (motivo: string) => void;
@@ -30,11 +28,11 @@ export type AcoesDaFichaProps = {
   motivoDaDevolucao?: string;
   erro?: string;
   refDaSituacao?: React.Ref<HTMLElement>;
-  confirmar?: Acao & { rotulo: string };
-  enviarAoAdm?: Acao;
+  confirmar?: AcaoOcupavel & { rotulo: string };
+  enviarAoAdm?: AcaoOcupavel;
   devolver?: Devolucao;
   delegar?: PainelDeDelegacaoProps;
-  revogar?: Acao;
+  revogar?: AcaoOcupavel;
 };
 
 export function AcoesDaFicha({

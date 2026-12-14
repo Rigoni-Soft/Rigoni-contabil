@@ -18,6 +18,11 @@ export type ConfirmacaoEmModalProps = {
   children: React.ReactNode;
 };
 
+export type ConfirmacaoControlada = Pick<
+  ConfirmacaoEmModalProps,
+  "painelId" | "pendente" | "erro" | "aoAbrir" | "aoFechar" | "aoConfirmar"
+>;
+
 export function ConfirmacaoEmModal({
   painelId,
   titulo,

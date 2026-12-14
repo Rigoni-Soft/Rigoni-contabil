@@ -153,6 +153,7 @@ entrada (ação e dado de filtro são grupos distintos).
 `src/presentation/components/atoms/` com sufixo `.component.tsx`:
 `field-error`, `file-input`, `required-mark`, `titulo-de-grupo`, `grupo-de-acoes`,
 `botao-ocupado` (`BotaoOcupado`, ação com rótulo de espera).
+`aviso-de-encerramento` (`AvisoDeEncerramento`, o cartão que encerra a tela pública: título que recebe o foco e uma frase).
 Moléculas de formulário reaproveitáveis (`molecules/`): `campo-de-texto`,
 `campo-de-opcoes` (rótulo + campo + erro/aviso, `aria-invalid`/`aria-required`
 vindos das props), `confirmacao-de-cadastro`, `botao-de-envio`,

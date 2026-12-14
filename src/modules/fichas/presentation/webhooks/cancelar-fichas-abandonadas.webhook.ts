@@ -1,10 +1,10 @@
 import {
-  jobDasFichasAutorizado,
+  makeAutenticacaoJobDasFichas,
   makeCancelarFichasAbandonadas,
 } from "@/main/fichas-publica.factory";
 
 export async function POST(request: Request): Promise<Response> {
-  if (!jobDasFichasAutorizado(request.headers.get("authorization"))) {
+  if (!makeAutenticacaoJobDasFichas().autorizado(request.headers.get("authorization"))) {
     return new Response("Não autorizado.", { status: 401 });
   }
   const resultado = await makeCancelarFichasAbandonadas().execute();

@@ -1,7 +1,7 @@
 import { atividadesDoPasso } from "@/modules/fichas/domain/services/atividades-da-ficha.service";
+import { cpfValido } from "@/modules/fichas/domain/services/cpf.service";
 import type { TipoDeFichaValor } from "@/modules/fichas/domain/value-objects/tipo-de-ficha.vo";
 import { cnpjValido } from "@/shared/kernel/cnpj";
-import { cpfValido } from "@/shared/kernel/cpf";
 import { TAMANHO_MAXIMO_DE_EMAIL } from "@/shared/kernel/email";
 import { pendenciasMinimasDaAbertura, type DadosDosPassos } from "@/shared/kernel/minimos-da-ficha";
 import { chaveDoTelefone, telefoneTemDdd } from "@/shared/kernel/telefone";
