@@ -1130,7 +1130,7 @@ que não atribui, vê uma por Setor em que falta ("… no Setor Contábil", `Fai
   onde o cartão termina); ao lado do título, a `Etiqueta` com a etapa (Rascunho, Enviada, Confirmada etc.).
 - **Barra de ações** (#461, `AcoesDaFicha`, acima do passo): o cartão (`MOLDURA_DO_CARTAO`) só aparece quando há
   botão ou delegação; o motivo da devolução e o erro são avisos soltos, sem cartão. Sem nada disso fica só para leitor
-  de tela. Devolvido, quem não corrige (Admin, Societário) vê o motivo e o aviso de que está com o ADM, sem passos; o
+  de tela, até a primeira transição; depois dela a situação fica visível e recebe o foco. Devolvido, quem não corrige (Admin, Societário) vê o motivo e o aviso de que está com o ADM, sem passos; o
   ADM recebe no sino "Formulário devolvido: motivo". Traz "Confirmação delegada a <nome>",
   o motivo da devolução em `AvisoDeStatus` `atencao`, o erro da ação e só os botões que o papel e o estado permitem. "Confirmar" ("Confirmar agora" no rascunho do próprio Admin) é
   primário; "Enviar ao ADM" (Admin que preencheu; aí o botão de enviar da Revisão some), "Delegar" e "Revogar delegação" em
