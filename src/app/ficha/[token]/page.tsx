@@ -11,7 +11,6 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-// Pública de propósito (PAGINAS_PUBLICAS em scripts/check-troca-senha-guard.mjs): quem preenche não tem conta.
 export default async function Page({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
   const link = await carregarLinkDoProspect(token);
