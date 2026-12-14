@@ -23,7 +23,7 @@ import { err, ok, type Result } from "@/shared/kernel/result";
 
 export type FichaId = string;
 
-export const TAMANHO_MAXIMO_DO_MOTIVO = 1000;
+const TAMANHO_MAXIMO_DO_MOTIVO = 1000;
 
 export type AtorDaFicha = { id: string; papel: string; setor: string };
 
