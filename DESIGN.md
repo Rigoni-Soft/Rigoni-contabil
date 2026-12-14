@@ -111,11 +111,11 @@ em monitores largos):
   (contorno, só aparece com foto, apaga na hora). Escolher uma foto mostra a prévia recortada com "Salvar foto"
   (foco automático) e "Cancelar" no lugar do seletor; em andamento os botões usam `aria-disabled`. Salvar,
   cancelar e remover devolvem o foco ao "Escolher foto"/"Trocar foto", nunca ao `<body>`.
-- **Formulário de cadastro/edição** (cadastro de Cliente, de Líder/Funcionário,
+- **Formulário de cadastro/edição** (de Líder/Funcionário,
   Feriados e edição do cadastro operacional `/clientes/[id]`): largura `cadastro`,
   `w-full max-w-4xl` (56 rem). **Decisão de 21/10/2026, revisa a de `w-[80%]`**: em monitor
   largo 80% esticava campos e botões demais; o formulário passa a ter largura contida e se
-  organiza em 2 a 4 colunas (ver "Cadastro de Cliente e documentos contratuais"). É a exceção à
+  organiza em 2 a 4 colunas (ver "Documentos contratuais"). É a exceção à
   regra de `%` acima, por ser tela de preenchimento: a legibilidade do campo manda.
 - **Conteúdo/listagem** (dashboard `/`, resumo do setor e seu drill-down
   `/clientes/resumo/[bucket]`, feed de auditoria `/admin/auditoria`): `w-[90%]` — telas de trabalho
@@ -140,7 +140,7 @@ em monitores largos):
 Formulário com elevação (edição do cadastro operacional do Simples Nacional, #34):
 cartão `rounded-lg border bg-card p-5 shadow-sm` dentro do container `cadastro`, em 4 colunas
 em tela larga (Documento, DAS, Data de envio e Atividade do mês na mesma linha; ver
-"Cadastro de Cliente e documentos contratuais").
+"Documentos contratuais").
 
 Painel de filtro: campos em grid (`grid-cols-2 sm:grid-cols-4`), e as ações
 (Limpar/Filtrar) ficam numa linha própria abaixo dos campos, separada por
@@ -300,8 +300,7 @@ sem precisar de classe.
   no input escondido acende o anel via `has-[:focus-visible]`. Estado vazio: ícone `Upload` cinza,
   "Arraste o arquivo aqui" e "ou clique para selecionar"; com arquivo: `FileText` verde
   (`text-primary`), o nome e "Clique ou arraste para trocar". O tipo do arquivo solto não é
-  filtrado no átomo: o schema do formulário mostra o erro. No cadastro de Cliente o Contrato
-  social ocupa 1 coluna e o arquivo da alteração, 2.
+  filtrado no átomo: o schema do formulário mostra o erro.
   Qualquer novo campo de arquivo do produto reusa este componente em vez de
   um `<Input type="file">` cru.
 
@@ -380,11 +379,8 @@ componente serve para uma linha ou para várias sem mudar de aparência.
 
 **Aviso (não é erro de validação, mas usa o mesmo componente):** o feed de
 auditoria já usava `atoms/field-error.component.tsx` pra avisar período incompleto mesmo sem
-ser um erro de schema — o cadastro de Cliente (#33) confirma que
-isso é um padrão, não uma exceção. Quando a interface precisa dizer "isso não
-está errado, mas você precisa fazer algo a respeito" (CNPJ com formato válido
-mas não encontrado na consulta pública; Regime que a consulta não conseguiu
-confirmar automaticamente), o produto **não tem uma variante visual
+ser um erro de schema, e isso é um padrão, não uma exceção. Quando a interface precisa dizer "isso não
+está errado, mas você precisa fazer algo a respeito", o produto **não tem uma variante visual
 "aviso"** separada — reusa `FieldError` (ícone + texto +
 `text-destructive`) com uma mensagem que orienta a ação manual, em vez de
 inventar uma cor/ícone intermediário. O aviso é state do Container (não do
@@ -407,21 +403,15 @@ novo cadastro, mantendo Papel/Setor travados quando aplicável) e um
 tela própria do Setor pra voltar (a tela de troca de senha agora vive em `/perfil`, #56, linkada no
 `ShellHeader` como "Meu perfil") — trocar o destino quando essa tela
 existir, sem mudar o padrão dos dois botões em si. Vale pra qualquer tela
-futura de cadastro em lote (ex.: Cadastro de Cliente, #33): oferecer
+futura de cadastro em lote: oferecer
 continuar sem sair, e um jeito explícito de encerrar.
-
-**Confirmado em #33:** o cadastro de Cliente reusa o mesmo par de botões
-sem alteração — `Button` primário "Cadastrar outro" (ícone `UserPlus`,
-limpa o formulário e reseta a lista de alterações contratuais) e `<Link>`
-"Finalizar" pra `/`, mesma justificativa provisória do destino.
 
 **Largura compacta (#36):** depois que o
 container da página virou `w-[80%]`/`w-[90%]` (#36, seção Layout), a
 confirmação de cadastro (senha provisória, ou só o aviso de sucesso) parou
 de fazer sentido esticada pra largura inteira — vira uma caixa pequena,
-`max-w-md mx-auto` (cadastro de usuário, tem mais conteúdo: senha provisória
-em bloco mono) ou `max-w-sm mx-auto` (cadastro de Cliente, só uma linha de
-texto), cada uma só um pouco mais larga que os dois botões lado a lado.
+`max-w-md mx-auto` (cadastro de usuário: senha provisória em bloco mono),
+só um pouco mais larga que os dois botões lado a lado.
 
 ### Formulários de criar: campos lado a lado (#36)
 
@@ -434,7 +424,7 @@ Observações, upload de arquivo e listas repetíveis continuam em coluna
 única, não cabem bem num grid raso):
 
 - `CriarUsuarioForm`: Nome/E-mail/Papel/Setor em `grid-cols-1 sm:grid-cols-2`.
-- `EditarCadastroOperacionalForm`: também em 4 colunas (ver "Cadastro de Cliente e documentos
+- `EditarCadastroOperacionalForm`: também em 4 colunas (ver "Documentos
   contratuais").
 
 Formulário isolado de coluna única (login, troca de senha) fica de fora
@@ -653,38 +643,6 @@ importa na leitura da foto do cartão, não na exibição. Dia sem jornada marca
   foco. Vale para qualquer tela em que a ação troque os botões da linha.
 - **Um formulário por dia, fora da célula:** o `<form>` do dia fica na última célula e os campos das outras o
   alcançam pelo atributo `form`; `new FormData(form)` já os traz.
-
-### Autopreenchimento a partir de API pública
-
-**CNPJ → Empresa/Regime via BrasilAPI (#33):** ao perder o foco de um campo que serve de chave pra uma consulta
-externa, autopreencher os campos derivados sem nunca sobrescrever o que o
-usuário já digitou à mão (checagem `!getValues(campo)` antes de cada
-`setValue`). Três desfechos possíveis, cada um com tratamento explícito:
-sucesso silencioso (campo some preenchido, sem aviso — não precisa
-comemorar um autopreenchimento que deu certo); "não encontrado" (aviso,
-ver Indicadores de estado → Aviso); "encontrado mas com um dado que a API
-não confirma com certeza" (mesmo tratamento de aviso, escopado só ao campo
-sem confirmação — aqui, Regime: a API distingue Simples Nacional/MEI com
-segurança, mas não Lucro Presumido de Lucro Real, que não é dado público
-estruturado). Nunca deixar a consulta travar o preenchimento manual:
-`AbortSignal.timeout` curto na chamada, e nenhum estado de "carregando"
-visível — ver a nota de corrida de `useFieldArray` abaixo antes de
-adicionar um indicador de loading a um fluxo parecido.
-
-**Corrida com `useFieldArray.append()` (#33) — não repetir:** a
-primeira versão deste autopreenchimento rastreava um estado `pendente` pra
-mostrar "Buscando…". Como a resposta chega enquanto o usuário ainda pode
-estar preenchendo o resto do formulário, o re-render provocado por esse
-estado colidiu com `useFieldArray.append()` de uma linha dinâmica sendo
-adicionada quase ao mesmo tempo — reproduzido de forma determinística em
-E2E (o clique registrava, a linha nunca aparecia). Removido o indicador de
-loading (a API responde em ~100ms na prática, o ganho de UX não pagava o
-risco); os `setState` que sobraram (avisos) entram num `setTimeout(0)` pra
-nunca cair no mesmo lote de render de uma ação síncrona concorrente.
-Qualquer nova integração assíncrona que atualiza estado dentro de um
-formulário com `useFieldArray` segue essa mesma cautela — testar em E2E de
-verdade, não só unitário com a chamada externa mockada, antes de considerar
-pronto.
 
 ### Busca com sugestões (combobox)
 
@@ -1495,27 +1453,11 @@ o alerta com "Tentar de novo" e mantém a lista que já estava na tela.
   silenciosas). Navegadores bloqueiam som antes do primeiro clique/tecla da
   página; até lá o aviso é mudo, sem erro.
 
-### Cadastro de Cliente e documentos contratuais (decisões de 21/10/2026; #33, #108, #138–#141)
+### Documentos contratuais (decisões de 21/10/2026; #33, #108, #138–#141)
 
 Estas decisões revisam registros anteriores deste arquivo (larguras de 80%/90%, controles de 44 px
 fixos, campo travado em cor plena, diálogo e lista das alterações); onde há conflito, vale esta seção.
 
-- **Cadastro de Cliente em colunas**: largura `cadastro`; em `lg`, 4 colunas (CNPJ, Empresa em 2,
-  Regime; E-mail em 2; Contrato social em 1; cada alteração numa fileira com nº, data e arquivo em
-  2, e a dica do nº embaixo, na largura da linha). Em `sm`, 2 colunas; no celular, 1. "Cadastrar"
-  tem o tamanho do rótulo e fica à direita.
-- **Limpar (cadastro de Cliente)**: botão `destructive` à esquerda de "Cadastrar". Ao contrário do
-  "Limpar" da edição (que volta ao valor do servidor), este **esvazia tudo**: campos, contrato,
-  alterações, avisos da consulta de CNPJ e erro do servidor, sem cadastrar. **Com algo preenchido
-  pede confirmação** inline: a linha dos botões troca por "Limpar o formulário? O que foi preenchido
-  e os arquivos escolhidos serão descartados." (`role="alert"`) com "Voltar" (foco inicial, o lado
-  seguro) e "Limpar tudo" (o botão repete a ação, não "Sim"); formulário em branco
-  limpa direto. Enviar cancela o pedido.
-- **Teto de arquivos**: a soma de contrato e alterações vai numa só Server Action e o Next corta
-  em 11 MB (`bodySizeLimit`); o schema barra acima de 10 MB com a mensagem "Os arquivos somam X,Y MB
-  e o limite é 10 MB. Envie arquivos menores ou anexe as alterações depois do cadastro." (total real e
-  saída, não só "mais de 10 MB"). O erro é do conjunto: usa o caminho `root` do schema (`errors.root`) e aparece sob o
-  título "Documentos", não sob o Contrato social.
 - **Dica de formato no campo de arquivo**: o `FileInput` aceita `dica` ("PDF ou DOCX"), uma linha
   `text-xs` sob "ou clique para selecionar", para o formato ser dito antes de escolher e não só no erro. As instruções
   e a dica ficam `aria-hidden` (o rótulo do campo já o nomeia); só o nome do arquivo escolhido entra no

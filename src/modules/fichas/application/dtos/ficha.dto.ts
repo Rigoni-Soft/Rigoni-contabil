@@ -35,7 +35,6 @@ export type FichaDto = {
   estado: string;
   passos: Record<string, DadosDoPassoDto>;
   pendenciasParaEnviar: string[];
-  pendenciasParaConfirmar: string[];
   delegado: { id: string; nome: string } | null;
   acoes: AcoesNaFicha;
   linhaDoTempo: EventoDaLinhaDoTempoDto[];

@@ -47,7 +47,6 @@ export class ObterFicha implements ObterFichaPort {
       estado: ficha.estado.valor,
       passos: { ...ficha.passos },
       pendenciasParaEnviar: ficha.pendenciasParaEnviar(),
-      pendenciasParaConfirmar: ficha.pendenciasParaConfirmar(),
       delegado: delegadoDaFicha(ficha.delegadoId, linhaDoTempo.value),
       acoes: ficha.acoesPara(ator),
       linhaDoTempo: linhaDoTempo.value,
