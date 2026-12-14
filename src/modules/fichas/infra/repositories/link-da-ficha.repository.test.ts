@@ -95,6 +95,9 @@ describe("link do prospect no banco", () => {
       const lida = await fichas.buscarPorId(fichaId);
       return lida.ok && lida.value?.comOProspect;
     };
+    expect((await links.gerar(fichaId, await hashDoToken(gerarToken()), "semente-ativa")).ok).toBe(
+      true,
+    );
 
     expect(await comOProspect()).toBe(true);
     const salva = await fichas.salvarPasso(fichaId, "endereco", { cidade: "Recife" });
