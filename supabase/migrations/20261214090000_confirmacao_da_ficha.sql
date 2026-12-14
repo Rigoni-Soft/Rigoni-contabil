@@ -179,6 +179,51 @@ begin
 end;
 $$;
 
+CREATE FUNCTION public.faltam_os_obrigatorios_da_ficha(p_ficha_id uuid) RETURNS boolean
+    LANGUAGE sql STABLE SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+  select f.tipo in ('abertura', 'transferencia') and (
+           public.faltam_os_minimos_da_ficha(f.id)
+           or not exists (
+                select 1 from public.ficha_passos p
+                 where p.ficha_id = f.id and p.passo = 'atividade'
+                   and jsonb_path_exists(p.dados, '$.atividades[*] ? (@.principal == true)'))
+           or not exists (
+                select 1 from public.ficha_passos p
+                 where p.ficha_id = f.id and p.passo = 'socios'
+                   and jsonb_path_exists(p.dados, '$.socios[*]')))
+    from public.fichas f where f.id = p_ficha_id;
+$$;
+REVOKE ALL ON FUNCTION public.faltam_os_obrigatorios_da_ficha(uuid) FROM PUBLIC, anon, authenticated;
+
+-- Confirmada uma vez, o documento não se apaga mais, mesmo que a Ficha volte.
+CREATE OR REPLACE FUNCTION public.remover_documento_da_ficha(p_id uuid) RETURNS text
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+declare
+  v_documento public.ficha_documentos;
+begin
+  select * into v_documento from public.ficha_documentos where id = p_id for update;
+  if not found or not public.pode_acao_da_ficha('ver_ficha') then
+    raise exception 'Documento inexistente' using errcode = 'P0002';
+  end if;
+  if not public.pode_anexar_na_ficha(v_documento.ficha_id, v_documento.categoria) then
+    raise exception 'sem permissão para remover este documento da Ficha' using errcode = '42501';
+  end if;
+  if exists (select 1 from public.ficha_linha_do_tempo l
+              where l.ficha_id = v_documento.ficha_id and l.evento = 'confirmada') then
+    raise exception 'depois da confirmação o documento só ganha nova versão' using errcode = '55000';
+  end if;
+  delete from public.ficha_documentos where id = p_id;
+  insert into public.registros_auditoria (id, ator, setor, acao, alvo, resultado)
+  values (gen_random_uuid(), auth.uid(), public.meu_setor(), 'ficha.documento_removido',
+          v_documento.ficha_id::text, 'sucesso');
+  return v_documento.caminho;
+end;
+$$;
+
 CREATE FUNCTION public.confirmar_ficha(p_ficha_id uuid) RETURNS void
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO 'public'
@@ -197,16 +242,7 @@ begin
   if not (v_ficha.estado = 'rascunho' and v_do_admin and v_ficha.criada_por = auth.uid()) then
     perform public.exigir_estado_da_ficha(v_ficha.estado, array['enviada', 'aguardando_confirmacao']);
   end if;
-  if v_ficha.tipo in ('abertura', 'transferencia') and (
-       public.faltam_os_minimos_da_ficha(p_ficha_id)
-       or not exists (
-            select 1 from public.ficha_passos p
-             where p.ficha_id = p_ficha_id and p.passo = 'atividade'
-               and jsonb_path_exists(p.dados, '$.atividades[*] ? (@.principal == true)'))
-       or not exists (
-            select 1 from public.ficha_passos p
-             where p.ficha_id = p_ficha_id and p.passo = 'socios'
-               and jsonb_path_exists(p.dados, '$.socios[*]'))) then
+  if public.faltam_os_obrigatorios_da_ficha(p_ficha_id) then
     raise exception 'faltam campos obrigatórios' using errcode = '23514';
   end if;
   update public.fichas set estado = 'confirmada', atualizada_em = now() where id = p_ficha_id;

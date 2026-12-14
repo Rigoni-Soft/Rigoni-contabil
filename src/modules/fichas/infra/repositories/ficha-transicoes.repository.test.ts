@@ -1,4 +1,5 @@
 import { Ficha } from "@/modules/fichas/domain/entities/ficha.entity";
+import { SupabaseDocumentoDaFichaRepository } from "@/modules/fichas/infra/repositories/documento-da-ficha.repository";
 import { SupabaseFichaRepository } from "@/modules/fichas/infra/repositories/ficha.repository";
 import { ConflictError } from "@/shared/errors/conflict.error";
 import { ForbiddenError } from "@/shared/errors/forbidden.error";
@@ -194,6 +195,33 @@ describe("delegação", () => {
 });
 
 describe("devolver", () => {
+  it("o documento de uma Ficha já confirmada não se apaga, mesmo devolvida", async () => {
+    const id = await fichaPronta("Funcionário do ADM", false);
+    const adm = await repositorioDe("Funcionário do ADM");
+    const documentos = new SupabaseDocumentoDaFichaRepository(
+      await entrarComoAtor(ator("Funcionário do ADM")),
+    );
+    const documentoId = crypto.randomUUID();
+    await documentos.registrar({
+      id: documentoId,
+      fichaId: id,
+      categoria: "outros",
+      socioRef: null,
+      rotulo: "Procuração",
+      caminho: `${id}/${documentoId}.pdf`,
+      nomeDoArquivo: "p.pdf",
+      tipoMime: "application/pdf",
+      tamanhoEmBytes: 10,
+    });
+    await adm.enviar(id);
+    await (await repositorioDe("Admin")).confirmar(id);
+    await (await repositorioDe("Funcionário do Societário")).devolver(id, "Rever.");
+
+    const removido = await documentos.remover(documentoId);
+
+    expect(!removido.ok && removido.error).toBeInstanceOf(ConflictError);
+  });
+
   it("o Societário devolve a confirmada, o ADM corrige e reenvia", async () => {
     const id = await fichaPronta();
     await (await repositorioDe("Admin")).confirmar(id);
