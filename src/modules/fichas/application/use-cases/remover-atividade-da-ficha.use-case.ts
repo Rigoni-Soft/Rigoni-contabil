@@ -28,7 +28,7 @@ export class RemoverAtividadeDaFicha implements RemoverAtividadeDaFichaPort {
     if (!lida.ok) return lida;
     if (!lida.value) return err(new NotFoundError("Ficha não encontrada."));
 
-    const alterada = lida.value.removerAtividade(input.cnae.replace(/\D/g, ""));
+    const alterada = lida.value.removerAtividade(ator, input.cnae.replace(/\D/g, ""));
     if (!alterada.ok) return alterada;
     const salvo = await this.fichas.salvarPasso(
       input.fichaId,

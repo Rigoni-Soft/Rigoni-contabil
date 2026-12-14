@@ -7,14 +7,17 @@ import {
   makeConsultarCep,
   makeCriarFichaDeAbertura,
   makeEnviarFicha,
+  makeListarDelegaveisDaFicha,
   makeListarDocumentosDaFicha,
   makeListarFichas,
   makeObterFicha,
   makeRemoverAtividadeDaFicha,
   makeRemoverDocumentoDaFicha,
   makeSalvarPassoDaFicha,
+  makeTransitarFicha,
 } from "@/main/fichas.factory";
 import type {
+  DelegavelDto,
   DocumentosDaFichaDto,
   EnderecoPorCepDto,
   FichaDto,
@@ -30,12 +33,14 @@ import {
   buscarNaAbaSchema,
   consultarCepSchema,
   enviarFichaSchema,
+  listarDelegaveisSchema,
   listarDocumentosSchema,
   listarFichasSchema,
   obterFichaSchema,
   removerAtividadeSchema,
   removerDocumentoSchema,
   salvarPassoSchema,
+  transitarFichaSchema,
 } from "@/modules/fichas/presentation/view-models/fichas/fichas.schema";
 import type { ActionResult } from "@/shared/dtos/action-result.dto";
 import type { GrupoDaBusca } from "@/shared/kernel/busca";
@@ -65,6 +70,22 @@ export async function enviarFichaAction(input: unknown): Promise<ActionResult<nu
   if (!parsed.success) return entradaInvalida;
   const resultado = await (await makeEnviarFicha()).execute(parsed.data);
   return resultado.ok ? { ok: true, data: null } : toActionResult(resultado);
+}
+
+export async function transitarFichaAction(input: unknown): Promise<ActionResult<null>> {
+  const parsed = transitarFichaSchema.safeParse(input);
+  if (!parsed.success) return entradaInvalida;
+  const resultado = await (await makeTransitarFicha()).execute(parsed.data);
+  return resultado.ok ? { ok: true, data: null } : toActionResult(resultado);
+}
+
+export async function listarDelegaveisAction(
+  input: unknown,
+): Promise<ActionResult<DelegavelDto[]>> {
+  const parsed = listarDelegaveisSchema.safeParse(input);
+  if (!parsed.success) return entradaInvalida;
+  const delegaveis = await makeListarDelegaveisDaFicha();
+  return toActionResult(await delegaveis.execute(parsed.data.fichaId));
 }
 
 export async function listarFichasAction(input: unknown): Promise<ActionResult<FichaResumoDto[]>> {

@@ -39,7 +39,7 @@ export class AtribuirAtividadeDaFicha implements AtribuirAtividadeDaFichaPort {
     if (!escolhida.ok) return escolhida;
     if (!escolhida.value) return err(new NotFoundError("Atividade não encontrada."));
 
-    const alterada = lida.value.atribuirAtividade(escolhida.value, input.principal);
+    const alterada = lida.value.atribuirAtividade(ator, escolhida.value, input.principal);
     if (!alterada.ok) return alterada;
     const salvo = await this.fichas.salvarPasso(
       input.fichaId,

@@ -2,6 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 
 import type {
+  DelegavelDto,
   EventoDaLinhaDoTempoDto,
   FichaResumoDto,
   FiltroDeFichasDto,
@@ -9,6 +10,7 @@ import type {
 import type { FichaRepository } from "@/modules/fichas/application/ports/out/ficha.repository";
 import { Ficha } from "@/modules/fichas/domain/entities/ficha.entity";
 import {
+  delegavelRowSchema,
   eventoRowSchema,
   fichaRowSchema,
   resumoRowSchema,
@@ -29,7 +31,12 @@ const PG_NAO_ENCONTRADO = "P0002";
 const PG_ESTADO_INVALIDO = "55000";
 const PG_VIOLACAO_DE_CHECK = "23514";
 const FORMATO_INESPERADO = "A Ficha veio num formato inesperado.";
-const FALTAM_OS_MINIMOS = "faltam o nome, a data e o Regime";
+const MENSAGENS_DE_CHECK: Record<string, string> = {
+  "faltam o nome, a data e o Regime": "Faltam nome, data e Regime.",
+  "faltam campos obrigatórios": "Faltam campos obrigatórios para confirmar a Ficha.",
+  "informe o motivo": "Escreva o motivo da devolução (até 1000 caracteres).",
+  "delegado inválido": "Essa pessoa não pode confirmar esta Ficha.",
+};
 
 type ErroDoBanco = { code?: string; message: string };
 
@@ -44,13 +51,11 @@ function erroDaEscrita(error: ErroDoBanco): AppError {
     return new ForbiddenError("Você não pode fazer isso na Ficha.");
   if (error.code === PG_NAO_ENCONTRADO) return new NotFoundError("Ficha não encontrada.");
   if (error.code === PG_ESTADO_INVALIDO) {
-    return new ConflictError("A Ficha já foi enviada e não aceita mais alteração.");
+    return new ConflictError("O estado da Ficha não permite esta ação.");
   }
   if (error.code === PG_VIOLACAO_DE_CHECK) {
     return new ValidationError(
-      error.message === FALTAM_OS_MINIMOS
-        ? "Faltam nome, data e Regime."
-        : "Os dados do passo não são válidos.",
+      MENSAGENS_DE_CHECK[error.message] ?? "Os dados do passo não são válidos.",
     );
   }
   return new PersistenciaError("Não foi possível salvar a Ficha. Tente novamente.");
@@ -70,7 +75,9 @@ export class SupabaseFichaRepository implements FichaRepository {
   async buscarPorId(id: string): Promise<Result<Ficha | null, AppError>> {
     const { data, error } = await this.supabase
       .from("fichas")
-      .select("id, tipo, estado, criada_por, ficha_passos(passo, dados)")
+      .select(
+        "id, tipo, estado, criada_por, preenchida_por, delegado_id, ficha_passos(passo, dados)",
+      )
       .eq("id", id)
       .maybeSingle();
     if (error) return err(new ConsultaError(`Erro ao buscar a Ficha: ${error.message}`));
@@ -86,6 +93,8 @@ export class SupabaseFichaRepository implements FichaRepository {
         tipo: linha.tipo,
         estado: linha.estado,
         criadaPor: linha.criada_por,
+        preenchidaPor: linha.preenchida_por,
+        delegadoId: linha.delegado_id,
         passos,
       })
       .build();
@@ -107,6 +116,39 @@ export class SupabaseFichaRepository implements FichaRepository {
 
   async enviar(fichaId: string): Promise<Result<void, AppError>> {
     const { error } = await this.supabase.rpc("enviar_ficha", { p_ficha_id: fichaId });
+    return error ? err(erroDaEscrita(error)) : ok(undefined);
+  }
+
+  async confirmar(fichaId: string): Promise<Result<void, AppError>> {
+    return this.transitar("confirmar_ficha", { p_ficha_id: fichaId });
+  }
+
+  async devolver(fichaId: string, motivo: string): Promise<Result<void, AppError>> {
+    return this.transitar("devolver_ficha", { p_ficha_id: fichaId, p_motivo: motivo });
+  }
+
+  async delegar(fichaId: string, liderId: string): Promise<Result<void, AppError>> {
+    return this.transitar("delegar_ficha", { p_ficha_id: fichaId, p_lider_id: liderId });
+  }
+
+  async revogarDelegacao(fichaId: string): Promise<Result<void, AppError>> {
+    return this.transitar("revogar_delegacao_da_ficha", { p_ficha_id: fichaId });
+  }
+
+  async delegaveis(fichaId: string): Promise<Result<DelegavelDto[], AppError>> {
+    const { data, error } = await this.supabase.rpc("lideres_para_delegacao", {
+      p_ficha_id: fichaId,
+    });
+    if (error) return err(new ConsultaError(`Erro ao listar os delegados: ${error.message}`));
+    const lidos = z.array(delegavelRowSchema).safeParse(data);
+    return lidos.success ? ok(lidos.data) : err(new ConsultaError(FORMATO_INESPERADO));
+  }
+
+  private async transitar(
+    funcao: string,
+    argumentos: Record<string, string>,
+  ): Promise<Result<void, AppError>> {
+    const { error } = await this.supabase.rpc(funcao, argumentos);
     return error ? err(erroDaEscrita(error)) : ok(undefined);
   }
 
@@ -139,7 +181,7 @@ export class SupabaseFichaRepository implements FichaRepository {
   async linhaDoTempo(fichaId: string): Promise<Result<EventoDaLinhaDoTempoDto[], AppError>> {
     const { data, error } = await this.supabase
       .from("ficha_linha_do_tempo")
-      .select("id, evento, ator_nome, motivo, criado_em")
+      .select("id, evento, ator_nome, motivo, envolvido_nome, criado_em")
       .eq("ficha_id", fichaId)
       .order("criado_em", { ascending: true });
     if (error) return err(new ConsultaError(`Erro ao ler a linha do tempo: ${error.message}`));
@@ -151,6 +193,7 @@ export class SupabaseFichaRepository implements FichaRepository {
         evento: linha.evento,
         atorNome: linha.ator_nome,
         motivo: linha.motivo,
+        envolvidoNome: linha.envolvido_nome,
         criadoEm: linha.criado_em,
       })),
     );

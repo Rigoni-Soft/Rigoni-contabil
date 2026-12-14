@@ -5,6 +5,7 @@ export type EventoDaLinhaDoTempoDto = {
   evento: string;
   atorNome: string;
   motivo: string | null;
+  envolvidoNome: string | null;
   criadoEm: string;
 };
 
@@ -17,12 +18,24 @@ export type FichaResumoDto = {
   atualizadaEm: string;
 };
 
+export type DelegavelDto = { id: string; nome: string; setor: string };
+
 export type FichaDto = {
   id: string;
   tipo: string;
   estado: string;
   passos: Record<string, DadosDoPassoDto>;
   pendenciasParaEnviar: string[];
+  pendenciasParaConfirmar: string[];
+  delegado: { id: string; nome: string } | null;
+  acoes: {
+    editar: boolean;
+    enviar: boolean;
+    confirmar: boolean;
+    devolver: boolean;
+    delegar: boolean;
+    revogarDelegacao: boolean;
+  };
   linhaDoTempo: EventoDaLinhaDoTempoDto[];
 };
 

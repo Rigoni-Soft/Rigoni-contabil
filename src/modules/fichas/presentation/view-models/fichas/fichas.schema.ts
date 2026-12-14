@@ -107,6 +107,15 @@ export const salvarPassoSchema = z.discriminatedUnion("passo", [
 
 export const enviarFichaSchema = z.object({ fichaId: z.guid() });
 
+export const transitarFichaSchema = z.discriminatedUnion("acao", [
+  z.object({ fichaId: z.guid(), acao: z.literal("confirmar") }),
+  z.object({ fichaId: z.guid(), acao: z.literal("devolver"), motivo: texto(1000) }),
+  z.object({ fichaId: z.guid(), acao: z.literal("delegar"), liderId: z.guid() }),
+  z.object({ fichaId: z.guid(), acao: z.literal("revogar_delegacao") }),
+]);
+
+export const listarDelegaveisSchema = z.object({ fichaId: z.guid() });
+
 export const obterFichaSchema = z.object({ fichaId: z.guid() });
 
 export const listarFichasSchema = z.object({

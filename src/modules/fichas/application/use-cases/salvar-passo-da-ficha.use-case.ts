@@ -35,7 +35,7 @@ export class SalvarPassoDaFicha implements SalvarPassoDaFichaPort {
     if (!lida.ok) return lida;
     if (!lida.value) return err(new NotFoundError("Ficha não encontrada."));
 
-    const alterada = lida.value.salvarPasso(passo.value, input.dados);
+    const alterada = lida.value.salvarPasso(ator, passo.value, input.dados);
     if (!alterada.ok) return alterada;
 
     const salvo = await this.fichas.salvarPasso(input.fichaId, passo.value.valor, input.dados);

@@ -10,6 +10,8 @@ export const fichaRowSchema = z.object({
   tipo: z.string(),
   estado: z.string(),
   criada_por: z.string(),
+  preenchida_por: z.array(z.string()),
+  delegado_id: z.string().nullable(),
   ficha_passos: z.array(passoRowSchema),
 });
 
@@ -22,10 +24,13 @@ export const resumoRowSchema = z.object({
   ficha_passos: z.array(passoRowSchema),
 });
 
+export const delegavelRowSchema = z.object({ id: z.string(), nome: z.string(), setor: z.string() });
+
 export const eventoRowSchema = z.object({
   id: z.string(),
   evento: z.string(),
   ator_nome: z.string(),
   motivo: z.string().nullable(),
+  envolvido_nome: z.string().nullable(),
   criado_em: z.string(),
 });

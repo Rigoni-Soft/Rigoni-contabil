@@ -8,24 +8,28 @@ import type { AtribuirAtividadeDaFichaPort } from "@/modules/fichas/application/
 import type { ConsultarCepPort } from "@/modules/fichas/application/ports/in/consultar-cep.provider";
 import type { CriarFichaDeAberturaPort } from "@/modules/fichas/application/ports/in/criar-ficha-de-abertura.provider";
 import type { EnviarFichaPort } from "@/modules/fichas/application/ports/in/enviar-ficha.provider";
+import type { ListarDelegaveisDaFichaPort } from "@/modules/fichas/application/ports/in/listar-delegaveis-da-ficha.provider";
 import type { ListarDocumentosDaFichaPort } from "@/modules/fichas/application/ports/in/listar-documentos-da-ficha.provider";
 import type { ListarFichasPort } from "@/modules/fichas/application/ports/in/listar-fichas.provider";
 import type { ObterFichaPort } from "@/modules/fichas/application/ports/in/obter-ficha.provider";
 import type { RemoverAtividadeDaFichaPort } from "@/modules/fichas/application/ports/in/remover-atividade-da-ficha.provider";
 import type { RemoverDocumentoDaFichaPort } from "@/modules/fichas/application/ports/in/remover-documento-da-ficha.provider";
 import type { SalvarPassoDaFichaPort } from "@/modules/fichas/application/ports/in/salvar-passo-da-ficha.provider";
+import type { TransitarFichaPort } from "@/modules/fichas/application/ports/in/transitar-ficha.provider";
 import type { SessaoPort } from "@/modules/fichas/application/ports/out/sessao.provider";
 import { AnexarDocumentoDaFicha } from "@/modules/fichas/application/use-cases/anexar-documento-da-ficha.use-case";
 import { AtribuirAtividadeDaFicha } from "@/modules/fichas/application/use-cases/atribuir-atividade-da-ficha.use-case";
 import { ConsultarCep } from "@/modules/fichas/application/use-cases/consultar-cep.use-case";
 import { CriarFichaDeAbertura } from "@/modules/fichas/application/use-cases/criar-ficha-de-abertura.use-case";
 import { EnviarFicha } from "@/modules/fichas/application/use-cases/enviar-ficha.use-case";
+import { ListarDelegaveisDaFicha } from "@/modules/fichas/application/use-cases/listar-delegaveis-da-ficha.use-case";
 import { ListarDocumentosDaFicha } from "@/modules/fichas/application/use-cases/listar-documentos-da-ficha.use-case";
 import { ListarFichas } from "@/modules/fichas/application/use-cases/listar-fichas.use-case";
 import { ObterFicha } from "@/modules/fichas/application/use-cases/obter-ficha.use-case";
 import { RemoverAtividadeDaFicha } from "@/modules/fichas/application/use-cases/remover-atividade-da-ficha.use-case";
 import { RemoverDocumentoDaFicha } from "@/modules/fichas/application/use-cases/remover-documento-da-ficha.use-case";
 import { SalvarPassoDaFicha } from "@/modules/fichas/application/use-cases/salvar-passo-da-ficha.use-case";
+import { TransitarFicha } from "@/modules/fichas/application/use-cases/transitar-ficha.use-case";
 import { ConsultorDeCepHttpGateway } from "@/modules/fichas/infra/gateways/consultor-de-cep-http.gateway";
 import { NotificadorNuloGateway } from "@/modules/fichas/infra/gateways/notificador-nulo.gateway";
 import { SupabaseArquivoDaFichaStorageGateway } from "@/modules/fichas/infra/gateways/supabase-arquivo-da-ficha-storage.gateway";
@@ -119,6 +123,19 @@ export async function makeEnviarFicha(): Promise<EnviarFichaPort> {
     sessaoViaUsuarios(supabase),
     new SupabaseFichaRepository(supabase),
     new NotificadorNuloGateway(),
+  );
+}
+
+export async function makeTransitarFicha(): Promise<TransitarFichaPort> {
+  const supabase = await createSupabaseServer();
+  return new TransitarFicha(sessaoViaUsuarios(supabase), new SupabaseFichaRepository(supabase));
+}
+
+export async function makeListarDelegaveisDaFicha(): Promise<ListarDelegaveisDaFichaPort> {
+  const supabase = await createSupabaseServer();
+  return new ListarDelegaveisDaFicha(
+    sessaoViaUsuarios(supabase),
+    new SupabaseFichaRepository(supabase),
   );
 }
 

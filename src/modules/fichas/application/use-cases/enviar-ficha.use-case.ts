@@ -28,7 +28,7 @@ export class EnviarFicha implements EnviarFichaPort {
     if (!lida.ok) return lida;
     if (!lida.value) return err(new NotFoundError("Ficha não encontrada."));
 
-    const enviada = lida.value.enviar();
+    const enviada = lida.value.enviar(ator);
     if (!enviada.ok) return enviada;
 
     const gravada = await this.fichas.enviar(input.fichaId);

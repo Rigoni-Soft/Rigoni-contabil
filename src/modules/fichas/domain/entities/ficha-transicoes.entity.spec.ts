@@ -1,0 +1,223 @@
+import { ConflictError } from "@/shared/errors/conflict.error";
+import { ForbiddenError } from "@/shared/errors/forbidden.error";
+import { ValidationError } from "@/shared/errors/validation.error";
+
+import {
+  ADMIN,
+  FICHA_CONFIRMAVEL,
+  fichaDeAbertura,
+  FUNCIONARIO_SOCIETARIO,
+  LIDER_ADM,
+  LIDER_SN,
+  LIDER_SOCIETARIO,
+} from "../../../../../test-support/fichas-falsas";
+
+const estadoDe = (resultado: { ok: boolean; value?: { estado: { valor: string } } }) =>
+  resultado.ok ? resultado.value?.estado.valor : "erro";
+
+describe("enviar", () => {
+  it.each(["rascunho", "devolvida", "em_complemento_do_adm", "enviada"])(
+    "o ADM envia da %s para a confirmação do Admin",
+    (estado) => {
+      const enviada = fichaDeAbertura(FICHA_CONFIRMAVEL, estado).enviar(LIDER_ADM);
+
+      expect(estadoDe(enviada)).toBe("aguardando_confirmacao");
+    },
+  );
+
+  it.each(["rascunho", "devolvida", "enviada"])(
+    "o Admin envia da %s ao ADM para completar",
+    (estado) => {
+      const enviada = fichaDeAbertura(FICHA_CONFIRMAVEL, estado).enviar(ADMIN);
+
+      expect(estadoDe(enviada)).toBe("em_complemento_do_adm");
+    },
+  );
+
+  it.each([
+    [ADMIN, "em_complemento_do_adm"],
+    [LIDER_ADM, "aguardando_confirmacao"],
+    [LIDER_ADM, "confirmada"],
+    [LIDER_ADM, "concluida"],
+    [LIDER_ADM, "cancelada"],
+  ])("não envia: %o na %s", (ator, estado) => {
+    const enviada = fichaDeAbertura(FICHA_CONFIRMAVEL, estado).enviar(ator);
+
+    expect(!enviada.ok && enviada.error).toBeInstanceOf(ConflictError);
+  });
+
+  it("o Societário não preenche nem envia a abertura antes da confirmação", () => {
+    const ficha = fichaDeAbertura(FICHA_CONFIRMAVEL);
+
+    const enviada = ficha.enviar(FUNCIONARIO_SOCIETARIO);
+
+    expect(!enviada.ok && enviada.error).toBeInstanceOf(ForbiddenError);
+    expect(ficha.acoesPara(FUNCIONARIO_SOCIETARIO).editar).toBe(false);
+  });
+});
+
+describe("editar", () => {
+  it.each([
+    ["rascunho", true, false],
+    ["devolvida", true, false],
+    ["em_complemento_do_adm", true, false],
+    ["enviada", true, false],
+    ["aguardando_confirmacao", false, false],
+    ["confirmada", false, true],
+    ["concluida", false, false],
+    ["cancelada", false, false],
+  ])("na %s: ADM %s, Societário %s", (estado, adm, societario) => {
+    const ficha = fichaDeAbertura({}, estado);
+
+    expect(ficha.acoesPara(LIDER_ADM).editar).toBe(adm);
+    expect(ficha.acoesPara(FUNCIONARIO_SOCIETARIO).editar).toBe(societario);
+  });
+});
+
+describe("confirmar", () => {
+  it.each(["enviada", "aguardando_confirmacao"])("o Admin confirma a Ficha %s", (estado) => {
+    const confirmada = fichaDeAbertura(FICHA_CONFIRMAVEL, estado).confirmar(ADMIN);
+
+    expect(estadoDe(confirmada)).toBe("confirmada");
+  });
+
+  it("a Ficha que o próprio Admin preencheu nasce confirmada, sem passar pelo ADM", () => {
+    const ficha = fichaDeAbertura(FICHA_CONFIRMAVEL, "rascunho", { criadaPor: ADMIN.id });
+
+    expect(estadoDe(ficha.confirmar(ADMIN))).toBe("confirmada");
+  });
+
+  it("o Admin não confirma o rascunho que outra pessoa está preenchendo", () => {
+    const confirmada = fichaDeAbertura(FICHA_CONFIRMAVEL).confirmar(ADMIN);
+
+    expect(!confirmada.ok && confirmada.error).toBeInstanceOf(ConflictError);
+  });
+
+  it("recusa sem a atividade principal e sem sócio, dizendo o que falta", () => {
+    const ficha = fichaDeAbertura({ empresa: FICHA_CONFIRMAVEL.empresa }, "aguardando_confirmacao");
+
+    const confirmada = ficha.confirmar(ADMIN);
+
+    expect(!confirmada.ok && confirmada.error).toBeInstanceOf(ValidationError);
+    expect(ficha.pendenciasParaConfirmar()).toEqual([
+      "Informe a atividade principal.",
+      "Informe ao menos um sócio.",
+    ]);
+  });
+
+  it.each(["rascunho", "em_complemento_do_adm", "devolvida", "confirmada", "cancelada"])(
+    "não confirma a Ficha %s que o Admin não criou",
+    (estado) => {
+      const confirmada = fichaDeAbertura(FICHA_CONFIRMAVEL, estado).confirmar(ADMIN);
+
+      expect(!confirmada.ok && confirmada.error).toBeInstanceOf(ConflictError);
+    },
+  );
+
+  it("só o Admin e o delegado confirmam", () => {
+    const ficha = fichaDeAbertura(FICHA_CONFIRMAVEL, "aguardando_confirmacao");
+
+    const semDelegacao = ficha.confirmar(LIDER_SOCIETARIO);
+
+    expect(!semDelegacao.ok && semDelegacao.error).toBeInstanceOf(ForbiddenError);
+  });
+});
+
+describe("delegação", () => {
+  const aguardando = (extra = {}) =>
+    fichaDeAbertura(FICHA_CONFIRMAVEL, "aguardando_confirmacao", extra);
+
+  it("o Admin delega a um Líder do Societário, que confirma e não delega de novo", () => {
+    const delegada = aguardando().delegar(ADMIN, LIDER_SOCIETARIO);
+    if (!delegada.ok) throw delegada.error;
+    const { value: ficha } = delegada;
+
+    expect(ficha.delegadoId).toBe(LIDER_SOCIETARIO.id);
+    expect(ficha.acoesPara(LIDER_SOCIETARIO)).toEqual({
+      editar: false,
+      enviar: false,
+      confirmar: true,
+      devolver: true,
+      delegar: false,
+      revogarDelegacao: false,
+    });
+    expect(estadoDe(ficha.confirmar(LIDER_SOCIETARIO))).toBe("confirmada");
+  });
+
+  it.each([
+    ["um Funcionário", FUNCIONARIO_SOCIETARIO],
+    ["um Líder de outro Setor", LIDER_SN],
+  ])("não delega a %s", (_nome, alvo) => {
+    const delegada = aguardando().delegar(ADMIN, alvo);
+
+    expect(!delegada.ok && delegada.error).toBeInstanceOf(ValidationError);
+  });
+
+  it("não delega a quem preencheu ou completou a Ficha", () => {
+    const delegada = aguardando({ preenchidaPor: [LIDER_ADM.id] }).delegar(ADMIN, LIDER_ADM);
+
+    expect(!delegada.ok && delegada.error).toBeInstanceOf(ValidationError);
+  });
+
+  it("o delegado que depois completou a Ficha não confirma", () => {
+    const ficha = aguardando({ delegadoId: LIDER_ADM.id, preenchidaPor: [LIDER_ADM.id] });
+
+    const confirmada = ficha.confirmar(LIDER_ADM);
+
+    expect(!confirmada.ok && confirmada.error).toBeInstanceOf(ForbiddenError);
+  });
+
+  it("o Admin revoga até a confirmação", () => {
+    const ficha = aguardando({ delegadoId: LIDER_SOCIETARIO.id });
+
+    const revogada = ficha.revogarDelegacao(ADMIN);
+
+    expect(revogada.ok && revogada.value.delegadoId).toBeNull();
+  });
+
+  it("depois da confirmação não há o que revogar nem delegar", () => {
+    const ficha = fichaDeAbertura(FICHA_CONFIRMAVEL, "confirmada", {
+      delegadoId: LIDER_SOCIETARIO.id,
+    });
+
+    expect(ficha.revogarDelegacao(ADMIN).ok).toBe(false);
+    expect(ficha.delegar(ADMIN, LIDER_SOCIETARIO).ok).toBe(false);
+  });
+});
+
+describe("devolver", () => {
+  it("o Admin devolve com motivo e a delegação cai", () => {
+    const ficha = fichaDeAbertura(FICHA_CONFIRMAVEL, "aguardando_confirmacao", {
+      delegadoId: LIDER_SOCIETARIO.id,
+    });
+
+    const devolvida = ficha.devolver(ADMIN, "Falta o contrato.");
+
+    expect(estadoDe(devolvida)).toBe("devolvida");
+    expect(devolvida.ok && devolvida.value.delegadoId).toBeNull();
+  });
+
+  it("o Societário devolve a confirmada", () => {
+    const ficha = fichaDeAbertura(FICHA_CONFIRMAVEL, "confirmada");
+
+    expect(estadoDe(ficha.devolver(FUNCIONARIO_SOCIETARIO, "CNAE errado."))).toBe("devolvida");
+  });
+
+  it.each(["", "   ", "x".repeat(1001)])("exige um motivo válido (%#)", (motivo) => {
+    const devolvida = fichaDeAbertura({}, "aguardando_confirmacao").devolver(ADMIN, motivo);
+
+    expect(!devolvida.ok && devolvida.error).toBeInstanceOf(ValidationError);
+  });
+
+  it.each([
+    [ADMIN, "confirmada", ForbiddenError],
+    [LIDER_ADM, "aguardando_confirmacao", ForbiddenError],
+    [FUNCIONARIO_SOCIETARIO, "aguardando_confirmacao", ForbiddenError],
+    [ADMIN, "rascunho", ConflictError],
+    [ADMIN, "em_complemento_do_adm", ConflictError],
+  ])("não devolve: %o na %s", (ator, estado, erro) => {
+    const devolvida = fichaDeAbertura({}, estado).devolver(ator, "motivo");
+
+    expect(!devolvida.ok && devolvida.error).toBeInstanceOf(erro);
+  });
+});

@@ -1,0 +1,236 @@
+import { Ficha } from "@/modules/fichas/domain/entities/ficha.entity";
+import { SupabaseFichaRepository } from "@/modules/fichas/infra/repositories/ficha.repository";
+import { ConflictError } from "@/shared/errors/conflict.error";
+import { ForbiddenError } from "@/shared/errors/forbidden.error";
+import { ValidationError } from "@/shared/errors/validation.error";
+
+import {
+  adminDoBanco,
+  entrarComoAtor,
+  prepararAtores,
+  removerAtores,
+} from "../../../../../test-support/atores-de-acesso";
+import {
+  CASOS_DA_FICHA,
+  type CasoDaFicha,
+} from "../../../../../test-support/casos-de-acesso-da-ficha";
+import { FICHA_CONFIRMAVEL } from "../../../../../test-support/fichas-falsas";
+
+const ator = (nome: string): CasoDaFicha => {
+  const caso = CASOS_DA_FICHA.find((item) => item.nome === nome);
+  if (!caso) throw new Error(`Caso desconhecido: ${nome}`);
+  return caso;
+};
+
+const repositorioDe = async (nome: string) =>
+  new SupabaseFichaRepository(await entrarComoAtor(ator(nome)));
+
+const idsCriados: string[] = [];
+
+/** Ficha confirmável, criada e preenchida por `autor`, já enviada quando `enviar`. */
+async function fichaPronta(autor = "Funcionário do ADM", enviar = true) {
+  const id = crypto.randomUUID();
+  idsCriados.push(id);
+  const repositorio = await repositorioDe(autor);
+  const ficha = Ficha.builder().comId(id).comTipo("abertura").comCriadaPor("qualquer").build();
+  if (!ficha.ok) throw new Error(ficha.error.message);
+  const passos = [
+    await repositorio.criar(ficha.value),
+    ...(await Promise.all(
+      Object.entries(FICHA_CONFIRMAVEL).map(([passo, dados]) =>
+        repositorio.salvarPasso(id, passo, dados),
+      ),
+    )),
+    ...(enviar ? [await repositorio.enviar(id)] : []),
+  ];
+  const falha = passos.find((resultado) => !resultado.ok);
+  if (falha && !falha.ok) throw new Error(falha.error.message);
+  return id;
+}
+
+const estadoDe = async (id: string) =>
+  (await adminDoBanco().from("fichas").select("estado").eq("id", id).single()).data?.estado;
+
+const idDoLider = async (fichaId: string, setor: string) => {
+  const lideres = await (await repositorioDe("Admin")).delegaveis(fichaId);
+  if (!lideres.ok) throw new Error(lideres.error.message);
+  return lideres.value.find((lider) => lider.setor === setor)?.id;
+};
+
+beforeAll(async () => {
+  await prepararAtores(CASOS_DA_FICHA);
+});
+
+afterAll(async () => {
+  const admin = adminDoBanco();
+  await admin.from("fichas").delete().in("id", idsCriados);
+  await admin.from("registros_auditoria").delete().in("alvo", idsCriados);
+  await removerAtores(CASOS_DA_FICHA);
+});
+
+describe("confirmar", () => {
+  it("o ADM envia, o Admin confirma e a Ficha vira propenso cliente", async () => {
+    const id = await fichaPronta();
+    expect(await estadoDe(id)).toBe("aguardando_confirmacao");
+
+    const confirmada = await (await repositorioDe("Admin")).confirmar(id);
+
+    expect(confirmada.ok).toBe(true);
+    expect(await estadoDe(id)).toBe("confirmada");
+  });
+
+  it("a Ficha que o Admin preencheu nasce confirmada", async () => {
+    const id = await fichaPronta("Admin", false);
+
+    const confirmada = await (await repositorioDe("Admin")).confirmar(id);
+
+    expect(confirmada.ok).toBe(true);
+    expect(await estadoDe(id)).toBe("confirmada");
+  });
+
+  it("o banco recusa sem a atividade principal e sem sócio", async () => {
+    const id = await fichaPronta("Funcionário do ADM", false);
+    const adm = await repositorioDe("Funcionário do ADM");
+    await adm.salvarPasso(id, "socios", { socios: [] });
+    await adm.enviar(id);
+
+    const confirmada = await (await repositorioDe("Admin")).confirmar(id);
+
+    expect(!confirmada.ok && confirmada.error).toBeInstanceOf(ValidationError);
+    expect(await estadoDe(id)).toBe("aguardando_confirmacao");
+  });
+
+  it.each(["Líder do ADM", "Líder do Societário", "Funcionário do Societário"])(
+    "%s sem delegação não confirma",
+    async (nome) => {
+      const id = await fichaPronta();
+
+      const confirmada = await (await repositorioDe(nome)).confirmar(id);
+
+      expect(!confirmada.ok && confirmada.error).toBeInstanceOf(ForbiddenError);
+    },
+  );
+
+  it("o Setor de fora não lê nem confirma o propenso cliente", async () => {
+    const id = await fichaPronta();
+    await (await repositorioDe("Admin")).confirmar(id);
+
+    for (const nome of ["Líder do SN", "Líder do RH", "Líder da Recepção"]) {
+      const repositorio = await repositorioDe(nome);
+      const lida = await repositorio.buscarPorId(id);
+      const devolvida = await repositorio.devolver(id, "motivo");
+      expect(lida.ok && lida.value).toBeNull();
+      expect(!devolvida.ok && devolvida.error).toBeInstanceOf(ForbiddenError);
+    }
+  });
+});
+
+describe("delegação", () => {
+  it("o delegado confirma só a Ficha delegada, e os dois nomes ficam registrados", async () => {
+    const delegada = await fichaPronta();
+    const outra = await fichaPronta();
+    const liderId = await idDoLider(delegada, "societario");
+    const admin = await repositorioDe("Admin");
+    expect((await admin.delegar(delegada, liderId!)).ok).toBe(true);
+    const lider = await repositorioDe("Líder do Societário");
+
+    const naOutra = await lider.confirmar(outra);
+    const naDelegada = await lider.confirmar(delegada);
+
+    expect(!naOutra.ok && naOutra.error).toBeInstanceOf(ForbiddenError);
+    expect(naDelegada.ok).toBe(true);
+    const linha = await admin.linhaDoTempo(delegada);
+    const eventos = linha.ok ? linha.value : [];
+    const delegacao = eventos.find((evento) => evento.evento === "delegada");
+    const confirmacao = eventos.find((evento) => evento.evento === "confirmada");
+    expect(delegacao?.envolvidoNome).toBe(confirmacao?.atorNome);
+    expect(confirmacao?.envolvidoNome).toBe(delegacao?.atorNome);
+    const auditoria = await adminDoBanco()
+      .from("registros_auditoria")
+      .select("acao, ator, envolvido")
+      .eq("alvo", delegada)
+      .in("acao", ["ficha.delegada", "ficha.confirmada"]);
+    const porAcao = Object.fromEntries(auditoria.data!.map((linha) => [linha.acao, linha]));
+    expect(porAcao["ficha.delegada"].envolvido).toBe(liderId);
+    expect(porAcao["ficha.confirmada"].envolvido).toBe(porAcao["ficha.delegada"].ator);
+  });
+
+  it("quem preencheu não aparece entre os delegáveis nem recebe a delegação", async () => {
+    const id = await fichaPronta("Líder do ADM");
+    const admin = await repositorioDe("Admin");
+    const lideres = await admin.delegaveis(id);
+    const doAdm = (await adminDoBanco().from("fichas").select("criada_por").eq("id", id).single())
+      .data!.criada_por as string;
+
+    const delegada = await admin.delegar(id, doAdm);
+
+    expect(lideres.ok && lideres.value.map((lider) => lider.id)).not.toContain(doAdm);
+    expect(!delegada.ok && delegada.error).toBeInstanceOf(ValidationError);
+  });
+
+  it("revogada a delegação, o antigo delegado não confirma", async () => {
+    const id = await fichaPronta();
+    const admin = await repositorioDe("Admin");
+    await admin.delegar(id, (await idDoLider(id, "societario"))!);
+
+    expect((await admin.revogarDelegacao(id)).ok).toBe(true);
+    const confirmada = await (await repositorioDe("Líder do Societário")).confirmar(id);
+
+    expect(!confirmada.ok && confirmada.error).toBeInstanceOf(ForbiddenError);
+  });
+
+  it("só o Admin delega, e nada depois de confirmada", async () => {
+    const id = await fichaPronta();
+    const liderId = (await idDoLider(id, "societario"))!;
+
+    const doAdm = await (await repositorioDe("Líder do ADM")).delegar(id, liderId);
+    const admin = await repositorioDe("Admin");
+    await admin.confirmar(id);
+    const tardia = await admin.delegar(id, liderId);
+
+    expect(!doAdm.ok && doAdm.error).toBeInstanceOf(ForbiddenError);
+    expect(!tardia.ok && tardia.error).toBeInstanceOf(ConflictError);
+  });
+});
+
+describe("devolver", () => {
+  it("o Societário devolve a confirmada, o ADM corrige e reenvia", async () => {
+    const id = await fichaPronta();
+    await (await repositorioDe("Admin")).confirmar(id);
+    const societario = await repositorioDe("Funcionário do Societário");
+
+    const devolvida = await societario.devolver(id, "  CNAE errado.  ");
+
+    expect(devolvida.ok).toBe(true);
+    const linha = await societario.linhaDoTempo(id);
+    expect(linha.ok && linha.value.at(-1)).toMatchObject({
+      evento: "devolvida",
+      motivo: "CNAE errado.",
+    });
+    const adm = await repositorioDe("Funcionário do ADM");
+    expect((await adm.salvarPasso(id, "endereco", {})).ok).toBe(true);
+    expect((await adm.enviar(id)).ok).toBe(true);
+    expect(await estadoDe(id)).toBe("aguardando_confirmacao");
+  });
+
+  it("sem motivo o banco recusa", async () => {
+    const id = await fichaPronta();
+
+    const devolvida = await (await repositorioDe("Admin")).devolver(id, "   ");
+
+    expect(!devolvida.ok && devolvida.error).toBeInstanceOf(ValidationError);
+  });
+
+  it("a confirmada só o Societário edita", async () => {
+    const id = await fichaPronta();
+    await (await repositorioDe("Admin")).confirmar(id);
+
+    const doAdm = await (await repositorioDe("Líder do ADM")).salvarPasso(id, "endereco", {});
+    const doSocietario = await (
+      await repositorioDe("Funcionário do Societário")
+    ).salvarPasso(id, "endereco", { cidade: "Santos" });
+
+    expect(!doAdm.ok && doAdm.error).toBeInstanceOf(ConflictError);
+    expect(doSocietario.ok).toBe(true);
+  });
+});

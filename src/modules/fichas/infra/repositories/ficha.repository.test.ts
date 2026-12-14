@@ -107,10 +107,10 @@ describe("criar, salvar passo e enviar", () => {
     const linhaDoTempo = await admin.linhaDoTempo(id);
 
     expect(enviada.ok).toBe(true);
-    expect(lida.ok && lida.value?.estado.valor).toBe("enviada");
+    expect(lida.ok && lida.value?.estado.valor).toBe("em_complemento_do_adm");
     expect(linhaDoTempo.ok && linhaDoTempo.value.map((evento) => evento.evento)).toEqual([
       "criada",
-      "enviada",
+      "enviada_ao_adm",
     ]);
     expect(linhaDoTempo.ok && linhaDoTempo.value[0].atorNome).toBe("Admin de Teste");
     const auditoria = await adminDoBanco()
@@ -118,17 +118,20 @@ describe("criar, salvar passo e enviar", () => {
       .select("acao, resultado")
       .eq("alvo", id)
       .order("criado_em");
-    expect(auditoria.data?.map((linha) => linha.acao)).toEqual(["ficha.criada", "ficha.enviada"]);
+    expect(auditoria.data?.map((linha) => linha.acao)).toEqual([
+      "ficha.criada",
+      "ficha.enviada_ao_adm",
+    ]);
   });
 
-  it("depois de enviada não aceita passo nem novo envio", async () => {
-    const { id } = await criarFichaComo("Admin");
-    const admin = await repositorioDe("Admin");
-    await admin.salvarPasso(id, "empresa", EMPRESA_COMPLETA);
-    await admin.enviar(id);
+  it("depois de enviada para confirmar não aceita passo nem novo envio", async () => {
+    const { id } = await criarFichaComo("Líder do ADM");
+    const adm = await repositorioDe("Líder do ADM");
+    await adm.salvarPasso(id, "empresa", EMPRESA_COMPLETA);
+    await adm.enviar(id);
 
-    const passo = await admin.salvarPasso(id, "endereco", {});
-    const reenvio = await admin.enviar(id);
+    const passo = await adm.salvarPasso(id, "endereco", {});
+    const reenvio = await adm.enviar(id);
 
     expect(!passo.ok && passo.error).toBeInstanceOf(ConflictError);
     expect(!reenvio.ok && reenvio.error).toBeInstanceOf(ConflictError);
@@ -153,13 +156,13 @@ describe("quem pode o quê no banco", () => {
     },
   );
 
-  it("o Societário preenche a Ficha, mas não os valores", async () => {
+  it("o Societário não preenche o rascunho da abertura", async () => {
     const societario = await repositorioDe("Funcionário do Societário");
 
     const empresa = await societario.salvarPasso(fichaId, "endereco", { cidade: "Santos" });
     const valores = await societario.salvarPasso(fichaId, "valores", { honorariosMensais: 1 });
 
-    expect(empresa.ok).toBe(true);
+    expect(!empresa.ok && empresa.error).toBeInstanceOf(ForbiddenError);
     expect(!valores.ok && valores.error).toBeInstanceOf(ForbiddenError);
   });
 

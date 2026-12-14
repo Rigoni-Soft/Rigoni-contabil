@@ -172,6 +172,7 @@ describe("ficha.presenter", () => {
         evento: "criada",
         atorNome: "Ana",
         motivo: null,
+        envolvidoNome: null,
         criadoEm: "2026-12-10T13:00:00Z",
       },
     ]);
