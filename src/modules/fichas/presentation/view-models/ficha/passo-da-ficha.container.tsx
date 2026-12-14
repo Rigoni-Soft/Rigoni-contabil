@@ -34,7 +34,11 @@ export function PassoDaFichaContainer() {
         <AvisoDeStatus
           tipo="atencao"
           legivel
-          texto="A Ficha está com o prospect. Para preenchê-la aqui, revogue o link."
+          texto={
+            ficha.acoes.gerenciarLink
+              ? "A Ficha está com o prospect. Para preenchê-la aqui, revogue o link."
+              : "A Ficha está com o prospect."
+          }
         />
       )}
       {!revisao ? (

@@ -293,6 +293,15 @@ describe("PassoDaFichaContainer", () => {
     expect(screen.getByLabelText(/Razão social, 1ª opção/)).toBeDisabled();
   });
 
+  it.each([
+    [true, "A Ficha está com o prospect. Para preenchê-la aqui, revogue o link."],
+    [false, "A Ficha está com o prospect."],
+  ])("com o prospect, só manda revogar quem gerencia o link (%s)", (gerenciarLink, aviso) => {
+    montar({ comOProspect: true, acoes: { gerenciarLink } } as Partial<FichaDoContexto>);
+
+    expect(screen.getByText(aviso)).toBeInTheDocument();
+  });
+
   it("mostra o erro do hook", () => {
     montar({ erro: "Não foi possível salvar o rascunho." });
 
