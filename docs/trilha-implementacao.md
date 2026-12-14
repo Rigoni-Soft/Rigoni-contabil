@@ -69,12 +69,12 @@ Prioridade, nesta ordem, **sem intercalar**: (A) a **Ficha de ponta a ponta**, d
     - [x] #462 (backend): Conclusão da abertura numa RPC única: Cliente, tabelas ligadas, eventos e Ficha concluída (espera #460, #458, #453)
     - [x] #463 (frontend): Societário conclui a abertura; sai o "Cadastrar Cliente"; E2E da abertura ponta a ponta (espera #457, #459, #461, #462)
 
-- [ ] **A11: Link do prospect** (spec #372; depende de A1, A3, A4; 4 tickets)
+- [x] **A11: Link do prospect** (spec #372; depende de A1, A3, A4; 4 tickets)
   - Nota: Preenchimento externo do prospect. Fica depois da A7 na ordem de prioridade: a Ficha funciona sem ele (preenchimento interno).
     - [x] #472 (backend): Link do prospect: gerar, revogar e reabrir (espera #454)
     - [x] #473 (frontend): Gerar, copiar, revogar e reabrir o link do prospect na Ficha (espera #455, #472)
     - [x] #474 (backend): Ações por token do prospect: consentimento, preencher, anexar e enviar (espera #456, #458, #472)
-    - [ ] #475 (frontend): Tela pública isolada do prospect, com o E2E do link (espera #457, #459, #474)
+    - [x] #475 (frontend): Tela pública isolada do prospect, com o E2E do link (espera #457, #459, #474)
 
 ## Rodada 4 (4 PRs em paralelo, 8 tickets): Ficha
 

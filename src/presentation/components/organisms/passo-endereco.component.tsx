@@ -19,7 +19,7 @@ type PassoEnderecoProps = {
   buscandoCep: boolean;
   avisoDoCep?: string;
   aoMudar: (parcial: Partial<ValoresDoPassoEndereco>) => void;
-  aoBuscarCep: () => void;
+  aoBuscarCep?: () => void;
 };
 
 export function PassoEndereco({
@@ -32,7 +32,11 @@ export function PassoEndereco({
   return (
     <CartaoDoPasso
       titulo="Endereço"
-      apoio="Informe o CEP e busque: logradouro, bairro, cidade e UF vêm preenchidos."
+      apoio={
+        aoBuscarCep
+          ? "Informe o CEP e busque: logradouro, bairro, cidade e UF vêm preenchidos."
+          : "Informe o endereço onde a empresa vai funcionar."
+      }
     >
       <Linha
         alinhar="inicio"
@@ -51,19 +55,21 @@ export function PassoEndereco({
           onChange={(evento) => aoMudar({ cep: evento.target.value })}
           onBlur={aoBuscarCep}
         />
-        <Pilha espaco="campo" className="min-w-[10rem] flex-1">
-          <EspacadorDeRotulo />
-          <Button
-            type="button"
-            variant="outline"
-            aria-disabled={buscandoCep || undefined}
-            onClick={() => {
-              if (!buscandoCep) aoBuscarCep();
-            }}
-          >
-            {buscandoCep ? "Buscando…" : "Buscar CEP"}
-          </Button>
-        </Pilha>
+        {aoBuscarCep && (
+          <Pilha espaco="campo" className="min-w-[10rem] flex-1">
+            <EspacadorDeRotulo />
+            <Button
+              type="button"
+              variant="outline"
+              aria-disabled={buscandoCep || undefined}
+              onClick={() => {
+                if (!buscandoCep) aoBuscarCep();
+              }}
+            >
+              {buscandoCep ? "Buscando…" : "Buscar CEP"}
+            </Button>
+          </Pilha>
+        )}
       </Linha>
       <CampoDeTexto
         id="ficha-logradouro"

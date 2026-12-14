@@ -12,7 +12,7 @@ import {
 import { useFichaDoContexto } from "./ficha.context";
 import { linkParaEnviar, situacaoDoLink } from "./link-do-prospect.presenter";
 
-export const PAINEL_DE_OUTRO_LINK = "gerar-outro-link";
+const PAINEL_DE_OUTRO_LINK = "gerar-outro-link";
 
 const ERRO_DO_LINK = "Não foi possível mexer no link. Tente novamente.";
 const ERRO_AO_CARREGAR = "Não foi possível carregar o link. Recarregue a página.";

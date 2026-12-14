@@ -1200,6 +1200,18 @@ que não atribui, vê uma por Setor em que falta ("… no Setor Contábil", `Fai
   `aria-current="page"` quando aberto, e "Ver todas as Fichas" volta à lista inteira; na fila, o filtro de Estado só
   oferece os estados dela.
 
+### Ficha pública do prospect (#475)
+
+- **Tela** (`/ficha/[token]`, `PublicoTemplate`): sem cabeçalho, menu, sino nem links; "Rigoni Contabilidade" e o
+  título em uma coluna `max-w-2xl`, desenhada primeiro para o celular. `noindex`, `no-store`, sem referrer e sem
+  moldura.
+- **Antes de qualquer campo**, `ConsentimentoLgpd`: finalidade, dados, retenção, quem vê e direitos, a declaração de
+  autorização dos sócios (`CaixaDeMarcacao`) e "Concordo e quero preencher" (`aria-disabled` sem a declaração).
+- **Passos**, um por vez, com "Passo N de 8" e a `NavegacaoDoPasso`: `PassoIdentificacao` (nome e contato) e os
+  organismos da Ficha interna sem os campos do escritório (Regime, CEP com busca, imóvel, valores, certificado,
+  enquadramento da atividade). O rascunho é salvo ao trocar de passo e o foco vai para o passo novo.
+- **Fim**: `RecebidoDoProspect` depois do envio; `LinkIndisponivel` quando o link expirou, foi revogado ou não existe.
+
 ### Conversa do Atendimento (#49)
 
 Desenho de chat (WhatsApp/Messenger), decisão do usuário (2026-10-08):

@@ -11,6 +11,18 @@ const nextConfig: NextConfig = {
   outputFileTracingExcludes: {
     "/atendimento/\\[id\\]": ["./node_modules/ffmpeg-static/ffmpeg*"],
   },
+  headers: async () => [
+    {
+      source: "/ficha/:token",
+      headers: [
+        { key: "X-Robots-Tag", value: "noindex, nofollow" },
+        { key: "Cache-Control", value: "no-store" },
+        { key: "Referrer-Policy", value: "no-referrer" },
+        { key: "X-Frame-Options", value: "DENY" },
+        { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
+      ],
+    },
+  ],
   experimental: {
     // Default de 1MB estoura fácil com o contrato social + alterações contratuais
     // do cadastro de Cliente (#33). 10MB cobre PDFs digitalizados razoáveis. 11mb porque o limite

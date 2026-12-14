@@ -6,7 +6,7 @@ import { atendimentoParaView } from "@/modules/atendimento/presentation/view-mod
 import { useMeusAtendimentosQuery } from "@/modules/atendimento/presentation/view-models/meus-atendimentos/meus-atendimentos.queries";
 import { ROTA_ATENDIMENTO } from "@/shared/kernel/rotas";
 
-const SEM_SESSAO = ["/login", "/trocar-senha"];
+const SEM_SESSAO = ["/login", "/trocar-senha", "/ficha/"];
 
 export function useAvisoGlobal() {
   const pathname = usePathname();

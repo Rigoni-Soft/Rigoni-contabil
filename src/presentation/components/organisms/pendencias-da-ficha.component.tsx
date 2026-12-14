@@ -9,19 +9,23 @@ export type PendenciaDoPasso = { passoId: string; rotulo: string; mensagens: str
 type PendenciasDaFichaProps = {
   pendencias: PendenciaDoPasso[];
   enviada: boolean;
+  instrucao?: string;
   aoIrParaPasso: (passoId: string) => void;
 };
 
-export function PendenciasDaFicha({ pendencias, enviada, aoIrParaPasso }: PendenciasDaFichaProps) {
+export function PendenciasDaFicha({
+  pendencias,
+  enviada,
+  instrucao = "Confira o que falta. Para enviar bastam o nome, a data e o Regime.",
+  aoIrParaPasso,
+}: PendenciasDaFichaProps) {
   if (enviada) return <AvisoDeStatus tipo="sucesso" legivel texto="A Ficha foi enviada." />;
   if (pendencias.length === 0) {
     return <AvisoDeStatus tipo="sucesso" legivel texto="Nada pendente." />;
   }
   return (
     <Pilha espaco={2}>
-      <Texto variante="apoio">
-        Confira o que falta. Para enviar bastam o nome, a data e o Regime.
-      </Texto>
+      <Texto variante="apoio">{instrucao}</Texto>
       <ListaComDivisores>
         {pendencias.map(({ passoId, rotulo, mensagens }) => (
           <Caixa como="li" key={passoId} className="px-4 py-3">

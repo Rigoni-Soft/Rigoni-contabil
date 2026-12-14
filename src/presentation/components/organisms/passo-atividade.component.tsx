@@ -13,6 +13,7 @@ import { Label } from "@/presentation/components/ui/label";
 import { contarCaracteres, TAMANHO_MINIMO_DO_TERMO_DE_BUSCA } from "@/shared/kernel/texto";
 
 type PassoAtividadeProps = {
+  apoio?: string;
   termo: string;
   aoMudarTermo: (termo: string) => void;
   aoFecharBusca: () => void;
@@ -27,6 +28,7 @@ type PassoAtividadeProps = {
 };
 
 export function PassoAtividade({
+  apoio = "Busque pela descrição ou pelo CNAE. O enquadramento é uma sugestão, não uma decisão.",
   termo,
   aoMudarTermo,
   aoFecharBusca,
@@ -44,11 +46,7 @@ export function PassoAtividade({
   const jaEscolhida = (cnae: string) => escolhidas.some((a) => a.cnae === cnae);
 
   return (
-    <CartaoDoPasso
-      titulo="Atividade"
-      apoio="Busque pela descrição ou pelo CNAE. O enquadramento é uma sugestão, não uma decisão."
-      colunas={false}
-    >
+    <CartaoDoPasso titulo="Atividade" apoio={apoio} colunas={false}>
       <Pilha espaco={4}>
         <Pilha espaco={1}>
           <Linha alinhar="centro" justificar="entre" espaco={2} quebra>

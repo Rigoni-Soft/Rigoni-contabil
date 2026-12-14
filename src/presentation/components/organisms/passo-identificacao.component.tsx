@@ -1,0 +1,35 @@
+import { CampoDeTexto } from "@/presentation/components/molecules/campo-de-texto.component";
+import { CartaoDoPasso } from "@/presentation/components/molecules/cartao-do-passo.component";
+
+type ValoresDoPassoIdentificacao = { nome: string; contato: string };
+
+type PassoIdentificacaoProps = {
+  valores: ValoresDoPassoIdentificacao;
+  aoMudar: (parcial: Partial<ValoresDoPassoIdentificacao>) => void;
+};
+
+export function PassoIdentificacao({ valores, aoMudar }: PassoIdentificacaoProps) {
+  return (
+    <CartaoDoPasso titulo="Quem está preenchendo" apoio="É por este contato que falamos com você.">
+      <CampoDeTexto
+        id="prospect-nome"
+        rotulo="Seu nome"
+        obrigatorio
+        autoComplete="name"
+        maxLength={120}
+        value={valores.nome}
+        onChange={(evento) => aoMudar({ nome: evento.target.value })}
+        className="sm:col-span-2"
+      />
+      <CampoDeTexto
+        id="prospect-contato"
+        rotulo="Telefone ou e-mail"
+        obrigatorio
+        maxLength={120}
+        value={valores.contato}
+        onChange={(evento) => aoMudar({ contato: evento.target.value })}
+        className="sm:col-span-2"
+      />
+    </CartaoDoPasso>
+  );
+}

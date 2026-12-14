@@ -35,7 +35,8 @@ export function LinhaDeDocumento({ linha, aceitar, ocupado }: LinhaDeDocumentoPr
           </Texto>
           {atual ? (
             <Texto variante="apoio" className="break-words tabular-nums">
-              Anexado: {atual.nome} · versão {atual.versao} · {atual.tamanho} · {atual.quando}
+              Anexado: {atual.nome} · versão {atual.versao} · {atual.tamanho}
+              {atual.quando && ` · ${atual.quando}`}
             </Texto>
           ) : (
             <Texto variante="apoio">Pendente</Texto>
