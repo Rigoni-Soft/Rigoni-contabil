@@ -1,5 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 
+import type { Cliente } from "@/modules/clientes/domain/entities/cliente.entity";
+
 import { exigirSupabaseLocal } from "./exigir-supabase-local";
 
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "http://127.0.0.1:54321";
@@ -24,6 +26,27 @@ export async function removerClientesDeTeste(cnpjs: readonly string[]): Promise<
     .in("cnpj", [...cnpjs]);
   if (clientes.error)
     throw new Error(`Falha ao limpar Clientes de teste: ${clientes.error.message}`);
+}
+
+export async function gravarClienteDeTeste(
+  cliente: Cliente,
+): Promise<{ ok: true } | { ok: false; error: Error }> {
+  const admin = createClient(SUPABASE_URL, SERVICE_KEY, { auth: { persistSession: false } });
+  const { error } = await admin.rpc("criar_cliente", {
+    p_id: cliente.id,
+    p_empresa: cliente.empresa,
+    p_cnpj: cliente.cnpj.valor,
+    p_regime: cliente.regime.valor,
+    p_contrato_social_caminho: cliente.contratoSocialCaminho,
+    p_email: cliente.email?.valor ?? null,
+    p_alteracoes: cliente.alteracoesContratuais.map((alteracao) => ({
+      id: crypto.randomUUID(),
+      numero: alteracao.numero,
+      data: alteracao.data.toISOString().slice(0, 10),
+      arquivoCaminho: alteracao.arquivoCaminho,
+    })),
+  });
+  return error ? { ok: false, error: new Error(error.message) } : { ok: true };
 }
 
 export async function criarClienteDeTeste(

@@ -251,11 +251,6 @@ sem precisar de classe.
   link de ação no header segue o mesmo padrão em vez de forçar o texto
   sempre visível.
 
-  **Extensão (#33):** o link "Cadastrar Cliente" (ícone
-  `Building2`, visível só pro papel Admin) segue exatamente esse padrão —
-  confirma que a regra vale para qualquer novo link, não só os três
-  documentados em #32.
-
   **Identidade do usuário no header (#56):** abaixo de `sm` o nome e o escopo
   (`Papel · Setor: <rótulo>`) quebram linha em vez de truncar — truncar
   escondia o Setor do usuário no celular. De `sm` pra cima volta o
@@ -392,7 +387,7 @@ confirmar automaticamente), o produto **não tem uma variante visual
 "aviso"** separada — reusa `FieldError` (ícone + texto +
 `text-destructive`) com uma mensagem que orienta a ação manual, em vez de
 inventar uma cor/ícone intermediário. O aviso é state do Container (não do
-schema Zod: `avisoCnpj`/`avisoRegime` em `criar-cliente.container.tsx`), e
+schema Zod), e
 some assim que o usuário edita o campo correspondente a mão — nunca fica
 preso na tela depois que a pessoa já agiu sobre ele.
 O CNPJ lido do PDF de um Parcelamento (#125) diferente do CNPJ do Cliente segue o mesmo padrão: `FieldError`
@@ -438,10 +433,6 @@ Observações, upload de arquivo e listas repetíveis continuam em coluna
 única, não cabem bem num grid raso):
 
 - `CriarUsuarioForm`: Nome/E-mail/Papel/Setor em `grid-cols-1 sm:grid-cols-2`.
-- `CriarClienteForm`: malha `1>2>4` (1 coluna no celular, 2 em `sm`, 4 em `lg`); CNPJ, Empresa (2
-  colunas), Regime; E-mail (2 colunas); na seção "Documentos", Contrato social em 1 coluna e cada
-  alteração em uma fileira (nº, data, arquivo em 2). **Revisado em 21/10/2026**: antes eram 2
-  colunas e o arquivo em linha inteira; a área de soltar quadrada deixou de pedir a linha toda.
 - `EditarCadastroOperacionalForm`: também em 4 colunas (ver "Cadastro de Cliente e documentos
   contratuais").
 
@@ -1152,8 +1143,8 @@ que não atribui, vê uma por Setor em que falta ("… no Setor Contábil", `Fai
 
 - **Entrada.** O link "Formulários" (`LinkDeAcao` numa `nav` com `aria-label="Formulários"`, acima da busca) mora na
   home e no resumo do ADM, só para quem a política deixa ver Ficha (Admin, ADM e Societário); o `ShellHeader` não tem
-  mais o item "Fichas" e a barra dos Setores não ganha chip. O "Cadastrar Cliente" do Admin segue ao lado até a
-  gravação antiga sair.
+  mais o item "Fichas" e a barra dos Setores não ganha chip. O "Cadastrar Cliente" e a tela antiga saíram
+  (#462): o Cliente nasce da conclusão da Ficha.
 - **Lista** (`/fichas`, `FichasPage`, largura `conteudo`): título "Fichas" e, à direita, o botão `ghost` `sm` com "+"
   (`AcaoDeNovaFicha`, "Nova Ficha de abertura", só para quem cria; em andamento fica `aria-disabled`). `ListaDeFichas`:
   filtros "Tipo" e "Estado" (`CampoSelect`, grade `1>2>4`), a contagem em `role="status"` e a lista no desenho de

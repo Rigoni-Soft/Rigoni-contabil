@@ -54,21 +54,6 @@ async function enxergaOCliente(supabase: SupabaseClient, relacao: "clientes_basi
   return data.length === 1;
 }
 
-async function criaCliente(supabase: SupabaseClient) {
-  const id = crypto.randomUUID();
-  const { error } = await supabase.rpc("criar_cliente", {
-    p_id: id,
-    p_empresa: "Cliente da Paridade Ltda",
-    p_cnpj: CNPJ_DO_NOVO,
-    p_regime: "simples_nacional",
-    p_contrato_social_caminho: `${id}/contrato-social/c.pdf`,
-    p_alteracoes: [],
-  });
-  if (!permitiu(error)) return false;
-  await removerClientesDeTeste([CNPJ_DO_NOVO]);
-  return true;
-}
-
 function permitiu(error: { code: string } | null) {
   if (error) expect(error.code).toBe(SEM_PERMISSAO);
   return !error;
@@ -164,7 +149,6 @@ async function oQueOBancoPermite(caso: CasoDeAcesso): Promise<AcaoNoBanco[]> {
     definir_destino_de_envio: await defineDestinoDeEnvio(supabase, caso.ator.setor),
     anexar_alteracao_contratual: await anexaAlteracao(supabase),
     editar_dados_do_cliente: await editaDadosDoCliente(supabase),
-    criar_cliente: await criaCliente(supabase),
   };
   return (Object.keys(permitido) as AcaoNoBanco[]).filter((acao) => permitido[acao]);
 }

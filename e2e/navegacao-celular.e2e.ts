@@ -45,13 +45,7 @@ test.describe("Navegação no celular", () => {
     await expect(page).toHaveURL("/");
 
     await page.getByRole("button", { name: "Menu" }).click();
-    for (const nome of [
-      "Cadastrar Líder",
-      "Cadastrar Cliente",
-      "Usuários",
-      "Feriados",
-      "Meu perfil",
-    ]) {
+    for (const nome of ["Cadastrar Líder", "Usuários", "Feriados", "Meu perfil"]) {
       await expect(page.getByRole("link", { name: nome })).toBeVisible();
     }
     await page.keyboard.press("Escape");

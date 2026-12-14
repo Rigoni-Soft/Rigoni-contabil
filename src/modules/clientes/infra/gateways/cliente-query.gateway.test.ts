@@ -4,7 +4,10 @@ import { Cliente } from "@/modules/clientes/domain/entities/cliente.entity";
 import { SupabaseClienteRepository } from "@/modules/clientes/infra/repositories/cliente.repository";
 import { mesAtual, primeiroDiaDoMesAtual } from "@/shared/kernel/mes-atual";
 
-import { removerClientesDeTeste } from "../../../../../test-support/clientes-de-teste";
+import {
+  gravarClienteDeTeste,
+  removerClientesDeTeste,
+} from "../../../../../test-support/clientes-de-teste";
 import { SupabaseClienteQueryGateway } from "./cliente-query.gateway";
 
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "http://127.0.0.1:54321";
@@ -60,7 +63,7 @@ async function criarClienteComContratoSocial(
     .comAlteracoesContratuais([])
     .build();
   if (!construido.ok) throw new Error("setup inválido");
-  const salvo = await repositorio.criar(construido.value);
+  const salvo = await gravarClienteDeTeste(construido.value);
   if (!salvo.ok) throw new Error("falha ao criar cliente base: " + salvo.error.message);
   return construido.value;
 }

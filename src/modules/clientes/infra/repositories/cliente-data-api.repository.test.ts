@@ -3,7 +3,10 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { Cliente } from "@/modules/clientes/domain/entities/cliente.entity";
 import { primeiroDiaDoMesAtual } from "@/shared/kernel/mes-atual";
 
-import { removerClientesDeTeste } from "../../../../../test-support/clientes-de-teste";
+import {
+  gravarClienteDeTeste,
+  removerClientesDeTeste,
+} from "../../../../../test-support/clientes-de-teste";
 import { SupabaseClienteRepository } from "./cliente.repository";
 
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "http://127.0.0.1:54321";
@@ -46,7 +49,7 @@ async function criarClienteComContrato(cnpj: string): Promise<Cliente> {
     ])
     .build();
   if (!construido.ok) throw new Error("setup inválido");
-  const salvo = await new SupabaseClienteRepository(admin).criar(construido.value);
+  const salvo = await gravarClienteDeTeste(construido.value);
   if (!salvo.ok) throw new Error("falha ao criar cliente: " + salvo.error.message);
   return construido.value;
 }
@@ -505,7 +508,7 @@ describe("Data API — revalidação (view, auditoria e gatilhos)", () => {
         .comAlteracoesContratuais([])
         .build();
       if (!construido.ok) throw new Error("setup inválido");
-      const salvo = await new SupabaseClienteRepository(admin).criar(construido.value);
+      const salvo = await gravarClienteDeTeste(construido.value);
       expect(salvo.ok).toBe(true);
       const id = construido.value.id;
       if (aplica) await tornarResponsavel(id, FUNCIONARIO_SN_ID);

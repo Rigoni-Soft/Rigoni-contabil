@@ -20,7 +20,6 @@ import type { AtribuirResponsavelClientePort } from "@/modules/clientes/applicat
 import type { CarteiraSemResponsavelPort } from "@/modules/clientes/application/ports/in/carteira-sem-responsavel.provider";
 import type { ConfirmarGuiaParcelaPgfnPort } from "@/modules/clientes/application/ports/in/confirmar-guia-parcela-pgfn.provider";
 import type { ConsultarDadosDoClientePort } from "@/modules/clientes/application/ports/in/consultar-dados-do-cliente.provider";
-import type { CriarClientePort } from "@/modules/clientes/application/ports/in/criar-cliente.provider";
 import type { DefinirTiposDeEnvioDoContatoPort } from "@/modules/clientes/application/ports/in/definir-tipos-de-envio-do-contato.provider";
 import type {
   ListarDocumentosContratuaisClientePort,
@@ -48,7 +47,6 @@ import { ConsultarCadastroOperacionalCliente } from "@/modules/clientes/applicat
 import { ConsultarCadastroRhCliente } from "@/modules/clientes/application/use-cases/consultar-cadastro-rh-cliente.use-case";
 import { ConsultarDadosDoCliente } from "@/modules/clientes/application/use-cases/consultar-dados-do-cliente.use-case";
 import { ConsultarResponsavelDoSetor } from "@/modules/clientes/application/use-cases/consultar-responsavel-do-setor.use-case";
-import { CriarCliente } from "@/modules/clientes/application/use-cases/criar-cliente.use-case";
 import { DefinirTiposDeEnvioDoContato } from "@/modules/clientes/application/use-cases/definir-tipos-de-envio-do-contato.use-case";
 import { EditarCadastroOperacionalCliente } from "@/modules/clientes/application/use-cases/editar-cadastro-operacional-cliente.use-case";
 import { EditarCadastroRhCliente } from "@/modules/clientes/application/use-cases/editar-cadastro-rh-cliente.use-case";
@@ -109,17 +107,6 @@ function sessaoViaUsuarios(supabase: SupabaseClient): SessaoPort {
       };
     },
   };
-}
-
-export async function makeCriarCliente(): Promise<CriarClientePort> {
-  const supabase = await createSupabaseServer();
-  return new CriarCliente(
-    sessaoViaUsuarios(supabase),
-    new SupabaseClienteRepository(supabase),
-    new SupabaseArquivoStorageGateway(supabase),
-    auditoriaBestEffort(errosClientes),
-    errosClientes,
-  );
 }
 
 export async function makeAnexarAlteracaoContratual(): Promise<AnexarAlteracaoContratualPort> {

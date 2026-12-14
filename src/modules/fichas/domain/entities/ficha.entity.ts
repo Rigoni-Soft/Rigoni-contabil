@@ -34,6 +34,7 @@ export type AcoesNaFicha = {
   devolver: boolean;
   delegar: boolean;
   revogarDelegacao: boolean;
+  concluir: boolean;
 };
 
 export type FichaProps = {
@@ -109,6 +110,7 @@ export class Ficha {
       devolver: this.autorizaDevolucao(ator).ok,
       delegar: this.autorizaDelegacao(ator).ok,
       revogarDelegacao: this.autorizaRevogacao(ator).ok,
+      concluir: this.autorizaConclusao(ator).ok,
     };
   }
 
@@ -160,6 +162,14 @@ export class Ficha {
       return err(new ValidationError("Escreva o motivo da devolução (até 1000 caracteres)."));
     }
     return this.noEstado("devolvida", { delegadoId: null });
+  }
+
+  concluir(ator: AtorDaFicha): Result<Ficha, Recusa | ValidationError> {
+    const autorizada = this.autorizaConclusao(ator);
+    if (!autorizada.ok) return autorizada;
+    const pendencias = this.pendenciasParaConfirmar();
+    if (pendencias.length > 0) return err(new ValidationError(pendencias.join(" ")));
+    return this.noEstado("concluida");
   }
 
   delegar(ator: AtorDaFicha, lider: AtorDaFicha): Result<Ficha, Recusa | ValidationError> {
@@ -235,6 +245,15 @@ export class Ficha {
     return valor === "confirmada" || NA_MESA_DO_ADMIN.includes(valor)
       ? ok(undefined)
       : foraDoEstado();
+  }
+
+  private autorizaConclusao(ator: AtorDaFicha): Result<void, Recusa> {
+    if (!pode(ator, "concluir_ficha")) {
+      return err(new ForbiddenError("Só o Societário conclui a Ficha."));
+    }
+    const conclui =
+      this.props.estado.valor === "confirmada" && this.props.tipo.valor === "abertura";
+    return conclui ? ok(undefined) : foraDoEstado();
   }
 
   private autorizaDelegacao(ator: AtorDaFicha): Result<void, Recusa> {

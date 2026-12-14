@@ -140,6 +140,7 @@ describe("delegação", () => {
       devolver: true,
       delegar: false,
       revogarDelegacao: false,
+      concluir: false,
     });
     expect(estadoDe(ficha.confirmar(LIDER_SOCIETARIO))).toBe("confirmada");
   });
@@ -182,6 +183,55 @@ describe("delegação", () => {
 
     expect(ficha.revogarDelegacao(ADMIN).ok).toBe(false);
     expect(ficha.delegar(ADMIN, LIDER_SOCIETARIO).ok).toBe(false);
+  });
+});
+
+describe("concluir", () => {
+  it("o Societário conclui a abertura confirmada", () => {
+    const concluida = fichaDeAbertura(FICHA_CONFIRMAVEL, "confirmada").concluir(
+      FUNCIONARIO_SOCIETARIO,
+    );
+
+    expect(estadoDe(concluida)).toBe("concluida");
+  });
+
+  it.each([
+    [ADMIN, "confirmada", ForbiddenError],
+    [LIDER_ADM, "confirmada", ForbiddenError],
+    [FUNCIONARIO_SOCIETARIO, "aguardando_confirmacao", ConflictError],
+    [FUNCIONARIO_SOCIETARIO, "concluida", ConflictError],
+  ])("não conclui: %o na %s", (ator, estado, erro) => {
+    const concluida = fichaDeAbertura(FICHA_CONFIRMAVEL, estado).concluir(ator);
+
+    expect(!concluida.ok && concluida.error).toBeInstanceOf(erro);
+  });
+
+  it("não conclui o que o Societário deixou incompleto", () => {
+    const concluida = fichaDeAbertura({}, "confirmada").concluir(FUNCIONARIO_SOCIETARIO);
+
+    expect(!concluida.ok && concluida.error).toBeInstanceOf(ValidationError);
+  });
+
+  it.each([
+    [{ telefone: "99832-4311" }, "O WhatsApp do contato 1 precisa de DDD."],
+    [{}, "O contato 1 precisa de telefone ou e-mail."],
+    [{ email: "errado" }, "O e-mail do contato 1 é inválido."],
+  ])("cobra o contato que o Cliente recusaria: %o", (contato, mensagem) => {
+    const ficha = fichaDeAbertura({ ...FICHA_CONFIRMAVEL, contatos: { contatos: [contato] } });
+
+    expect(ficha.pendenciasParaConfirmar()).toEqual([mensagem]);
+  });
+
+  it("cobra o contato repetido", () => {
+    const contatos = [
+      { nome: "A", telefone: "(45) 99832-4311" },
+      { nome: "B", telefone: "45998324311" },
+    ];
+    const ficha = fichaDeAbertura({ ...FICHA_CONFIRMAVEL, contatos: { contatos } });
+
+    expect(ficha.pendenciasParaConfirmar()).toEqual([
+      "O contato 2 repete o WhatsApp ou o e-mail de outro.",
+    ]);
   });
 });
 

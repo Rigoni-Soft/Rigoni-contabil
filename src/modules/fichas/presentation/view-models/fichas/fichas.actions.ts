@@ -4,6 +4,7 @@ import { makeBuscarAtividade, makeBuscarFicha } from "@/main/busca.factory";
 import {
   makeAnexarDocumentoDaFicha,
   makeAtribuirAtividadeDaFicha,
+  makeConcluirFicha,
   makeConsultarCep,
   makeCriarFichaDeAbertura,
   makeEnviarFicha,
@@ -25,12 +26,14 @@ import type {
 } from "@/modules/fichas/application/dtos/ficha.dto";
 import type { AnexarDocumentoDaFichaOutput } from "@/modules/fichas/application/ports/in/anexar-documento-da-ficha.provider";
 import type { AtribuirAtividadeDaFichaOutput } from "@/modules/fichas/application/ports/in/atribuir-atividade-da-ficha.provider";
+import type { ConcluirFichaOutput } from "@/modules/fichas/application/ports/in/concluir-ficha.provider";
 import type { CriarFichaDeAberturaOutput } from "@/modules/fichas/application/ports/in/criar-ficha-de-abertura.provider";
 import type { SalvarPassoDaFichaOutput } from "@/modules/fichas/application/ports/in/salvar-passo-da-ficha.provider";
 import {
   anexarDocumentoSchema,
   atribuirAtividadeSchema,
   buscarNaAbaSchema,
+  concluirFichaSchema,
   consultarCepSchema,
   enviarFichaSchema,
   listarDelegaveisSchema,
@@ -77,6 +80,14 @@ export async function transitarFichaAction(input: unknown): Promise<ActionResult
   if (!parsed.success) return entradaInvalida;
   const resultado = await (await makeTransitarFicha()).execute(parsed.data);
   return resultado.ok ? { ok: true, data: null } : toActionResult(resultado);
+}
+
+export async function concluirFichaAction(
+  input: unknown,
+): Promise<ActionResult<ConcluirFichaOutput>> {
+  const parsed = concluirFichaSchema.safeParse(input);
+  if (!parsed.success) return entradaInvalida;
+  return toActionResult(await (await makeConcluirFicha()).execute(parsed.data));
 }
 
 export async function listarDelegaveisAction(

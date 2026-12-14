@@ -2,9 +2,11 @@ import "server-only";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 
+import { AplicadorDeFichaNoClienteSupabase } from "@/main/aplicador-de-ficha.factory";
 import { createSupabaseServer } from "@/main/supabase-server.factory";
 import type { AnexarDocumentoDaFichaPort } from "@/modules/fichas/application/ports/in/anexar-documento-da-ficha.provider";
 import type { AtribuirAtividadeDaFichaPort } from "@/modules/fichas/application/ports/in/atribuir-atividade-da-ficha.provider";
+import type { ConcluirFichaPort } from "@/modules/fichas/application/ports/in/concluir-ficha.provider";
 import type { ConsultarCepPort } from "@/modules/fichas/application/ports/in/consultar-cep.provider";
 import type { CriarFichaDeAberturaPort } from "@/modules/fichas/application/ports/in/criar-ficha-de-abertura.provider";
 import type { EnviarFichaPort } from "@/modules/fichas/application/ports/in/enviar-ficha.provider";
@@ -19,6 +21,7 @@ import type { TransitarFichaPort } from "@/modules/fichas/application/ports/in/t
 import type { SessaoPort } from "@/modules/fichas/application/ports/out/sessao.provider";
 import { AnexarDocumentoDaFicha } from "@/modules/fichas/application/use-cases/anexar-documento-da-ficha.use-case";
 import { AtribuirAtividadeDaFicha } from "@/modules/fichas/application/use-cases/atribuir-atividade-da-ficha.use-case";
+import { ConcluirFicha } from "@/modules/fichas/application/use-cases/concluir-ficha.use-case";
 import { ConsultarCep } from "@/modules/fichas/application/use-cases/consultar-cep.use-case";
 import { CriarFichaDeAbertura } from "@/modules/fichas/application/use-cases/criar-ficha-de-abertura.use-case";
 import { EnviarFicha } from "@/modules/fichas/application/use-cases/enviar-ficha.use-case";
@@ -136,6 +139,15 @@ export async function makeListarDelegaveisDaFicha(): Promise<ListarDelegaveisDaF
   return new ListarDelegaveisDaFicha(
     sessaoViaUsuarios(supabase),
     new SupabaseFichaRepository(supabase),
+  );
+}
+
+export async function makeConcluirFicha(): Promise<ConcluirFichaPort> {
+  const supabase = await createSupabaseServer();
+  return new ConcluirFicha(
+    sessaoViaUsuarios(supabase),
+    new SupabaseFichaRepository(supabase),
+    new AplicadorDeFichaNoClienteSupabase(supabase),
   );
 }
 

@@ -55,7 +55,6 @@ export const CASOS_DE_ACESSO: CasoDeAcesso[] = [
     "anexar_alteracao_contratual",
     "editar_dados_do_cliente",
     "ver_documentos_contratuais",
-    "criar_cliente",
   ]),
   caso("Líder do SN", "lider.sn", atorDe("lider_setor", "simples_nacional"), false, [
     "ver",

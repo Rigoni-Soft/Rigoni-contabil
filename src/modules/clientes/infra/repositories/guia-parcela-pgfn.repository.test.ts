@@ -3,7 +3,10 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { Cliente } from "@/modules/clientes/domain/entities/cliente.entity";
 import { SupabaseResponsavelClienteRepository } from "@/modules/clientes/infra/repositories/responsavel-cliente.repository";
 
-import { removerClientesDeTeste } from "../../../../../test-support/clientes-de-teste";
+import {
+  gravarClienteDeTeste,
+  removerClientesDeTeste,
+} from "../../../../../test-support/clientes-de-teste";
 import { SupabaseClienteParcelamentoRepository } from "./cliente-parcelamento.repository";
 import { SupabaseClienteRepository } from "./cliente.repository";
 import { SupabaseGuiaParcelaPgfnRepository } from "./guia-parcela-pgfn.repository";
@@ -73,7 +76,7 @@ async function criarClienteResponsavelFuncionarioSN(cnpj: string): Promise<strin
     .comAlteracoesContratuais([])
     .build();
   if (!construido.ok) throw new Error("setup inválido");
-  const criado = await new SupabaseClienteRepository(await comoAdmin()).criar(construido.value);
+  const criado = await gravarClienteDeTeste(construido.value);
   if (!criado.ok) throw new Error("falha ao criar cliente: " + criado.error.message);
   const atribuido = await new SupabaseResponsavelClienteRepository(await comoLiderSN()).atribuir(
     construido.value.id,

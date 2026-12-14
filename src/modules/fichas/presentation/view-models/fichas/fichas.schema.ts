@@ -114,6 +114,8 @@ export const transitarFichaSchema = z.discriminatedUnion("acao", [
   z.object({ fichaId: z.guid(), acao: z.literal("revogar_delegacao") }),
 ]);
 
+export const concluirFichaSchema = z.object({ fichaId: z.guid(), cnpj: texto(18) });
+
 export const listarDelegaveisSchema = z.object({ fichaId: z.guid() });
 
 export const obterFichaSchema = z.object({ fichaId: z.guid() });

@@ -2,7 +2,11 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
 import { Cliente } from "@/modules/clientes/domain/entities/cliente.entity";
 
-import { removerClientesDeTeste } from "../../../../../test-support/clientes-de-teste";
+import { adminDoBanco } from "../../../../../test-support/atores-de-acesso";
+import {
+  gravarClienteDeTeste,
+  removerClientesDeTeste,
+} from "../../../../../test-support/clientes-de-teste";
 import { SupabaseClienteRepository } from "./cliente.repository";
 
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "http://127.0.0.1:54321";
@@ -16,8 +20,6 @@ async function clienteAutenticado(email: string, senha: string): Promise<Supabas
 }
 
 const comoAdmin = () => clienteAutenticado("admin@rigonicontabil.local", "admin123");
-const comoFuncionarioSN = () =>
-  clienteAutenticado("funcionario.sn@rigonicontabil.local", "func123");
 
 function clienteValido(cnpj: string): Cliente {
   const id = crypto.randomUUID();
@@ -52,58 +54,11 @@ beforeAll(() => removerClientesDeTeste(CNPJS_DA_SUITE));
 afterAll(() => removerClientesDeTeste(CNPJS_DA_SUITE));
 
 describe("SupabaseClienteRepository (integração)", () => {
-  it("Admin cadastra um Cliente com Alterações contratuais (RPC criar_cliente)", async () => {
-    const supabase = await comoAdmin();
-    const repositorio = new SupabaseClienteRepository(supabase);
-    const cliente = clienteValido("11444777000161");
-
-    const resultado = await repositorio.criar(cliente);
-
-    expect(resultado.ok).toBe(true);
-    const { data: linha } = await supabase
-      .from("clientes")
-      .select("*")
-      .eq("id", cliente.id)
-      .maybeSingle();
-    expect(linha?.cnpj).toBe("11444777000161");
-    const { data: alteracoes } = await supabase
-      .from("cliente_alteracoes_contratuais")
-      .select("*")
-      .eq("cliente_id", cliente.id);
-    expect(alteracoes).toHaveLength(1);
-    expect(alteracoes?.[0].numero).toBe(1);
-  });
-
-  it("recusa nº repetido no lote de alterações e desfaz o cadastro inteiro (S2f)", async () => {
-    const supabase = await comoAdmin();
-    const id = crypto.randomUUID();
-    const item = (numero: number) => ({
-      id: crypto.randomUUID(),
-      numero,
-      data: "2026-02-01",
-      arquivoCaminho: `${id}/alteracoes-contratuais/${numero}-doc.pdf`,
-    });
-
-    const { error } = await supabase.rpc("criar_cliente", {
-      p_id: id,
-      p_empresa: "Padaria Pão Quente Ltda",
-      p_cnpj: "77700001000173",
-      p_regime: "simples_nacional",
-      p_contrato_social_caminho: null,
-      p_alteracoes: [item(2), item(2)],
-    });
-
-    expect(error?.code).toBe("23505");
-    const { data } = await supabase.from("clientes").select("id").eq("id", id);
-    expect(data).toEqual([]);
-  });
-
   it("o mesmo nº vale em Clientes diferentes, mas não no mesmo (S2d)", async () => {
     const admin = await comoAdmin();
     const [a, b] = [clienteValido("77700001000173"), clienteValido("77700002000118")];
-    const repositorio = new SupabaseClienteRepository(admin);
-    expect((await repositorio.criar(a)).ok).toBe(true);
-    expect((await repositorio.criar(b)).ok).toBe(true);
+    expect((await gravarClienteDeTeste(a)).ok).toBe(true);
+    expect((await gravarClienteDeTeste(b)).ok).toBe(true);
 
     const repetido = await admin.from("cliente_alteracoes_contratuais").insert({
       id: crypto.randomUUID(),
@@ -126,92 +81,6 @@ describe("SupabaseClienteRepository (integração)", () => {
     }
   });
 
-  it("Admin cadastra um Cliente sem contrato social (campo opcional, decisão de produto 2026-09-29)", async () => {
-    const supabase = await comoAdmin();
-    const repositorio = new SupabaseClienteRepository(supabase);
-    const resultado_construcao = Cliente.builder()
-      .comId(crypto.randomUUID())
-      .comEmpresa("Padaria Pão Quente Ltda")
-      .comCnpj("20045044000145")
-      .comRegime("simples_nacional")
-      .comContratoSocialCaminho(null)
-      .comAlteracoesContratuais([])
-      .build();
-    if (!resultado_construcao.ok) throw new Error("setup inválido");
-
-    const resultado = await repositorio.criar(resultado_construcao.value);
-
-    expect(resultado.ok).toBe(true);
-    const { data: linha } = await supabase
-      .from("clientes")
-      .select("*")
-      .eq("id", resultado_construcao.value.id)
-      .maybeSingle();
-    expect(linha?.contrato_social_caminho).toBeNull();
-  });
-
-  it("cadastro e auditoria de sucesso nascem juntos; CNPJ alfanumérico persiste", async () => {
-    const supabase = await comoAdmin();
-    const repositorio = new SupabaseClienteRepository(supabase);
-    const cliente = clienteValido("00000000E08G12");
-    const inicio = new Date().toISOString();
-
-    const resultado = await repositorio.criar(cliente);
-
-    expect(resultado.ok).toBe(true);
-    const { data: linha } = await supabase
-      .from("clientes")
-      .select("cnpj")
-      .eq("id", cliente.id)
-      .maybeSingle();
-    expect(linha?.cnpj).toBe("00000000E08G12");
-    const { data: eventos } = await supabase
-      .from("registros_auditoria")
-      .select("acao, resultado, setor")
-      .eq("alvo", "00000000E08G12")
-      .gte("criado_em", inicio);
-    expect(eventos).toEqual([
-      { acao: "cliente.criar", resultado: "sucesso", setor: "administrativo" },
-    ]);
-  });
-
-  it("cadastro rejeitado (CNPJ duplicado) não deixa evento de sucesso: mesma transação", async () => {
-    const supabase = await comoAdmin();
-    const repositorio = new SupabaseClienteRepository(supabase);
-    const cnpj = "11222333000181";
-    await repositorio.criar(clienteValido(cnpj));
-    const antes = await supabase.from("registros_auditoria").select("id").eq("alvo", cnpj);
-
-    const resultado = await repositorio.criar(clienteValido(cnpj));
-
-    expect(resultado.ok).toBe(false);
-    const depois = await supabase.from("registros_auditoria").select("id").eq("alvo", cnpj);
-    expect(depois.data).toHaveLength(antes.data?.length ?? 0);
-  });
-
-  it("rejeita CNPJ duplicado com mensagem amigável (não vaza erro cru do Postgres)", async () => {
-    const supabase = await comoAdmin();
-    const repositorio = new SupabaseClienteRepository(supabase);
-    const cnpj = "11222333000181";
-    await repositorio.criar(clienteValido(cnpj));
-
-    const resultado = await repositorio.criar(clienteValido(cnpj));
-
-    expect(resultado.ok).toBe(false);
-    if (resultado.ok) return;
-    expect(resultado.error.message).toBe("CNPJ já cadastrado para outro Cliente.");
-    expect(resultado.error.message).not.toMatch(/duplicate key|constraint|clientes_cnpj_key/i);
-  });
-
-  it("Funcionário não pode cadastrar Cliente (RLS)", async () => {
-    const supabase = await comoFuncionarioSN();
-    const repositorio = new SupabaseClienteRepository(supabase);
-
-    const resultado = await repositorio.criar(clienteValido("11444777000161"));
-
-    expect(resultado.ok).toBe(false);
-  });
-
   it("grava o e-mail do Cliente e o Funcionário o lê pela projeção clientes_basico", async () => {
     const admin = await comoAdmin();
     const construido = Cliente.builder()
@@ -225,7 +94,7 @@ describe("SupabaseClienteRepository (integração)", () => {
       .build();
     if (!construido.ok) throw new Error("setup inválido");
 
-    const criado = await new SupabaseClienteRepository(admin).criar(construido.value);
+    const criado = await gravarClienteDeTeste(construido.value);
     expect(criado.ok).toBe(true);
 
     const { data: linha } = await admin
@@ -241,7 +110,7 @@ describe("SupabaseClienteRepository (integração)", () => {
 
   it("e-mail mal formado é barrado pelo banco", async () => {
     const admin = await comoAdmin();
-    const { error } = await admin.from("clientes").insert({
+    const { error } = await adminDoBanco().from("clientes").insert({
       id: crypto.randomUUID(),
       empresa: "Sem Arroba Ltda",
       cnpj: "00000000E08G12",

@@ -57,34 +57,6 @@ export class SupabaseClienteRepository implements ClienteRepository {
     private readonly erros: RegistroDeErrosPort = new ConsoleRegistroDeErrosGateway(),
   ) {}
 
-  async criar(cliente: Cliente): Promise<Result<void, AppError>> {
-    const { error, status } = await this.supabase.rpc("criar_cliente", {
-      p_id: cliente.id,
-      p_empresa: cliente.empresa,
-      p_cnpj: cliente.cnpj.valor,
-      p_regime: cliente.regime.valor,
-      p_contrato_social_caminho: cliente.contratoSocialCaminho,
-      p_email: cliente.email?.valor ?? null,
-      p_alteracoes: cliente.alteracoesContratuais.map((alteracao) => ({
-        id: crypto.randomUUID(),
-        numero: alteracao.numero,
-        data: alteracao.data.toISOString().slice(0, 10),
-        arquivoCaminho: alteracao.arquivoCaminho,
-      })),
-    });
-
-    if (error) {
-      if (cnpjRepetido(error)) return err(erroDeCnpjRepetido());
-      if (dataFutura(error)) return err(new ValidationError(ERRO_DATA_FUTURA));
-      this.erros.registrar("Falha ao salvar cliente:", error.message);
-      if (semDesfechoConhecido(status)) {
-        return err(new ResultadoIncertoError("Não foi possível confirmar o cadastro do Cliente."));
-      }
-      return err(new PersistenciaError("Não foi possível salvar o Cliente. Tente novamente."));
-    }
-    return ok(undefined);
-  }
-
   async anexarAlteracaoContratual(
     clienteId: string,
     alteracao: AlteracaoContratual,

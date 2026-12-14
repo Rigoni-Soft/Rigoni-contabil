@@ -4,6 +4,7 @@ import { cnpjValido } from "@/shared/kernel/cnpj";
 import { cpfValido } from "@/shared/kernel/cpf";
 import { TAMANHO_MAXIMO_DE_EMAIL } from "@/shared/kernel/email";
 import { pendenciasMinimasDaAbertura, type DadosDosPassos } from "@/shared/kernel/minimos-da-ficha";
+import { chaveDoTelefone, telefoneTemDdd } from "@/shared/kernel/telefone";
 
 const FORMATO_DE_EMAIL = /^[^@\s]+@[^@\s]+$/;
 
@@ -33,13 +34,26 @@ function pendenciasDosSocios(dados: Record<string, unknown> | undefined): string
   });
 }
 
+function pendenciaDoContato(telefone: string, email: string, posicao: number): string | null {
+  if (telefone === "" && email === "") return `O contato ${posicao} precisa de telefone ou e-mail.`;
+  if (telefone !== "" && !telefoneTemDdd(telefone)) {
+    return `O WhatsApp do contato ${posicao} precisa de DDD.`;
+  }
+  return emailInvalido(email) ? `O e-mail do contato ${posicao} é inválido.` : null;
+}
+
 function pendenciasDosContatos(dados: Record<string, unknown> | undefined): string[] {
+  const usados = new Set<string>();
   return itens(dados?.contatos).flatMap((contato, indice) => {
-    const email = texto(contato.email);
-    if (texto(contato.telefone) === "" && email === "") {
-      return [`O contato ${indice + 1} precisa de telefone ou e-mail.`];
-    }
-    return emailInvalido(email) ? [`O e-mail do contato ${indice + 1} é inválido.`] : [];
+    const posicao = indice + 1;
+    const telefone = texto(contato.telefone);
+    const email = texto(contato.email).toLowerCase();
+    const propria = pendenciaDoContato(telefone, email, posicao);
+    if (propria) return [propria];
+    const chaves = [chaveDoTelefone(telefone), email].filter((chave): chave is string => !!chave);
+    const repetido = chaves.some((chave) => usados.has(chave));
+    chaves.forEach((chave) => usados.add(chave));
+    return repetido ? [`O contato ${posicao} repete o WhatsApp ou o e-mail de outro.`] : [];
   });
 }
 

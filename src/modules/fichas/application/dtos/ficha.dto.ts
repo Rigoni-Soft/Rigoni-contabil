@@ -35,6 +35,7 @@ export type FichaDto = {
     devolver: boolean;
     delegar: boolean;
     revogarDelegacao: boolean;
+    concluir: boolean;
   };
   linhaDoTempo: EventoDaLinhaDoTempoDto[];
 };
