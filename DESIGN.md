@@ -303,16 +303,6 @@ sem precisar de classe.
   filtrado no átomo: o schema do formulário mostra o erro.
   Qualquer novo campo de arquivo do produto reusa este componente em vez de
   um `<Input type="file">` cru.
-
-  **Seção "Documentos" (#33):** contrato social e alterações
-  contratuais ganharam um agrupamento visual próprio — `border-t` +
-  `pt-6` + heading `text-sm font-semibold uppercase text-muted-foreground`
-  ("DOCUMENTOS"), separando os campos de identificação do Cliente (CNPJ,
-  Empresa, Regime) dos campos de documento. Mais espaço acima do heading que
-  abaixo, mesma cadência do resto do produto. Qualquer formulário futuro com
-  dois grupos de campos claramente distintos (identificação vs. anexos, por
-  exemplo) reusa esse padrão de divisor em vez de um `<hr>` genérico ou um
-  segundo cartão.
 - `password-input.tsx` (#56) — `Input` com botão de exibir/ocultar
   (`Eye`/`EyeOff`, alvo 44px) dentro do campo; usado no login e na troca de
   senha. O `aria-label` do botão ("Mostrar/Ocultar caracteres") evita a
@@ -433,10 +423,9 @@ regra de largura de formulário), poucos campos, grid não ajudaria.
 
 ### Lista de itens repetíveis (campo dinâmico)
 
-**Alterações contratuais (#33):** primeiro uso de
-`useFieldArray` (react-hook-form) no produto — uma lista de itens do
-formulário que o próprio usuário adiciona/remove (aqui: data + arquivo por
-alteração contratual). Padrão: cabeçalho da seção com `Label` da seção +
+**Contatos (#34):** lista de itens do
+formulário que o próprio usuário adiciona/remove, com `useFieldArray`
+(react-hook-form). Padrão: cabeçalho da seção com `Label` da seção +
 `Button` `outline`/`sm` "Adicionar" (ícone `Plus`) alinhados nas pontas
 (`justify-between`); cada item vira um bloco próprio com borda
 (`rounded-md border border-border p-3`), um cabeçalho interno "Item N" +
