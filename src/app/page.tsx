@@ -35,7 +35,11 @@ export default async function Home() {
         />
       }
       nav={<ShellNavContainer setores={setores} />}
-      formularios={filas !== undefined && <SecaoDeFormularios filas={filas} href={ROTA_FICHAS} />}
+      formularios={
+        filas !== undefined && (
+          <SecaoDeFormularios filas={filas} href={ROTA_FICHAS} tentarNovamenteHref="/" />
+        )
+      }
       busca={
         <BuscarClienteContainer
           papel={sessao.papel}

@@ -11,6 +11,7 @@ export type ConfirmacaoEmModalProps = {
   variante: "default" | "outline" | "destructive";
   pendente: boolean;
   impedido?: boolean;
+  semGatilho?: boolean;
   erro?: string;
   aoAbrir: () => void;
   aoFechar: () => void;
@@ -31,6 +32,7 @@ export function ConfirmacaoEmModal({
   variante,
   pendente,
   impedido = false,
+  semGatilho = false,
   erro,
   aoAbrir,
   aoFechar,
@@ -40,9 +42,11 @@ export function ConfirmacaoEmModal({
   const bloqueado = pendente || impedido;
   return (
     <>
-      <Button type="button" variant={variante} aria-haspopup="dialog" onClick={aoAbrir}>
-        {rotulo}
-      </Button>
+      {!semGatilho && (
+        <Button type="button" variant={variante} aria-haspopup="dialog" onClick={aoAbrir}>
+          {rotulo}
+        </Button>
+      )}
       <PainelModal
         painelId={painelId}
         titulo={titulo}

@@ -2,6 +2,7 @@ import { useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 
 import { mensagemDaFalha } from "@/presentation/lib/mensagem-da-falha";
+import { abrirModal, fecharModal } from "@/presentation/lib/modal-por-id";
 import type { LinkDaFichaDto } from "@/modules/fichas/application/dtos/ficha.dto";
 
 import { useFichaDoContexto } from "./ficha.context";
@@ -11,6 +12,8 @@ import { enderecoDoLink, situacaoDoLink } from "./link-do-prospect.presenter";
 const ERRO_DO_LINK = "Não foi possível mexer no link. Tente novamente.";
 const ERRO_AO_CARREGAR = "Não foi possível carregar o link. Recarregue a página.";
 const FALHA_AO_COPIAR = "Não deu para copiar. Selecione o endereço e copie.";
+
+const PAINEL_DA_REVOGACAO = "revogar-link";
 
 type Acao = "gerar" | "revogar";
 
@@ -25,7 +28,7 @@ export function useLinkDoProspect(inicial?: LinkDaFichaDto | null) {
   const origem = useSyncExternalStore(semAssinatura, origemDoNavegador, origemNoServidor);
   const [emCurso, setEmCurso] = useState<Acao | null>(null);
   const [erro, setErro] = useState<string | undefined>();
-  const [aviso, setAviso] = useState<string | undefined>();
+  const [copiado, setCopiado] = useState<boolean | undefined>();
   const { fichaId } = ficha;
   const visivel = ficha.acoes.gerenciarLink;
 
@@ -34,10 +37,10 @@ export function useLinkDoProspect(inicial?: LinkDaFichaDto | null) {
   const copiar = async (endereco: string) => {
     try {
       await navigator.clipboard.writeText(endereco);
-      setAviso("Copiado.");
+      setCopiado(true);
     } catch (falha) {
       console.error("Falha ao copiar o link", falha);
-      setAviso(FALHA_AO_COPIAR);
+      setCopiado(false);
     }
   };
 
@@ -45,7 +48,7 @@ export function useLinkDoProspect(inicial?: LinkDaFichaDto | null) {
     if (emCurso) return;
     setEmCurso(acao);
     setErro(undefined);
-    setAviso(undefined);
+    setCopiado(undefined);
     try {
       const alvo = await ficha.salvarPendentes();
       if (!alvo) return;
@@ -62,6 +65,7 @@ export function useLinkDoProspect(inicial?: LinkDaFichaDto | null) {
       console.error("Falha ao mexer no link do formulário", falha);
       setErro(mensagemDaFalha(falha));
     } finally {
+      if (acao === "revogar") fecharModal(PAINEL_DA_REVOGACAO);
       setEmCurso(null);
     }
   };
@@ -75,14 +79,28 @@ export function useLinkDoProspect(inicial?: LinkDaFichaDto | null) {
     visivel,
     carregando,
     situacao: situacaoDoLink(link),
-    link: enviavel ? { url: enviavel, aviso, aoCopiar: () => void copiar(enviavel) } : undefined,
+    link: enviavel
+      ? {
+          url: enviavel,
+          aviso: copiado ? "Copiado." : undefined,
+          falha: copiado === false ? FALHA_AO_COPIAR : undefined,
+          aoCopiar: () => void copiar(enviavel),
+        }
+      : undefined,
     erro: erro ?? (consulta.isError ? ERRO_AO_CARREGAR : undefined),
     gerar:
       !ativo && !consulta.isError
         ? { ocupado: emCurso === "gerar", aoAcionar: () => void agir("gerar") }
         : undefined,
     revogar: ativo
-      ? { ocupado: emCurso === "revogar", aoAcionar: () => void agir("revogar") }
+      ? { ocupado: emCurso === "revogar", aoAcionar: () => abrirModal(PAINEL_DA_REVOGACAO) }
       : undefined,
+    confirmacao: {
+      painelId: PAINEL_DA_REVOGACAO,
+      pendente: emCurso === "revogar",
+      aoAbrir: () => abrirModal(PAINEL_DA_REVOGACAO),
+      aoFechar: () => fecharModal(PAINEL_DA_REVOGACAO),
+      aoConfirmar: () => void agir("revogar"),
+    },
   };
 }

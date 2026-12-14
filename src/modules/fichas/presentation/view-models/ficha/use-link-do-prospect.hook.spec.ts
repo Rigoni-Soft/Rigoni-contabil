@@ -116,7 +116,20 @@ describe("useLinkDoProspect", () => {
     writeText.mockRejectedValue(new Error("negado"));
     await act(async () => result.current.link?.aoCopiar());
 
-    expect(result.current.link?.aviso).toContain("Selecione o endereço");
+    expect(result.current.link?.falha).toContain("Selecione o endereço");
+    expect(result.current.link?.aviso).toBeUndefined();
+  });
+
+  it("revogar pede confirmação antes de revogar no servidor", async () => {
+    jest.mocked(obterLinkAction).mockResolvedValue({ ok: true, data: ATIVO });
+    const { result } = montar();
+    await waitFor(() => expect(result.current.revogar).toBeDefined());
+
+    await act(async () => result.current.revogar?.aoAcionar());
+    expect(gerirLinkAction).not.toHaveBeenCalled();
+
+    await act(async () => result.current.confirmacao.aoConfirmar());
+    expect(gerirLinkAction).toHaveBeenCalledWith({ fichaId: "f1", acao: "revogar" });
   });
 
   it("no formulário criado agora, gera sem recarregar a tela", async () => {

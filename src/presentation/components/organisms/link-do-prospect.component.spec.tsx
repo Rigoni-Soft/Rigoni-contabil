@@ -37,6 +37,17 @@ describe("LinkDoProspect", () => {
     expect(screen.queryByRole("button", { name: "Link de formulário" })).not.toBeInTheDocument();
   });
 
+  it("quando a cópia falha, mostra o endereço inteiro para selecionar", () => {
+    montar({
+      link: { url: "https://x/ficha/abc", falha: "Não deu para copiar.", aoCopiar: jest.fn() },
+    });
+
+    expect(screen.getByRole("alert")).toHaveTextContent("Não deu para copiar.");
+    expect(
+      screen.getByText("https://x/ficha/abc", { selector: ".select-all" }),
+    ).toBeInTheDocument();
+  });
+
   it("enquanto revoga, não age de novo", async () => {
     const revogar = acao(true);
     montar({ revogar });

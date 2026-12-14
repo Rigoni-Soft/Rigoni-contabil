@@ -52,7 +52,7 @@ export default async function Page({
           />
         ) : (
           <FalhaDeCarga
-            texto="Não foi possível carregar os Formulários. Tente novamente."
+            texto="Não foi possível carregar os formulários. Tente novamente."
             tentarNovamenteHref={ROTA_FICHAS}
           />
         )

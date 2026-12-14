@@ -1093,8 +1093,8 @@ que não atribui, vê uma por Setor em que falta ("… no Setor Contábil", `Fai
   (`/administrativo`), abaixo da busca de Cliente, só para quem a política deixa ver Ficha: título "Formulários", à
   direita o `ghost` "Abrir formulários" e embaixo as filas. O `ShellHeader` não tem item de formulários e a barra dos
   Setores não ganha chip.
-- **Lista** (`/admin/formularios`, `FichasPage`, largura `conteudo`): título "Fichas" e, à direita, o botão `ghost` `sm` com "+"
-  (`AcaoDeNovaFicha`, "Nova Ficha de abertura", só para quem cria; em andamento fica `aria-disabled`). `ListaDeFichas`:
+- **Lista** (`/admin/formularios`, `FichasPage`, largura `conteudo`): título "Formulários" e, à direita, o link `ghost` `sm` com "+"
+  (`AcaoDeNovaFicha`, "Novo formulário de abertura", só para quem cria). `ListaDeFichas`:
   filtros "Tipo" e "Estado" (`CampoSelect`, grade `1>2>4`), a contagem em `role="status"` e a lista no desenho de
   `ListaDeClientes` (`LinhaDeFicha` sobre o esqueleto `LinhaDeLista`, o mesmo de `LinhaDeSetor`: nome em destaque, tipo e data de atualização em apoio, selo do estado e "Abrir →").
 - **Assistente** (`/admin/formularios/[id]`, `FichaPage` sobre `FichaTemplate`): em `lg`, trilha de passos de 16 rem à esquerda e o
@@ -1120,10 +1120,10 @@ que não atribui, vê uma por Setor em que falta ("… no Setor Contábil", `Fai
 - **Navegação** (`NavegacaoDoPasso`): "Anterior" em contorno e "Próximo" na cor primária; a validação não trava o Próximo.
   "Salvando o rascunho…" vai numa região `role="status"`.
 - **Revisão** (último passo da trilha, na mesma tela do assistente: troca o cartão do passo pelas pendências e o
-  "Próximo" pelo "Enviar"): `PendenciasDaFicha` lista por passo o que falta, cada item com "Ir para o passo"; sem
-  pendência mostra "Nada pendente.". "O formulário foi enviado." só aparece logo depois de enviar. Quem não envia abre no passo Empresa. O "Enviar" (primário) fica na
+  "Próximo" pelo "Enviar ao Admin"): `PendenciasDaFicha` lista por passo o que falta, cada item com "Ir para o passo"; sem
+  pendência mostra "Nada pendente.". "O formulário foi enviado." só aparece logo depois de enviar. Quem não envia abre no passo Empresa. O "Enviar ao Admin" (primário) fica na
   `NavegacaoDoPasso`, inativo (`aria-disabled`) sem o nome, a data e o Regime; o erro do envio aparece acima dos
-  botões. Enviada, a Ficha fica só para leitura (campos desabilitados, sem "Enviar"). `LinhaDoTempoDaFicha` mostra, abaixo do passo, cada evento com autor
+  botões. Enviada, a Ficha fica só para leitura (campos desabilitados, sem o botão de enviar). `LinhaDoTempoDaFicha` mostra, abaixo do passo, cada evento com autor
   e data.
 - **Nova ficha** (`/admin/formularios/nova`): o mesmo assistente sem Ficha gravada; o primeiro salvar cria o rascunho.
 - **Cabeçalho da Ficha:** largura `ficha` (até a soma da trilha e do formulário, para título e ações terminarem
@@ -1133,7 +1133,7 @@ que não atribui, vê uma por Setor em que falta ("… no Setor Contábil", `Fai
   de tela. Devolvido, quem não corrige (Admin, Societário) vê o motivo e o aviso de que está com o ADM, sem passos; o
   ADM recebe no sino "Formulário devolvido: motivo". Traz "Confirmação delegada a <nome>",
   o motivo da devolução em `AvisoDeStatus` `atencao`, o erro da ação e só os botões que o papel e o estado permitem. "Confirmar" ("Confirmar agora" no rascunho do próprio Admin) é
-  primário; "Enviar ao ADM" (Admin que preencheu; aí o "Enviar" da Revisão some), "Delegar" e "Revogar delegação" em
+  primário; "Enviar ao ADM" (Admin que preencheu; aí o botão de enviar da Revisão some), "Delegar" e "Revogar delegação" em
   contorno; "Devolver" destrutivo. Devolver abre um modal com o motivo obrigatório; "Delegar" abre
   `PainelDeDelegacao` (select dos Líderes do ADM e do Societário, carregado ao abrir). Depois de uma transição o foco
   vai para a situação, porque o botão clicado pode sumir. A linha do tempo mostra o motivo da devolução e o nome de
@@ -1144,7 +1144,8 @@ que não atribui, vê uma por Setor em que falta ("… no Setor Contábil", `Fai
   o formulário pelo aviso de sucesso, que recebe o foco, e por "Abrir o Cliente".
 - **Link de formulário** (#473, `LinkDoProspect`, na linha do título, no rascunho, para Admin e ADM): um só botão
   `ghost`. Sem link ativo é "Link de formulário" e o clique gera e já copia o endereço. Com link ativo vira "Revogar
-  link", em `text-destructive` com ícone de lixeira; à esquerda ficam o endereço (texto que copia ao clicar, visível
+  link", em `text-destructive` com ícone de lixeira, e pede confirmação num `ConfirmacaoEmModal` (`semGatilho`); se a cópia
+  falha, o endereço aparece inteiro e selecionável abaixo do aviso. À esquerda ficam o endereço (texto que copia ao clicar, visível
   até revogar ou enviar) e a `Etiqueta` "Ativo"; a validade vem embaixo do botão. Com o prospect, a trilha e os
   campos somem e fica só o aviso.
 - **Filas** (#461, `FilasDeFichas` e `CardDeContagem`, dentro de `SecaoDeFormularios`, nas telas iniciais): o ADM vê

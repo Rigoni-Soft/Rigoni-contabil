@@ -36,7 +36,11 @@ export default async function Page() {
       }
       nav={<ShellNavContainer setores={navegacao} rotaAtual={ROTA_ADM} />}
       semSetores={ehAdmin}
-      formularios={filas !== undefined && <SecaoDeFormularios filas={filas} href={ROTA_FICHAS} />}
+      formularios={
+        filas !== undefined && (
+          <SecaoDeFormularios filas={filas} href={ROTA_FICHAS} tentarNovamenteHref={ROTA_ADM} />
+        )
+      }
       busca={
         <BuscarClienteContainer
           papel={sessao.papel}
