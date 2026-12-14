@@ -249,19 +249,21 @@ begin
 end;
 $$;
 
-DO $$
-declare
-  v_funcao text;
-begin
-  foreach v_funcao in array array[
-    'prospect_abrir(text)', 'prospect_consumir(text, text, integer)', 'prospect_aceitar(text, text)',
-    'prospect_identificar(text, text, text)', 'prospect_salvar_passo(text, text, jsonb)',
-    'prospect_registrar_documento(text, uuid, text, text, text, text, text, text, integer)',
-    'prospect_enviar(text)', 'cancelar_fichas_com_link_abandonado()'] loop
-    execute format('REVOKE ALL ON FUNCTION public.%s FROM PUBLIC, anon, authenticated', v_funcao);
-    execute format('GRANT EXECUTE ON FUNCTION public.%s TO service_role', v_funcao);
-  end loop;
-end;
-$$;
+REVOKE ALL ON FUNCTION public.prospect_abrir(text) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.prospect_abrir(text) TO service_role;
+REVOKE ALL ON FUNCTION public.prospect_consumir(text, text, integer) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.prospect_consumir(text, text, integer) TO service_role;
+REVOKE ALL ON FUNCTION public.prospect_aceitar(text, text) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.prospect_aceitar(text, text) TO service_role;
+REVOKE ALL ON FUNCTION public.prospect_identificar(text, text, text) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.prospect_identificar(text, text, text) TO service_role;
+REVOKE ALL ON FUNCTION public.prospect_salvar_passo(text, text, jsonb) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.prospect_salvar_passo(text, text, jsonb) TO service_role;
+REVOKE ALL ON FUNCTION public.prospect_registrar_documento(text, uuid, text, text, text, text, text, text, integer) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.prospect_registrar_documento(text, uuid, text, text, text, text, text, text, integer) TO service_role;
+REVOKE ALL ON FUNCTION public.prospect_enviar(text) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.prospect_enviar(text) TO service_role;
+REVOKE ALL ON FUNCTION public.cancelar_fichas_com_link_abandonado() FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.cancelar_fichas_com_link_abandonado() TO service_role;
 
 COMMIT;
