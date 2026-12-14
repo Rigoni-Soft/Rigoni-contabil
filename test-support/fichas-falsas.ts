@@ -20,6 +20,10 @@ import type {
   NotificadorPort,
 } from "@/modules/fichas/application/ports/out/notificador.provider";
 import type {
+  FichaPeloTokenDto,
+  ProspectRepository,
+} from "@/modules/fichas/application/ports/out/prospect.repository";
+import type {
   AtorDaSessaoDto,
   SessaoPort,
 } from "@/modules/fichas/application/ports/out/sessao.provider";
@@ -186,6 +190,81 @@ export class LinkDaFichaRepositoryEmMemoria implements LinkDaFichaRepository {
 
   private emSeteDias(): string {
     return new Date(this.agora.getTime() + 7 * 86_400_000).toISOString();
+  }
+}
+
+export class ProspectRepositoryEmMemoria implements ProspectRepository {
+  readonly chamadas: unknown[][] = [];
+  readonly limites: [string, number][] = [];
+  consultas = 0;
+  dentroDoLimite = true;
+  private readonly ficha: FichaPeloTokenDto | null;
+
+  constructor(parcial: Partial<FichaPeloTokenDto> | null = {}) {
+    this.ficha = parcial && {
+      fichaId: "ficha-1",
+      tipo: "abertura",
+      estado: "rascunho",
+      expiraEm: "2026-12-21T12:00:00Z",
+      revogadoEm: null,
+      aceitou: true,
+      nome: null,
+      contato: null,
+      passos: {},
+      documentos: [],
+      ...parcial,
+    };
+  }
+
+  async abrir(): Promise<Result<FichaPeloTokenDto | null, AppError>> {
+    this.consultas += 1;
+    return ok(this.ficha);
+  }
+
+  async consumir(
+    _hash: string,
+    tipo: "escrita" | "upload",
+    maximo: number,
+  ): Promise<Result<boolean, AppError>> {
+    this.limites.push([tipo, maximo]);
+    return ok(this.dentroDoLimite);
+  }
+
+  async aceitar(_hash: string, versao: string): Promise<Result<void, AppError>> {
+    return this.gravar("aceitar", versao);
+  }
+
+  async identificar(_hash: string, nome: string, contato: string): Promise<Result<void, AppError>> {
+    return this.gravar("identificar", nome, contato);
+  }
+
+  async salvarPasso(
+    _hash: string,
+    passo: string,
+    dados: Record<string, unknown>,
+  ): Promise<Result<void, AppError>> {
+    return this.gravar("salvarPasso", passo, dados);
+  }
+
+  async registrarDocumento(
+    _hash: string,
+    documento: Omit<NovoDocumentoDaFicha, "fichaId">,
+  ): Promise<Result<{ versao: number }, AppError>> {
+    this.chamadas.push(["registrarDocumento", documento.categoria]);
+    return ok({ versao: 1 });
+  }
+
+  async enviar(): Promise<Result<void, AppError>> {
+    return this.gravar("enviar");
+  }
+
+  async cancelarAbandonadas(): Promise<Result<number, AppError>> {
+    return ok(0);
+  }
+
+  private async gravar(...chamada: unknown[]): Promise<Result<void, AppError>> {
+    this.chamadas.push(chamada);
+    return ok(undefined);
   }
 }
 

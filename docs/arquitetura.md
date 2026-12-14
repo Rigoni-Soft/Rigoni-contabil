@@ -424,7 +424,8 @@ Terceira forma de borda, ao lado da Server Action com sessão e do webhook. Serv
 
 A tela não importa Supabase. O acesso restrito do servidor entra só por `fichas-publica.factory.ts`, que está na lista de fábricas permitidas a usar `service_role` (`service-role-so-em-fabricas-permitidas`) e só pode ser importada por `modules/fichas/presentation/` (`acesso-publico-so-no-modulo-fichas`). **[lint]**
 
-**Exceção temporária (até a #474):** o módulo `fichas` ainda não existe, e por isso `fichas-publica.factory.ts` expõe `criarAcessoRestritoDaFicha`, que devolve o cliente `service_role` cru em vez de um `makeXxx()` com porta IN (§3.10). Não há consumidor. O lint barra o `import` de `@supabase/*` na tela, mas não o uso do objeto devolvido; a #474 troca a função pela porta IN antes de a primeira tela chamá-la.
+A fábrica expõe só `makeXxx()` com a porta IN do `fichas`; o cliente `service_role` não sai dela. Toda
+função do banco que a ação por token chama resolve a Ficha pelo hash do token, nunca por um id recebido.
 
 A exceção de sessão é uma **lista explícita**: `ficha/[token]/page.tsx` em `PAGINAS_PUBLICAS` (`scripts/check-troca-senha-guard.mjs`). Nenhuma outra rota, nem uma filha dela, fica sem sessão. A ação por token não abre `route.ts` e valida com Zod como as demais, então `check-rotas` e `check-actions` valem para ela sem exceção.
 

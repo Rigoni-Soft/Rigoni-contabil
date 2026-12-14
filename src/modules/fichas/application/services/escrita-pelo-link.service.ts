@@ -1,0 +1,38 @@
+import type {
+  FichaPeloTokenDto,
+  ProspectRepository,
+} from "@/modules/fichas/application/ports/out/prospect.repository";
+import { situacaoDoProspect } from "@/modules/fichas/domain/services/acesso-do-prospect.service";
+import type { AppError } from "@/shared/errors/app.error";
+import { ConflictError } from "@/shared/errors/conflict.error";
+import { NotFoundError } from "@/shared/errors/not-found.error";
+import { ValidationError } from "@/shared/errors/validation.error";
+import { err, ok, type Result } from "@/shared/kernel/result";
+import { FORMATO_DO_TOKEN, hashDoToken } from "@/shared/kernel/token-do-link";
+
+export const INDISPONIVEL = "Este link não está mais disponível.";
+
+export type FichaAberta = { hash: string; ficha: FichaPeloTokenDto };
+
+export async function abrirParaEscrever(
+  prospects: ProspectRepository,
+  token: string,
+  limite: { tipo: "escrita" | "upload"; maximo: number },
+  agora: Date,
+): Promise<Result<FichaAberta, AppError>> {
+  if (!FORMATO_DO_TOKEN.test(token)) return err(new NotFoundError(INDISPONIVEL));
+  const hash = await hashDoToken(token);
+  const lida = await prospects.abrir(hash);
+  if (!lida.ok) return lida;
+  const ficha = lida.value;
+  const situacao = situacaoDoProspect(ficha && { ...ficha, estadoDaFicha: ficha.estado }, agora);
+  if (!ficha || situacao === "indisponivel") return err(new NotFoundError(INDISPONIVEL));
+  if (situacao === "recebida") return err(new ConflictError("A Ficha já foi recebida."));
+
+  const dentro = await prospects.consumir(hash, limite.tipo, limite.maximo);
+  if (!dentro.ok) return dentro;
+  if (!dentro.value) {
+    return err(new ValidationError("Muitas tentativas seguidas. Aguarde um minuto."));
+  }
+  return ok({ hash, ficha });
+}
