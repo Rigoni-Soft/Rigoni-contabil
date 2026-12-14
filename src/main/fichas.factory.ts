@@ -1,6 +1,6 @@
 import "server-only";
 
-import { FICHA_LINK_SEGREDO } from "@/env";
+import { emProductionDaVercel, FICHA_LINK_SEGREDO } from "@/env";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { makeAplicadorDeFichaNoCliente } from "@/main/aplicador-de-ficha.factory";
@@ -160,8 +160,7 @@ export async function makeConcluirFicha(): Promise<ConcluirFichaPort> {
   );
 }
 
-const segredoDoLink = () =>
-  exigirSegredoDoLink(FICHA_LINK_SEGREDO, process.env.VERCEL_ENV === "production");
+const segredoDoLink = () => exigirSegredoDoLink(FICHA_LINK_SEGREDO, emProductionDaVercel);
 
 export async function makeGerirLinkDaFicha(): Promise<GerirLinkDaFichaPort> {
   const supabase = await createSupabaseServer();

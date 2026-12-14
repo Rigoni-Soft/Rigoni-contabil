@@ -7,7 +7,7 @@ import { SEGREDOS_MENSAGERIA_PLACEHOLDER } from "@/main/segredos-mensageria.fact
 
 export * from "./env.client";
 
-const emProductionDaVercel = process.env.VERCEL_ENV === "production";
+export const emProductionDaVercel = process.env.VERCEL_ENV === "production";
 const CNPJ_ALFANUMERICO = /^[0-9A-Z]{14}$/;
 const TELEFONE_COM_DDI_SO_DIGITOS = /^[1-9]\d{9,14}$/;
 const TAMANHO_MINIMO_DO_SEGREDO_E2E = 16;

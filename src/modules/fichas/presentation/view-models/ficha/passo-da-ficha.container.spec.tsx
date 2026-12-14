@@ -255,6 +255,17 @@ describe("PassoDaFichaContainer", () => {
     expect(valor.enviar).toHaveBeenCalledTimes(1);
   });
 
+  it("quando quem envia é o Admin, o botão diz que vai ao ADM", () => {
+    montar({
+      passoAtual: "revisao",
+      ehRevisao: true,
+      aoAvancar: undefined,
+      enviaAoAdm: true,
+    } as Partial<FichaDoContexto>);
+
+    expect(screen.getByRole("button", { name: "Enviar ao ADM" })).toBeInTheDocument();
+  });
+
   it("na Revisão sem pendência, avisa 'Nada pendente.' acima dos botões", () => {
     montar({
       passoAtual: "revisao",
