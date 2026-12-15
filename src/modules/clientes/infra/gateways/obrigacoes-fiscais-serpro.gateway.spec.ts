@@ -646,6 +646,22 @@ describe("ObrigacoesFiscaisSerproGateway — procurador CPF (AutenticaProcurador
     expect(urls.filter((u) => u.endsWith("/Apoiar"))).toHaveLength(1);
   });
 
+  it("resposta 200 com data_hora_expiracao null usa o fallback e reutiliza o token", async () => {
+    const { http, gw } = comProcurador(
+      token,
+      envelope({ autenticar_procurador_token: "token-procurador", data_hora_expiracao: null }),
+      dasSimples,
+      dasSimples,
+    );
+
+    await gw.buscarDas(CLIENTE);
+    const r = await gw.buscarDas(CLIENTE);
+
+    expect(r.ok).toBe(true);
+    const urls = http.mock.calls.map((c) => c[0].url as string);
+    expect(urls.filter((u) => u.endsWith("/Apoiar"))).toHaveLength(1);
+  });
+
   it("expiração com fuso Z já vencida é respeitada e regenera o token", async () => {
     const { http, gw } = comProcurador(
       token,
