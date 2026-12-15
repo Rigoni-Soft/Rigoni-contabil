@@ -1125,6 +1125,17 @@ que não atribui, vê uma por Setor em que falta ("… no Setor Contábil", `Fai
   `NavegacaoDoPasso`, inativo (`aria-disabled`) sem o nome, a data e o Regime; o erro do envio aparece acima dos
   botões. Enviada, a Ficha fica só para leitura (campos desabilitados, sem o botão de enviar). `LinhaDoTempoDaFicha` mostra, abaixo do passo, cada evento com autor
   e data.
+- **Providências** (#465, `ProvidenciasDaFicha`, abaixo do passo e acima da linha do tempo; no cadastro do Cliente, num
+  `CartaoDaTela` depois do formulário): seguem "Tela de lista + formulário". Duas listas com divisores, "Travam a
+  conclusão" e "Podem ficar para depois" (grupo vazio some). Cada `LinhaDeProvidencia` mostra o nome, os detalhes (data,
+  protocolo ou código, Setor que tem o acesso, "Documento anexado"), a observação, o estado em `Etiqueta` e o
+  `PrazoDaProvidencia`: "Vence em N dias", "Vence hoje" ou, vencida, "Venceu em dd/mm/aaaa" em texto destrutivo sobre
+  fundo tingido (prazo some quando cumprida). Só o Societário vê o lápis de contorno (`BotaoEditar`, ícone, nome
+  acessível "Editar <providência>"): `FormularioDeProvidencia` substitui a linha, com Estado (foco ao abrir), Data, o
+  campo do valor só nas que guardam (Protocolo ou Código no sistema contábil), o Setor que tem o acesso só na de acesso
+  a portal, Observação (500) e o aviso "Não coloque senha nem dados de acesso na observação.". Rodapé "Salvar" verde e
+  "Cancelar" vermelho; ao fechar o foco volta ao lápis da mesma linha. Admin e ADM só leem. Quando falta alguma
+  obrigatória, `AvisoDeStatus` `atencao` lista os nomes ("Faltam para concluir: ...").
 - **Nova ficha** (`/admin/formularios/nova`): o mesmo assistente sem Ficha gravada; o primeiro salvar cria o rascunho.
 - **Cabeçalho da Ficha:** largura `ficha` (até a soma da trilha e do formulário, para título e ações terminarem
   onde o cartão termina); ao lado do título, a `Etiqueta` com a etapa (Rascunho, Preenchido pelo prospect, Confirmado etc.).

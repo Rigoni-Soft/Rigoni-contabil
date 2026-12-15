@@ -12,6 +12,7 @@ type FichaPageProps = {
   trilha: React.ReactNode;
   acoes?: React.ReactNode;
   passo: React.ReactNode;
+  providencias?: React.ReactNode;
   linhaDoTempo?: React.ReactNode;
 };
 
@@ -25,6 +26,7 @@ export function FichaPage({
   trilha,
   acoes,
   passo,
+  providencias,
   linhaDoTempo,
 }: FichaPageProps) {
   return (
@@ -41,7 +43,13 @@ export function FichaPage({
         />
       }
       conteudo={
-        <FichaTemplate trilha={trilha} acoes={acoes} passo={passo} linhaDoTempo={linhaDoTempo} />
+        <FichaTemplate
+          trilha={trilha}
+          acoes={acoes}
+          passo={passo}
+          providencias={providencias}
+          linhaDoTempo={linhaDoTempo}
+        />
       }
     />
   );

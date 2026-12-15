@@ -29,10 +29,14 @@ import { carregarResponsavelDoSetor } from "@/modules/clientes/presentation/view
 import { DocumentoContratualDoClienteContainer } from "@/modules/clientes/presentation/view-models/visualizar-documento-contratual/documento-contratual-do-cliente.container";
 import { alteracaoEmFocoDaUrl } from "@/modules/clientes/presentation/view-models/visualizar-documento-contratual/documentos-contratuais.presenter";
 import { carregarDocumentosContratuais } from "@/modules/clientes/presentation/view-models/visualizar-documento-contratual/visualizar-documento-contratual.server";
+import { ProvidenciasContainer } from "@/modules/fichas/presentation/view-models/providencias/providencias.container";
+import { opcoesDeSetor } from "@/modules/fichas/presentation/view-models/providencias/providencias.presenter";
+import { carregarProvidenciasDoCliente } from "@/modules/fichas/presentation/view-models/providencias/providencias.server";
 import { SinoNotificacoesContainer } from "@/modules/notificacoes/presentation/view-models/sino/sino-notificacoes.container";
 import { AcompanhamentoDoClienteContainer } from "@/modules/rh/presentation/view-models/acompanhamento-mensal/acompanhamento-do-cliente.container";
 import { servicosDoCliente } from "@/modules/rh/presentation/view-models/acompanhamento-mensal/acompanhamento-mensal.presenter";
 import { carregarAcompanhamentoMensal } from "@/modules/rh/presentation/view-models/acompanhamento-mensal/acompanhamento-mensal.server";
+import { pode } from "@/shared/kernel/acesso-ao-cliente";
 import { hrefSeguro } from "@/shared/kernel/href-seguro";
 import {
   PAPEL_ADMIN,
@@ -119,6 +123,21 @@ async function acompanhamentoRhDoCliente(
 
 type Sessao = Awaited<ReturnType<typeof exigirSessao>>;
 
+async function providenciasDoCliente(clienteId: string, sessao: Sessao) {
+  if (!pode(sessao, "ver_ficha")) return undefined;
+  const lidas = await carregarProvidenciasDoCliente(clienteId);
+  if (!lidas.ok || lidas.value.length === 0) return undefined;
+  return (
+    <ProvidenciasContainer
+      alvo={{ clienteId }}
+      itens={lidas.value}
+      setores={opcoesDeSetor(await carregarRotulosDeSetor())}
+      podeMarcar={pode(sessao, "marcar_providencia")}
+      apoio="Providências que ficaram para depois da conclusão da abertura."
+    />
+  );
+}
+
 function hrefDaPagina(id: string, voltarPara?: string) {
   const consulta = voltarPara ? `?voltarPara=${encodeURIComponent(voltarPara)}` : "";
   return `/clientes/${encodeURIComponent(id)}${consulta}`;
@@ -169,6 +188,7 @@ async function cadastroDoAdm(
           <AnexarAlteracaoContratualContainer clienteId={id} documentosIniciais={iniciais} />
         ) : undefined
       }
+      providencias={await providenciasDoCliente(id, sessao)}
       formulario={
         <CartaoDosDadosDoCliente>
           {secaoDosDadosDoCliente(
@@ -314,6 +334,7 @@ export default async function Page({ params, searchParams }: Props) {
           />
         ) : undefined
       }
+      providencias={await providenciasDoCliente(id, sessao)}
       formulario={formulario}
     />
   );
