@@ -1148,6 +1148,9 @@ que não atribui, vê uma por Setor em que falta ("… no Setor Contábil", `Fai
   falha, o endereço aparece inteiro e selecionável abaixo do aviso. À esquerda ficam o endereço (texto que copia ao clicar, visível
   até revogar ou enviar) e a `Etiqueta` "Ativo"; a validade vem embaixo do botão. Com o prospect, a trilha e os
   campos somem e fica só o aviso.
+- **Cartão clicável** (`CARTAO_CLICAVEL`, `lib/moldura-do-cartao.ts`, par do `MOLDURA_DO_CARTAO`): a casca de todo cartão
+  que é um link inteiro (`CardDeContagem`, `CartaoDeResumo`): `rounded-xl`, borda e `bg-card`, e no hover a borda vai a
+  `ring` e o fundo a `accent/50`. O `MOLDURA_DO_CARTAO` é só do cartão de conteúdo, que não é link.
 - **Filas** (#461, `FilasDeFichas` e `CardDeContagem`, dentro de `SecaoDeFormularios`, nas telas iniciais): o ADM vê
   "Para completar" (em complemento do ADM e preenchido pelo prospect), o Admin, "Aguardando confirmação", os dois veem
   "Devolvidos" e "Confirmados", e o Societário, "Para concluir" (#463). O card é um link para `/admin/formularios?fila=…`; lá, `FilaEscolhida` nomeia a fila, "Ver todos os formulários" volta à lista inteira e o filtro de Estado só oferece os estados dela.

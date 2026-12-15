@@ -38,6 +38,8 @@ export function PassoIdentificacao({
         erro={erros.contato}
         onBlur={() => aoSair?.("contato")}
         obrigatorio
+        autoComplete="email"
+        inputMode="email"
         maxLength={120}
         value={valores.contato}
         onChange={(evento) => aoMudar({ contato: evento.target.value })}

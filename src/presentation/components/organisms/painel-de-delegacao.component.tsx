@@ -30,11 +30,13 @@ export function PainelDeDelegacao({
       <Texto variante="corpo">
         A pessoa escolhida passa a poder confirmar ou devolver este formulário.
       </Texto>
-      {lideres === undefined && !modal.erro ? (
-        <Texto variante="apoio" role="status">
-          Carregando os Líderes…
-        </Texto>
-      ) : lideres?.length === 0 ? (
+      {lideres === undefined ? (
+        !modal.erro && (
+          <Texto variante="apoio" role="status">
+            Carregando os Líderes…
+          </Texto>
+        )
+      ) : lideres.length === 0 ? (
         <Texto variante="apoio" role="status">
           Nenhum Líder disponível para receber a delegação.
         </Texto>
@@ -46,7 +48,7 @@ export function PainelDeDelegacao({
           onChange={(evento) => aoEscolher(evento.target.value)}
         >
           <Opcao value="">Escolha um Líder</Opcao>
-          {(lideres ?? []).map(({ id, rotulo }) => (
+          {lideres.map(({ id, rotulo }) => (
             <Opcao key={id} value={id}>
               {rotulo}
             </Opcao>

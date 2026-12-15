@@ -35,6 +35,12 @@ describe("FilasDeFichas", () => {
     ]);
   });
 
+  it("sem fila, diz que não há nenhuma em vez de deixar a seção vazia", () => {
+    render(<FilasDeFichas filas={[]} />);
+
+    expect(screen.getByText("Nenhuma fila de formulários para você.")).toBeInTheDocument();
+  });
+
   it("o RH não tem fila", () => {
     expect(filasDoAtor({ papel: "funcionario", setor: "rh" })).toEqual([]);
   });

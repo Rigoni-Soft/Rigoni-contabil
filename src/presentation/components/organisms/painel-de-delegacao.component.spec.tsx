@@ -48,4 +48,12 @@ describe("PainelDeDelegacao", () => {
 
     expect(screen.getByText("Carregando os Líderes…")).toBeInTheDocument();
   });
+
+  it("com erro de carga, mostra o erro e nenhum campo de Líder vazio", () => {
+    montar({ lideres: undefined, erro: "Não foi possível listar os Líderes." });
+
+    expect(screen.getByText("Não foi possível listar os Líderes.")).toBeInTheDocument();
+    expect(screen.queryByText("Carregando os Líderes…")).not.toBeInTheDocument();
+    expect(screen.queryByRole("combobox", { hidden: true })).not.toBeInTheDocument();
+  });
 });
