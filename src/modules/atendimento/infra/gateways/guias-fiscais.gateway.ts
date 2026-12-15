@@ -13,7 +13,10 @@ import { err, ok, type Result } from "@/shared/kernel/result";
 
 export interface ObrigacoesFiscais {
   consultarAutorizacao(cnpj: string): Promise<Result<{ vigente: boolean }, AppError>>;
-  buscarDas(cnpj: string): Promise<Result<GuiaFiscal, AppError>>;
+  buscarDas(
+    cnpj: string,
+    pedido?: { regime: "simples_nacional" | "mei" },
+  ): Promise<Result<GuiaFiscal, AppError>>;
   buscarGuiasParcelamento(
     cnpj: string,
     pedido: { regime: "simples_nacional" | "mei"; ignorar: readonly string[] },
@@ -35,13 +38,18 @@ export class GuiasFiscaisGateway implements GuiasFiscaisPort, GuiasParcelamentoP
     if (tipo === "parcelamento") return this.guiaMaisAtrasada(clienteId);
     const cadastro = await this.clientes.cadastroFiscalDoCliente(clienteId);
     if (!cadastro.ok) return cadastro;
-    const { cnpj } = cadastro.value;
-    const autorizacao = await this.obrigacoes.consultarAutorizacao(cnpj);
-    if (!autorizacao.ok) return autorizacao;
-    if (!autorizacao.value.vigente) {
-      return err(new ForbiddenError("Cliente sem autorização vigente para consulta fiscal."));
+    const { cnpj, regime } = cadastro.value;
+    if (!(tipo === "das" && regime === "mei")) {
+      const autorizacao = await this.obrigacoes.consultarAutorizacao(cnpj);
+      if (!autorizacao.ok) return autorizacao;
+      if (!autorizacao.value.vigente) {
+        return err(new ForbiddenError("Cliente sem autorização vigente para consulta fiscal."));
+      }
     }
-    return tipo === "das" ? this.obrigacoes.buscarDas(cnpj) : this.certidoes.buscarCnd(cnpj);
+    const regimeDas = regime === "mei" ? "mei" : "simples_nacional";
+    return tipo === "das"
+      ? this.obrigacoes.buscarDas(cnpj, { regime: regimeDas })
+      : this.certidoes.buscarCnd(cnpj);
   }
 
   async buscarGuiasParcelamento(
