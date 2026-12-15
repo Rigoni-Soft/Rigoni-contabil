@@ -31,6 +31,16 @@ function ComFormulario(props: Partial<Props>) {
 const renderizar = (props: Partial<Props> = {}) => render(<ComFormulario {...props} />);
 
 describe("DadosDoClienteForm", () => {
+  it("somente leitura: os campos não se editam e não há Salvar nem Cancelar", () => {
+    renderizar({ somenteLeitura: true });
+
+    expect(screen.getByLabelText(/^Empresa/)).toHaveAttribute("readonly");
+    expect(screen.getByLabelText(/^CNPJ/)).toHaveAttribute("readonly");
+    expect(screen.getByLabelText(/^E-mail/)).toHaveAttribute("readonly");
+    expect(screen.queryByRole("button", { name: "Salvar dados" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Cancelar" })).not.toBeInTheDocument();
+  });
+
   it("é um formulário com nome próprio, empresa e CNPJ obrigatórios e Regime em leitura", () => {
     renderizar();
 

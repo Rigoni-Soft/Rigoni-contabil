@@ -69,6 +69,7 @@ export function PassoDaFichaContainer() {
           )}
           {passoAtual === "empresa" && ficha.tipo !== "transferencia" && (
             <PassoEmpresa
+              alteracao={ficha.tipo === "alteracao"}
               valores={dados.empresa}
               regimes={REGIMES_DA_FICHA}
               portes={PORTES}

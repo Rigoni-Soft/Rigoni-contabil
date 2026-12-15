@@ -1136,6 +1136,15 @@ que não atribui, vê uma por Setor em que falta ("… no Setor Contábil", `Fai
   a portal, Observação (500) e o aviso "Não coloque senha nem dados de acesso na observação.". Rodapé "Salvar" verde e
   "Cancelar" vermelho; ao fechar o foco volta ao lápis da mesma linha. Admin e ADM só leem. Quando falta alguma
   obrigatória, `AvisoDeStatus` `atencao` lista os nomes ("Faltam para concluir: ...").
+- **Alteração de Cliente** (#482): no cadastro do Cliente, um cartão com `BotaoDeAbrirAlteracao` ("Abrir formulário de
+  alteração", contorno; só Admin, ADM e Societário) explica que empresa, CNPJ, e-mail, endereço, atividades, sócios,
+  valores e Regime só mudam por formulário; o formulário dos dados (`DadosDoClienteForm`) fica em `somenteLeitura`, sem
+  Salvar nem Cancelar. O assistente da alteração parte pré-preenchido, sem imóvel, contatos e documentos, sem a data
+  de início e com o Regime só de leitura. Acima do passo, `RevisaoDaAlteracao` ("O que muda no Cliente") lista só os
+  campos alterados em `LinhaDeDiferenca`, em colunas Campo | Atual | Proposto (empilhadas e com "Atual:"/"Proposto:" para
+  leitor de tela em tela estreita); valor vazio aparece como "Não informado" e, sem diferença, "Nada foi alterado
+  ainda.". Se o Cliente mudou desde a abertura, `AvisoDeStatus` `erro` avisa que não dá para concluir e o link "Abrir o
+  Cliente" leva a abrir outro formulário.
 - **Transferência recebida** (#478): "Novo formulário de transferência" fica ao lado do de abertura
   (`AcaoDeNovaFicha`) e leva a `/admin/formularios/nova-transferencia`, onde `NovaTransferencia` (cartão com
   `CampoDeCnpj`, obrigatório, e "Abrir formulário") cria a Ficha já com o CNPJ. CNPJ de Cliente ou de outra Ficha

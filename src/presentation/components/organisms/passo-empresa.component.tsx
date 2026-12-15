@@ -21,6 +21,8 @@ type PassoEmpresaProps = {
   aoMudar: (parcial: Partial<ValoresDoPassoEmpresa>) => void;
   erros?: Partial<Record<CampoObrigatorio, string>>;
   aoSair?: (campo: CampoObrigatorio) => void;
+  /** Na alteração o Cliente já existe: sem data de início e com o Regime só de leitura. */
+  alteracao?: boolean;
 };
 
 const ROTULOS_DAS_OPCOES = ["Razão social, 1ª opção", "2ª opção", "3ª opção"];
@@ -32,6 +34,7 @@ export function PassoEmpresa({
   aoMudar,
   erros = {},
   aoSair,
+  alteracao = false,
 }: PassoEmpresaProps) {
   const mudarOpcao = (indice: number, texto: string) => {
     const opcoes = ROTULOS_DAS_OPCOES.map((_, i) => valores.razaoSocial[i] ?? "");
@@ -57,21 +60,24 @@ export function PassoEmpresa({
           className={indice === 0 ? "sm:col-span-2" : undefined}
         />
       ))}
-      <CampoDeTexto
-        id="ficha-data"
-        rotulo="Data de início"
-        obrigatorio
-        erro={erros.data}
-        onBlur={() => aoSair?.("data")}
-        type="date"
-        value={valores.data}
-        onChange={(evento) => aoMudar({ data: evento.target.value })}
-      />
+      {!alteracao && (
+        <CampoDeTexto
+          id="ficha-data"
+          rotulo="Data de início"
+          obrigatorio
+          erro={erros.data}
+          onBlur={() => aoSair?.("data")}
+          type="date"
+          value={valores.data}
+          onChange={(evento) => aoMudar({ data: evento.target.value })}
+        />
+      )}
       {regimes && (
         <CampoDeOpcoes
           id="ficha-regime"
           rotulo="Regime"
-          obrigatorio
+          obrigatorio={!alteracao}
+          disabled={alteracao}
           erro={erros.regime}
           onBlur={() => aoSair?.("regime")}
           value={valores.regime}

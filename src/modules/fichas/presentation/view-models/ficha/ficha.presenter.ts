@@ -44,7 +44,7 @@ export type PassoDoAssistente =
   | "documentos"
   | typeof PASSO_DA_REVISAO;
 
-export type TipoDoAssistente = "abertura" | "transferencia";
+export type TipoDoAssistente = "abertura" | "transferencia" | "alteracao";
 
 export type DadosDaFicha = {
   empresa: ValoresDoPassoTransferencia;
@@ -335,6 +335,7 @@ export function errosDaEmpresa(
   tipo: TipoDoAssistente = "abertura",
 ): ErrosDaEmpresa {
   const erros: ErrosDaEmpresa = {};
+  if (tipo === "alteracao") return erros;
   if (tipo === "transferencia") {
     if (tocados.has("escritorioAntigo") && !empresa.escritorioAntigo.trim()) {
       erros.escritorioAntigo = MENSAGEM_ESCRITORIO_ANTIGO;
@@ -353,6 +354,7 @@ export function errosDaEmpresa(
 }
 
 const minimosDoEnvio = (dados: DadosDaFicha, tipo: TipoDoAssistente): string[] => {
+  if (tipo === "alteracao") return [];
   const passos = { empresa: dadosParaSalvar("empresa", dados) };
   return tipo === "transferencia"
     ? pendenciasMinimasDaTransferencia(passos)
@@ -392,7 +394,7 @@ export function pendenciasDaFicha(
 ): PendenciaDoPasso[] {
   const porPasso: Array<[PassoDoAssistente, string[]]> = [
     ["empresa", pendenciasDaEmpresa(dados, tipo)],
-    ["contatos", pendenciasDosContatos(dados)],
+    ["contatos", tipo === "alteracao" ? [] : pendenciasDosContatos(dados)],
     ["socios", pendenciasDosSocios(dados)],
   ];
   return porPasso
@@ -406,8 +408,17 @@ export const estaComOAdm = (estado: string, ator: Parameters<typeof pode>[0]): b
 export const podeEnviar = (dados: DadosDaFicha, tipo: TipoDoAssistente = "abertura"): boolean =>
   minimosDoEnvio(dados, tipo).length === 0;
 
-export function passosDoAssistente(veValores: boolean): PassoDoAssistente[] {
-  return ORDEM.filter((passo) => passo !== "valores" || veValores);
+const FORA_DA_ALTERACAO: readonly PassoDoAssistente[] = ["imovel", "contatos", "documentos"];
+
+export function passosDoAssistente(
+  veValores: boolean,
+  tipo: TipoDoAssistente = "abertura",
+): PassoDoAssistente[] {
+  return ORDEM.filter(
+    (passo) =>
+      (passo !== "valores" || veValores) &&
+      !(tipo === "alteracao" && FORA_DA_ALTERACAO.includes(passo)),
+  );
 }
 
 export function trilhaDoAssistente(
@@ -415,9 +426,10 @@ export function trilhaDoAssistente(
   atual: PassoDoAssistente,
   pendencias: PendenciaDoPasso[],
   enviada: boolean,
+  tipo: TipoDoAssistente = "abertura",
 ): PassoDaTrilhaItem[] {
   const comPendencia = new Set(pendencias.map(({ passoId }) => passoId));
-  return passosDoAssistente(veValores).map((id) => ({
+  return passosDoAssistente(veValores, tipo).map((id) => ({
     id,
     rotulo: ROTULOS[id],
     atual: id === atual,

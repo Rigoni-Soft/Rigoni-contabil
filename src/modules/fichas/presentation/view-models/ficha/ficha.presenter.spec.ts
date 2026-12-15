@@ -256,6 +256,31 @@ describe("transferência recebida", () => {
   });
 });
 
+describe("alteração", () => {
+  it("não cobra a data nem contatos para enviar e tira da trilha o que não se altera", () => {
+    const dados = dadosIniciais({ empresa: { razaoSocial: ["A Ltda"], regime: "mei" } });
+
+    expect(podeEnviar(dados, "alteracao")).toBe(true);
+    expect(pendenciasDaFicha(dados, "alteracao").map(({ passoId }) => passoId)).toEqual([]);
+    expect(passosDoAssistente(true, "alteracao")).toEqual([
+      "empresa",
+      "atividade",
+      "endereco",
+      "socios",
+      "valores",
+      "revisao",
+    ]);
+  });
+
+  it("o erro da empresa não aparece", () => {
+    const dados = dadosIniciais({});
+
+    expect(
+      errosDaEmpresa(dados.empresa, new Set(["razaoSocial", "data", "regime"]), "alteracao"),
+    ).toEqual({});
+  });
+});
+
 describe("estaComOAdm", () => {
   const ADM = { papel: "funcionario", setor: "administrativo" } as const;
   const SOCIETARIO = { papel: "funcionario", setor: "societario" } as const;

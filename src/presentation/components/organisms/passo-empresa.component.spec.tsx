@@ -23,6 +23,23 @@ const montar = (aoMudar = jest.fn(), valores = VAZIO) =>
     />,
   );
 
+describe("PassoEmpresa na alteração", () => {
+  it("não pede a data de início e deixa o Regime só de leitura", () => {
+    render(
+      <PassoEmpresa
+        alteracao
+        valores={{ ...VAZIO, regime: "mei" }}
+        regimes={[["mei", "MEI"]]}
+        portes={[["me", "Microempresa"]]}
+        aoMudar={jest.fn()}
+      />,
+    );
+
+    expect(screen.queryByLabelText(/Data de início/)).not.toBeInTheDocument();
+    expect(screen.getByLabelText(/Regime/)).toBeDisabled();
+  });
+});
+
 describe("PassoEmpresa", () => {
   it("tem três opções de razão social, só a primeira obrigatória, e Data e Regime obrigatórios", () => {
     montar();

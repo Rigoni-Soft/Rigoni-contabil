@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { DadosEmLista } from "@/presentation/components/molecules/dados-em-lista.component";
 import { FalhaDeCarga } from "@/presentation/components/molecules/falha-de-carga.component";
 import { LinhaDoTempoDaFicha } from "@/presentation/components/organisms/linha-do-tempo-da-ficha.component";
+import { RevisaoDaAlteracao } from "@/presentation/components/organisms/revisao-da-alteracao.component";
 import { FichaPage } from "@/presentation/components/pages/ficha.page";
 import { FichasPage } from "@/presentation/components/pages/fichas.page";
 import { CabecalhoDoShellContainer } from "@/presentation/view-models/shell/cabecalho-do-shell.container";
@@ -23,8 +24,10 @@ import {
   eventosDaFicha,
   motivoDaDevolucao,
   rotuloDoTipo,
+  type TipoDoAssistente,
 } from "@/modules/fichas/presentation/view-models/ficha/ficha.presenter";
 import {
+  carregarDiferencaDaAlteracao,
   carregarFicha,
   carregarLinkDaFicha,
 } from "@/modules/fichas/presentation/view-models/ficha/ficha.server";
@@ -57,6 +60,10 @@ async function secaoDeProvidencias(
       apoio="As obrigatórias travam a conclusão. As outras seguem no cadastro do Cliente depois da conclusão."
     />
   );
+}
+
+function tipoDoAssistente(tipo: string): TipoDoAssistente {
+  return tipo === "transferencia" || tipo === "alteracao" ? tipo : "abertura";
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -97,12 +104,16 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
 
   const comOAdm = estaComOAdm(ficha.value.estado, sessao);
   const providencias = await secaoDeProvidencias(id, ficha.value.estado, sessao);
+  const diferenca =
+    ficha.value.tipo === "alteracao" && ficha.value.clienteId && !comOAdm
+      ? await carregarDiferencaDaAlteracao(id)
+      : undefined;
 
   return (
     <FichaProviderContainer
       ficha={{
         id: ficha.value.id,
-        tipo: ficha.value.tipo === "transferencia" ? "transferencia" : "abertura",
+        tipo: tipoDoAssistente(ficha.value.tipo),
         estado: ficha.value.estado,
         passos: ficha.value.passos,
         veValores: pode(sessao, "ver_valores_da_ficha"),
@@ -127,6 +138,13 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
           <>
             {ficha.value.prospect && !comOAdm && (
               <DadosEmLista dados={dadosDoProspect(ficha.value.prospect)} />
+            )}
+            {diferenca && (
+              <RevisaoDaAlteracao
+                campos={diferenca.campos}
+                conflito={diferenca.conflito}
+                hrefDoCliente={`/clientes/${diferenca.clienteId}`}
+              />
             )}
             <PassoDaFichaContainer />
           </>

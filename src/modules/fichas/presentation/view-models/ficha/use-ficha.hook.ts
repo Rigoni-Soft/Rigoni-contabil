@@ -77,7 +77,7 @@ export function useFicha({
     () =>
       (estado === "rascunho" || !acoesDoServidor.enviar
         ? "empresa"
-        : passosDoAssistente(veValores).at(-1)) ?? "empresa",
+        : passosDoAssistente(veValores, tipo).at(-1)) ?? "empresa",
   );
   const [sujos, setSujos] = useState<ReadonlySet<PassoComDados>>(new Set());
   const assinatura = JSON.stringify(passos);
@@ -100,7 +100,7 @@ export function useFicha({
   const [avisoDoCep, setAvisoDoCep] = useState<string | undefined>();
   const [tocados, setTocados] = useState<ReadonlySet<CampoObrigatorioDaEmpresa>>(new Set());
 
-  const ordem = passosDoAssistente(veValores);
+  const ordem = passosDoAssistente(veValores, tipo);
 
   const mudar = <P extends PassoComDados>(passo: P, parcial: Partial<DadosDaFicha[P]>) => {
     setDados((atual) => ({ ...atual, [passo]: { ...atual[passo], ...parcial } }));
@@ -249,7 +249,7 @@ export function useFicha({
     aoSairDoCampo: (campo: CampoObrigatorioDaEmpresa) =>
       setTocados((atual) => new Set(atual).add(campo)),
     passoAtual,
-    trilha: trilhaDoAssistente(veValores, passoAtual, pendencias, enviada),
+    trilha: trilhaDoAssistente(veValores, passoAtual, pendencias, enviada, tipo),
     pendencias,
     podeEnviar: podeEnviar(dados, tipo),
     ehRevisao: passoAtual === PASSO_DA_REVISAO,
