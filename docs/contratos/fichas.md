@@ -109,3 +109,21 @@ caracteres) e `dataDeInicio` (ISO, passada ou futura, sem teto); o `razaoSocial`
 
 Fora desta fatia: a tela (#478), o aviso "Novo cliente, transferido de outro escritório" (spec #359) e a
 conferência do CNPJ no envio feito pelo link do prospect, que segue sendo barrada na conclusão pela RPC.
+
+
+## Alteração de Cliente
+
+ADR 0022. A Ficha de alteração parte de um Cliente: `criarFichaDeAlteracaoAction({ clienteId })` (Admin, ADM e
+Societário) abre a Ficha pré-preenchida com os dados da Ficha do Cliente e guarda o "antes" (`ficha_dados_do_cliente_antes`,
+só o servidor lê).
+
+| Regra | Onde vale |
+| --- | --- |
+| `LeitorDoCliente` lê os dados da Ficha do Cliente pela RPC `ler_dados_da_ficha_do_cliente`, com os valores só para quem os vê | `src/main/leitor-do-cliente.factory.ts` |
+| A revisão mostra só os campos alterados, valor atual e proposto: `obterDiferencaDaAlteracaoAction({ fichaId })` devolve `campos` e `conflito` | `diferencasDaAlteracao`, RPC `ficha_de_alteracao_em_conflito` |
+| Concluir aplica a alteração pela RPC `concluir_ficha_de_alteracao`: reconfere o "antes" (`PT409` "o Cliente mudou desde que o formulário foi aberto"), grava um evento de Mudança de cadastro por campo (uma linha por coleção: atividades, sócios, valores) com `ficha_id` | RPC, `mudancas_de_cadastro` |
+| A troca de Regime não passa por esta conclusão (`23514`); tem fluxo próprio | RPC |
+| A edição direta de empresa, CNPJ e e-mail (`editar_dados_do_cliente`) é recusada (`55000`) quando muda algo; salvar sem mudar segue aceito | RPC |
+| O aviso ao Líder do Societário do ADR 0016 não dispara na conclusão: os eventos levam a Ficha em `ficha_id` | `mudancas_de_cadastro.ficha_id` |
+
+Fora desta fatia: o botão e a revisão lado a lado (#482) e a troca de Regime (#483).

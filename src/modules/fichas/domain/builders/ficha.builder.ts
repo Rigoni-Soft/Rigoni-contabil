@@ -19,6 +19,7 @@ export type FichaRestaurar = {
   delegadoId?: string | null;
   comOProspect?: boolean;
   prospect?: IdentificacaoDoProspect | null;
+  clienteId?: string | null;
   passos: Record<string, Record<string, unknown>>;
 };
 
@@ -31,6 +32,7 @@ export class FichaBuilder {
   private delegadoId: string | null = null;
   private comOProspect = false;
   private prospect: IdentificacaoDoProspect | null = null;
+  private clienteId: string | null = null;
   private passos: Record<string, Record<string, unknown>> = {};
 
   constructor(private readonly criar: (props: FichaProps) => Ficha) {}
@@ -59,6 +61,7 @@ export class FichaBuilder {
     this.delegadoId = dados.delegadoId ?? null;
     this.comOProspect = dados.comOProspect ?? false;
     this.prospect = dados.prospect ?? null;
+    this.clienteId = dados.clienteId ?? null;
     this.passos = dados.passos;
     return this;
   }
@@ -87,6 +90,7 @@ export class FichaBuilder {
         delegadoId: this.delegadoId,
         comOProspect: this.comOProspect,
         prospect: this.prospect,
+        clienteId: this.clienteId,
         passos: passos.value,
       }),
     );

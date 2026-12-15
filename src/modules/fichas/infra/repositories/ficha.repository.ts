@@ -75,11 +75,29 @@ export class SupabaseFichaRepository implements FichaRepository {
     return error ? err(erroDaEscrita(error)) : ok(undefined);
   }
 
+  async criarDeAlteracao(ficha: Ficha, clienteId: string): Promise<Result<void, AppError>> {
+    const { error } = await this.supabase.rpc("criar_ficha_de_alteracao", {
+      p_id: ficha.id,
+      p_cliente_id: clienteId,
+    });
+    return error ? err(erroDaEscrita(error)) : ok(undefined);
+  }
+
+  async alteracaoEmConflito(fichaId: string): Promise<Result<boolean, AppError>> {
+    const { data, error } = await this.supabase.rpc("ficha_de_alteracao_em_conflito", {
+      p_ficha_id: fichaId,
+    });
+    if (error) return err(erroDaEscrita(error));
+    return typeof data === "boolean"
+      ? ok(data)
+      : err(new ConsultaError("A conferência da alteração veio num formato inesperado."));
+  }
+
   async buscarPorId(id: string): Promise<Result<Ficha | null, AppError>> {
     const { data, error } = await this.supabase
       .from("fichas")
       .select(
-        "id, tipo, estado, criada_por, preenchida_por, delegado_id, com_o_prospect, prospect_nome, prospect_contato, ficha_passos(passo, dados)",
+        "id, tipo, estado, criada_por, preenchida_por, delegado_id, com_o_prospect, prospect_nome, prospect_contato, cliente_id, ficha_passos(passo, dados)",
       )
       .eq("id", id)
       .maybeSingle();
@@ -103,6 +121,7 @@ export class SupabaseFichaRepository implements FichaRepository {
           linha.prospect_nome === null
             ? null
             : { nome: linha.prospect_nome, contato: linha.prospect_contato ?? "" },
+        clienteId: linha.cliente_id,
         passos,
       })
       .build();

@@ -40,6 +40,27 @@ export function clienteDaFichaDeTransferencia(
   });
 }
 
+const FORMATO_DE_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** A alteração mantém o id dos sócios que já eram do Cliente e dá id novo só aos que entraram. */
+export function clienteDaFichaDeAlteracao(
+  passos: DadosDosPassos,
+  cnpj: string,
+  novoId: () => string,
+): DadosDoClienteDaFicha {
+  const dados = montarCliente(passos, cnpj, novoId, {
+    origem: null,
+    dataInicioResponsabilidade: null,
+    escritorioAntigo: null,
+  });
+  return {
+    ...dados,
+    socios: dados.socios.map((socio) =>
+      FORMATO_DE_UUID.test(socio.ref) ? { ...socio, id: socio.ref } : socio,
+    ),
+  };
+}
+
 type OrigemDoCliente = Pick<
   DadosDoClienteDaFicha,
   "origem" | "dataInicioResponsabilidade" | "escritorioAntigo"

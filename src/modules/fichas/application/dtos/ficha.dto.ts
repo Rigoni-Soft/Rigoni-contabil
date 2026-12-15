@@ -28,6 +28,15 @@ export type LinkDaFichaDto = {
 
 export type DelegavelDto = { id: string; nome: string; setor: string };
 
+export type CampoAlteradoDto = { chave: string; rotulo: string; atual: string; proposto: string };
+
+export type DiferencaDaAlteracaoDto = {
+  clienteId: string;
+  campos: CampoAlteradoDto[];
+  /** O Cliente mudou desde que a Ficha foi aberta: o "antes" já não vale. */
+  conflito: boolean;
+};
+
 export type FichaDto = {
   id: string;
   tipo: string;
@@ -38,6 +47,7 @@ export type FichaDto = {
   acoes: AcoesNaFicha;
   comOProspect: boolean;
   prospect: { nome: string; contato: string } | null;
+  clienteId: string | null;
   linhaDoTempo: EventoDaLinhaDoTempoDto[];
 };
 

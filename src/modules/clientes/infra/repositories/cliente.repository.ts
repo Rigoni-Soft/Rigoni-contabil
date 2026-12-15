@@ -133,6 +133,11 @@ export class SupabaseClienteRepository implements ClienteRepository {
     if (!error) return ok(undefined);
     if (error.code === PG_SEM_PERMISSAO) return err(new ForbiddenError(error.message));
     if (error.code === PG_NAO_ENCONTRADO) return err(new NotFoundError("Cliente não encontrado."));
+    if (error.code === "55000") {
+      return err(
+        new ForbiddenError("Os dados da empresa só mudam por um formulário de alteração."),
+      );
+    }
     if (error.code === PG_MUDOU_DESDE_A_LEITURA) {
       return err(
         new ConflictError(

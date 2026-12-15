@@ -14,7 +14,7 @@ import {
   removerAtores,
 } from "../../test-support/atores-de-acesso";
 import { CASOS_DA_FICHA, type CasoDaFicha } from "../../test-support/casos-de-acesso-da-ficha";
-import { removerClientesDeTeste } from "../../test-support/clientes-de-teste";
+import { criarClienteDeTeste, removerClientesDeTeste } from "../../test-support/clientes-de-teste";
 import { FICHA_CONFIRMAVEL } from "../../test-support/fichas-falsas";
 
 const CNPJS = [
@@ -26,6 +26,8 @@ const CNPJS = [
   "11222333000424",
   "11222333000505",
   "11222333000696",
+  "11222333000777",
+  "11222333000858",
 ];
 
 const ator = (nome: string): CasoDaFicha => {
@@ -486,5 +488,149 @@ describe("conclusão da transferência recebida", () => {
     });
 
     expect(error?.message).toContain("origem do Cliente difere");
+  });
+});
+
+describe("Ficha de alteração", () => {
+  const SOCIETARIO = "Funcionário do Societário";
+  let clienteId: string;
+
+  beforeAll(async () => {
+    clienteId = await criarClienteDeTeste(CNPJS[8], "simples_nacional");
+  });
+
+  async function alteracaoConfirmada(
+    propor: (passos: Record<string, Record<string, unknown>>) => void,
+  ) {
+    const id = crypto.randomUUID();
+    idsCriados.push(id);
+    const adm = await repositorioDe("Funcionário do ADM");
+    const ficha = Ficha.builder().comId(id).comTipo("alteracao").comCriadaPor("qualquer").build();
+    if (!ficha.ok) throw new Error(ficha.error.message);
+    const criada = await adm.criarDeAlteracao(ficha.value, clienteId);
+    if (!criada.ok) throw new Error(criada.error.message);
+    const lida = await adm.buscarPorId(id);
+    if (!lida.ok || !lida.value) throw new Error("Ficha sumiu");
+    const passos = JSON.parse(JSON.stringify(lida.value.passos)) as Record<
+      string,
+      Record<string, unknown>
+    >;
+    propor(passos);
+    for (const passo of ["empresa", "endereco"]) {
+      const salvo = await adm.salvarPasso(id, passo, passos[passo]);
+      if (!salvo.ok) throw new Error(salvo.error.message);
+    }
+    for (const proxima of [
+      await adm.enviar(id),
+      await (await repositorioDe("Admin")).confirmar(id),
+    ]) {
+      if (!proxima.ok) throw new Error(proxima.error.message);
+    }
+    await cumprirObrigatorias(id);
+    return id;
+  }
+
+  const concluirAlteracao = async (id: string) =>
+    concluir(id, CNPJS[8], SOCIETARIO, "alteracao" as never);
+
+  it("nasce pré-preenchida com os dados do Cliente e guarda o antes", async () => {
+    const id = await alteracaoConfirmada(() => undefined);
+
+    const [ficha] = await linhas("fichas", "id", id);
+    const [antes] = await linhas("ficha_dados_do_cliente_antes", "ficha_id", id);
+    const passos = await linhas("ficha_passos", "ficha_id", id);
+
+    expect(ficha).toMatchObject({ tipo: "alteracao", cliente_id: clienteId });
+    expect(antes.dados).toMatchObject({ empresa: { cnpj: CNPJS[8], regime: "simples_nacional" } });
+    expect(passos.map((p) => p.passo)).toEqual(
+      expect.arrayContaining(["empresa", "endereco", "socios"]),
+    );
+  });
+
+  it("a conclusão aplica a mudança, grava um evento por campo com a Ficha e reconfere o antes", async () => {
+    const id = await alteracaoConfirmada((passos) => {
+      passos.empresa.razaoSocial = ["Cliente Renomeado Ltda"];
+      passos.empresa.telefone = "45999990000";
+      passos.endereco.cidade = "Foz do Iguaçu";
+    });
+
+    const concluida = await concluirAlteracao(id);
+
+    expect(concluida.ok && concluida.value.clienteId).toBe(clienteId);
+    const [cliente] = await linhas("clientes", "id", clienteId);
+    expect(cliente).toMatchObject({
+      empresa: "Cliente Renomeado Ltda",
+      telefone: "45999990000",
+      cidade: "Foz do Iguaçu",
+    });
+    const eventos = await linhas(
+      "mudancas_de_cadastro",
+      "ficha_id",
+      id,
+      "campo, valor_anterior, valor_novo",
+    );
+    expect(eventos.map((e) => e.campo).sort()).toEqual(["cidade", "empresa", "telefone"]);
+    expect(eventos.find((e) => e.campo === "empresa")).toMatchObject({
+      valor_anterior: "Cliente de Teste Ltda",
+      valor_novo: "Cliente Renomeado Ltda",
+    });
+    const [ficha] = await linhas("fichas", "id", id);
+    expect(ficha).toMatchObject({ estado: "concluida" });
+  });
+
+  it("recusa a conclusão quando o Cliente mudou desde que a Ficha foi aberta", async () => {
+    const id = await alteracaoConfirmada((passos) => {
+      passos.empresa.nomeFantasia = "Fantasia da Ficha";
+    });
+    const { error } = await adminDoBanco()
+      .from("clientes")
+      .update({ porte: "me" })
+      .eq("id", clienteId);
+    if (error) throw new Error(error.message);
+
+    const concluida = await concluirAlteracao(id);
+
+    expect(!concluida.ok && concluida.error).toBeInstanceOf(ConflictError);
+    expect((await linhas("clientes", "id", clienteId))[0].nome_fantasia).not.toBe(
+      "Fantasia da Ficha",
+    );
+  });
+
+  it("a troca de Regime não passa por esta Ficha", async () => {
+    await adminDoBanco().from("clientes").update({ porte: null }).eq("id", clienteId);
+    const id = await alteracaoConfirmada((passos) => {
+      passos.empresa.regime = "lucro_presumido";
+    });
+
+    const concluida = await concluirAlteracao(id);
+
+    expect(!concluida.ok && concluida.error).toBeInstanceOf(ValidationError);
+  });
+
+  it("a edição direta dos dados da Ficha é recusada e a sem mudança segue aceita", async () => {
+    const adm = await entrarComoAtor(ator("Funcionário do ADM"));
+    const lido = {
+      p_lido_empresa: "Cliente Renomeado Ltda",
+      p_lido_cnpj: CNPJS[8],
+      p_lido_email: null,
+    };
+
+    const mudando = await adm.rpc("editar_dados_do_cliente", {
+      p_cliente_id: clienteId,
+      p_empresa: "Outro Nome",
+      p_cnpj: CNPJS[8],
+      p_email: null,
+      ...lido,
+    });
+    const igual = await adm.rpc("editar_dados_do_cliente", {
+      p_cliente_id: clienteId,
+      p_empresa: "Cliente Renomeado Ltda",
+      p_cnpj: CNPJS[8],
+      p_email: null,
+      ...lido,
+    });
+
+    expect(mudando.error?.code).toBe("55000");
+    expect(igual.error).toBeNull();
   });
 });

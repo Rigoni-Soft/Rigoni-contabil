@@ -49,6 +49,7 @@ export type FichaProps = {
   delegadoId: string | null;
   comOProspect: boolean;
   prospect: IdentificacaoDoProspect | null;
+  clienteId: string | null;
   passos: DadosDosPassos;
 };
 
@@ -102,6 +103,11 @@ export class Ficha {
 
   get prospect(): IdentificacaoDoProspect | null {
     return this.props.prospect;
+  }
+
+  /** O Cliente de que parte a Ficha de alteração (e que as concluídas criaram). */
+  get clienteId(): string | null {
+    return this.props.clienteId;
   }
 
   get passos(): DadosDosPassos {
@@ -296,7 +302,7 @@ export class Ficha {
     }
     const conclui =
       this.props.estado.valor === "confirmada" &&
-      (this.props.tipo.valor === "abertura" || this.props.tipo.valor === "transferencia");
+      ["abertura", "transferencia", "alteracao"].includes(this.props.tipo.valor);
     return conclui ? ok(undefined) : foraDoEstado();
   }
 

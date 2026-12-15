@@ -7,6 +7,7 @@ import {
   makeConcluirFicha,
   makeConsultarCep,
   makeCriarFichaDeAbertura,
+  makeCriarFichaDeAlteracao,
   makeCriarFichaDeTransferencia,
   makeEnviarFicha,
   makeGerirLinkDaFicha,
@@ -17,6 +18,7 @@ import {
   makeListarProvidenciasDoCliente,
   makeMarcarProvidenciaDaFicha,
   makeMarcarProvidenciaDoCliente,
+  makeObterDiferencaDaAlteracao,
   makeObterFicha,
   makeObterLinkDaFicha,
   makeRemoverAtividadeDaFicha,
@@ -26,6 +28,7 @@ import {
 } from "@/main/fichas.factory";
 import type {
   DelegavelDto,
+  DiferencaDaAlteracaoDto,
   DocumentosDaFichaDto,
   EnderecoPorCepDto,
   FichaDto,
@@ -38,6 +41,7 @@ import type { AnexarDocumentoDaFichaOutput } from "@/modules/fichas/application/
 import type { AtribuirAtividadeDaFichaOutput } from "@/modules/fichas/application/ports/in/atribuir-atividade-da-ficha.provider";
 import type { ConcluirFichaOutput } from "@/modules/fichas/application/ports/in/concluir-ficha.provider";
 import type { CriarFichaDeAberturaOutput } from "@/modules/fichas/application/ports/in/criar-ficha-de-abertura.provider";
+import type { CriarFichaDeAlteracaoOutput } from "@/modules/fichas/application/ports/in/criar-ficha-de-alteracao.provider";
 import type { CriarFichaDeTransferenciaOutput } from "@/modules/fichas/application/ports/in/criar-ficha-de-transferencia.provider";
 import type { GerirLinkDaFichaOutput } from "@/modules/fichas/application/ports/in/gerir-link-da-ficha.provider";
 import type { SalvarPassoDaFichaOutput } from "@/modules/fichas/application/ports/in/salvar-passo-da-ficha.provider";
@@ -47,6 +51,7 @@ import {
   buscarNaAbaSchema,
   concluirFichaSchema,
   consultarCepSchema,
+  criarFichaDeAlteracaoSchema,
   criarFichaDeTransferenciaSchema,
   enviarFichaSchema,
   gerirLinkSchema,
@@ -57,6 +62,7 @@ import {
   listarProvidenciasDoClienteSchema,
   marcarProvidenciaDaFichaSchema,
   marcarProvidenciaDoClienteSchema,
+  obterDiferencaDaAlteracaoSchema,
   obterFichaSchema,
   obterLinkSchema,
   removerAtividadeSchema,
@@ -72,6 +78,22 @@ export async function criarFichaDeAberturaAction(): Promise<
   ActionResult<CriarFichaDeAberturaOutput>
 > {
   return toActionResult(await (await makeCriarFichaDeAbertura()).execute());
+}
+
+export async function criarFichaDeAlteracaoAction(
+  input: unknown,
+): Promise<ActionResult<CriarFichaDeAlteracaoOutput>> {
+  const parsed = criarFichaDeAlteracaoSchema.safeParse(input);
+  if (!parsed.success) return ENTRADA_INVALIDA;
+  return toActionResult(await (await makeCriarFichaDeAlteracao()).execute(parsed.data));
+}
+
+export async function obterDiferencaDaAlteracaoAction(
+  input: unknown,
+): Promise<ActionResult<DiferencaDaAlteracaoDto>> {
+  const parsed = obterDiferencaDaAlteracaoSchema.safeParse(input);
+  if (!parsed.success) return ENTRADA_INVALIDA;
+  return toActionResult(await (await makeObterDiferencaDaAlteracao()).execute(parsed.data.fichaId));
 }
 
 export async function criarFichaDeTransferenciaAction(

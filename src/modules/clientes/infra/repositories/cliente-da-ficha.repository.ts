@@ -36,6 +36,11 @@ function erroDaGravacao(error: ErroDoBanco, status: number): AppError {
   if (error.code === PG_ESTADO_INVALIDO) {
     return new ConflictError("O estado do formulário não permite concluir.");
   }
+  if (error.code === FICHA_MUDOU_DESDE_A_LEITURA && error.message.includes("Cliente mudou")) {
+    return new ConflictError(
+      "O Cliente mudou desde que o formulário foi aberto. Confira a diferença e abra uma nova Ficha de alteração.",
+    );
+  }
   if (error.code === FICHA_MUDOU_DESDE_A_LEITURA) {
     return new ConflictError(
       "O formulário mudou enquanto era concluído. Recarregue a página, confira e conclua de novo.",
@@ -56,6 +61,12 @@ function erroDaGravacao(error: ErroDoBanco, status: number): AppError {
     return new ValidationError(
       `Faltam providências obrigatórias: ${error.details ?? "confira a lista"}.`,
     );
+  }
+  if (
+    error.code === PG_VIOLACAO_DE_CHECK &&
+    error.message === "a troca de Regime tem fluxo próprio"
+  ) {
+    return new ValidationError("A troca de Regime não se faz por esta Ficha de alteração.");
   }
   if (error.code === PG_VIOLACAO_DE_CHECK) {
     return new ValidationError("Há dados no formulário que o cadastro do Cliente não aceita.");
@@ -78,6 +89,19 @@ export class SupabaseClienteDaFichaRepository implements ClienteDaFichaRepositor
       p_ficha_id: origem.fichaId,
       p_ator_id: origem.atorId,
       p_cliente_id: id,
+      p_dados: dados,
+      p_passos: origem.passosLidos,
+    });
+    return error ? err(erroDaGravacao(error, status)) : ok(undefined);
+  }
+
+  async alterar(
+    dados: DadosDoClienteDaFicha,
+    origem: OrigemDoClienteDto,
+  ): Promise<Result<void, AppError>> {
+    const { error, status } = await this.supabase.rpc("concluir_ficha_de_alteracao", {
+      p_ficha_id: origem.fichaId,
+      p_ator_id: origem.atorId,
       p_dados: dados,
       p_passos: origem.passosLidos,
     });

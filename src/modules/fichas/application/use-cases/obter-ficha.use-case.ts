@@ -51,6 +51,7 @@ export class ObterFicha implements ObterFichaPort {
       acoes: ficha.acoesPara(ator),
       comOProspect: ficha.comOProspect,
       prospect: ficha.prospect,
+      clienteId: ficha.clienteId,
       linhaDoTempo: linhaDoTempo.value,
     });
   }

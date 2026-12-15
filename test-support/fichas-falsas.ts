@@ -88,6 +88,20 @@ export class FichaRepositoryEmMemoria implements FichaRepository {
     return ok(undefined);
   }
 
+  readonly alteracoesCriadas: { fichaId: string; clienteId: string }[] = [];
+  emConflito = false;
+
+  async criarDeAlteracao(ficha: Ficha, clienteId: string): Promise<Result<void, AppError>> {
+    if (this.falhaAoGravar) return err(this.falhaAoGravar);
+    this.fichas.set(ficha.id, ficha);
+    this.alteracoesCriadas.push({ fichaId: ficha.id, clienteId });
+    return ok(undefined);
+  }
+
+  async alteracaoEmConflito(): Promise<Result<boolean, AppError>> {
+    return ok(this.emConflito);
+  }
+
   async buscarPorId(id: string): Promise<Result<Ficha | null, AppError>> {
     return ok(this.fichas.get(id) ?? null);
   }

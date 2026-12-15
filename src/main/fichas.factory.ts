@@ -4,6 +4,7 @@ import { emProductionDaVercel, FICHA_LINK_SEGREDO } from "@/env";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { makeAplicadorDeFichaNoCliente } from "@/main/aplicador-de-ficha.factory";
+import { SupabaseLeitorDoClienteAdapter } from "@/main/leitor-do-cliente.factory";
 import { exigirSegredoDoLink } from "@/main/segredo-do-link.factory";
 import { createSupabaseServer } from "@/main/supabase-server.factory";
 import type { AnexarDocumentoDaFichaPort } from "@/modules/fichas/application/ports/in/anexar-documento-da-ficha.provider";
@@ -11,6 +12,7 @@ import type { AtribuirAtividadeDaFichaPort } from "@/modules/fichas/application/
 import type { ConcluirFichaPort } from "@/modules/fichas/application/ports/in/concluir-ficha.provider";
 import type { ConsultarCepPort } from "@/modules/fichas/application/ports/in/consultar-cep.provider";
 import type { CriarFichaDeAberturaPort } from "@/modules/fichas/application/ports/in/criar-ficha-de-abertura.provider";
+import type { CriarFichaDeAlteracaoPort } from "@/modules/fichas/application/ports/in/criar-ficha-de-alteracao.provider";
 import type { CriarFichaDeTransferenciaPort } from "@/modules/fichas/application/ports/in/criar-ficha-de-transferencia.provider";
 import type { EnviarFichaPort } from "@/modules/fichas/application/ports/in/enviar-ficha.provider";
 import type { GerirLinkDaFichaPort } from "@/modules/fichas/application/ports/in/gerir-link-da-ficha.provider";
@@ -24,6 +26,7 @@ import type {
   MarcarProvidenciaDoClientePort,
 } from "@/modules/fichas/application/ports/in/marcar-providencia.provider";
 import type { ObterAcoesDaNovaFichaPort } from "@/modules/fichas/application/ports/in/obter-acoes-da-nova-ficha.provider";
+import type { ObterDiferencaDaAlteracaoPort } from "@/modules/fichas/application/ports/in/obter-diferenca-da-alteracao.provider";
 import type { ObterFichaPort } from "@/modules/fichas/application/ports/in/obter-ficha.provider";
 import type { ObterLinkDaFichaPort } from "@/modules/fichas/application/ports/in/obter-link-da-ficha.provider";
 import type { RemoverAtividadeDaFichaPort } from "@/modules/fichas/application/ports/in/remover-atividade-da-ficha.provider";
@@ -36,6 +39,7 @@ import { AtribuirAtividadeDaFicha } from "@/modules/fichas/application/use-cases
 import { ConcluirFicha } from "@/modules/fichas/application/use-cases/concluir-ficha.use-case";
 import { ConsultarCep } from "@/modules/fichas/application/use-cases/consultar-cep.use-case";
 import { CriarFichaDeAbertura } from "@/modules/fichas/application/use-cases/criar-ficha-de-abertura.use-case";
+import { CriarFichaDeAlteracao } from "@/modules/fichas/application/use-cases/criar-ficha-de-alteracao.use-case";
 import { CriarFichaDeTransferencia } from "@/modules/fichas/application/use-cases/criar-ficha-de-transferencia.use-case";
 import { EnviarFicha } from "@/modules/fichas/application/use-cases/enviar-ficha.use-case";
 import { GerirLinkDaFicha } from "@/modules/fichas/application/use-cases/gerir-link-da-ficha.use-case";
@@ -49,6 +53,7 @@ import {
   MarcarProvidenciaDoCliente,
 } from "@/modules/fichas/application/use-cases/marcar-providencia.use-case";
 import { ObterAcoesDaNovaFicha } from "@/modules/fichas/application/use-cases/obter-acoes-da-nova-ficha.use-case";
+import { ObterDiferencaDaAlteracao } from "@/modules/fichas/application/use-cases/obter-diferenca-da-alteracao.use-case";
 import { ObterFicha } from "@/modules/fichas/application/use-cases/obter-ficha.use-case";
 import { ObterLinkDaFicha } from "@/modules/fichas/application/use-cases/obter-link-da-ficha.use-case";
 import { RemoverAtividadeDaFicha } from "@/modules/fichas/application/use-cases/remover-atividade-da-ficha.use-case";
@@ -104,6 +109,24 @@ export async function makeCriarFichaDeTransferencia(): Promise<CriarFichaDeTrans
     new SupabaseFichaRepository(supabase),
     new SupabaseCnpjEmUsoRepository(supabase),
     new ConsultorDeCnpjHttpGateway(CNPJ_PRINCIPAL, CNPJ_RESERVA),
+  );
+}
+
+export async function makeCriarFichaDeAlteracao(): Promise<CriarFichaDeAlteracaoPort> {
+  const supabase = await createSupabaseServer();
+  return new CriarFichaDeAlteracao(
+    sessaoViaUsuarios(supabase),
+    new SupabaseFichaRepository(supabase),
+    new SupabaseLeitorDoClienteAdapter(supabase),
+  );
+}
+
+export async function makeObterDiferencaDaAlteracao(): Promise<ObterDiferencaDaAlteracaoPort> {
+  const supabase = await createSupabaseServer();
+  return new ObterDiferencaDaAlteracao(
+    sessaoViaUsuarios(supabase),
+    new SupabaseFichaRepository(supabase),
+    new SupabaseLeitorDoClienteAdapter(supabase),
   );
 }
 

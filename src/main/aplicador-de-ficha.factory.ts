@@ -3,6 +3,7 @@ import "server-only";
 import { createSupabaseAdmin } from "@/main/supabase-admin.factory";
 import {
   clienteDaFichaDeAbertura,
+  clienteDaFichaDeAlteracao,
   clienteDaFichaDeTransferencia,
 } from "@/modules/clientes/application/mappers/cliente-da-ficha.mapper";
 import type { ClienteDaFichaRepository } from "@/modules/clientes/application/ports/out/cliente-da-ficha.repository";
@@ -21,6 +22,7 @@ import { err, ok, type Result } from "@/shared/kernel/result";
 const MONTADORES: Readonly<Record<string, typeof clienteDaFichaDeAbertura | undefined>> = {
   abertura: clienteDaFichaDeAbertura,
   transferencia: clienteDaFichaDeTransferencia,
+  alteracao: clienteDaFichaDeAlteracao,
 };
 
 export class AplicadorDeFichaNoClienteAdapter implements AplicadorDeFichaNoClientePort {
@@ -38,12 +40,16 @@ export class AplicadorDeFichaNoClienteAdapter implements AplicadorDeFichaNoClien
     if (!lida.ok) return lida;
     if (!lida.value) return err(new NotFoundError("Formulário não encontrado."));
 
+    const dados = montar(lida.value.passos, ficha.cnpj, () => crypto.randomUUID());
+    const origem = { fichaId: ficha.fichaId, atorId: ficha.atorId, passosLidos: lida.value.passos };
+    if (ficha.tipo === "alteracao") {
+      const { clienteId: doCliente } = lida.value;
+      if (!doCliente) return err(new ConflictError("A Ficha de alteração não tem Cliente."));
+      const alterado = await this.clientes.alterar(dados, origem);
+      return alterado.ok ? ok({ clienteId: doCliente }) : alterado;
+    }
     const clienteId = crypto.randomUUID();
-    const gravado = await this.clientes.gravar(
-      clienteId,
-      montar(lida.value.passos, ficha.cnpj, () => crypto.randomUUID()),
-      { fichaId: ficha.fichaId, atorId: ficha.atorId, passosLidos: lida.value.passos },
-    );
+    const gravado = await this.clientes.gravar(clienteId, dados, origem);
     return gravado.ok ? ok({ clienteId }) : gravado;
   }
 }

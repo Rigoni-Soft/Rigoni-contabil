@@ -7,6 +7,7 @@ import {
   buscarAtividadesAction,
   buscarFichasAction,
   concluirFichaAction,
+  criarFichaDeAlteracaoAction,
   criarFichaDeTransferenciaAction,
   gerirLinkAction,
   listarDelegaveisAction,
@@ -15,6 +16,7 @@ import {
   listarProvidenciasDoClienteAction,
   marcarProvidenciaDaFichaAction,
   marcarProvidenciaDoClienteAction,
+  obterDiferencaDaAlteracaoAction,
   obterLinkAction,
   removerAtividadeAction,
   removerDocumentoAction,
@@ -35,6 +37,8 @@ const executar = {
   transitar: jest.fn(),
   concluir: jest.fn(),
   criarTransferencia: jest.fn(),
+  criarAlteracao: jest.fn(),
+  diferencaDaAlteracao: jest.fn(),
   gerirLink: jest.fn(),
   obterLink: jest.fn(),
   listarDelegaveis: jest.fn(),
@@ -53,6 +57,8 @@ jest.mock("@/main/fichas.factory", () => ({
   makeTransitarFicha: async () => ({ execute: executar.transitar }),
   makeConcluirFicha: async () => ({ execute: executar.concluir }),
   makeCriarFichaDeTransferencia: async () => ({ execute: executar.criarTransferencia }),
+  makeCriarFichaDeAlteracao: async () => ({ execute: executar.criarAlteracao }),
+  makeObterDiferencaDaAlteracao: async () => ({ execute: executar.diferencaDaAlteracao }),
   makeGerirLinkDaFicha: async () => ({ execute: executar.gerirLink }),
   makeObterLinkDaFicha: async () => ({ execute: executar.obterLink }),
   makeListarDelegaveisDaFicha: async () => ({ execute: executar.listarDelegaveis }),
@@ -234,6 +240,31 @@ describe("fichas.actions: confirmação, conclusão e link (integração)", () =
   ])("%s recusa fichaId inválido sem chamar o caso de uso", async (_nome, action, caso) => {
     expect(recusado(await action({ fichaId: "1" }))).toBe("VALIDATION_ERROR");
     expect(caso).not.toHaveBeenCalled();
+  });
+});
+
+describe("fichas.actions: alteração (integração)", () => {
+  it("abre a Ficha pelo id do Cliente e valida a entrada", async () => {
+    executar.criarAlteracao.mockResolvedValue(ok({ id: FICHA }));
+
+    const aberta = await criarFichaDeAlteracaoAction({ clienteId: DOCUMENTO });
+
+    expect(aberta).toEqual({ ok: true, data: { id: FICHA } });
+    expect(executar.criarAlteracao).toHaveBeenCalledWith({ clienteId: DOCUMENTO });
+    expect(recusado(await criarFichaDeAlteracaoAction({ clienteId: "1" }))).toBe(
+      "VALIDATION_ERROR",
+    );
+    expect(executar.criarAlteracao).toHaveBeenCalledTimes(1);
+  });
+
+  it("obtém a diferença entregando só o id da Ficha e traduz a recusa", async () => {
+    executar.diferencaDaAlteracao.mockResolvedValue(err(new ForbiddenError("Não pode.")));
+
+    expect(recusado(await obterDiferencaDaAlteracaoAction({ fichaId: FICHA }))).toBe("FORBIDDEN");
+    expect(executar.diferencaDaAlteracao).toHaveBeenCalledWith(FICHA);
+    expect(recusado(await obterDiferencaDaAlteracaoAction({ fichaId: "1" }))).toBe(
+      "VALIDATION_ERROR",
+    );
   });
 });
 
