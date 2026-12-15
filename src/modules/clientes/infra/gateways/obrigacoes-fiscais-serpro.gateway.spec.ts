@@ -66,14 +66,13 @@ function gateway(...respostas: RespostaDeTeste[]) {
   return { http, gw: new ObrigacoesFiscaisSerproGateway(CRED, http, AGORA) };
 }
 
-function certificadoDeTeste() {
+function certificadoDeTeste(validade?: { notBefore: Date; notAfter: Date }) {
   const keys = forge.pki.rsa.generateKeyPair(2048);
   const cert = forge.pki.createCertificate();
   cert.publicKey = keys.publicKey;
   cert.serialNumber = "01";
-  cert.validity.notBefore = new Date();
-  cert.validity.notAfter = new Date();
-  cert.validity.notAfter.setFullYear(cert.validity.notBefore.getFullYear() + 1);
+  cert.validity.notBefore = validade?.notBefore ?? new Date("2026-01-01T00:00:00Z");
+  cert.validity.notAfter = validade?.notAfter ?? new Date("2027-01-01T00:00:00Z");
   const attrs = [{ name: "commonName", value: "Teste Procurador" }];
   cert.setSubject(attrs);
   cert.setIssuer(attrs);
@@ -841,6 +840,28 @@ describe("ObrigacoesFiscaisSerproGateway — procurador CPF (AutenticaProcurador
     expect(http.mock.calls[0][0].url).toBe(CRED.urlAutenticacao);
   });
 
+  it("certificado do procurador vencido falha sem chamar o Apoiar nem consultar a autorização", async () => {
+    const vencido = certificadoDeTeste({
+      notBefore: new Date("2025-01-01T00:00:00Z"),
+      notAfter: new Date("2026-01-01T00:00:00Z"),
+    });
+    const http = httpDeTeste(token, tokenProcurador("2026-01-16T00:00:00"), dasSimples);
+    const gw = new ObrigacoesFiscaisSerproGateway(
+      {
+        ...CRED_COM_PROCURADOR,
+        procurador: { ...PROCURADOR, certificadoP12: vencido.pfx },
+      },
+      http,
+      AGORA,
+    );
+
+    const r = await gw.buscarDas(CLIENTE, { regime: "simples_nacional" });
+
+    expect(!r.ok && r.error.code).toBe("EXTERNAL_SERVICE_ERROR");
+    expect(http).toHaveBeenCalledTimes(1);
+    expect(http.mock.calls[0][0].url).toBe(CRED.urlAutenticacao);
+  });
+
   it("autenticação OAuth concorrente compartilha um único POST mTLS", async () => {
     const http = jest
       .fn<ReturnType<TransporteHttp>, [RequisicaoHttp]>()
@@ -903,10 +924,14 @@ describe("ObrigacoesFiscaisSerproGateway — assinatura do termo", () => {
     const { pfx, certificadoPem } = CERTIFICADO_TESTE;
     const xml = termo();
 
-    const assinado = assinarTermoDeAutorizacao(xml, {
-      certificadoP12: pfx,
-      certificadoSenha: "senha-teste",
-    });
+    const assinado = assinarTermoDeAutorizacao(
+      xml,
+      {
+        certificadoP12: pfx,
+        certificadoSenha: "senha-teste",
+      },
+      AGORA(),
+    );
 
     expect(assinado).toContain("<Signature");
     expect(assinado).toContain("X509Certificate");
@@ -919,10 +944,14 @@ describe("ObrigacoesFiscaisSerproGateway — assinatura do termo", () => {
     const { pfx } = CERTIFICADO_TESTE;
 
     expect(() =>
-      assinarTermoDeAutorizacao(termo(), {
-        certificadoP12: pfx,
-        certificadoSenha: "errada",
-      }),
+      assinarTermoDeAutorizacao(
+        termo(),
+        {
+          certificadoP12: pfx,
+          certificadoSenha: "errada",
+        },
+        AGORA(),
+      ),
     ).toThrow("não pôde ser lido");
   });
 });

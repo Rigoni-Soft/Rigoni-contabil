@@ -358,7 +358,7 @@ export class ObrigacoesFiscaisSerproGateway implements ObrigacoesFiscaisPort {
       nomeProcurador: procurador.nome,
       hoje: hojeIso(this.agora()).replaceAll("-", ""),
     });
-    const xmlAssinado = assinarTermoDeAutorizacao(xml, procurador);
+    const xmlAssinado = assinarTermoDeAutorizacao(xml, procurador, this.agora());
     const { access, jwt } = await this.autenticar();
     const { contratante, autorPedidoDados } = this.identidades(procurador);
     const r = await this.http({
@@ -520,8 +520,9 @@ export function montarTermoDeAutorizacao(entrada: {
 export function assinarTermoDeAutorizacao(
   xml: string,
   procurador: Pick<ProcuradorSerpro, "certificadoP12" | "certificadoSenha">,
+  agora: Date = new Date(),
 ): string {
-  const { chavePrivadaPem, certificadoPem } = chavesDoProcurador(procurador);
+  const { chavePrivadaPem, certificadoPem } = chavesDoProcurador(procurador, agora);
   const assinatura = new SignedXml({
     privateKey: chavePrivadaPem,
     publicCert: certificadoPem,
@@ -548,6 +549,7 @@ export function assinarTermoDeAutorizacao(
 
 function chavesDoProcurador(
   procurador: Pick<ProcuradorSerpro, "certificadoP12" | "certificadoSenha">,
+  agora: Date,
 ): {
   chavePrivadaPem: string;
   certificadoPem: string;
@@ -576,6 +578,12 @@ function chavesDoProcurador(
         );
       });
       if (folha?.cert) {
+        const { notBefore, notAfter } = folha.cert.validity;
+        if (agora < notBefore || agora > notAfter) {
+          throw new ErroCertificadoProcurador(
+            "Certificado do procurador vencido ou ainda não válido.",
+          );
+        }
         return {
           chavePrivadaPem: forge.pki.privateKeyToPem(chave),
           certificadoPem: forge.pki.certificateToPem(folha.cert),
@@ -583,10 +591,12 @@ function chavesDoProcurador(
       }
     }
     throw new Error("sem par chave-certificado");
-  } catch {
-    throw new ErroCertificadoProcurador(
-      "Certificado do procurador não pôde ser lido com a senha informada.",
-    );
+  } catch (erro) {
+    throw erro instanceof ErroCertificadoProcurador
+      ? erro
+      : new ErroCertificadoProcurador(
+          "Certificado do procurador não pôde ser lido com a senha informada.",
+        );
   }
 }
 
