@@ -144,21 +144,44 @@ const tokenSchema = z.object({
 const umOuLista = <S extends z.ZodType>(s: S, lista = z.array(s).min(1)) =>
   z.union([s, lista]).transform((v) => (Array.isArray(v) ? v[0] : v));
 
+const valorMonetario = z
+  .union([z.number(), z.string().trim().min(1)])
+  .transform((valor) => {
+    if (typeof valor === "number") return valor;
+    const limpo = valor.replace(/[^\d,.-]/g, "");
+    return Number(limpo.includes(",") ? limpo.replaceAll(".", "").replace(",", ".") : limpo);
+  })
+  .pipe(z.number().finite());
+const dataVencimento = z
+  .string()
+  .transform((valor) => {
+    const brasileira = valor.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+    if (brasileira) return `${brasileira[3]}${brasileira[2]}${brasileira[1]}`;
+    const iso = valor.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    return iso ? `${iso[1]}${iso[2]}${iso[3]}` : valor;
+  })
+  .pipe(z.string().regex(/^\d{8}$/));
 const detalhamentoSchema = z.object({
-  dataVencimento: z.string().regex(/^\d{8}$/),
+  dataVencimento,
   valores: z.object({
-    total: z.number(),
-    multa: z.number().optional(),
-    juros: z.number().optional(),
+    total: valorMonetario,
+    multa: valorMonetario.optional(),
+    juros: valorMonetario.optional(),
   }),
 });
 const listaDeUmPeriodoSo = z.array(detalhamentoSchema).length(1);
-const dasSchema = umOuLista(
+const dasObjeto = z.preprocess(
+  (valor) => {
+    if (!valor || typeof valor !== "object" || Array.isArray(valor)) return valor;
+    const dados = valor as Record<string, unknown>;
+    return { ...dados, pdf: dados.pdf ?? dados.pdfBase64 };
+  },
   z.object({
     pdf: z.string(),
     detalhamento: umOuLista(detalhamentoSchema, listaDeUmPeriodoSo),
   }),
 );
+const dasSchema = umOuLista(dasObjeto);
 const envelopeSchema = z.object({ dados: z.unknown().optional() });
 const tokenProcuradorSchema = z.object({
   autenticar_procurador_token: z.string().min(1),
@@ -167,7 +190,7 @@ const tokenProcuradorSchema = z.object({
 const parcelamentoSchema = umOuLista(z.object({ docArrecadacaoPdfB64: z.string() }));
 const parcelasSchema = z.object({
   listaParcela: z.array(
-    z.object({ parcela: z.coerce.string().regex(/^\d{6}$/), valor: z.number() }),
+    z.object({ parcela: z.coerce.string().regex(/^\d{6}$/), valor: valorMonetario }),
   ),
 });
 const procuracoesSchema = z.array(z.object({ dtexpiracao: z.string().regex(/^\d{8}$/) }));
@@ -668,8 +691,16 @@ function recusaFiscalDe(erro: unknown): CodigoDeRecusaFiscal | undefined {
 // A causa vai ao log do servidor, nunca ao usuário. Sem valores: um ZodError carregaria o dado
 // recebido (CNPJ, PDF) na mensagem, então só caminho e código de cada problema.
 function causaParaLog(erro: unknown): string {
-  if (erro instanceof z.ZodError)
-    return erro.issues.map((i) => `${i.path.join(".")}:${i.code}`).join(", ");
+  if (erro instanceof z.ZodError) {
+    const coletar = (issues: z.ZodIssue[]): z.ZodIssue[] =>
+      issues.flatMap((item) => [
+        item,
+        ...((item as unknown as { errors?: z.ZodIssue[][] }).errors?.flatMap(coletar) ?? []),
+      ]);
+    return coletar(erro.issues)
+      .map((i) => `${i.path.join(".")}:${i.code}`)
+      .join(", ");
+  }
   if (erro instanceof ErroSerpro) return erro.message;
   const codigo = (erro as NodeJS.ErrnoException | undefined)?.code;
   return erro instanceof Error ? `${erro.name}${codigo ? ` ${codigo}` : ""}` : "erro desconhecido";
