@@ -127,6 +127,10 @@ const resultado = z
     message: "Production da Vercel não pode usar EXTRACAO_CONVENCAO_MODO=falso.",
     path: ["EXTRACAO_CONVENCAO_MODO"],
   })
+  .refine((v) => !emProductionDaVercel || v.FICHA_LINK_SEGREDO !== SEGREDO_DO_LINK_PLACEHOLDER, {
+    message: "Production da Vercel não pode usar o FICHA_LINK_SEGREDO de exemplo.",
+    path: ["FICHA_LINK_SEGREDO"],
+  })
   .refine((v) => !emProductionDaVercel || !v.E2E_ADAPTER_SECRET, {
     message: "Production da Vercel não pode definir E2E_ADAPTER_SECRET.",
     path: ["E2E_ADAPTER_SECRET"],
