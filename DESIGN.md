@@ -111,11 +111,11 @@ em monitores largos):
   (contorno, só aparece com foto, apaga na hora). Escolher uma foto mostra a prévia recortada com "Salvar foto"
   (foco automático) e "Cancelar" no lugar do seletor; em andamento os botões usam `aria-disabled`. Salvar,
   cancelar e remover devolvem o foco ao "Escolher foto"/"Trocar foto", nunca ao `<body>`.
-- **Formulário de cadastro/edição** (cadastro de Cliente, de Líder/Funcionário,
+- **Formulário de cadastro/edição** (de Líder/Funcionário,
   Feriados e edição do cadastro operacional `/clientes/[id]`): largura `cadastro`,
   `w-full max-w-4xl` (56 rem). **Decisão de 21/10/2026, revisa a de `w-[80%]`**: em monitor
   largo 80% esticava campos e botões demais; o formulário passa a ter largura contida e se
-  organiza em 2 a 4 colunas (ver "Cadastro de Cliente e documentos contratuais"). É a exceção à
+  organiza em 2 a 4 colunas (ver "Documentos contratuais"). É a exceção à
   regra de `%` acima, por ser tela de preenchimento: a legibilidade do campo manda.
 - **Conteúdo/listagem** (dashboard `/`, resumo do setor e seu drill-down
   `/clientes/resumo/[bucket]`, feed de auditoria `/admin/auditoria`): `w-[90%]` — telas de trabalho
@@ -140,7 +140,7 @@ em monitores largos):
 Formulário com elevação (edição do cadastro operacional do Simples Nacional, #34):
 cartão `rounded-lg border bg-card p-5 shadow-sm` dentro do container `cadastro`, em 4 colunas
 em tela larga (Documento, DAS, Data de envio e Atividade do mês na mesma linha; ver
-"Cadastro de Cliente e documentos contratuais").
+"Documentos contratuais").
 
 Painel de filtro: campos em grid (`grid-cols-2 sm:grid-cols-4`), e as ações
 (Limpar/Filtrar) ficam numa linha própria abaixo dos campos, separada por
@@ -151,12 +151,13 @@ entrada (ação e dado de filtro são grupos distintos).
 
 Átomos próprios (o que o shadcn não oferece, sem estado nem hooks) vivem em
 `src/presentation/components/atoms/` com sufixo `.component.tsx`:
-`field-error`, `file-input`, `required-mark`, `titulo-de-grupo`, `grupo-de-acoes`.
+`field-error`, `file-input`, `required-mark`, `titulo-de-grupo`, `grupo-de-acoes`,
+`botao-ocupado` (`BotaoOcupado`, ação com rótulo de espera).
 Moléculas de formulário reaproveitáveis (`molecules/`): `campo-de-texto`,
 `campo-de-opcoes` (rótulo + campo + erro/aviso, `aria-invalid`/`aria-required`
 vindos das props), `confirmacao-de-cadastro`, `botao-de-envio`,
-`acoes-do-formulario`, `linha-de-contato`, `linha-de-alteracao`,
-`campo-responsavel`. Formulário novo compõe estas peças em vez de repetir
+`acoes-do-formulario`, `linha-de-contato`,
+`campo-responsavel`, `aviso-de-encerramento` (`AvisoDeEncerramento`, o cartão que encerra a tela pública). Formulário novo compõe estas peças em vez de repetir
 rótulo + campo + erro à mão. Gráficos do dashboard: `cartao-de-grafico` (átomo),
 `donut-de-fatias` e `barras-de-fatias` (moléculas).
 
@@ -251,11 +252,6 @@ sem precisar de classe.
   link de ação no header segue o mesmo padrão em vez de forçar o texto
   sempre visível.
 
-  **Extensão (#33):** o link "Cadastrar Cliente" (ícone
-  `Building2`, visível só pro papel Admin) segue exatamente esse padrão —
-  confirma que a regra vale para qualquer novo link, não só os três
-  documentados em #32.
-
   **Identidade do usuário no header (#56):** abaixo de `sm` o nome e o escopo
   (`Papel · Setor: <rótulo>`) quebram linha em vez de truncar — truncar
   escondia o Setor do usuário no celular. De `sm` pra cima volta o
@@ -304,20 +300,9 @@ sem precisar de classe.
   no input escondido acende o anel via `has-[:focus-visible]`. Estado vazio: ícone `Upload` cinza,
   "Arraste o arquivo aqui" e "ou clique para selecionar"; com arquivo: `FileText` verde
   (`text-primary`), o nome e "Clique ou arraste para trocar". O tipo do arquivo solto não é
-  filtrado no átomo: o schema do formulário mostra o erro. No cadastro de Cliente o Contrato
-  social ocupa 1 coluna e o arquivo da alteração, 2.
+  filtrado no átomo: o schema do formulário mostra o erro.
   Qualquer novo campo de arquivo do produto reusa este componente em vez de
   um `<Input type="file">` cru.
-
-  **Seção "Documentos" (#33):** contrato social e alterações
-  contratuais ganharam um agrupamento visual próprio — `border-t` +
-  `pt-6` + heading `text-sm font-semibold uppercase text-muted-foreground`
-  ("DOCUMENTOS"), separando os campos de identificação do Cliente (CNPJ,
-  Empresa, Regime) dos campos de documento. Mais espaço acima do heading que
-  abaixo, mesma cadência do resto do produto. Qualquer formulário futuro com
-  dois grupos de campos claramente distintos (identificação vs. anexos, por
-  exemplo) reusa esse padrão de divisor em vez de um `<hr>` genérico ou um
-  segundo cartão.
 - `password-input.tsx` (#56) — `Input` com botão de exibir/ocultar
   (`Eye`/`EyeOff`, alvo 44px) dentro do campo; usado no login e na troca de
   senha. O `aria-label` do botão ("Mostrar/Ocultar caracteres") evita a
@@ -384,15 +369,12 @@ componente serve para uma linha ou para várias sem mudar de aparência.
 
 **Aviso (não é erro de validação, mas usa o mesmo componente):** o feed de
 auditoria já usava `atoms/field-error.component.tsx` pra avisar período incompleto mesmo sem
-ser um erro de schema — o cadastro de Cliente (#33) confirma que
-isso é um padrão, não uma exceção. Quando a interface precisa dizer "isso não
-está errado, mas você precisa fazer algo a respeito" (CNPJ com formato válido
-mas não encontrado na consulta pública; Regime que a consulta não conseguiu
-confirmar automaticamente), o produto **não tem uma variante visual
+ser um erro de schema, e isso é um padrão, não uma exceção. Quando a interface precisa dizer "isso não
+está errado, mas você precisa fazer algo a respeito", o produto **não tem uma variante visual
 "aviso"** separada — reusa `FieldError` (ícone + texto +
 `text-destructive`) com uma mensagem que orienta a ação manual, em vez de
 inventar uma cor/ícone intermediário. O aviso é state do Container (não do
-schema Zod: `avisoCnpj`/`avisoRegime` em `criar-cliente.container.tsx`), e
+schema Zod), e
 some assim que o usuário edita o campo correspondente a mão — nunca fica
 preso na tela depois que a pessoa já agiu sobre ele.
 O CNPJ lido do PDF de um Parcelamento (#125) diferente do CNPJ do Cliente segue o mesmo padrão: `FieldError`
@@ -411,21 +393,15 @@ novo cadastro, mantendo Papel/Setor travados quando aplicável) e um
 tela própria do Setor pra voltar (a tela de troca de senha agora vive em `/perfil`, #56, linkada no
 `ShellHeader` como "Meu perfil") — trocar o destino quando essa tela
 existir, sem mudar o padrão dos dois botões em si. Vale pra qualquer tela
-futura de cadastro em lote (ex.: Cadastro de Cliente, #33): oferecer
+futura de cadastro em lote: oferecer
 continuar sem sair, e um jeito explícito de encerrar.
-
-**Confirmado em #33:** o cadastro de Cliente reusa o mesmo par de botões
-sem alteração — `Button` primário "Cadastrar outro" (ícone `UserPlus`,
-limpa o formulário e reseta a lista de alterações contratuais) e `<Link>`
-"Finalizar" pra `/`, mesma justificativa provisória do destino.
 
 **Largura compacta (#36):** depois que o
 container da página virou `w-[80%]`/`w-[90%]` (#36, seção Layout), a
 confirmação de cadastro (senha provisória, ou só o aviso de sucesso) parou
 de fazer sentido esticada pra largura inteira — vira uma caixa pequena,
-`max-w-md mx-auto` (cadastro de usuário, tem mais conteúdo: senha provisória
-em bloco mono) ou `max-w-sm mx-auto` (cadastro de Cliente, só uma linha de
-texto), cada uma só um pouco mais larga que os dois botões lado a lado.
+`max-w-md mx-auto` (cadastro de usuário: senha provisória em bloco mono),
+só um pouco mais larga que os dois botões lado a lado.
 
 ### Formulários de criar: campos lado a lado (#36)
 
@@ -438,11 +414,7 @@ Observações, upload de arquivo e listas repetíveis continuam em coluna
 única, não cabem bem num grid raso):
 
 - `CriarUsuarioForm`: Nome/E-mail/Papel/Setor em `grid-cols-1 sm:grid-cols-2`.
-- `CriarClienteForm`: malha `1>2>4` (1 coluna no celular, 2 em `sm`, 4 em `lg`); CNPJ, Empresa (2
-  colunas), Regime; E-mail (2 colunas); na seção "Documentos", Contrato social em 1 coluna e cada
-  alteração em uma fileira (nº, data, arquivo em 2). **Revisado em 21/10/2026**: antes eram 2
-  colunas e o arquivo em linha inteira; a área de soltar quadrada deixou de pedir a linha toda.
-- `EditarCadastroOperacionalForm`: também em 4 colunas (ver "Cadastro de Cliente e documentos
+- `EditarCadastroOperacionalForm`: também em 4 colunas (ver "Documentos
   contratuais").
 
 Formulário isolado de coluna única (login, troca de senha) fica de fora
@@ -451,10 +423,9 @@ regra de largura de formulário), poucos campos, grid não ajudaria.
 
 ### Lista de itens repetíveis (campo dinâmico)
 
-**Alterações contratuais (#33):** primeiro uso de
-`useFieldArray` (react-hook-form) no produto — uma lista de itens do
-formulário que o próprio usuário adiciona/remove (aqui: data + arquivo por
-alteração contratual). Padrão: cabeçalho da seção com `Label` da seção +
+**Contatos (#34):** lista de itens do
+formulário que o próprio usuário adiciona/remove, com `useFieldArray`
+(react-hook-form). Padrão: cabeçalho da seção com `Label` da seção +
 `Button` `outline`/`sm` "Adicionar" (ícone `Plus`) alinhados nas pontas
 (`justify-between`); cada item vira um bloco próprio com borda
 (`rounded-md border border-border p-3`), um cabeçalho interno "Item N" +
@@ -661,38 +632,6 @@ importa na leitura da foto do cartão, não na exibição. Dia sem jornada marca
   foco. Vale para qualquer tela em que a ação troque os botões da linha.
 - **Um formulário por dia, fora da célula:** o `<form>` do dia fica na última célula e os campos das outras o
   alcançam pelo atributo `form`; `new FormData(form)` já os traz.
-
-### Autopreenchimento a partir de API pública
-
-**CNPJ → Empresa/Regime via BrasilAPI (#33):** ao perder o foco de um campo que serve de chave pra uma consulta
-externa, autopreencher os campos derivados sem nunca sobrescrever o que o
-usuário já digitou à mão (checagem `!getValues(campo)` antes de cada
-`setValue`). Três desfechos possíveis, cada um com tratamento explícito:
-sucesso silencioso (campo some preenchido, sem aviso — não precisa
-comemorar um autopreenchimento que deu certo); "não encontrado" (aviso,
-ver Indicadores de estado → Aviso); "encontrado mas com um dado que a API
-não confirma com certeza" (mesmo tratamento de aviso, escopado só ao campo
-sem confirmação — aqui, Regime: a API distingue Simples Nacional/MEI com
-segurança, mas não Lucro Presumido de Lucro Real, que não é dado público
-estruturado). Nunca deixar a consulta travar o preenchimento manual:
-`AbortSignal.timeout` curto na chamada, e nenhum estado de "carregando"
-visível — ver a nota de corrida de `useFieldArray` abaixo antes de
-adicionar um indicador de loading a um fluxo parecido.
-
-**Corrida com `useFieldArray.append()` (#33) — não repetir:** a
-primeira versão deste autopreenchimento rastreava um estado `pendente` pra
-mostrar "Buscando…". Como a resposta chega enquanto o usuário ainda pode
-estar preenchendo o resto do formulário, o re-render provocado por esse
-estado colidiu com `useFieldArray.append()` de uma linha dinâmica sendo
-adicionada quase ao mesmo tempo — reproduzido de forma determinística em
-E2E (o clique registrava, a linha nunca aparecia). Removido o indicador de
-loading (a API responde em ~100ms na prática, o ganho de UX não pagava o
-risco); os `setState` que sobraram (avisos) entram num `setTimeout(0)` pra
-nunca cair no mesmo lote de render de uma ação síncrona concorrente.
-Qualquer nova integração assíncrona que atualiza estado dentro de um
-formulário com `useFieldArray` segue essa mesma cautela — testar em E2E de
-verdade, não só unitário com a chamada externa mockada, antes de considerar
-pronto.
 
 ### Busca com sugestões (combobox)
 
@@ -1150,15 +1089,15 @@ que não atribui, vê uma por Setor em que falta ("… no Setor Contábil", `Fai
 
 ### Fichas: lista e assistente da abertura (#455)
 
-- **Entrada.** O link "Formulários" (`LinkDeAcao` numa `nav` com `aria-label="Formulários"`, acima da busca) mora na
-  home e no resumo do ADM, só para quem a política deixa ver Ficha (Admin, ADM e Societário); o `ShellHeader` não tem
-  mais o item "Fichas" e a barra dos Setores não ganha chip. O "Cadastrar Cliente" do Admin segue ao lado até a
-  gravação antiga sair.
-- **Lista** (`/fichas`, `FichasPage`, largura `conteudo`): título "Fichas" e, à direita, o botão `ghost` `sm` com "+"
-  (`AcaoDeNovaFicha`, "Nova Ficha de abertura", só para quem cria; em andamento fica `aria-disabled`). `ListaDeFichas`:
+- **Entrada.** `SecaoDeFormularios` mora na tela inicial do Admin e do Societário (`/`) e no resumo do ADM
+  (`/administrativo`), abaixo da busca de Cliente, só para quem a política deixa ver Ficha: título "Formulários", à
+  direita o `ghost` "Abrir formulários" e embaixo as filas. O `ShellHeader` não tem item de formulários e a barra dos
+  Setores não ganha chip.
+- **Lista** (`/admin/formularios`, `FichasPage`, largura `conteudo`): título "Formulários" e, à direita, o link `ghost` `sm` com "+"
+  (`AcaoDeNovaFicha`, "Novo formulário de abertura", só para quem cria). `ListaDeFichas`:
   filtros "Tipo" e "Estado" (`CampoSelect`, grade `1>2>4`), a contagem em `role="status"` e a lista no desenho de
   `ListaDeClientes` (`LinhaDeFicha` sobre o esqueleto `LinhaDeLista`, o mesmo de `LinhaDeSetor`: nome em destaque, tipo e data de atualização em apoio, selo do estado e "Abrir →").
-- **Assistente** (`/fichas/[id]`, `FichaPage` sobre `FichaTemplate`): em `lg`, trilha de passos de 16 rem à esquerda e o
+- **Assistente** (`/admin/formularios/[id]`, `FichaPage` sobre `FichaTemplate`): em `lg`, trilha de passos de 16 rem à esquerda e o
   passo à direita na largura `cadastro` (`max-w-4xl`); abaixo de `lg` a trilha vai acima. Sem wizard modal e sem botão
   "Salvar": o rascunho é salvo ao trocar de passo.
 - **Trilha** (`TrilhaDePassos`, `PassoDaTrilha`): cada passo é um botão `ghost` com o `IndicadorDePendencia` (círculo
@@ -1181,12 +1120,52 @@ que não atribui, vê uma por Setor em que falta ("… no Setor Contábil", `Fai
 - **Navegação** (`NavegacaoDoPasso`): "Anterior" em contorno e "Próximo" na cor primária; a validação não trava o Próximo.
   "Salvando o rascunho…" vai numa região `role="status"`.
 - **Revisão** (último passo da trilha, na mesma tela do assistente: troca o cartão do passo pelas pendências e o
-  "Próximo" pelo "Enviar"): `PendenciasDaFicha` lista por passo o que falta, cada item com "Ir para o passo"; sem
-  pendência mostra "Nada pendente." e, enviada, "A Ficha foi enviada.". O "Enviar" (primário) fica na
+  "Próximo" pelo "Enviar ao Admin"): `PendenciasDaFicha` lista por passo o que falta, cada item com "Ir para o passo"; sem
+  pendência mostra "Nada pendente.". "O formulário foi enviado." só aparece logo depois de enviar. Quem não envia abre no passo Empresa. O "Enviar ao Admin" ("Enviar ao ADM" quando quem envia é o Admin; primário) fica na
   `NavegacaoDoPasso`, inativo (`aria-disabled`) sem o nome, a data e o Regime; o erro do envio aparece acima dos
-  botões. Enviada, a Ficha fica só para leitura (campos desabilitados, sem "Enviar"). `LinhaDoTempoDaFicha` mostra, abaixo do passo, cada evento com autor
+  botões. Enviada, a Ficha fica só para leitura (campos desabilitados, sem o botão de enviar). `LinhaDoTempoDaFicha` mostra, abaixo do passo, cada evento com autor
   e data.
-- **Nova ficha** (`/fichas/nova`): o mesmo assistente sem Ficha gravada; o primeiro salvar cria o rascunho.
+- **Nova ficha** (`/admin/formularios/nova`): o mesmo assistente sem Ficha gravada; o primeiro salvar cria o rascunho.
+- **Cabeçalho da Ficha:** largura `ficha` (até a soma da trilha e do formulário, para título e ações terminarem
+  onde o cartão termina); ao lado do título, a `Etiqueta` com a etapa (Rascunho, Preenchido pelo prospect, Confirmado etc.).
+- **Barra de ações** (#461, `AcoesDaFicha`, acima do passo): o cartão (`MOLDURA_DO_CARTAO`) só aparece quando há
+  botão ou delegação; o motivo da devolução e o erro são avisos soltos, sem cartão. Sem nada disso fica só para leitor
+  de tela, até a primeira transição; depois dela a situação fica visível e recebe o foco. Devolvido, quem não corrige (Admin, Societário) vê o motivo e o aviso de que está com o ADM, sem passos; o
+  ADM recebe no sino "Formulário devolvido: motivo", e o Admin também quando a devolução vem do Societário. Traz "Confirmação delegada a <nome>",
+  o motivo da devolução em `AvisoDeStatus` `atencao`, o erro da ação e só os botões que o papel e o estado permitem. "Confirmar" ("Confirmar agora" no rascunho do próprio Admin) é
+  primário; "Enviar ao ADM" (Admin que preencheu; aí o botão de enviar da Revisão some), "Delegar" e "Revogar delegação" em
+  contorno; "Devolver" destrutivo. Devolver abre um modal com o motivo obrigatório; "Delegar" abre
+  `PainelDeDelegacao` (select dos Líderes do ADM e do Societário, carregado ao abrir). Depois de uma transição o foco
+  vai para a situação, porque o botão clicado pode sumir. A linha do tempo mostra o motivo da devolução e o nome de
+  quem recebeu ou perdeu a delegação.
+- **Conclusão** (#463, `ConclusaoDaFicha`, dentro do quadro da barra de ações, só na Ficha confirmada e para quem conclui):
+  "Concluir a abertura" com `CampoDeCnpj` obrigatório e o botão primário "Concluir" (`aria-disabled` com o CNPJ
+  incompleto). CNPJ já usado mostra o erro com o atalho para o Cliente ou para a outra Ficha. Concluída, o bloco troca
+  o formulário pelo aviso de sucesso, que recebe o foco, e por "Abrir o Cliente".
+- **Link de formulário** (#473, `LinkDoProspect`, na linha do título, no rascunho, para Admin e ADM): um só botão
+  `ghost`. Sem link ativo é "Link de formulário" e o clique gera e já copia o endereço. Com link ativo vira "Revogar
+  link", em `text-destructive` com ícone de lixeira, e pede confirmação num `ConfirmacaoEmModal` (sem botão próprio: quem abre é o do link); se a cópia
+  falha, o endereço aparece inteiro e selecionável abaixo do aviso. À esquerda ficam o endereço (texto que copia ao clicar, visível
+  até revogar ou enviar) e a `Etiqueta` "Ativo"; a validade vem embaixo do botão. Com o prospect, a trilha e os
+  campos somem e fica só o aviso.
+- **Cartão clicável** (`CARTAO_CLICAVEL`, `lib/moldura-do-cartao.ts`, par do `MOLDURA_DO_CARTAO`): a casca de todo cartão
+  que é um link inteiro (`CardDeContagem`, `CartaoDeResumo`): `rounded-xl`, borda e `bg-card`, e no hover a borda vai a
+  `ring` e o fundo a `accent/50`. O `MOLDURA_DO_CARTAO` é só do cartão de conteúdo, que não é link.
+- **Filas** (#461, `FilasDeFichas` e `CardDeContagem`, dentro de `SecaoDeFormularios`, nas telas iniciais): o ADM vê
+  "Para completar" (em complemento do ADM e preenchido pelo prospect), o Admin, "Aguardando confirmação", os dois veem
+  "Devolvidos" e "Confirmados", e o Societário, "Para concluir" (#463). O card é um link para `/admin/formularios?fila=…`; lá, `FilaEscolhida` nomeia a fila, "Ver todos os formulários" volta à lista inteira e o filtro de Estado só oferece os estados dela.
+
+### Ficha pública do prospect (#475)
+
+- **Tela** (`/ficha/[token]`, `PublicoTemplate`): sem cabeçalho, menu, sino nem links; "Rigoni Contabilidade" e o
+  título em uma coluna `max-w-2xl`, desenhada primeiro para o celular. `noindex`, `no-store`, sem referrer e sem
+  moldura.
+- **Antes de qualquer campo**, `ConsentimentoLgpd`: finalidade, dados, retenção, quem vê e direitos, a declaração de
+  autorização dos sócios (`CaixaDeMarcacao`) e "Concordo e quero preencher" (`aria-disabled` sem a declaração).
+- **Passos**, um por vez, com "Passo N de 8" e a `NavegacaoDoPasso`: `PassoIdentificacao` (nome e contato) e os
+  organismos da Ficha interna sem os campos do escritório (Regime, CEP com busca, imóvel, valores, certificado,
+  enquadramento da atividade). O rascunho é salvo ao trocar de passo e o foco vai para o passo novo.
+- **Fim**: `RecebidoDoProspect` depois do envio; `LinkIndisponivel` quando o link expirou, foi revogado ou não existe.
 
 ### Conversa do Atendimento (#49)
 
@@ -1470,27 +1449,11 @@ o alerta com "Tentar de novo" e mantém a lista que já estava na tela.
   silenciosas). Navegadores bloqueiam som antes do primeiro clique/tecla da
   página; até lá o aviso é mudo, sem erro.
 
-### Cadastro de Cliente e documentos contratuais (decisões de 21/10/2026; #33, #108, #138–#141)
+### Documentos contratuais (decisões de 21/10/2026; #33, #108, #138–#141)
 
 Estas decisões revisam registros anteriores deste arquivo (larguras de 80%/90%, controles de 44 px
 fixos, campo travado em cor plena, diálogo e lista das alterações); onde há conflito, vale esta seção.
 
-- **Cadastro de Cliente em colunas**: largura `cadastro`; em `lg`, 4 colunas (CNPJ, Empresa em 2,
-  Regime; E-mail em 2; Contrato social em 1; cada alteração numa fileira com nº, data e arquivo em
-  2, e a dica do nº embaixo, na largura da linha). Em `sm`, 2 colunas; no celular, 1. "Cadastrar"
-  tem o tamanho do rótulo e fica à direita.
-- **Limpar (cadastro de Cliente)**: botão `destructive` à esquerda de "Cadastrar". Ao contrário do
-  "Limpar" da edição (que volta ao valor do servidor), este **esvazia tudo**: campos, contrato,
-  alterações, avisos da consulta de CNPJ e erro do servidor, sem cadastrar. **Com algo preenchido
-  pede confirmação** inline: a linha dos botões troca por "Limpar o formulário? O que foi preenchido
-  e os arquivos escolhidos serão descartados." (`role="alert"`) com "Voltar" (foco inicial, o lado
-  seguro) e "Limpar tudo" (o botão repete a ação, não "Sim"); formulário em branco
-  limpa direto. Enviar cancela o pedido.
-- **Teto de arquivos**: a soma de contrato e alterações vai numa só Server Action e o Next corta
-  em 11 MB (`bodySizeLimit`); o schema barra acima de 10 MB com a mensagem "Os arquivos somam X,Y MB
-  e o limite é 10 MB. Envie arquivos menores ou anexe as alterações depois do cadastro." (total real e
-  saída, não só "mais de 10 MB"). O erro é do conjunto: usa o caminho `root` do schema (`errors.root`) e aparece sob o
-  título "Documentos", não sob o Contrato social.
 - **Dica de formato no campo de arquivo**: o `FileInput` aceita `dica` ("PDF ou DOCX"), uma linha
   `text-xs` sob "ou clique para selecionar", para o formato ser dito antes de escolher e não só no erro. As instruções
   e a dica ficam `aria-hidden` (o rótulo do campo já o nomeia); só o nome do arquivo escolhido entra no

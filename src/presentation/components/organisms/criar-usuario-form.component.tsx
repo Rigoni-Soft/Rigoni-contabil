@@ -49,7 +49,6 @@ export function CriarUsuarioForm({
   if (criado) {
     return (
       <ConfirmacaoDeCadastro
-        largura="md"
         onCadastrarNovo={onCadastrarNovo}
         mensagem={
           <>

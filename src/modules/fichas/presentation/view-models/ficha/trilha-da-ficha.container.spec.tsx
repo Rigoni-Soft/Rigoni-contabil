@@ -25,3 +25,25 @@ describe("TrilhaDaFichaContainer", () => {
     expect(irPara).toHaveBeenCalledWith("endereco");
   });
 });
+
+describe("TrilhaDaFichaContainer sem os passos", () => {
+  it("com o prospect não mostra a trilha", () => {
+    const { container } = render(
+      <FichaContext value={{ comOProspect: true } as FichaDoContexto}>
+        <TrilhaDaFichaContainer />
+      </FichaContext>,
+    );
+
+    expect(container).toBeEmptyDOMElement();
+  });
+
+  it("quem não corrige não vê os passos", () => {
+    const { container } = render(
+      <FichaContext value={{ comOAdm: true } as FichaDoContexto}>
+        <TrilhaDaFichaContainer />
+      </FichaContext>,
+    );
+
+    expect(container).toBeEmptyDOMElement();
+  });
+});

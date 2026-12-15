@@ -12,11 +12,16 @@ export type ConfirmacaoEmModalProps = {
   pendente: boolean;
   impedido?: boolean;
   erro?: string;
-  aoAbrir: () => void;
+  aoAbrir?: () => void;
   aoFechar: () => void;
   aoConfirmar: () => void;
   children: React.ReactNode;
 };
+
+export type ConfirmacaoControlada = Pick<
+  ConfirmacaoEmModalProps,
+  "painelId" | "pendente" | "erro" | "aoAbrir" | "aoFechar" | "aoConfirmar"
+>;
 
 export function ConfirmacaoEmModal({
   painelId,
@@ -35,9 +40,11 @@ export function ConfirmacaoEmModal({
   const bloqueado = pendente || impedido;
   return (
     <>
-      <Button type="button" variant={variante} aria-haspopup="dialog" onClick={aoAbrir}>
-        {rotulo}
-      </Button>
+      {aoAbrir && (
+        <Button type="button" variant={variante} aria-haspopup="dialog" onClick={aoAbrir}>
+          {rotulo}
+        </Button>
+      )}
       <PainelModal
         painelId={painelId}
         titulo={titulo}

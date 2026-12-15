@@ -7,6 +7,8 @@ import {
 import { PAPEL_ADMIN } from "@/shared/kernel/papeis";
 import { SETOR_ADM, SETOR_SOCIETARIO } from "@/shared/kernel/setores";
 
+export const COMO_O_ADM = { papel: "funcionario", setor: SETOR_ADM };
+
 export const CATEGORIAS_DA_EMPRESA = [
   "contrato_social",
   "alteracoes_contratuais",
@@ -84,7 +86,7 @@ const EXTENSAO_POR_TIPO_DE_DOCUMENTO: Readonly<Record<string, string>> = {
 export const DOCUMENTO_TIPO_RECUSADO = "Envie PDF, DOC, DOCX, JPEG ou PNG.";
 export const DOCUMENTO_VAZIO_RECUSADO = "O arquivo está vazio.";
 export const DOCUMENTO_TAMANHO_RECUSADO = ANEXO_TAMANHO_RECUSADO;
-export const DOCUMENTOS_DA_FICHA_TAMANHO_RECUSADO = "A Ficha aceita até 50 MB de documentos.";
+export const DOCUMENTOS_DA_FICHA_TAMANHO_RECUSADO = "O formulário aceita até 50 MB de documentos.";
 
 export function ehCategoriaDeDocumento(valor: string): valor is CategoriaDeDocumento {
   return (CATEGORIAS_DE_DOCUMENTO as readonly string[]).includes(valor);
@@ -92,6 +94,21 @@ export function ehCategoriaDeDocumento(valor: string): valor is CategoriaDeDocum
 
 export function ehCategoriaDoSocio(categoria: string): categoria is CategoriaDoSocio {
   return (CATEGORIAS_DO_SOCIO as readonly string[]).includes(categoria);
+}
+
+export const TAMANHO_MAXIMO_DO_NOME_DO_ARQUIVO = 255;
+
+export function somaDosTamanhos(documentos: readonly { tamanhoEmBytes: number }[]): number {
+  return documentos.reduce((total, documento) => total + documento.tamanhoEmBytes, 0);
+}
+
+export function nomeDoArquivoDaFicha(nome: string): string {
+  const limpo = nome
+    .replace(/[\u0000-\u001F\u007F/\\]/g, "")
+    .trim()
+    .slice(0, TAMANHO_MAXIMO_DO_NOME_DO_ARQUIVO)
+    .trim();
+  return limpo === "" ? "arquivo" : limpo;
 }
 
 export function validarDocumentoDaFicha(

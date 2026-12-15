@@ -1,6 +1,7 @@
 import { expect, type Page } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
 
+import { adminLocal } from "./admin-local";
 import { registrarClienteDoE2E } from "./manifesto-de-clientes";
 
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "http://127.0.0.1:54321";
@@ -86,38 +87,61 @@ export async function atribuirResponsavelComoLider(cnpjDigits: string): Promise<
   return cliente.id as string;
 }
 
+type Regime = "simples_nacional" | "mei" | "lucro_presumido" | "lucro_real";
+
+export async function gravarClienteDoE2E(
+  empresa: string,
+  regime: Regime = "simples_nacional",
+  alteracoes: { numero: number; data: string }[] = [],
+): Promise<string> {
+  const admin = adminLocal();
+  const id = crypto.randomUUID();
+  const cnpj = cnpjUnico();
+  const enviar = async (caminho: string) => {
+    const { error } = await admin.storage
+      .from("documentos-clientes")
+      .upload(caminho, Buffer.from("conteúdo de teste"), { contentType: "application/pdf" });
+    if (error) throw new Error(`Falha ao subir ${caminho}: ${error.message}`);
+    return caminho;
+  };
+  const contrato = await enviar(`${id}/contrato-social/contrato-social.pdf`);
+  const itens = [];
+  for (const { numero, data } of alteracoes) {
+    itens.push({
+      id: crypto.randomUUID(),
+      numero,
+      data,
+      arquivoCaminho: await enviar(`${id}/alteracoes-contratuais/${numero}-alteracao.pdf`),
+    });
+  }
+  const { error } = await admin.rpc("criar_cliente", {
+    p_id: id,
+    p_empresa: empresa,
+    p_cnpj: cnpj,
+    p_regime: regime,
+    p_contrato_social_caminho: contrato,
+    p_alteracoes: itens,
+  });
+  if (error) throw new Error(`Falha ao criar o Cliente do e2e: ${error.message}`);
+  return cnpj;
+}
+
 export async function criarClienteComoAdmin(
   page: Page,
   empresa: string,
-  regime: "simples_nacional" | "mei" | "lucro_presumido" | "lucro_real" = "simples_nacional",
+  regime: Regime = "simples_nacional",
 ) {
-  const cnpjDigits = cnpjUnico();
+  const cnpj = await gravarClienteDoE2E(empresa, regime);
   await login(page, "admin@rigonicontabil.local", "admin123");
   await expect(page).toHaveURL("/");
-  await page.goto("/admin/clientes/novo");
-
-  await page.getByLabel("Empresa").fill(empresa);
-  await page.getByLabel("CNPJ").fill(cnpjDigits);
-  await page.getByLabel("Regime").selectOption(regime);
-  await page.getByLabel("Contrato social").setInputFiles(pdf("contrato-social.pdf"));
-  await page.getByRole("button", { name: "Cadastrar" }).click();
-
-  await expect(page.getByText(empresa)).toBeVisible();
-  return cnpjDigits;
+  return cnpj;
 }
 
 export async function criarClienteComAlteracao1(page: Page, empresa: string): Promise<string> {
-  const cnpj = cnpjUnico();
+  const cnpj = await gravarClienteDoE2E(empresa, "simples_nacional", [
+    { numero: 1, data: "2026-02-01" },
+  ]);
   await login(page, "admin@rigonicontabil.local", "admin123");
   await expect(page).toHaveURL("/");
-  await page.goto("/admin/clientes/novo");
-  await page.getByLabel("Empresa").fill(empresa);
-  await page.getByLabel("CNPJ").fill(cnpj);
-  await page.getByLabel("Regime").selectOption("simples_nacional");
-  await page.getByRole("button", { name: "Adicionar" }).click();
-  await page.getByLabel("Data da alteração 1").fill("2026-02-01");
-  await page.getByLabel("Arquivo da alteração 1").setInputFiles(pdf("1-alteracao.pdf"));
-  await page.getByRole("button", { name: "Cadastrar" }).click();
-  await expect(page.getByText(empresa)).toBeVisible();
   return atribuirResponsavelComoLider(cnpj);
 }

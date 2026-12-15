@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Building2, CalendarOff, CircleUser, UserPlus, Users } from "lucide-react";
+import { CalendarOff, CircleUser, UserPlus, Users } from "lucide-react";
 
 import { Caixa, Linha } from "@/presentation/components/atoms/caixa.component";
 import { Miniatura } from "@/presentation/components/atoms/miniatura.component";
@@ -89,14 +89,6 @@ export function ShellHeader({
               <UserPlus aria-hidden="true" />
               <Texto variante="soDesktop" como="span" className={ROTULO}>
                 {rotuloCadastrar}
-              </Texto>
-            </Link>
-          )}
-          {papel === "admin" && (
-            <Link href="/admin/clientes/novo" aria-label="Cadastrar Cliente" className={item}>
-              <Building2 aria-hidden="true" />
-              <Texto variante="soDesktop" como="span" className={ROTULO}>
-                Cadastrar Cliente
               </Texto>
             </Link>
           )}

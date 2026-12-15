@@ -17,10 +17,6 @@ export function erroDeFormato(numero: number): string | null {
   return valido ? null : ERRO_NUMERO_INVALIDO;
 }
 
-export function outrosNumeros(alteracoes: { numero: number }[], indice: number): number[] {
-  return alteracoes.filter((_, i) => i !== indice).map((alteracao) => alteracao.numero);
-}
-
 export function erroNumeroRepetidoNoCliente(numero: number): string {
   return `Já existe a alteração nº ${numero} deste Cliente.`;
 }

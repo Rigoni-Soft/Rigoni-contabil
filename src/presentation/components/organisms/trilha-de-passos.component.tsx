@@ -15,7 +15,7 @@ type TrilhaDePassosProps = {
 
 export function TrilhaDePassos({ passos, aoEscolher }: TrilhaDePassosProps) {
   return (
-    <Caixa como="nav" aria-label="Passos da Ficha" className={MOLDURA_DO_CARTAO}>
+    <Caixa como="nav" aria-label="Passos do formulário" className={MOLDURA_DO_CARTAO}>
       <Pilha espaco={2}>
         <TituloDoGrupo>Passos</TituloDoGrupo>
         {passos.map(({ id, ...passo }) => (

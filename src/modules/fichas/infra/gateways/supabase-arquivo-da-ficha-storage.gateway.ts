@@ -13,7 +13,8 @@ export class SupabaseArquivoDaFichaStorageGateway implements ArquivoDaFichaStora
   async enviar(caminho: string, arquivo: File): Promise<Result<void, AppError>> {
     const { error } = await this.supabase.storage.from(BUCKET_DAS_FICHAS).upload(caminho, arquivo);
     if (error) {
-      return err(new PersistenciaError(`Não foi possível enviar o arquivo: ${error.message}`));
+      console.error("Falha ao enviar o arquivo da Ficha ao Storage:", caminho, error.message);
+      return err(new PersistenciaError("Não foi possível enviar o arquivo."));
     }
     return ok(undefined);
   }

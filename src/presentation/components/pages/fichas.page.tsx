@@ -1,4 +1,4 @@
-import { Linha } from "@/presentation/components/atoms/caixa.component";
+import { Linha, Pilha } from "@/presentation/components/atoms/caixa.component";
 import { Texto } from "@/presentation/components/atoms/texto.component";
 import { TelaDeTrabalhoTemplate } from "@/presentation/components/templates/tela-de-trabalho-template.component";
 
@@ -6,10 +6,11 @@ type FichasPageProps = {
   header: React.ReactNode;
   nav?: React.ReactNode;
   acao: React.ReactNode;
+  filtro?: React.ReactNode;
   conteudo: React.ReactNode;
 };
 
-export function FichasPage({ header, nav, acao, conteudo }: FichasPageProps) {
+export function FichasPage({ header, nav, acao, filtro, conteudo }: FichasPageProps) {
   return (
     <TelaDeTrabalhoTemplate
       header={header}
@@ -23,7 +24,12 @@ export function FichasPage({ header, nav, acao, conteudo }: FichasPageProps) {
           {acao}
         </Linha>
       }
-      conteudo={conteudo}
+      conteudo={
+        <Pilha espaco={6}>
+          {filtro}
+          {conteudo}
+        </Pilha>
+      }
     />
   );
 }

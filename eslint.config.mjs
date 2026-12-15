@@ -38,7 +38,12 @@ const SMOKE_EM_DESCRIBE = {
     "CallExpression:matches([callee.property.name='describe'], [callee.object.property.name='describe']) > ObjectExpression > Property[key.name='tag'] Literal[value='@smoke']",
   message: "@smoke é amostra por área: marque um teste, não o describe (docs/testes.md §5).",
 };
-const rule = (...s) => ({ "no-restricted-syntax": ["error", ...s] });
+const CHAVE_LITERAL = {
+  selector: "Property[key.name='queryKey'] > ArrayExpression",
+  message: "queryKey vem da fábrica de chaves em *.queries.ts (docs/arquitetura.md, seção 4).",
+};
+const restringe = (...s) => ({ "no-restricted-syntax": ["error", ...s] });
+const rule = (...s) => restringe(...s, CHAVE_LITERAL);
 
 export default defineConfig([
   ...nextVitals,
@@ -66,6 +71,7 @@ export default defineConfig([
     },
   },
   { files: ["src/**/*.{ts,tsx}"], rules: rule(CLIENT, SERVER, CACHE) },
+  { files: ["src/**/*.queries.ts"], rules: restringe(CLIENT, SERVER, CACHE) },
   {
     files: [
       "**/*.container.tsx",
@@ -119,6 +125,25 @@ export default defineConfig([
     },
   },
   {
+    // A chave service_role ignora a RLS: só a fábrica do cliente admin a lê (arquitetura.md, seção 3.10).
+    files: ["src/**/*.{ts,tsx}"],
+    ignores: ["src/env.ts", "src/main/supabase-admin.factory.ts", "**/*.{spec,test}.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [
+            {
+              name: "@/env",
+              importNames: ["SUPABASE_SERVICE_ROLE_KEY"],
+              message: "service_role só pela supabase-admin.factory (docs/arquitetura.md, 3.10).",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
     // Object Calisthenics 1 (arquitetura.md, seção 2): um nível de indentação por método em domain e
     // application. `max-depth: 1` reprova `if` dentro de `for`/`if`; extraia o corpo para um método.
     files: ["src/modules/*/{domain,application}/**/*.ts"],
@@ -137,7 +162,6 @@ export default defineConfig([
       "src/modules/atendimento/domain/services/expediente.service.ts",
       "src/modules/clientes/application/mappers/comparativos-sn.mapper.ts",
       "src/modules/clientes/application/mappers/resumo-setor-sn.mapper.ts",
-      "src/modules/clientes/application/use-cases/criar-cliente.use-case.ts",
       "src/modules/clientes/application/use-cases/editar-cadastro-rh-cliente.use-case.ts",
       "src/modules/clientes/application/use-cases/remover-guia-parcela-pgfn.use-case.ts",
       "src/modules/clientes/application/use-cases/salvar-parcelamentos-cliente.use-case.ts",

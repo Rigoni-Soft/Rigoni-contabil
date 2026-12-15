@@ -6,9 +6,9 @@ import type {
 } from "@/modules/atendimento/application/ports/out/documentos-contratuais.provider";
 import type { AppError } from "@/shared/errors/app.error";
 import { ServicoExternoError } from "@/shared/errors/servico-externo.error";
+import { bucketDoDocumento } from "@/shared/kernel/bucket-do-documento";
 import { err, ok, type Result } from "@/shared/kernel/result";
 
-const BUCKET = "documentos-clientes";
 const VALIDADE_LINK_SEGUNDOS = 300;
 
 export class SupabaseDocumentosContratuaisGateway implements DocumentosContratuaisPort {
@@ -42,7 +42,7 @@ export class SupabaseDocumentosContratuaisGateway implements DocumentosContratua
 
   async linkTemporario(caminho: string): Promise<Result<string, AppError>> {
     const { data, error } = await this.supabaseAdmin.storage
-      .from(BUCKET)
+      .from(bucketDoDocumento(caminho))
       .createSignedUrl(caminho, VALIDADE_LINK_SEGUNDOS);
     if (error || !data) return err(new ServicoExternoError("Falha ao gerar o link do documento."));
     return ok(data.signedUrl);

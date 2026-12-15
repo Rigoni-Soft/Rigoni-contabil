@@ -6,9 +6,8 @@ import type {
   DocumentosContratuaisClientePort,
 } from "@/modules/clientes/application/ports/out/documentos-contratuais-cliente.provider";
 import { AppError } from "@/shared/errors/app.error";
+import { bucketDoDocumento } from "@/shared/kernel/bucket-do-documento";
 import { err, ok, type Result } from "@/shared/kernel/result";
-
-const BUCKET = "documentos-clientes";
 
 const rowSchema = z.array(
   z.object({
@@ -45,7 +44,7 @@ export class SupabaseDocumentosContratuaisClienteGateway implements DocumentosCo
     validadeSegundos: number,
   ): Promise<Result<string, AppError>> {
     const { data, error } = await this.supabase.storage
-      .from(BUCKET)
+      .from(bucketDoDocumento(caminho))
       .createSignedUrl(caminho, validadeSegundos);
     if (error || !data) {
       return err(

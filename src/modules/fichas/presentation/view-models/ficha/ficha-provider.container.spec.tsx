@@ -14,7 +14,22 @@ function Leitor() {
 describe("FichaProviderContainer", () => {
   it("entrega a Ficha ao hook e o resultado dele ao contexto", () => {
     useHookMock.mockReturnValue({ passoAtual: "endereco" });
-    const ficha = { id: "f1", estado: "rascunho", passos: {}, veValores: true };
+    const ficha = {
+      id: "f1",
+      estado: "rascunho",
+      passos: {},
+      veValores: true,
+      acoes: {
+        editar: true,
+        enviar: true,
+        confirmar: false,
+        devolver: false,
+        delegar: false,
+        revogarDelegacao: false,
+        concluir: false,
+        gerenciarLink: false,
+      },
+    };
 
     render(
       <FichaProviderContainer ficha={ficha}>

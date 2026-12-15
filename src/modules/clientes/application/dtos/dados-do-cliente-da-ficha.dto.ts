@@ -1,7 +1,8 @@
 import type { RegimeValor } from "@/shared/kernel/regimes";
 
-export type SocioDaFichaDto = {
+type SocioDaFichaDto = {
   id: string;
+  ref: string;
   tipo: "pf" | "pj";
   nome: string;
   identificacao: string | null;
@@ -9,7 +10,7 @@ export type SocioDaFichaDto = {
   administrador: boolean;
 };
 
-export type AtividadeDaFichaDto = {
+type AtividadeDaFichaDto = {
   id: string;
   cnae: string;
   descricao: string;
@@ -18,14 +19,14 @@ export type AtividadeDaFichaDto = {
   elegivelFatorR: boolean;
 };
 
-export type ValoresDaFichaDto = {
+type ValoresDaFichaDto = {
   despesasDeAbertura: number | null;
   honorariosMensais: number | null;
   balancoAnual: number | null;
   irpjAnual: number | null;
 };
 
-export type EnderecoDaFichaDto = {
+type EnderecoDaFichaDto = {
   cep: string | null;
   logradouro: string | null;
   numero: string | null;
@@ -35,11 +36,17 @@ export type EnderecoDaFichaDto = {
   uf: string | null;
 };
 
-export type AlteracaoContratualDaFichaDto = {
+type AlteracaoContratualDaFichaDto = {
   id: string;
   numero: number;
   data: string;
   arquivoCaminho: string;
+};
+
+type ContatoDaFichaDto = {
+  nome: string;
+  telefone: string | null;
+  email: string | null;
 };
 
 export type DadosDoClienteDaFicha = {
@@ -61,5 +68,6 @@ export type DadosDoClienteDaFicha = {
   codigoNoSistemaContabil: string | null;
   socios: SocioDaFichaDto[];
   atividades: AtividadeDaFichaDto[];
+  contatos: ContatoDaFichaDto[];
   valores: ValoresDaFichaDto | null;
 };

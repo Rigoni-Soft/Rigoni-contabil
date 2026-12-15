@@ -12,11 +12,11 @@ import {
 } from "@/shared/kernel/busca";
 import { err, ok, type Result } from "@/shared/kernel/result";
 
-const SEM_NOME = "Ficha sem nome";
+const SEM_NOME = "Formulário sem nome";
 
 function falha(detalhe: string): Result<never, AppError> {
-  console.error("Falha ao buscar Fichas:", detalhe);
-  return err(new ConsultaError("Falha ao buscar Fichas."));
+  console.error("Falha ao buscar formulários:", detalhe);
+  return err(new ConsultaError("Falha ao buscar formulários."));
 }
 
 function nomeDaEmpresa(passos: z.infer<typeof resumoRowSchema>["ficha_passos"]): string {

@@ -25,6 +25,7 @@ const SUITES_DE_STORAGE = [
   "supabase-documentos-contratuais.gateway.test.ts",
   "acesso-ao-cliente-paridade-storage.gateway.test.ts",
   "supabase-arquivo-da-ficha-storage.gateway.test.ts",
+  "documento-da-ficha-no-cliente.factory.test.ts",
 ];
 
 // O Jest e este script leem o mesmo .env.local (o que já estiver no ambiente tem prioridade).

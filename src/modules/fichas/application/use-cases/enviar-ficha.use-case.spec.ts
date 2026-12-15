@@ -78,7 +78,7 @@ describe("EnviarFicha", () => {
   });
 
   it("não envia duas vezes", async () => {
-    const { enviar } = cenario({ empresa: EMPRESA_COMPLETA }, "enviada");
+    const { enviar } = cenario({ empresa: EMPRESA_COMPLETA }, "aguardando_confirmacao");
 
     const resultado = await enviar.execute({ fichaId: "ficha-1" });
 

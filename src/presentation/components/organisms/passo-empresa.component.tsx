@@ -16,7 +16,7 @@ type CampoObrigatorio = "razaoSocial" | "data" | "regime";
 
 type PassoEmpresaProps = {
   valores: ValoresDoPassoEmpresa;
-  regimes: Array<[valor: string, rotulo: string]>;
+  regimes?: Array<[valor: string, rotulo: string]>;
   portes: Array<[valor: string, rotulo: string]>;
   aoMudar: (parcial: Partial<ValoresDoPassoEmpresa>) => void;
   erros?: Partial<Record<CampoObrigatorio, string>>;
@@ -67,17 +67,19 @@ export function PassoEmpresa({
         value={valores.data}
         onChange={(evento) => aoMudar({ data: evento.target.value })}
       />
-      <CampoDeOpcoes
-        id="ficha-regime"
-        rotulo="Regime"
-        obrigatorio
-        erro={erros.regime}
-        onBlur={() => aoSair?.("regime")}
-        value={valores.regime}
-        onChange={(evento) => aoMudar({ regime: evento.target.value })}
-        placeholder="Escolha"
-        opcoes={regimes.map(([valor, rotulo]) => ({ valor, rotulo }))}
-      />
+      {regimes && (
+        <CampoDeOpcoes
+          id="ficha-regime"
+          rotulo="Regime"
+          obrigatorio
+          erro={erros.regime}
+          onBlur={() => aoSair?.("regime")}
+          value={valores.regime}
+          onChange={(evento) => aoMudar({ regime: evento.target.value })}
+          placeholder="Escolha"
+          opcoes={regimes.map(([valor, rotulo]) => ({ valor, rotulo }))}
+        />
+      )}
       <CampoDeOpcoes
         id="ficha-porte"
         rotulo="Porte"

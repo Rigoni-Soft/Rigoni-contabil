@@ -163,7 +163,7 @@ describe("AnexarDocumentoDaFicha", () => {
     expect(arquivos.enviados).toEqual([]);
   });
 
-  it("aceita anexar depois da conclusão, mas não em Ficha cancelada", async () => {
+  it("aceita anexar depois da conclusão, mas não em Formulário cancelado", async () => {
     const concluida = cenario(FUNCIONARIO_SOCIETARIO, "concluida");
     const cancelada = cenario(FUNCIONARIO_SOCIETARIO, "cancelada");
 

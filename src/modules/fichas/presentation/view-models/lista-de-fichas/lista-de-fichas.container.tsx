@@ -9,12 +9,20 @@ import {
 
 import { useListaDeFichas } from "./use-lista-de-fichas.hook";
 
-export function ListaDeFichasContainer({ iniciais }: { iniciais: FichaResumoDto[] }) {
+export function ListaDeFichasContainer({
+  iniciais,
+  estadosDaFila,
+}: {
+  iniciais: FichaResumoDto[];
+  estadosDaFila?: string[];
+}) {
   return (
     <ListaDeFichas
       tipos={tiposParaOFiltro()}
-      estados={estadosParaOFiltro()}
-      {...useListaDeFichas(iniciais)}
+      estados={estadosParaOFiltro().filter(
+        ([estado]) => !estadosDaFila || estadosDaFila.includes(estado),
+      )}
+      {...useListaDeFichas(iniciais, estadosDaFila)}
     />
   );
 }

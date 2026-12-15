@@ -6,9 +6,9 @@ describe("AcaoDeNovaFicha", () => {
   it("leva à tela de nova Ficha, que só grava ao salvar o primeiro passo", () => {
     render(<AcaoDeNovaFicha />);
 
-    expect(screen.getByRole("link", { name: "Nova Ficha de abertura" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Novo formulário de abertura" })).toHaveAttribute(
       "href",
-      "/fichas/nova",
+      "/admin/formularios/nova",
     );
   });
 });

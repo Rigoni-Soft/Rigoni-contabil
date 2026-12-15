@@ -16,12 +16,22 @@ describe("ResumoDoAdmPage", () => {
     );
     expect(screen.getByRole("heading", { level: 1, name: "Resumo do setor" })).toBeInTheDocument();
     expect(screen.getByText("busca de Cliente")).toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: "Formulários" })).not.toBeInTheDocument();
   });
 
-  it("com acesso aos Formulários, leva à tela deles ao lado dos outros links", () => {
-    render(<ResumoDoAdmPage header={null} nav={null} busca={null} comFormularios />);
+  it("com acesso aos Formulários, a seção deles vem abaixo da busca", () => {
+    render(
+      <ResumoDoAdmPage
+        header={null}
+        nav={null}
+        busca={<p>busca de Cliente</p>}
+        formularios={<p>seção de Formulários</p>}
+      />,
+    );
 
-    expect(screen.getByRole("link", { name: "Formulários" })).toHaveAttribute("href", "/fichas");
+    expect(
+      screen
+        .getByText("busca de Cliente")
+        .compareDocumentPosition(screen.getByText("seção de Formulários")),
+    ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });
 });

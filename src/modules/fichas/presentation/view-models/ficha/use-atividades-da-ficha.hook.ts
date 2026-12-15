@@ -16,6 +16,7 @@ import {
   atividadesDoPassoSalvo,
   type AtividadeDoPasso,
 } from "./atividades.presenter";
+import { fichaKeys } from "./ficha.queries";
 
 const ERRO_AO_BUSCAR = "Não foi possível buscar atividades. Tente novamente.";
 const ERRO_AO_SALVAR = "Não foi possível salvar a atividade. Tente novamente.";
@@ -32,10 +33,16 @@ export function useAtividadesDaFicha({ passos, garantirFicha }: EntradaDoHook) {
     atividadesDoPassoSalvo(passos),
   );
   const [ocupado, setOcupado] = useState(false);
+  const assinatura = JSON.stringify(passos.atividade ?? {});
+  const [passoLido, setPassoLido] = useState(assinatura);
+  if (assinatura !== passoLido) {
+    setPassoLido(assinatura);
+    setEscolhidas(atividadesDoPassoSalvo(passos));
+  }
   const [erro, setErro] = useState<string | undefined>();
 
   const busca = useQuery<AtividadeDoPasso[]>({
-    queryKey: ["fichas", "atividades", termoAdiado],
+    queryKey: fichaKeys.atividades(termoAdiado),
     queryFn: async () => {
       const resultado = await buscarAtividadesAction({ termo: termoAdiado });
       if (!resultado.ok) throw new Error(resultado.error.message || ERRO_AO_BUSCAR);

@@ -1,0 +1,285 @@
+import { AplicadorDeFichaNoClienteAdapter } from "@/main/aplicador-de-ficha.factory";
+import { SupabaseClienteDaFichaRepository } from "@/modules/clientes/infra/repositories/cliente-da-ficha.repository";
+import { Ficha } from "@/modules/fichas/domain/entities/ficha.entity";
+import { SupabaseFichaRepository } from "@/modules/fichas/infra/repositories/ficha.repository";
+import { ConflictError } from "@/shared/errors/conflict.error";
+import { ForbiddenError } from "@/shared/errors/forbidden.error";
+import { ValidationError } from "@/shared/errors/validation.error";
+
+import {
+  adminDoBanco,
+  entrarComoAtor,
+  prepararAtores,
+  removerAtores,
+} from "../../test-support/atores-de-acesso";
+import { CASOS_DA_FICHA, type CasoDaFicha } from "../../test-support/casos-de-acesso-da-ficha";
+import { removerClientesDeTeste } from "../../test-support/clientes-de-teste";
+import { FICHA_CONFIRMAVEL } from "../../test-support/fichas-falsas";
+
+const CNPJS = ["11222333000181", "45723174000110", "04252011000110"];
+
+const ator = (nome: string): CasoDaFicha => {
+  const caso = CASOS_DA_FICHA.find((item) => item.nome === nome);
+  if (!caso) throw new Error(`Caso desconhecido: ${nome}`);
+  return caso;
+};
+
+const repositorioDe = async (nome: string) =>
+  new SupabaseFichaRepository(await entrarComoAtor(ator(nome)));
+const aplicador = () =>
+  new AplicadorDeFichaNoClienteAdapter(
+    new SupabaseFichaRepository(adminDoBanco()),
+    new SupabaseClienteDaFichaRepository(adminDoBanco()),
+  );
+const idDe = async (nome: string) => {
+  const { data, error } = await (await entrarComoAtor(ator(nome))).auth.getUser();
+  if (error) throw new Error(error.message);
+  return data.user.id;
+};
+
+const idsCriados: string[] = [];
+
+const PASSOS = {
+  ...FICHA_CONFIRMAVEL,
+  empresa: { ...FICHA_CONFIRMAVEL.empresa, email: "contato@padaria.test", porte: "me" },
+  endereco: { cep: "85800000", logradouro: "Rua A", uf: "pr", cidade: "Cascavel" },
+  contatos: {
+    contatos: [
+      { nome: "Sócia de Teste", telefone: "(45) 99999-0001", email: "socia@padaria.test" },
+    ],
+  },
+  valores: { honorariosMensais: 850 },
+};
+
+async function fichaConfirmada(passos: Record<string, Record<string, unknown>> = PASSOS) {
+  const id = crypto.randomUUID();
+  idsCriados.push(id);
+  const adm = await repositorioDe("Funcionário do ADM");
+  const ficha = Ficha.builder().comId(id).comTipo("abertura").comCriadaPor("qualquer").build();
+  if (!ficha.ok) throw new Error(ficha.error.message);
+  const resultados = [await adm.criar(ficha.value)];
+  for (const [passo, dados] of Object.entries(passos)) {
+    resultados.push(await adm.salvarPasso(id, passo, dados));
+  }
+  resultados.push(await adm.enviar(id), await (await repositorioDe("Admin")).confirmar(id));
+  const falha = resultados.find((resultado) => !resultado.ok);
+  if (falha && !falha.ok) throw new Error(falha.error.message);
+  return id;
+}
+
+const concluir = async (fichaId: string, cnpj: string, nome = "Funcionário do Societário") =>
+  aplicador().aplicar({ fichaId, tipo: "abertura", cnpj, atorId: await idDe(nome) });
+
+const linhas = async (tabela: string, coluna: string, valor: string, colunas = "*") => {
+  const { data, error } = await adminDoBanco().from(tabela).select(colunas).eq(coluna, valor);
+  if (error) throw new Error(`${tabela}: ${error.message}`);
+  return data as unknown as Record<string, unknown>[];
+};
+
+const clientesComCnpj = (cnpj: string) => linhas("clientes", "cnpj", cnpj);
+
+beforeAll(async () => {
+  await removerClientesDeTeste(CNPJS);
+  await prepararAtores(CASOS_DA_FICHA);
+});
+
+afterAll(async () => {
+  await removerClientesDeTeste(CNPJS);
+  const admin = adminDoBanco();
+  await admin.from("fichas").delete().in("id", idsCriados);
+  await admin.from("registros_auditoria").delete().in("alvo", idsCriados);
+  await removerAtores(CASOS_DA_FICHA);
+});
+
+describe("conclusão da abertura", () => {
+  let fichaId: string;
+  let clienteId: string;
+
+  beforeAll(async () => {
+    fichaId = await fichaConfirmada();
+    const concluida = await concluir(fichaId, CNPJS[0]);
+    if (!concluida.ok) throw new Error(concluida.error.message);
+    clienteId = concluida.value.clienteId;
+  });
+
+  it("grava o Cliente com as tabelas ligadas e conclui o formulário", async () => {
+    const [cliente] = await linhas("clientes", "id", clienteId);
+    const [ficha] = await linhas("fichas", "id", fichaId);
+
+    expect(cliente).toMatchObject({
+      empresa: "Padaria Pão Quente Ltda",
+      cnpj: CNPJS[0],
+      regime: "simples_nacional",
+      email: "contato@padaria.test",
+      origem: "abertura",
+      data_inicio_responsabilidade: "2026-12-15",
+      cep: "85800000",
+      uf: "PR",
+    });
+    expect(ficha).toMatchObject({ estado: "concluida", cliente_id: clienteId });
+    expect(await linhas("cliente_socios", "cliente_id", clienteId)).toHaveLength(1);
+    expect(await linhas("cliente_atividades", "cliente_id", clienteId)).toHaveLength(1);
+    expect(await linhas("cliente_valores", "cliente_id", clienteId)).toHaveLength(1);
+    expect(await linhas("cliente_cadastro_operacional_sn", "cliente_id", clienteId)).toHaveLength(
+      1,
+    );
+  });
+
+  it("cria o Contato com o ADM como dono e o Setor URA", async () => {
+    const [contato] = await linhas("cliente_contatos", "cliente_id", clienteId);
+
+    expect(contato).toMatchObject({ nome: "Sócia de Teste", dono_setor: "administrativo" });
+    const setores = await linhas("cliente_contato_setores", "contato_id", contato.id as string);
+    expect(setores.map((linha) => linha.setor).sort()).toEqual(["administrativo", "ura"]);
+  });
+
+  it("grava os eventos de Mudança de cadastro com a referência da Ficha", async () => {
+    const eventos = await linhas("mudancas_de_cadastro", "cliente_id", clienteId);
+
+    expect(eventos.map((evento) => evento.campo).sort()).toEqual([
+      "cnpj",
+      "email",
+      "empresa",
+      "regime",
+    ]);
+    expect(eventos.every((evento) => evento.ficha_id === fichaId)).toBe(true);
+  });
+
+  it("avisa os Setores do novo Cliente", async () => {
+    const avisos = await linhas("notificacoes", "cliente_id", clienteId);
+
+    expect(avisos.length).toBeGreaterThan(0);
+  });
+
+  it("não conclui duas vezes", async () => {
+    const repetida = await concluir(fichaId, CNPJS[1]);
+
+    expect(!repetida.ok && repetida.error).toBeInstanceOf(ConflictError);
+  });
+
+  it("CNPJ de Cliente existente é recusado e diz qual é o Cliente", async () => {
+    const outra = await fichaConfirmada({
+      ...PASSOS,
+      contatos: { contatos: [] },
+    });
+
+    const concluida = await concluir(outra, CNPJS[0]);
+
+    expect(!concluida.ok && concluida.error).toBeInstanceOf(ValidationError);
+    expect(!concluida.ok && (concluida.error as ValidationError).fields).toEqual({
+      clienteId: [clienteId],
+    });
+    expect((await linhas("fichas", "id", outra))[0].estado).toBe("confirmada");
+  });
+});
+
+describe("recusas", () => {
+  it("CNPJ de outra Ficha em andamento é recusado e diz qual é a Ficha", async () => {
+    const emAndamento = await fichaConfirmada();
+    await adminDoBanco()
+      .from("ficha_passos")
+      .update({ dados: { ...PASSOS.empresa, cnpj: "04.252.011/0001-10" } })
+      .eq("ficha_id", emAndamento)
+      .eq("passo", "empresa");
+    const outra = await fichaConfirmada();
+
+    const concluida = await concluir(outra, CNPJS[2]);
+
+    expect(!concluida.ok && (concluida.error as ValidationError).fields).toEqual({
+      fichaId: [emAndamento],
+    });
+    expect(await clientesComCnpj(CNPJS[2])).toHaveLength(0);
+  });
+
+  it("passo alterado depois da leitura recusa a conclusão e não cria Cliente", async () => {
+    const id = await fichaConfirmada();
+    const fichas = new SupabaseFichaRepository(adminDoBanco());
+    const ler = fichas.buscarPorId.bind(fichas);
+    fichas.buscarPorId = async (fichaId) => {
+      const lida = await ler(fichaId);
+      await adminDoBanco()
+        .from("ficha_passos")
+        .update({ dados: { ...PASSOS.empresa, nomeFantasia: "Mudou no meio" } })
+        .eq("ficha_id", fichaId)
+        .eq("passo", "empresa");
+      return lida;
+    };
+    const comLeituraVelha = new AplicadorDeFichaNoClienteAdapter(
+      fichas,
+      new SupabaseClienteDaFichaRepository(adminDoBanco()),
+    );
+
+    const concluida = await comLeituraVelha.aplicar({
+      fichaId: id,
+      tipo: "abertura",
+      cnpj: CNPJS[1],
+      atorId: await idDe("Funcionário do Societário"),
+    });
+
+    expect(!concluida.ok && concluida.error).toBeInstanceOf(ConflictError);
+    expect(await clientesComCnpj(CNPJS[1])).toHaveLength(0);
+    expect((await linhas("fichas", "id", id))[0].estado).toBe("confirmada");
+  });
+
+  it("uma falha no meio não deixa Cliente nem Ficha concluída", async () => {
+    const id = await fichaConfirmada();
+    const repetido = { nome: "A", telefone: "(45) 99999-0002" };
+    await adminDoBanco()
+      .from("ficha_passos")
+      .update({ dados: { contatos: [repetido, repetido] } })
+      .eq("ficha_id", id)
+      .eq("passo", "contatos");
+
+    const concluida = await concluir(id, CNPJS[1]);
+
+    expect(!concluida.ok && concluida.error).toBeInstanceOf(ValidationError);
+    expect(await clientesComCnpj(CNPJS[1])).toHaveLength(0);
+    expect((await linhas("fichas", "id", id))[0].estado).toBe("confirmada");
+  });
+
+  it.each(["Admin", "Líder do ADM", "Líder do SN"])("%s não conclui", async (nome) => {
+    const id = await fichaConfirmada();
+
+    const concluida = await concluir(id, CNPJS[1], nome);
+
+    expect(!concluida.ok && concluida.error).toBeInstanceOf(ForbiddenError);
+  });
+
+  it.each(["Admin", "Líder do Societário"])(
+    "%s não cria Cliente fora de uma Ficha",
+    async (nome) => {
+      const supabase = await entrarComoAtor(ator(nome));
+      const argumentos = {
+        p_id: crypto.randomUUID(),
+        p_empresa: "Fora da Ficha",
+        p_cnpj: CNPJS[1],
+        p_regime: "mei",
+        p_contrato_social_caminho: null,
+        p_alteracoes: [],
+      };
+
+      const antigo = await supabase.rpc("criar_cliente", argumentos);
+      const gravador = await supabase.rpc("gravar_cliente_da_ficha", {
+        p_id: argumentos.p_id,
+        p_dados: {},
+      });
+      const conclusao = await supabase.rpc("concluir_ficha_de_abertura", {
+        p_ficha_id: argumentos.p_id,
+        p_ator_id: argumentos.p_id,
+        p_cliente_id: argumentos.p_id,
+        p_dados: {},
+        p_passos: {},
+      });
+      const direto = await supabase
+        .from("clientes")
+        .insert({ id: argumentos.p_id, empresa: "x", cnpj: CNPJS[1], regime: "mei" });
+
+      expect([
+        antigo.error?.code,
+        gravador.error?.code,
+        conclusao.error?.code,
+        direto.error?.code,
+      ]).toEqual(["42501", "42501", "42501", "42501"]);
+    },
+  );
+});

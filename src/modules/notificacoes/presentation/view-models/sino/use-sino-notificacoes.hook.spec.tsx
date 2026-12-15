@@ -25,6 +25,7 @@ const notificacao = (id: string, vistoEm: string | null = null): NotificacaoDto 
   id,
   tipo: "novo_cliente",
   clienteId: `c-${id}`,
+  fichaId: null,
   alteracaoId: null,
   alteracaoNumero: null,
   mensagem: null,

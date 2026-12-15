@@ -12,10 +12,10 @@ import { TAMANHO_MINIMO_DO_TERMO_DE_BUSCA } from "@/shared/kernel/texto";
 import { fichasDaBusca, fichasDaLista } from "./lista-de-fichas.presenter";
 import { fichasKeys, type FiltroDeFichas } from "./lista-de-fichas.queries";
 
-const ERRO_DA_LISTA = "Não foi possível carregar as Fichas. Tente novamente.";
-const ERRO_DA_BUSCA = "Não foi possível buscar as Fichas. Tente novamente.";
+const ERRO_DA_LISTA = "Não foi possível carregar os formulários. Tente novamente.";
+const ERRO_DA_BUSCA = "Não foi possível buscar os formulários. Tente novamente.";
 
-export function useListaDeFichas(iniciais: FichaResumoDto[]) {
+export function useListaDeFichas(iniciais: FichaResumoDto[], estadosDaFila?: string[]) {
   const [tipo, aoMudarTipo] = useState("");
   const [estado, aoMudarEstado] = useState("");
   const [termo, aoMudarTermo] = useState("");
@@ -34,6 +34,7 @@ export function useListaDeFichas(iniciais: FichaResumoDto[]) {
     },
     initialData: semFiltro ? iniciais : undefined,
     placeholderData: keepPreviousData,
+    enabled: !estadosDaFila,
     staleTime: 30_000,
   });
 
@@ -48,8 +49,18 @@ export function useListaDeFichas(iniciais: FichaResumoDto[]) {
     staleTime: 30_000,
   });
 
+  const naFila = (ficha: { tipo?: string; estado?: string }) =>
+    !estadosDaFila ||
+    (estadosDaFila.includes(ficha.estado ?? "") &&
+      (!filtro.estado || ficha.estado === filtro.estado));
+  const listadas = estadosDaFila
+    ? iniciais.filter((ficha) => naFila(ficha) && (!filtro.tipo || ficha.tipo === filtro.tipo))
+    : (consulta.data ?? []);
+
   return {
-    fichas: buscandoPorTermo ? fichasDaBusca(busca.data ?? []) : fichasDaLista(consulta.data ?? []),
+    fichas: buscandoPorTermo
+      ? fichasDaBusca((busca.data ?? []).filter((item) => naFila(item.dados ?? {})))
+      : fichasDaLista(listadas),
     tipo,
     estado,
     termo,

@@ -24,6 +24,7 @@ function crua(n: number, parcial: Partial<NotificacaoCrua> = {}): NotificacaoCru
     id: `a${n}`,
     tipo: "novo_cliente",
     clienteId: "c1",
+    fichaId: null,
     alteracaoId: null,
     alteracaoNumero: null,
     mensagem: null,
@@ -102,6 +103,7 @@ describe("ListarNotificacoes", () => {
       crua(1, {
         tipo: "resumo_de_retirada",
         clienteId: null,
+        fichaId: null,
         mensagem: "5 Clientes sem Responsável",
       }),
       crua(2, { tipo: "responsavel_retirado" }),

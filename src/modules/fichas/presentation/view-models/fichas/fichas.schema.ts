@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { TAMANHO_MAXIMO_DO_MOTIVO } from "@/shared/kernel/minimos-da-ficha";
 import { REGIMES } from "@/shared/kernel/regimes";
 
 const TIPOS_DE_FICHA = ["abertura", "alteracao", "baixa", "transferencia"] as const;
@@ -106,6 +107,28 @@ export const salvarPassoSchema = z.discriminatedUnion("passo", [
 ]);
 
 export const enviarFichaSchema = z.object({ fichaId: z.guid() });
+
+export const transitarFichaSchema = z.discriminatedUnion("acao", [
+  z.object({ fichaId: z.guid(), acao: z.literal("confirmar") }),
+  z.object({
+    fichaId: z.guid(),
+    acao: z.literal("devolver"),
+    motivo: texto(TAMANHO_MAXIMO_DO_MOTIVO),
+  }),
+  z.object({ fichaId: z.guid(), acao: z.literal("delegar"), liderId: z.guid() }),
+  z.object({ fichaId: z.guid(), acao: z.literal("revogar_delegacao") }),
+]);
+
+export const concluirFichaSchema = z.object({ fichaId: z.guid(), cnpj: texto(18) });
+
+export const gerirLinkSchema = z.object({
+  fichaId: z.guid(),
+  acao: z.enum(["gerar", "revogar"]),
+});
+
+export const obterLinkSchema = z.object({ fichaId: z.guid() });
+
+export const listarDelegaveisSchema = z.object({ fichaId: z.guid() });
 
 export const obterFichaSchema = z.object({ fichaId: z.guid() });
 

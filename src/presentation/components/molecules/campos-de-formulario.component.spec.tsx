@@ -6,7 +6,6 @@ import { CampoDeOpcoes } from "./campo-de-opcoes.component";
 import { CampoDeTexto } from "./campo-de-texto.component";
 import { CampoResponsavel } from "./campo-responsavel.component";
 import { ConfirmacaoDeCadastro } from "./confirmacao-de-cadastro.component";
-import { LinhaDeAlteracao } from "./linha-de-alteracao.component";
 import { LinhaDeContato } from "./linha-de-contato.component";
 
 describe("CampoDeTexto", () => {
@@ -98,13 +97,7 @@ describe("CampoDeOpcoes", () => {
 describe("ConfirmacaoDeCadastro", () => {
   it("'Cadastrar outro' chama o callback e 'Finalizar' leva para a home", async () => {
     const aoNovo = jest.fn();
-    render(
-      <ConfirmacaoDeCadastro
-        largura="sm"
-        mensagem="Cliente cadastrado."
-        onCadastrarNovo={aoNovo}
-      />,
-    );
+    render(<ConfirmacaoDeCadastro mensagem="Cliente cadastrado." onCadastrarNovo={aoNovo} />);
 
     await userEvent.setup().click(screen.getByRole("button", { name: "Cadastrar outro" }));
 
@@ -162,38 +155,6 @@ describe("linhas de lista do formulário", () => {
     expect(aoSalvar).toHaveBeenCalledTimes(1);
     expect(aoLimpar).toHaveBeenCalledTimes(1);
     expect(screen.getByText("Este Cliente já tem o contato.")).toBeInTheDocument();
-  });
-
-  it("LinhaDeAlteracao entrega o id do arquivo ao campo e mostra os erros", () => {
-    render(
-      <LinhaDeAlteracao
-        indice={0}
-        numero={{}}
-        erroNumero="Já existe a alteração nº 1"
-        data={{}}
-        erroData="Informe a data."
-        erroArquivo="Envie o arquivo."
-        arquivo={<input id="alteracoesContratuais.0.arquivo" type="file" />}
-        onRemover={jest.fn()}
-      />,
-    );
-
-    expect(screen.getByLabelText("Arquivo da alteração 1")).toHaveAttribute(
-      "id",
-      "alteracoesContratuais.0.arquivo",
-    );
-    expect(screen.getByLabelText("Nº da alteração 1")).toHaveAttribute("type", "number");
-    expect(screen.getByLabelText("Nº da alteração 1")).toHaveAccessibleDescription(
-      /Sugerido pelo início do nome do arquivo.*Já existe a alteração nº 1/,
-    );
-    expect(screen.getByLabelText("Data da alteração 1")).toHaveAccessibleDescription(
-      "Informe a data.",
-    );
-    expect(screen.getAllByRole("alert").map((a) => a.textContent)).toEqual([
-      "Já existe a alteração nº 1",
-      "Informe a data.",
-      "Envie o arquivo.",
-    ]);
   });
 });
 

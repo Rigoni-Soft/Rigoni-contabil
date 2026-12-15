@@ -18,7 +18,7 @@ export class ConsultarCnpj implements ConsultarCnpjPort {
   async execute(cnpj: string): Promise<Result<ConsultaDeCnpjDto, AppError>> {
     const ator = await this.sessao.usuarioAtual();
     if (!ator || !pode(ator, "preencher_ficha")) {
-      return err(new ForbiddenError("Você não preenche Ficha."));
+      return err(new ForbiddenError("Você não preenche formulário."));
     }
     const digitos = cnpj.replace(/\D/g, "");
     if (!cnpjValido(digitos)) return err(new ValidationError("CNPJ inválido."));

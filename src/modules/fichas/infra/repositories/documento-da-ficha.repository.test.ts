@@ -137,7 +137,7 @@ describe("anexar, versionar e remover (integração)", () => {
     expect(!removido.ok && removido.error).toBeInstanceOf(ConflictError);
   });
 
-  it("o limite de 50 MB por Ficha vale no banco, não só no caso de uso", async () => {
+  it("o limite de 50 MB por formulário vale no banco, não só no caso de uso", async () => {
     const fichaId = await criarFicha("abertura");
     const quem = await idDoUsuario("Líder do ADM");
     const linhas = Array.from({ length: 5 }, (_, indice) => ({

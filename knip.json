@@ -4,5 +4,6 @@
   "ignore": ["src/**/*.{spec,test,e2e}.{ts,tsx}", "src/test-support/**"],
   "ignoreDependencies": [".*"],
   "jest": false,
+  "ignoreExportsUsedInFile": true,
   "playwright": false
 }

@@ -4,7 +4,11 @@ import { Cliente } from "@/modules/clientes/domain/entities/cliente.entity";
 import { SupabaseResponsavelClienteRepository } from "@/modules/clientes/infra/repositories/responsavel-cliente.repository";
 import { mesAtual } from "@/shared/kernel/mes-atual";
 
-import { removerClientesDeTeste } from "../../../../../test-support/clientes-de-teste";
+import { adminDoBanco } from "../../../../../test-support/atores-de-acesso";
+import {
+  gravarClienteDeTeste,
+  removerClientesDeTeste,
+} from "../../../../../test-support/clientes-de-teste";
 import { SupabaseClienteRepository } from "./cliente.repository";
 
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "http://127.0.0.1:54321";
@@ -56,7 +60,7 @@ async function criarClienteBase(admin: SupabaseClient, cnpj: string): Promise<Cl
     .comAlteracoesContratuais([])
     .build();
   if (!construido.ok) throw new Error("setup inválido");
-  const salvo = await repositorio.criar(construido.value);
+  const salvo = await gravarClienteDeTeste(construido.value);
   if (!salvo.ok) throw new Error("falha ao criar cliente base: " + salvo.error.message);
   return construido.value;
 }
@@ -284,7 +288,7 @@ describe("SupabaseClienteRepository — cadastro operacional (#34, integração)
       await repositorio.atualizarOperacional(comCadastroOperacional(clienteBase));
       await sistemaMarcaEnviado(clienteBase.id, "2026-10-05");
       const clienteBId = crypto.randomUUID();
-      const inserirB = await admin.from("clientes").insert({
+      const inserirB = await adminDoBanco().from("clientes").insert({
         id: clienteBId,
         empresa: "Cliente B",
         cnpj: "62785037000987",
@@ -609,7 +613,7 @@ describe("SupabaseClienteRepository — cadastro operacional (#34, integração)
     const funcionario = new SupabaseClienteRepository(await comoFuncionarioSN());
     await funcionario.atualizarOperacional(comCadastroOperacional(clienteBase));
     const clienteBId = crypto.randomUUID();
-    const inserirB = await admin.from("clientes").insert({
+    const inserirB = await adminDoBanco().from("clientes").insert({
       id: clienteBId,
       empresa: "Cliente B",
       cnpj: "62785037001444",
@@ -647,7 +651,7 @@ describe("SupabaseClienteRepository — cadastro operacional (#34, integração)
       .comAlteracoesContratuais([])
       .build();
     if (!construido.ok) throw new Error("setup inválido");
-    await repositorio.criar(construido.value);
+    await gravarClienteDeTeste(construido.value);
 
     const { data: linha } = await admin
       .from("cliente_cadastro_operacional_sn")
@@ -670,7 +674,7 @@ describe("SupabaseClienteRepository — cadastro operacional (#34, integração)
       .comAlteracoesContratuais([])
       .build();
     if (!construido.ok) throw new Error("setup inválido");
-    await repositorio.criar(construido.value);
+    await gravarClienteDeTeste(construido.value);
 
     const { data: linha } = await admin
       .from("cliente_cadastro_operacional_sn")

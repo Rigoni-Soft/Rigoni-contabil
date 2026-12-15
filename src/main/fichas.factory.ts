@@ -1,37 +1,53 @@
 import "server-only";
 
+import { emProductionDaVercel, FICHA_LINK_SEGREDO } from "@/env";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
+import { makeAplicadorDeFichaNoCliente } from "@/main/aplicador-de-ficha.factory";
+import { exigirSegredoDoLink } from "@/main/segredo-do-link.factory";
 import { createSupabaseServer } from "@/main/supabase-server.factory";
 import type { AnexarDocumentoDaFichaPort } from "@/modules/fichas/application/ports/in/anexar-documento-da-ficha.provider";
 import type { AtribuirAtividadeDaFichaPort } from "@/modules/fichas/application/ports/in/atribuir-atividade-da-ficha.provider";
+import type { ConcluirFichaPort } from "@/modules/fichas/application/ports/in/concluir-ficha.provider";
 import type { ConsultarCepPort } from "@/modules/fichas/application/ports/in/consultar-cep.provider";
 import type { CriarFichaDeAberturaPort } from "@/modules/fichas/application/ports/in/criar-ficha-de-abertura.provider";
 import type { EnviarFichaPort } from "@/modules/fichas/application/ports/in/enviar-ficha.provider";
+import type { GerirLinkDaFichaPort } from "@/modules/fichas/application/ports/in/gerir-link-da-ficha.provider";
+import type { ListarDelegaveisDaFichaPort } from "@/modules/fichas/application/ports/in/listar-delegaveis-da-ficha.provider";
 import type { ListarDocumentosDaFichaPort } from "@/modules/fichas/application/ports/in/listar-documentos-da-ficha.provider";
 import type { ListarFichasPort } from "@/modules/fichas/application/ports/in/listar-fichas.provider";
+import type { ObterAcoesDaNovaFichaPort } from "@/modules/fichas/application/ports/in/obter-acoes-da-nova-ficha.provider";
 import type { ObterFichaPort } from "@/modules/fichas/application/ports/in/obter-ficha.provider";
+import type { ObterLinkDaFichaPort } from "@/modules/fichas/application/ports/in/obter-link-da-ficha.provider";
 import type { RemoverAtividadeDaFichaPort } from "@/modules/fichas/application/ports/in/remover-atividade-da-ficha.provider";
 import type { RemoverDocumentoDaFichaPort } from "@/modules/fichas/application/ports/in/remover-documento-da-ficha.provider";
 import type { SalvarPassoDaFichaPort } from "@/modules/fichas/application/ports/in/salvar-passo-da-ficha.provider";
+import type { TransitarFichaPort } from "@/modules/fichas/application/ports/in/transitar-ficha.provider";
 import type { SessaoPort } from "@/modules/fichas/application/ports/out/sessao.provider";
 import { AnexarDocumentoDaFicha } from "@/modules/fichas/application/use-cases/anexar-documento-da-ficha.use-case";
 import { AtribuirAtividadeDaFicha } from "@/modules/fichas/application/use-cases/atribuir-atividade-da-ficha.use-case";
+import { ConcluirFicha } from "@/modules/fichas/application/use-cases/concluir-ficha.use-case";
 import { ConsultarCep } from "@/modules/fichas/application/use-cases/consultar-cep.use-case";
 import { CriarFichaDeAbertura } from "@/modules/fichas/application/use-cases/criar-ficha-de-abertura.use-case";
 import { EnviarFicha } from "@/modules/fichas/application/use-cases/enviar-ficha.use-case";
+import { GerirLinkDaFicha } from "@/modules/fichas/application/use-cases/gerir-link-da-ficha.use-case";
+import { ListarDelegaveisDaFicha } from "@/modules/fichas/application/use-cases/listar-delegaveis-da-ficha.use-case";
 import { ListarDocumentosDaFicha } from "@/modules/fichas/application/use-cases/listar-documentos-da-ficha.use-case";
 import { ListarFichas } from "@/modules/fichas/application/use-cases/listar-fichas.use-case";
+import { ObterAcoesDaNovaFicha } from "@/modules/fichas/application/use-cases/obter-acoes-da-nova-ficha.use-case";
 import { ObterFicha } from "@/modules/fichas/application/use-cases/obter-ficha.use-case";
+import { ObterLinkDaFicha } from "@/modules/fichas/application/use-cases/obter-link-da-ficha.use-case";
 import { RemoverAtividadeDaFicha } from "@/modules/fichas/application/use-cases/remover-atividade-da-ficha.use-case";
 import { RemoverDocumentoDaFicha } from "@/modules/fichas/application/use-cases/remover-documento-da-ficha.use-case";
 import { SalvarPassoDaFicha } from "@/modules/fichas/application/use-cases/salvar-passo-da-ficha.use-case";
+import { TransitarFicha } from "@/modules/fichas/application/use-cases/transitar-ficha.use-case";
 import { ConsultorDeCepHttpGateway } from "@/modules/fichas/infra/gateways/consultor-de-cep-http.gateway";
 import { NotificadorNuloGateway } from "@/modules/fichas/infra/gateways/notificador-nulo.gateway";
 import { SupabaseArquivoDaFichaStorageGateway } from "@/modules/fichas/infra/gateways/supabase-arquivo-da-ficha-storage.gateway";
 import { SupabaseAtividadeRepository } from "@/modules/fichas/infra/repositories/atividade.repository";
 import { SupabaseDocumentoDaFichaRepository } from "@/modules/fichas/infra/repositories/documento-da-ficha.repository";
 import { SupabaseFichaRepository } from "@/modules/fichas/infra/repositories/ficha.repository";
+import { SupabaseLinkDaFichaRepository } from "@/modules/fichas/infra/repositories/link-da-ficha.repository";
 import { ObterSessao } from "@/modules/usuarios/application/use-cases/obter-sessao.use-case";
 import { ConsoleRegistroDeErrosGateway as ConsoleUsuarios } from "@/modules/usuarios/infra/gateways/console-registro-de-erros.gateway";
 import { SupabaseSessaoGateway } from "@/modules/usuarios/infra/gateways/supabase-sessao.gateway";
@@ -122,9 +138,56 @@ export async function makeEnviarFicha(): Promise<EnviarFichaPort> {
   );
 }
 
+export async function makeTransitarFicha(): Promise<TransitarFichaPort> {
+  const supabase = await createSupabaseServer();
+  return new TransitarFicha(sessaoViaUsuarios(supabase), new SupabaseFichaRepository(supabase));
+}
+
+export async function makeListarDelegaveisDaFicha(): Promise<ListarDelegaveisDaFichaPort> {
+  const supabase = await createSupabaseServer();
+  return new ListarDelegaveisDaFicha(
+    sessaoViaUsuarios(supabase),
+    new SupabaseFichaRepository(supabase),
+  );
+}
+
+export async function makeConcluirFicha(): Promise<ConcluirFichaPort> {
+  const supabase = await createSupabaseServer();
+  return new ConcluirFicha(
+    sessaoViaUsuarios(supabase),
+    new SupabaseFichaRepository(supabase),
+    makeAplicadorDeFichaNoCliente(),
+  );
+}
+
+const segredoDoLink = () => exigirSegredoDoLink(FICHA_LINK_SEGREDO, emProductionDaVercel);
+
+export async function makeGerirLinkDaFicha(): Promise<GerirLinkDaFichaPort> {
+  const supabase = await createSupabaseServer();
+  return new GerirLinkDaFicha(
+    sessaoViaUsuarios(supabase),
+    new SupabaseFichaRepository(supabase),
+    new SupabaseLinkDaFichaRepository(supabase),
+    segredoDoLink(),
+  );
+}
+
+export async function makeObterLinkDaFicha(): Promise<ObterLinkDaFichaPort> {
+  const supabase = await createSupabaseServer();
+  return new ObterLinkDaFicha(
+    sessaoViaUsuarios(supabase),
+    new SupabaseLinkDaFichaRepository(supabase),
+    segredoDoLink(),
+  );
+}
+
 export async function makeListarFichas(): Promise<ListarFichasPort> {
   const supabase = await createSupabaseServer();
   return new ListarFichas(sessaoViaUsuarios(supabase), new SupabaseFichaRepository(supabase));
+}
+
+export async function makeObterAcoesDaNovaFicha(): Promise<ObterAcoesDaNovaFichaPort> {
+  return new ObterAcoesDaNovaFicha(sessaoViaUsuarios(await createSupabaseServer()));
 }
 
 export async function makeObterFicha(): Promise<ObterFichaPort> {

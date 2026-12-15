@@ -17,6 +17,18 @@ function montar(parcial: Partial<FichaDoContexto> = {}) {
     podeEnviar: false,
     enviando: false,
     enviada: false,
+    podeEditar: true,
+    podeEnviarDaqui: true,
+    acoes: {
+      editar: true,
+      enviar: true,
+      confirmar: false,
+      devolver: false,
+      delegar: false,
+      revogarDelegacao: false,
+      concluir: false,
+      gerenciarLink: false,
+    },
     salvando: false,
     buscandoCep: false,
     aoVoltar: undefined,
@@ -237,10 +249,21 @@ describe("PassoDaFichaContainer", () => {
     expect(screen.queryByRole("button", { name: "Próximo" })).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Anterior" })).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Ir para Contatos" }));
-    await userEvent.click(screen.getByRole("button", { name: "Enviar" }));
+    await userEvent.click(screen.getByRole("button", { name: "Enviar ao Admin" }));
 
     expect(valor.irPara).toHaveBeenCalledWith("contatos");
     expect(valor.enviar).toHaveBeenCalledTimes(1);
+  });
+
+  it("quando quem envia é o Admin, o botão diz que vai ao ADM", () => {
+    montar({
+      passoAtual: "revisao",
+      ehRevisao: true,
+      aoAvancar: undefined,
+      enviaAoAdm: true,
+    } as Partial<FichaDoContexto>);
+
+    expect(screen.getByRole("button", { name: "Enviar ao ADM" })).toBeInTheDocument();
   });
 
   it("na Revisão sem pendência, avisa 'Nada pendente.' acima dos botões", () => {
@@ -262,22 +285,55 @@ describe("PassoDaFichaContainer", () => {
     expect(screen.queryByRole("button", { name: "Enviar" })).not.toBeInTheDocument();
   });
 
-  it("enviada, a Revisão avisa e não oferece o Enviar", () => {
+  it("logo depois de enviar, a Revisão avisa e não oferece o envio", () => {
     montar({
       passoAtual: "revisao",
       ehRevisao: true,
       aoAvancar: undefined,
       enviada: true,
+      enviadaAgora: true,
+      podeEnviarDaqui: false,
     } as Partial<FichaDoContexto>);
 
-    expect(screen.getByText("A Ficha foi enviada.")).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Enviar" })).not.toBeInTheDocument();
+    expect(screen.getByText("O formulário foi enviado.")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Enviar ao Admin" })).not.toBeInTheDocument();
+  });
+
+  it("nos estados seguintes, a Revisão não repete o aviso de envio", () => {
+    montar({
+      passoAtual: "revisao",
+      ehRevisao: true,
+      aoAvancar: undefined,
+      enviada: true,
+      podeEnviarDaqui: false,
+    } as Partial<FichaDoContexto>);
+
+    expect(screen.queryByText("O formulário foi enviado.")).not.toBeInTheDocument();
+    expect(screen.getByText("Nada pendente.")).toBeInTheDocument();
+  });
+
+  it("devolvido ao ADM, quem não corrige vê só o aviso", () => {
+    montar({ comOAdm: true } as Partial<FichaDoContexto>);
+
+    expect(screen.getByText(/está com o ADM para correção/)).toBeInTheDocument();
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });
 
   it("enviada, os campos ficam desabilitados", () => {
-    montar({ enviada: true });
+    montar({ enviada: true, podeEditar: false });
 
     expect(screen.getByLabelText(/Razão social, 1ª opção/)).toBeDisabled();
+  });
+
+  it.each([
+    [true, "O formulário está com o prospect. Para preenchê-lo aqui, revogue o link."],
+    [false, "O formulário está com o prospect."],
+  ])("com o prospect, só manda revogar quem gerencia o link (%s)", (gerenciarLink, aviso) => {
+    montar({ comOProspect: true, acoes: { gerenciarLink } } as Partial<FichaDoContexto>);
+
+    expect(screen.getByText(aviso)).toBeInTheDocument();
+    expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });
 
   it("mostra o erro do hook", () => {

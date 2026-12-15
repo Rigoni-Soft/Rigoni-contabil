@@ -6,5 +6,6 @@ export const TIPOS_DE_NOTIFICACAO = [
   "responsavel_retirado",
   "resumo_de_atribuicao",
   "resumo_de_retirada",
+  "formulario_devolvido",
 ] as const;
 export type TipoDeNotificacaoValor = (typeof TIPOS_DE_NOTIFICACAO)[number];

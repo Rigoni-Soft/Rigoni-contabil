@@ -1,4 +1,7 @@
-import type { FichaDto } from "@/modules/fichas/application/dtos/ficha.dto";
+import type {
+  EventoDaLinhaDoTempoDto,
+  FichaDto,
+} from "@/modules/fichas/application/dtos/ficha.dto";
 import type { ObterFichaPort } from "@/modules/fichas/application/ports/in/obter-ficha.provider";
 import type { FichaRepository } from "@/modules/fichas/application/ports/out/ficha.repository";
 import type { SessaoPort } from "@/modules/fichas/application/ports/out/sessao.provider";
@@ -7,6 +10,15 @@ import { ForbiddenError } from "@/shared/errors/forbidden.error";
 import { NotFoundError } from "@/shared/errors/not-found.error";
 import { pode } from "@/shared/kernel/acesso-ao-cliente";
 import { err, ok, type Result } from "@/shared/kernel/result";
+
+function delegadoDaFicha(
+  delegadoId: string | null,
+  eventos: EventoDaLinhaDoTempoDto[],
+): FichaDto["delegado"] {
+  if (!delegadoId) return null;
+  const delegacao = eventos.findLast((evento) => evento.evento === "delegada");
+  return { id: delegadoId, nome: delegacao?.envolvidoNome ?? "" };
+}
 
 export class ObterFicha implements ObterFichaPort {
   constructor(
@@ -25,7 +37,7 @@ export class ObterFicha implements ObterFichaPort {
       this.fichas.linhaDoTempo(fichaId),
     ]);
     if (!lida.ok) return lida;
-    if (!lida.value) return err(new NotFoundError("Ficha não encontrada."));
+    if (!lida.value) return err(new NotFoundError("Formulário não encontrado."));
     if (!linhaDoTempo.ok) return linhaDoTempo;
 
     const ficha = lida.value;
@@ -35,6 +47,10 @@ export class ObterFicha implements ObterFichaPort {
       estado: ficha.estado.valor,
       passos: { ...ficha.passos },
       pendenciasParaEnviar: ficha.pendenciasParaEnviar(),
+      delegado: delegadoDaFicha(ficha.delegadoId, linhaDoTempo.value),
+      acoes: ficha.acoesPara(ator),
+      comOProspect: ficha.comOProspect,
+      prospect: ficha.prospect,
       linhaDoTempo: linhaDoTempo.value,
     });
   }

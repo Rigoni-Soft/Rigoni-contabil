@@ -2,7 +2,13 @@ import { Ficha } from "@/modules/fichas/domain/entities/ficha.entity";
 import { PassoDaFicha } from "@/modules/fichas/domain/value-objects/passo-da-ficha.vo";
 import { ConflictError } from "@/shared/errors/conflict.error";
 
-import { EMPRESA_COMPLETA, fichaDeAbertura } from "../../../../../test-support/fichas-falsas";
+import {
+  EMPRESA_COMPLETA,
+  fichaDeAbertura,
+  LIDER_ADM,
+} from "../../../../../test-support/fichas-falsas";
+
+const ator = LIDER_ADM;
 
 const passo = (nome: string) => {
   const criado = PassoDaFicha.criar(nome);
@@ -14,9 +20,9 @@ describe("Ficha", () => {
   it("nasce em rascunho e exige id, tipo e autor", () => {
     const sem = Ficha.builder().build();
 
-    expect(!sem.ok && sem.error.message).toContain("Ficha sem id.");
-    expect(!sem.ok && sem.error.message).toContain("Ficha sem autor.");
-    expect(!sem.ok && sem.error.message).toContain("Tipo de Ficha inválido");
+    expect(!sem.ok && sem.error.message).toContain("Formulário sem id.");
+    expect(!sem.ok && sem.error.message).toContain("Formulário sem autor.");
+    expect(!sem.ok && sem.error.message).toContain("Tipo de formulário inválido");
   });
 
   it("recusa estado e passo desconhecidos ao restaurar", () => {
@@ -40,7 +46,7 @@ describe("Ficha", () => {
   it("salvar um passo devolve outra Ficha e deixa a original intacta", () => {
     const original = fichaDeAbertura();
 
-    const alterada = original.salvarPasso(passo("empresa"), EMPRESA_COMPLETA);
+    const alterada = original.salvarPasso(ator, passo("empresa"), EMPRESA_COMPLETA);
 
     expect(alterada.ok && alterada.value.passos.empresa).toEqual(EMPRESA_COMPLETA);
     expect(original.passos.empresa).toBeUndefined();
@@ -50,16 +56,16 @@ describe("Ficha", () => {
     const ficha = fichaDeAbertura();
 
     expect(ficha.pendenciasParaEnviar()).toHaveLength(3);
-    expect(ficha.enviar().ok).toBe(false);
+    expect(ficha.enviar(ator).ok).toBe(false);
   });
 
   it("enviar muda o estado e não deixa mais alterar nem enviar de novo", () => {
-    const enviada = fichaDeAbertura({ empresa: EMPRESA_COMPLETA }).enviar();
+    const enviada = fichaDeAbertura({ empresa: EMPRESA_COMPLETA }).enviar(ator);
 
-    expect(enviada.ok && enviada.value.estado.valor).toBe("enviada");
+    expect(enviada.ok && enviada.value.estado.valor).toBe("aguardando_confirmacao");
     if (!enviada.ok) return;
-    const alteracao = enviada.value.salvarPasso(passo("endereco"), {});
-    const reenvio = enviada.value.enviar();
+    const alteracao = enviada.value.salvarPasso(ator, passo("endereco"), {});
+    const reenvio = enviada.value.enviar(ator);
     expect(!alteracao.ok && alteracao.error).toBeInstanceOf(ConflictError);
     expect(!reenvio.ok && reenvio.error).toBeInstanceOf(ConflictError);
   });
