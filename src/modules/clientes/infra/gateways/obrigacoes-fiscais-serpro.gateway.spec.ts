@@ -646,6 +646,23 @@ describe("ObrigacoesFiscaisSerproGateway — procurador CPF (AutenticaProcurador
     expect(urls.filter((u) => u.endsWith("/Apoiar"))).toHaveLength(1);
   });
 
+  it("expiração com fuso Z já vencida é respeitada e regenera o token", async () => {
+    const { http, gw } = comProcurador(
+      token,
+      tokenProcurador("2026-01-15T14:00:00Z"),
+      dasSimples,
+      tokenProcurador("2026-01-16T00:00:00"),
+      dasSimples,
+    );
+
+    await gw.buscarDas(CLIENTE);
+    const r = await gw.buscarDas(CLIENTE);
+
+    expect(r.ok).toBe(true);
+    const urls = http.mock.calls.map((c) => c[0].url as string);
+    expect(urls.filter((u) => u.endsWith("/Apoiar"))).toHaveLength(2);
+  });
+
   it("chamadas paralelas compartilham o envio único do termo", async () => {
     const http = jest
       .fn<ReturnType<TransporteHttp>, [RequisicaoHttp]>()

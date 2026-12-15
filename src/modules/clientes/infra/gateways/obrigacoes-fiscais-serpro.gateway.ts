@@ -603,7 +603,9 @@ function expiraEmDoCabecalho(expires: string | undefined, agora: Date): number {
 }
 
 function expiracaoDoTokenProcurador(valor: string | undefined, agora: Date): number {
-  const convertido = valor ? Date.parse(`${valor}-03:00`) : Number.NaN;
+  const convertido = valor
+    ? Date.parse(/(Z|[+-]\d{2}:?\d{2})$/i.test(valor) ? valor : `${valor}-03:00`)
+    : Number.NaN;
   return Number.isNaN(convertido) ? proximaMeiaNoiteBrasilia(agora) : convertido;
 }
 
