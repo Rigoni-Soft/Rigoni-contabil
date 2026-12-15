@@ -10,8 +10,10 @@ import { ok } from "@/shared/kernel/result";
 
 import {
   DocumentoDaFichaRepositoryEmMemoria,
+  EMPRESA_DE_TRANSFERENCIA,
   FICHA_CONFIRMAVEL,
   fichaDeAbertura,
+  fichaDeTransferencia,
   FichaRepositoryEmMemoria,
   FUNCIONARIO_SOCIETARIO,
   LIDER_ADM,
@@ -80,6 +82,68 @@ describe("ConcluirFicha", () => {
     const resultado = await executar();
 
     expect(!resultado.ok && resultado.error).toBeInstanceOf(erro);
+  });
+
+  describe("transferência recebida", () => {
+    function transferencia(passos = { ...FICHA_CONFIRMAVEL, empresa: EMPRESA_DE_TRANSFERENCIA }) {
+      const base = montar();
+      const fichas = new FichaRepositoryEmMemoria();
+      fichas.fichas.set("ficha-1", fichaDeTransferencia(passos, "confirmada"));
+      const aplicadas: FichaConcluidaDto[] = [];
+      const concluir = new ConcluirFicha(
+        sessaoDe(FUNCIONARIO_SOCIETARIO),
+        fichas,
+        {
+          aplicar: async (ficha) => {
+            aplicadas.push(ficha);
+            return ok({ clienteId: "cliente-1" });
+          },
+        },
+        base.providencias,
+        base.documentos,
+      );
+      return {
+        aplicadas,
+        executar: (cnpj = "11.222.333/0001-81") => concluir.execute({ fichaId: "ficha-1", cnpj }),
+      };
+    }
+
+    it("aplica com o tipo transferência e o CNPJ do formulário", async () => {
+      const { aplicadas, executar } = transferencia();
+
+      const resultado = await executar();
+
+      expect(resultado.ok).toBe(true);
+      expect(aplicadas).toEqual([
+        {
+          fichaId: "ficha-1",
+          tipo: "transferencia",
+          cnpj: "11222333000181",
+          atorId: FUNCIONARIO_SOCIETARIO.id,
+        },
+      ]);
+    });
+
+    it("recusa um CNPJ diferente do que está no formulário", async () => {
+      const { aplicadas, executar } = transferencia();
+
+      const resultado = await executar("04.252.011/0001-10");
+
+      expect(!resultado.ok && resultado.error).toBeInstanceOf(ValidationError);
+      expect(aplicadas).toEqual([]);
+    });
+
+    it("recusa quando falta o escritório antigo", async () => {
+      const { aplicadas, executar } = transferencia({
+        ...FICHA_CONFIRMAVEL,
+        empresa: { ...EMPRESA_DE_TRANSFERENCIA, escritorioAntigo: "" },
+      });
+
+      const resultado = await executar();
+
+      expect(resultado.ok).toBe(false);
+      expect(aplicadas).toEqual([]);
+    });
   });
 
   it("não aplica a Ficha que ainda não foi confirmada", async () => {

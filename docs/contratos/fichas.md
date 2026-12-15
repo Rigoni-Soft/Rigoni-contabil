@@ -91,3 +91,21 @@ Actions: `listarProvidenciasDaFichaAction({ fichaId })`, `marcarProvidenciaDaFic
 data, observacao, valor, setorDoAcesso })`, `listarProvidenciasDoClienteAction({ clienteId })` e
 `marcarProvidenciaDoClienteAction({ clienteId, ... })`. Os avisos de prazo ficam no #493 e a manutenção do catálogo
 no #468.
+
+
+## Transferência recebida (#477)
+
+Complementa o ADR 0023. O passo `empresa` da Ficha de transferência guarda `cnpj`, `escritorioAntigo` (texto, até 200
+caracteres) e `dataDeInicio` (ISO, passada ou futura, sem teto); o `razaoSocial` e o Regime completam a confirmação.
+
+| Regra | Onde vale |
+| --- | --- |
+| Criar pelo CNPJ: `criarFichaDeTransferenciaAction({ cnpj })` barra CNPJ de Cliente (ativo ou inativo) e de Ficha em andamento e devolve onde (`clienteId` ou `fichaId` em `fields`); Cliente inativo orienta à Ficha de alteração | `CriarFichaDeTransferencia`, RPC `onde_esta_o_cnpj` |
+| A consulta de CNPJ (#26) preenche empresa e endereço da Ficha nova sem sobrescrever o que já está; se falhar, a Ficha nasce só com o CNPJ | `sugestoes-da-consulta.mapper` |
+| Enviar exige CNPJ válido, escritório antigo, data de início e o documento de mudança de escritório; reconfere se o CNPJ ainda está livre | `pendenciasMinimasDaTransferencia`, `EnviarFicha` |
+| Confirmar e concluir pedem também nome, Regime, atividade principal e sócio; a confirmação do Admin é a confirmação da transferência | `pendenciasParaConfirmar` |
+| Concluir (Societário) usa a mesma RPC da abertura, `concluir_ficha_de_abertura`: grava `origem = 'transferencia'`, `escritorio_antigo` e `data_inicio_responsabilidade` no Cliente; a origem do dado tem de ser a do tipo da Ficha (`23514`) e o CNPJ tem de ser o do formulário | `AplicadorDeFichaNoClienteAdapter`, RPC |
+| O prazo das providências conta da data de início (`dataDeInicio`); Cliente com início futuro fica `a_iniciar` até a data | `dataBaseDaFicha`, `situacao_do_cliente` |
+
+Fora desta fatia: a tela (#478), o aviso "Novo cliente, transferido de outro escritório" (spec #359) e a
+conferência do CNPJ no envio feito pelo link do prospect, que segue sendo barrada na conclusão pela RPC.

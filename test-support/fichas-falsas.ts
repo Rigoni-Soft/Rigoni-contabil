@@ -7,6 +7,7 @@ import type {
 } from "@/modules/fichas/application/dtos/ficha.dto";
 import type { ArquivoDaFichaStorage } from "@/modules/fichas/application/ports/out/arquivo-da-ficha.provider";
 import type { AtividadeRepository } from "@/modules/fichas/application/ports/out/atividade.repository";
+import type { CnpjEmUsoRepository } from "@/modules/fichas/application/ports/out/cnpj-em-uso.repository";
 import type {
   DocumentoDaFichaRepository,
   NovoDocumentoDaFicha,
@@ -36,6 +37,7 @@ import type {
 import type { FichaRestaurar } from "@/modules/fichas/domain/builders/ficha.builder";
 import { Ficha } from "@/modules/fichas/domain/entities/ficha.entity";
 import type { AtividadeDaTabela } from "@/modules/fichas/domain/services/atividades-da-ficha.service";
+import type { LocalDoCnpj } from "@/modules/fichas/domain/services/cnpj-em-uso.service";
 import type { AppError } from "@/shared/errors/app.error";
 import { CATALOGO_INICIAL_DE_PROVIDENCIAS } from "@/shared/kernel/catalogo-de-providencias";
 import { err, ok, type Result } from "@/shared/kernel/result";
@@ -412,6 +414,36 @@ export const EMPRESA_COMPLETA = {
   data: "2026-12-15",
   regime: "simples_nacional",
 };
+
+export class CnpjEmUsoRepositoryEmMemoria implements CnpjEmUsoRepository {
+  local: LocalDoCnpj | null = null;
+  falha: AppError | null = null;
+  readonly consultados: string[] = [];
+
+  async onde(cnpj: string): Promise<Result<LocalDoCnpj | null, AppError>> {
+    this.consultados.push(cnpj);
+    return this.falha ? err(this.falha) : ok(this.local);
+  }
+}
+
+export const EMPRESA_DE_TRANSFERENCIA = {
+  razaoSocial: ["Transferida Ltda"],
+  regime: "simples_nacional",
+  cnpj: "11222333000181",
+  escritorioAntigo: "Contábil Antiga",
+  dataDeInicio: "2027-01-10",
+};
+
+export function fichaDeTransferencia(
+  passos: Record<string, Record<string, unknown>> = {},
+  estado = "rascunho",
+): Ficha {
+  const construida = Ficha.builder()
+    .restaurar({ id: "ficha-1", tipo: "transferencia", estado, criadaPor: "adm-1", passos })
+    .build();
+  if (!construida.ok) throw new Error(construida.error.message);
+  return construida.value;
+}
 
 export const FICHA_CONFIRMAVEL = {
   empresa: EMPRESA_COMPLETA,

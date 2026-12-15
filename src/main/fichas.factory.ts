@@ -11,6 +11,7 @@ import type { AtribuirAtividadeDaFichaPort } from "@/modules/fichas/application/
 import type { ConcluirFichaPort } from "@/modules/fichas/application/ports/in/concluir-ficha.provider";
 import type { ConsultarCepPort } from "@/modules/fichas/application/ports/in/consultar-cep.provider";
 import type { CriarFichaDeAberturaPort } from "@/modules/fichas/application/ports/in/criar-ficha-de-abertura.provider";
+import type { CriarFichaDeTransferenciaPort } from "@/modules/fichas/application/ports/in/criar-ficha-de-transferencia.provider";
 import type { EnviarFichaPort } from "@/modules/fichas/application/ports/in/enviar-ficha.provider";
 import type { GerirLinkDaFichaPort } from "@/modules/fichas/application/ports/in/gerir-link-da-ficha.provider";
 import type { ListarDelegaveisDaFichaPort } from "@/modules/fichas/application/ports/in/listar-delegaveis-da-ficha.provider";
@@ -35,6 +36,7 @@ import { AtribuirAtividadeDaFicha } from "@/modules/fichas/application/use-cases
 import { ConcluirFicha } from "@/modules/fichas/application/use-cases/concluir-ficha.use-case";
 import { ConsultarCep } from "@/modules/fichas/application/use-cases/consultar-cep.use-case";
 import { CriarFichaDeAbertura } from "@/modules/fichas/application/use-cases/criar-ficha-de-abertura.use-case";
+import { CriarFichaDeTransferencia } from "@/modules/fichas/application/use-cases/criar-ficha-de-transferencia.use-case";
 import { EnviarFicha } from "@/modules/fichas/application/use-cases/enviar-ficha.use-case";
 import { GerirLinkDaFicha } from "@/modules/fichas/application/use-cases/gerir-link-da-ficha.use-case";
 import { ListarDelegaveisDaFicha } from "@/modules/fichas/application/use-cases/listar-delegaveis-da-ficha.use-case";
@@ -54,9 +56,11 @@ import { RemoverDocumentoDaFicha } from "@/modules/fichas/application/use-cases/
 import { SalvarPassoDaFicha } from "@/modules/fichas/application/use-cases/salvar-passo-da-ficha.use-case";
 import { TransitarFicha } from "@/modules/fichas/application/use-cases/transitar-ficha.use-case";
 import { ConsultorDeCepHttpGateway } from "@/modules/fichas/infra/gateways/consultor-de-cep-http.gateway";
+import { ConsultorDeCnpjHttpGateway } from "@/modules/fichas/infra/gateways/consultor-de-cnpj-http.gateway";
 import { NotificadorNuloGateway } from "@/modules/fichas/infra/gateways/notificador-nulo.gateway";
 import { SupabaseArquivoDaFichaStorageGateway } from "@/modules/fichas/infra/gateways/supabase-arquivo-da-ficha-storage.gateway";
 import { SupabaseAtividadeRepository } from "@/modules/fichas/infra/repositories/atividade.repository";
+import { SupabaseCnpjEmUsoRepository } from "@/modules/fichas/infra/repositories/cnpj-em-uso.repository";
 import { SupabaseDocumentoDaFichaRepository } from "@/modules/fichas/infra/repositories/documento-da-ficha.repository";
 import { SupabaseFichaRepository } from "@/modules/fichas/infra/repositories/ficha.repository";
 import { SupabaseLinkDaFichaRepository } from "@/modules/fichas/infra/repositories/link-da-ficha.repository";
@@ -68,6 +72,8 @@ import { SupabaseUsuarioRepository } from "@/modules/usuarios/infra/repositories
 
 const CEP_PRINCIPAL = "https://brasilapi.com.br/api/cep/v2";
 const CEP_RESERVA = "https://viacep.com.br/ws";
+const CNPJ_PRINCIPAL = "https://brasilapi.com.br/api/cnpj/v1";
+const CNPJ_RESERVA = "https://publica.cnpj.ws/cnpj";
 
 function sessaoViaUsuarios(supabase: SupabaseClient): SessaoPort {
   const obterSessao = new ObterSessao(
@@ -88,6 +94,16 @@ export async function makeCriarFichaDeAbertura(): Promise<CriarFichaDeAberturaPo
   return new CriarFichaDeAbertura(
     sessaoViaUsuarios(supabase),
     new SupabaseFichaRepository(supabase),
+  );
+}
+
+export async function makeCriarFichaDeTransferencia(): Promise<CriarFichaDeTransferenciaPort> {
+  const supabase = await createSupabaseServer();
+  return new CriarFichaDeTransferencia(
+    sessaoViaUsuarios(supabase),
+    new SupabaseFichaRepository(supabase),
+    new SupabaseCnpjEmUsoRepository(supabase),
+    new ConsultorDeCnpjHttpGateway(CNPJ_PRINCIPAL, CNPJ_RESERVA),
   );
 }
 
@@ -148,6 +164,8 @@ export async function makeEnviarFicha(): Promise<EnviarFichaPort> {
     sessaoViaUsuarios(supabase),
     new SupabaseFichaRepository(supabase),
     new NotificadorNuloGateway(),
+    new SupabaseDocumentoDaFichaRepository(supabase),
+    new SupabaseCnpjEmUsoRepository(supabase),
   );
 }
 

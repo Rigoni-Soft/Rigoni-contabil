@@ -3,7 +3,13 @@ import { cpfValido } from "@/modules/fichas/domain/services/cpf.service";
 import type { TipoDeFichaValor } from "@/modules/fichas/domain/value-objects/tipo-de-ficha.vo";
 import { cnpjValido } from "@/shared/kernel/cnpj";
 import { TAMANHO_MAXIMO_DE_EMAIL } from "@/shared/kernel/email";
-import { pendenciasMinimasDaAbertura, type DadosDosPassos } from "@/shared/kernel/minimos-da-ficha";
+import {
+  MENSAGEM_NOME,
+  MENSAGEM_REGIME,
+  pendenciasMinimasDaAbertura,
+  pendenciasMinimasDaTransferencia,
+  type DadosDosPassos,
+} from "@/shared/kernel/minimos-da-ficha";
 import { chaveDoTelefone, telefoneTemDdd } from "@/shared/kernel/telefone";
 
 const FORMATO_DE_EMAIL = /^[^@\s]+@[^@\s]+$/;
@@ -57,11 +63,19 @@ function pendenciasDosContatos(dados: Record<string, unknown> | undefined): stri
   });
 }
 
+function minimosParaConfirmar(tipo: TipoDeFichaValor, passos: DadosDosPassos): string[] {
+  if (tipo === "abertura") return pendenciasMinimasDaAbertura(passos);
+  const doNomeEDoRegime = pendenciasMinimasDaAbertura(passos).filter(
+    (pendencia) => pendencia === MENSAGEM_NOME || pendencia === MENSAGEM_REGIME,
+  );
+  return [...pendenciasMinimasDaTransferencia(passos), ...doNomeEDoRegime];
+}
+
 export function pendenciasParaConfirmar(tipo: TipoDeFichaValor, passos: DadosDosPassos): string[] {
   if (tipo !== "abertura" && tipo !== "transferencia") return [];
   const principal = atividadesDoPasso(passos.atividade).some((atividade) => atividade.principal);
   return [
-    ...(tipo === "abertura" ? pendenciasMinimasDaAbertura(passos) : []),
+    ...minimosParaConfirmar(tipo, passos),
     ...(emailInvalido(texto(passos.empresa?.email)) ? ["O e-mail da empresa é inválido."] : []),
     ...(principal ? [] : ["Informe a atividade principal."]),
     ...pendenciasDosSocios(passos.socios),

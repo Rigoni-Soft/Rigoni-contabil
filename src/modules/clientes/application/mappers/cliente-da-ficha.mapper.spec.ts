@@ -1,4 +1,4 @@
-import { clienteDaFichaDeAbertura } from "./cliente-da-ficha.mapper";
+import { clienteDaFichaDeAbertura, clienteDaFichaDeTransferencia } from "./cliente-da-ficha.mapper";
 
 const PASSOS = {
   empresa: {
@@ -55,5 +55,29 @@ describe("clienteDaFichaDeAbertura", () => {
     expect(montar().contatos).toEqual([
       { nome: "Contato 1", telefone: "(45) 99999-0001", email: null },
     ]);
+  });
+});
+
+describe("clienteDaFichaDeTransferencia", () => {
+  const empresa = {
+    ...PASSOS.empresa,
+    data: "2020-01-01",
+    dataDeInicio: "2027-01-10",
+    escritorioAntigo: " Contábil Antiga ",
+  };
+
+  it("grava a origem, o escritório antigo e a data de início, não a data de abertura", () => {
+    const dados = clienteDaFichaDeTransferencia(
+      { ...PASSOS, empresa },
+      "11222333000181",
+      () => "id",
+    );
+
+    expect(dados).toMatchObject({
+      origem: "transferencia",
+      escritorioAntigo: "Contábil Antiga",
+      dataInicioResponsabilidade: "2027-01-10",
+      dataFimResponsabilidade: null,
+    });
   });
 });

@@ -23,6 +23,9 @@ const CNPJS = [
   "04252011000110",
   "11222333000262",
   "11222333000343",
+  "11222333000424",
+  "11222333000505",
+  "11222333000696",
 ];
 
 const ator = (nome: string): CasoDaFicha => {
@@ -61,11 +64,12 @@ const PASSOS = {
 async function fichaConfirmada(
   passos: Record<string, Record<string, unknown>> = PASSOS,
   cumprir = true,
+  tipo: "abertura" | "transferencia" = "abertura",
 ) {
   const id = crypto.randomUUID();
   idsCriados.push(id);
   const adm = await repositorioDe("Funcionário do ADM");
-  const ficha = Ficha.builder().comId(id).comTipo("abertura").comCriadaPor("qualquer").build();
+  const ficha = Ficha.builder().comId(id).comTipo(tipo).comCriadaPor("qualquer").build();
   if (!ficha.ok) throw new Error(ficha.error.message);
   const resultados = [await adm.criar(ficha.value)];
   for (const [passo, dados] of Object.entries(passos)) {
@@ -96,8 +100,12 @@ async function cumprirObrigatorias(fichaId: string, exceto: string[] = []) {
   if (error) throw new Error(error.message);
 }
 
-const concluir = async (fichaId: string, cnpj: string, nome = "Funcionário do Societário") =>
-  aplicador().aplicar({ fichaId, tipo: "abertura", cnpj, atorId: await idDe(nome) });
+const concluir = async (
+  fichaId: string,
+  cnpj: string,
+  nome = "Funcionário do Societário",
+  tipo: "abertura" | "transferencia" = "abertura",
+) => aplicador().aplicar({ fichaId, tipo, cnpj, atorId: await idDe(nome) });
 
 const linhas = async (tabela: string, coluna: string, valor: string, colunas = "*") => {
   const { data, error } = await adminDoBanco().from(tabela).select(colunas).eq(coluna, valor);
@@ -397,5 +405,86 @@ describe("providências na conclusão", () => {
       protocolo: "PROT-2026-1",
       codigo_no_sistema_contabil: "1234",
     });
+  });
+});
+
+describe("conclusão da transferência recebida", () => {
+  const EMPRESA = {
+    ...FICHA_CONFIRMAVEL.empresa,
+    cnpj: CNPJS[5],
+    escritorioAntigo: "Contábil Antiga",
+    dataDeInicio: "2027-01-10",
+  };
+  const PASSOS_DA_TRANSFERENCIA = { ...PASSOS, empresa: EMPRESA };
+  const SOCIETARIO = "Funcionário do Societário";
+
+  const transferencia = (
+    passos: Record<string, Record<string, unknown>> = PASSOS_DA_TRANSFERENCIA,
+  ) => fichaConfirmada(passos, true, "transferencia");
+
+  it("grava a origem, o escritório antigo e a data de início no Cliente", async () => {
+    const id = await transferencia();
+
+    const concluida = await concluir(id, CNPJS[5], SOCIETARIO, "transferencia");
+
+    expect(concluida.ok).toBe(true);
+    if (!concluida.ok) return;
+    const [cliente] = await linhas("clientes", "id", concluida.value.clienteId);
+    expect(cliente).toMatchObject({
+      cnpj: CNPJS[5],
+      origem: "transferencia",
+      escritorio_antigo: "Contábil Antiga",
+      data_inicio_responsabilidade: "2027-01-10",
+      data_fim_responsabilidade: null,
+    });
+    const [ficha] = await linhas("fichas", "id", id);
+    expect(ficha).toMatchObject({ estado: "concluida", cliente_id: concluida.value.clienteId });
+  });
+
+  it("a data de início futura deixa o Cliente a iniciar", async () => {
+    const [cliente] = await linhas("clientes", "cnpj", CNPJS[5]);
+
+    const { data, error } = await adminDoBanco().rpc("situacao_do_cliente", {
+      p_inicio: cliente.data_inicio_responsabilidade,
+      p_fim: cliente.data_fim_responsabilidade,
+    });
+
+    expect(error).toBeNull();
+    expect(data).toBe("a_iniciar");
+  });
+
+  it("recusa a transferência sem escritório antigo, sem criar Cliente", async () => {
+    const id = await transferencia({
+      ...PASSOS,
+      empresa: { ...EMPRESA, cnpj: CNPJS[6], escritorioAntigo: "" },
+    });
+
+    const concluida = await concluir(id, CNPJS[6], SOCIETARIO, "transferencia");
+
+    expect(concluida.ok).toBe(false);
+    expect(await clientesComCnpj(CNPJS[6])).toHaveLength(0);
+  });
+
+  it("recusa o CNPJ que não é o do formulário", async () => {
+    const id = await transferencia({ ...PASSOS, empresa: { ...EMPRESA, cnpj: CNPJS[6] } });
+
+    const concluida = await concluir(id, CNPJS[7], SOCIETARIO, "transferencia");
+
+    expect(concluida.ok).toBe(false);
+    expect(await clientesComCnpj(CNPJS[7])).toHaveLength(0);
+  });
+
+  it("a origem gravada tem de ser a do tipo da Ficha", async () => {
+    const id = await transferencia({ ...PASSOS, empresa: { ...EMPRESA, cnpj: CNPJS[6] } });
+
+    const { error } = await adminDoBanco().rpc("concluir_ficha_de_abertura", {
+      p_ficha_id: id,
+      p_ator_id: await idDe(SOCIETARIO),
+      p_cliente_id: crypto.randomUUID(),
+      p_dados: { cnpj: CNPJS[6], origem: "abertura" },
+      p_passos: {},
+    });
+
+    expect(error?.message).toContain("origem do Cliente difere");
   });
 });

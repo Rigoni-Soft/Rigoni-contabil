@@ -4,8 +4,10 @@ import { ValidationError } from "@/shared/errors/validation.error";
 
 import {
   ADMIN,
+  EMPRESA_DE_TRANSFERENCIA,
   FICHA_CONFIRMAVEL,
   fichaDeAbertura,
+  fichaDeTransferencia,
   FUNCIONARIO_SOCIETARIO,
   LIDER_ADM,
   LIDER_SN,
@@ -234,6 +236,14 @@ describe("concluir", () => {
     );
 
     expect(estadoDe(concluida)).toBe("concluida");
+  });
+
+  it("o Societário conclui a transferência confirmada,", () => {
+    const passos = { ...FICHA_CONFIRMAVEL, empresa: EMPRESA_DE_TRANSFERENCIA };
+
+    const transferida = fichaDeTransferencia(passos, "confirmada").concluir(FUNCIONARIO_SOCIETARIO);
+
+    expect(estadoDe(transferida)).toBe("concluida");
   });
 
   it.each([

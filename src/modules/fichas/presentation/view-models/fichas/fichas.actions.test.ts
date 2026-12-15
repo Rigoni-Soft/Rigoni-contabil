@@ -7,6 +7,7 @@ import {
   buscarAtividadesAction,
   buscarFichasAction,
   concluirFichaAction,
+  criarFichaDeTransferenciaAction,
   gerirLinkAction,
   listarDelegaveisAction,
   listarDocumentosAction,
@@ -33,6 +34,7 @@ const executar = {
   removerAtividade: jest.fn(),
   transitar: jest.fn(),
   concluir: jest.fn(),
+  criarTransferencia: jest.fn(),
   gerirLink: jest.fn(),
   obterLink: jest.fn(),
   listarDelegaveis: jest.fn(),
@@ -50,6 +52,7 @@ jest.mock("@/main/busca.factory", () => ({
 jest.mock("@/main/fichas.factory", () => ({
   makeTransitarFicha: async () => ({ execute: executar.transitar }),
   makeConcluirFicha: async () => ({ execute: executar.concluir }),
+  makeCriarFichaDeTransferencia: async () => ({ execute: executar.criarTransferencia }),
   makeGerirLinkDaFicha: async () => ({ execute: executar.gerirLink }),
   makeObterLinkDaFicha: async () => ({ execute: executar.obterLink }),
   makeListarDelegaveisDaFicha: async () => ({ execute: executar.listarDelegaveis }),
@@ -231,6 +234,28 @@ describe("fichas.actions: confirmação, conclusão e link (integração)", () =
   ])("%s recusa fichaId inválido sem chamar o caso de uso", async (_nome, action, caso) => {
     expect(recusado(await action({ fichaId: "1" }))).toBe("VALIDATION_ERROR");
     expect(caso).not.toHaveBeenCalled();
+  });
+});
+
+describe("fichas.actions: transferência recebida (integração)", () => {
+  it("entrega o CNPJ ao caso de uso e devolve o id da Ficha", async () => {
+    executar.criarTransferencia.mockResolvedValue(ok({ id: FICHA }));
+
+    const resultado = await criarFichaDeTransferenciaAction({ cnpj: "11.222.333/0001-81" });
+
+    expect(resultado).toEqual({ ok: true, data: { id: FICHA } });
+    expect(executar.criarTransferencia).toHaveBeenCalledWith({ cnpj: "11.222.333/0001-81" });
+  });
+
+  it("traduz a recusa e rejeita entrada fora do formato sem chamar o caso de uso", async () => {
+    executar.criarTransferencia.mockResolvedValue(err(new ForbiddenError("Não pode.")));
+
+    expect(recusado(await criarFichaDeTransferenciaAction({ cnpj: "1" }))).toBe("FORBIDDEN");
+    expect(recusado(await criarFichaDeTransferenciaAction({ cnpj: "x".repeat(19) }))).toBe(
+      "VALIDATION_ERROR",
+    );
+    expect(recusado(await criarFichaDeTransferenciaAction({}))).toBe("VALIDATION_ERROR");
+    expect(executar.criarTransferencia).toHaveBeenCalledTimes(1);
   });
 });
 

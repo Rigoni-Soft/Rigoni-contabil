@@ -20,6 +20,38 @@ export function clienteDaFichaDeAbertura(
   novoId: () => string,
 ): DadosDoClienteDaFicha {
   const empresa: Registro = passos.empresa ?? {};
+  return montarCliente(passos, cnpj, novoId, {
+    origem: "abertura",
+    dataInicioResponsabilidade: textoOuNulo(empresa.data),
+    escritorioAntigo: null,
+  });
+}
+
+export function clienteDaFichaDeTransferencia(
+  passos: DadosDosPassos,
+  cnpj: string,
+  novoId: () => string,
+): DadosDoClienteDaFicha {
+  const empresa: Registro = passos.empresa ?? {};
+  return montarCliente(passos, cnpj, novoId, {
+    origem: "transferencia",
+    dataInicioResponsabilidade: textoOuNulo(empresa.dataDeInicio),
+    escritorioAntigo: textoOuNulo(empresa.escritorioAntigo),
+  });
+}
+
+type OrigemDoCliente = Pick<
+  DadosDoClienteDaFicha,
+  "origem" | "dataInicioResponsabilidade" | "escritorioAntigo"
+>;
+
+function montarCliente(
+  passos: DadosDosPassos,
+  cnpj: string,
+  novoId: () => string,
+  origem: OrigemDoCliente,
+): DadosDoClienteDaFicha {
+  const empresa: Registro = passos.empresa ?? {};
   const endereco: Registro = passos.endereco ?? {};
 
   return {
@@ -39,10 +71,8 @@ export function clienteDaFichaDeAbertura(
       cidade: textoOuNulo(endereco.cidade),
       uf: noFormato(texto(endereco.uf).toUpperCase(), /^[A-Z]{2}$/),
     },
-    origem: "abertura",
-    dataInicioResponsabilidade: textoOuNulo(empresa.data),
+    ...origem,
     dataFimResponsabilidade: null,
-    escritorioAntigo: null,
     protocolo: null,
     codigoNoSistemaContabil: null,
     contratoSocialCaminho: null,

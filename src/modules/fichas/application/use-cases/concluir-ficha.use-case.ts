@@ -46,6 +46,19 @@ export class ConcluirFicha implements ConcluirFichaPort {
     const concluida = lida.value.concluir(ator);
     if (!concluida.ok) return concluida;
 
+    const cnpjDaFicha = lida.value.passos.empresa?.cnpj;
+    if (
+      concluida.value.tipo.valor === "transferencia" &&
+      normalizarCnpj(typeof cnpjDaFicha === "string" ? cnpjDaFicha : "") !==
+        normalizarCnpj(input.cnpj)
+    ) {
+      return err(
+        new ValidationError("O CNPJ da transferência é o do formulário.", {
+          cnpj: ["Use o CNPJ informado no formulário."],
+        }),
+      );
+    }
+
     const travadas = await this.providenciasQueTravam(lida.value);
     if (!travadas.ok) return travadas;
     if (travadas.value.length > 0) {

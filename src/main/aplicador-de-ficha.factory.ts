@@ -1,7 +1,10 @@
 import "server-only";
 
 import { createSupabaseAdmin } from "@/main/supabase-admin.factory";
-import { clienteDaFichaDeAbertura } from "@/modules/clientes/application/mappers/cliente-da-ficha.mapper";
+import {
+  clienteDaFichaDeAbertura,
+  clienteDaFichaDeTransferencia,
+} from "@/modules/clientes/application/mappers/cliente-da-ficha.mapper";
 import type { ClienteDaFichaRepository } from "@/modules/clientes/application/ports/out/cliente-da-ficha.repository";
 import { SupabaseClienteDaFichaRepository } from "@/modules/clientes/infra/repositories/cliente-da-ficha.repository";
 import type {
@@ -15,6 +18,11 @@ import { ConflictError } from "@/shared/errors/conflict.error";
 import { NotFoundError } from "@/shared/errors/not-found.error";
 import { err, ok, type Result } from "@/shared/kernel/result";
 
+const MONTADORES: Readonly<Record<string, typeof clienteDaFichaDeAbertura | undefined>> = {
+  abertura: clienteDaFichaDeAbertura,
+  transferencia: clienteDaFichaDeTransferencia,
+};
+
 export class AplicadorDeFichaNoClienteAdapter implements AplicadorDeFichaNoClientePort {
   constructor(
     private readonly fichas: FichaRepository,
@@ -22,7 +30,8 @@ export class AplicadorDeFichaNoClienteAdapter implements AplicadorDeFichaNoClien
   ) {}
 
   async aplicar(ficha: FichaConcluidaDto): Promise<Result<{ clienteId: string }, AppError>> {
-    if (ficha.tipo !== "abertura") {
+    const montar = MONTADORES[ficha.tipo];
+    if (!montar) {
       return err(new ConflictError("Este tipo de formulário ainda não se conclui."));
     }
     const lida = await this.fichas.buscarPorId(ficha.fichaId);
@@ -32,7 +41,7 @@ export class AplicadorDeFichaNoClienteAdapter implements AplicadorDeFichaNoClien
     const clienteId = crypto.randomUUID();
     const gravado = await this.clientes.gravar(
       clienteId,
-      clienteDaFichaDeAbertura(lida.value.passos, ficha.cnpj, () => crypto.randomUUID()),
+      montar(lida.value.passos, ficha.cnpj, () => crypto.randomUUID()),
       { fichaId: ficha.fichaId, atorId: ficha.atorId, passosLidos: lida.value.passos },
     );
     return gravado.ok ? ok({ clienteId }) : gravado;

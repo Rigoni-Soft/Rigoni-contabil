@@ -28,6 +28,9 @@ const empresa = z
     nomeFantasia: texto(200),
     telefone: texto(20),
     email: texto(254),
+    cnpj: texto(18),
+    escritorioAntigo: texto(200),
+    dataDeInicio: z.union([z.literal(""), z.iso.date()]),
   })
   .partial();
 
@@ -121,6 +124,8 @@ export const transitarFichaSchema = z.discriminatedUnion("acao", [
 ]);
 
 export const concluirFichaSchema = z.object({ fichaId: z.guid(), cnpj: texto(18) });
+
+export const criarFichaDeTransferenciaSchema = z.object({ cnpj: texto(18) });
 
 export const gerirLinkSchema = z.object({
   fichaId: z.guid(),

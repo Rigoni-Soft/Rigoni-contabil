@@ -295,7 +295,8 @@ export class Ficha {
       return err(new ForbiddenError("Só o Societário conclui o formulário."));
     }
     const conclui =
-      this.props.estado.valor === "confirmada" && this.props.tipo.valor === "abertura";
+      this.props.estado.valor === "confirmada" &&
+      (this.props.tipo.valor === "abertura" || this.props.tipo.valor === "transferencia");
     return conclui ? ok(undefined) : foraDoEstado();
   }
 
