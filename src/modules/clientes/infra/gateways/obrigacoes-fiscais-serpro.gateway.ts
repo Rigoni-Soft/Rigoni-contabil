@@ -272,15 +272,12 @@ export class ObrigacoesFiscaisSerproGateway implements ObrigacoesFiscaisPort {
 
   async consultarAutorizacao(cnpj: string): Promise<Result<AutorizacaoDto, AppError>> {
     try {
+      const { autorPedidoDados } = this.identidades(this.cred.procurador);
       const dados = await this.chamar("Consultar", cnpj, "PROCURACOES", "OBTERPROCURACAO41", "1", {
         outorgante: cnpj,
         tipoOutorgante: String(TIPO_DE_IDENTIFICADOR_CNPJ_NO_SERPRO),
-        outorgado: this.cred.procurador?.cpf ?? this.cred.cnpjEscritorio,
-        tipoOutorgado: String(
-          this.cred.procurador
-            ? TIPO_DE_IDENTIFICADOR_PF_NO_SERPRO
-            : TIPO_DE_IDENTIFICADOR_CNPJ_NO_SERPRO,
-        ),
+        outorgado: autorPedidoDados.numero,
+        tipoOutorgado: String(autorPedidoDados.tipo),
       });
       const hoje = hojeIso(this.agora()).replaceAll("-", "");
       const vigentes = procuracoesSchema
@@ -383,7 +380,7 @@ export class ObrigacoesFiscaisSerproGateway implements ObrigacoesFiscaisPort {
       }),
     });
     if (r.status === 401 && repetirSe401) {
-      if (this.token?.access === access) this.token = null;
+      this.descartarTokenOAuthSeIgual(access);
       return this.gerarTokenProcurador(procurador, false);
     }
     if (r.status === 304) {
@@ -410,6 +407,10 @@ export class ObrigacoesFiscaisSerproGateway implements ObrigacoesFiscaisPort {
       expiraEm: expiracaoDoTokenProcurador(dados.data_hora_expiracao, this.agora()),
     };
     return dados.autenticar_procurador_token;
+  }
+
+  private descartarTokenOAuthSeIgual(access: string): void {
+    if (this.token?.access === access) this.token = null;
   }
 
   private identidades(procurador?: ProcuradorSerpro): {
@@ -469,7 +470,7 @@ export class ObrigacoesFiscaisSerproGateway implements ObrigacoesFiscaisPort {
       }),
     });
     if (r.status === 401 && repetirSe401) {
-      if (this.token?.access === access) this.token = null;
+      this.descartarTokenOAuthSeIgual(access);
       if (this.tokenProcurador?.token === tokenProcurador) this.tokenProcurador = null;
       return this.chamar(operacao, contribuinte, idSistema, idServico, versaoSistema, dados, false);
     }
