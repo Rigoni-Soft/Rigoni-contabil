@@ -63,3 +63,31 @@ Em `modules/fichas/presentation/view-models/fichas/fichas.actions.ts`, cada uma 
 
 Erros: `VALIDATION_ERROR` (entrada ou mínimos), `FORBIDDEN`, `NOT_FOUND`, `CONFLICT` (Ficha já enviada),
 `EXTERNAL_SERVICE_ERROR` (CEP fora do ar) e `PERSISTENCIA_ERROR`.
+
+## Providências (#464)
+
+Catálogo inicial em `shared/kernel/catalogo-de-providencias.ts`, espelho da tabela `catalogo_de_providencias`
+(seed da migration; a integração confere a paridade). Os itens vêm da planilha de providências do escritório
+(procuração do escritório e da Receita, contrato de prestação, código do Simples, código no sistema contábil,
+Receita Estadual, protocolo, prefeitura, alvará); a classificação em obrigatória ou postergável por tipo e Regime
+segue a spec #372, e o Líder do Societário a ajusta depois (#468). As colunas de usuário e senha da planilha não
+entram (ADR 0024).
+
+| Regra | Onde |
+|---|---|
+| A Ficha guarda a cópia do catálogo ao nascer (`fichas.catalogo_de_providencias`, preenchida por `criar_ficha`) | banco |
+| Providências da Ficha = cópia filtrada por tipo e Regime (sem Regime, só as de todos os Regimes) | `modelosDaFicha` |
+| Estados: a fazer, feito, falta assinar, não se aplica; "não se aplica" e o documento anexado da categoria do modelo contam como cumpridas | `montarProvidencias` |
+| Prazo = data-base da Ficha (abertura: `empresa.data`; transferência: `empresa.dataDeInicio`) + `prazoDias` do modelo | `montarProvidencias` |
+| Só conclui com as obrigatórias cumpridas; a trava vale no caso de uso e na RPC `concluir_ficha_de_abertura` (`23514`, detalhe com os nomes) | `ConcluirFicha`, `providencias_da_ficha_que_travam` |
+| Postergáveis viram `cliente_providencias` na conclusão; protocolo e código no sistema contábil vão para `clientes` | RPC de conclusão |
+| Só o Societário marca (`marcar_providencia`); Admin, ADM e Societário leem (`ver_ficha`) | RPCs `marcar_providencia_da_ficha` e `marcar_providencia_do_cliente`, RLS |
+
+Tabelas só com `SELECT` para `authenticated`; a escrita é pelas RPCs, que auditam (`ficha.providencia_marcada`,
+`cliente.providencia_marcada`). A providência de acesso a portal guarda estado, data, quem marcou, protocolo e o
+Setor que tem o acesso; nenhuma tabela tem coluna de credencial.
+
+Actions: `listarProvidenciasDaFichaAction({ fichaId })`, `marcarProvidenciaDaFichaAction({ fichaId, chave, estado,
+data, observacao, valor, setorDoAcesso })`, `listarProvidenciasDoClienteAction({ clienteId })` e
+`marcarProvidenciaDoClienteAction({ clienteId, ... })`. Os avisos de prazo ficam no #493 e a manutenção do catálogo
+no #468.

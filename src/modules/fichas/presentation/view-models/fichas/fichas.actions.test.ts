@@ -10,6 +10,10 @@ import {
   gerirLinkAction,
   listarDelegaveisAction,
   listarDocumentosAction,
+  listarProvidenciasDaFichaAction,
+  listarProvidenciasDoClienteAction,
+  marcarProvidenciaDaFichaAction,
+  marcarProvidenciaDoClienteAction,
   obterLinkAction,
   removerAtividadeAction,
   removerDocumentoAction,
@@ -32,6 +36,10 @@ const executar = {
   gerirLink: jest.fn(),
   obterLink: jest.fn(),
   listarDelegaveis: jest.fn(),
+  listarProvidenciasDaFicha: jest.fn(),
+  marcarProvidenciaDaFicha: jest.fn(),
+  listarProvidenciasDoCliente: jest.fn(),
+  marcarProvidenciaDoCliente: jest.fn(),
 };
 
 jest.mock("@/main/busca.factory", () => ({
@@ -50,6 +58,10 @@ jest.mock("@/main/fichas.factory", () => ({
   makeRemoverDocumentoDaFicha: async () => ({ execute: executar.removerDocumento }),
   makeAtribuirAtividadeDaFicha: async () => ({ execute: executar.atribuirAtividade }),
   makeRemoverAtividadeDaFicha: async () => ({ execute: executar.removerAtividade }),
+  makeListarProvidenciasDaFicha: async () => ({ execute: executar.listarProvidenciasDaFicha }),
+  makeMarcarProvidenciaDaFicha: async () => ({ execute: executar.marcarProvidenciaDaFicha }),
+  makeListarProvidenciasDoCliente: async () => ({ execute: executar.listarProvidenciasDoCliente }),
+  makeMarcarProvidenciaDoCliente: async () => ({ execute: executar.marcarProvidenciaDoCliente }),
 }));
 
 beforeEach(() => Object.values(executar).forEach((mock) => mock.mockReset()));
@@ -219,5 +231,69 @@ describe("fichas.actions: confirmação, conclusão e link (integração)", () =
   ])("%s recusa fichaId inválido sem chamar o caso de uso", async (_nome, action, caso) => {
     expect(recusado(await action({ fichaId: "1" }))).toBe("VALIDATION_ERROR");
     expect(caso).not.toHaveBeenCalled();
+  });
+});
+
+describe("fichas.actions: providências (integração)", () => {
+  const marca = {
+    chave: "codigo_no_sistema_contabil",
+    estado: "feito",
+    data: "2026-12-15",
+    observacao: null,
+    valor: "1234",
+    setorDoAcesso: null,
+  };
+
+  it("lista as da Ficha e as do Cliente entregando só o id", async () => {
+    executar.listarProvidenciasDaFicha.mockResolvedValue(
+      ok({ providencias: [], pendentesParaConcluir: [] }),
+    );
+    executar.listarProvidenciasDoCliente.mockResolvedValue(ok([]));
+
+    expect((await listarProvidenciasDaFichaAction({ fichaId: FICHA })).ok).toBe(true);
+    expect((await listarProvidenciasDoClienteAction({ clienteId: FICHA })).ok).toBe(true);
+
+    expect(executar.listarProvidenciasDaFicha).toHaveBeenCalledWith(FICHA);
+    expect(executar.listarProvidenciasDoCliente).toHaveBeenCalledWith(FICHA);
+  });
+
+  it("marca na Ficha e no Cliente com a entrada validada", async () => {
+    executar.marcarProvidenciaDaFicha.mockResolvedValue(ok(undefined));
+    executar.marcarProvidenciaDoCliente.mockResolvedValue(ok(undefined));
+
+    const naFicha = await marcarProvidenciaDaFichaAction({ fichaId: FICHA, ...marca });
+    const noCliente = await marcarProvidenciaDoClienteAction({ clienteId: FICHA, ...marca });
+
+    expect(naFicha).toEqual({ ok: true, data: null });
+    expect(noCliente).toEqual({ ok: true, data: null });
+    expect(executar.marcarProvidenciaDaFicha).toHaveBeenCalledWith({ fichaId: FICHA, ...marca });
+    expect(executar.marcarProvidenciaDoCliente).toHaveBeenCalledWith({
+      clienteId: FICHA,
+      ...marca,
+    });
+  });
+
+  it.each([
+    ["estado fora da lista", { estado: "quase" }],
+    ["data fora do formato", { data: "15/12/2026" }],
+    ["observação longa demais", { observacao: "x".repeat(501) }],
+    ["valor longo demais", { valor: "x".repeat(101) }],
+  ])("recusa %s sem chamar o caso de uso", async (_nome, parcial) => {
+    const resultado = await marcarProvidenciaDaFichaAction({
+      fichaId: FICHA,
+      ...marca,
+      ...parcial,
+    });
+
+    expect(recusado(resultado)).toBe("VALIDATION_ERROR");
+    expect(executar.marcarProvidenciaDaFicha).not.toHaveBeenCalled();
+  });
+
+  it("devolve a recusa de quem não é do Societário", async () => {
+    executar.marcarProvidenciaDaFicha.mockResolvedValue(err(new ForbiddenError("não")));
+
+    expect(recusado(await marcarProvidenciaDaFichaAction({ fichaId: FICHA, ...marca }))).toBe(
+      "FORBIDDEN",
+    );
   });
 });

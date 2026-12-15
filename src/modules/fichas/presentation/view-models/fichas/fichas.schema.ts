@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { ESTADOS_DA_PROVIDENCIA } from "@/shared/kernel/catalogo-de-providencias";
 import { TAMANHO_MAXIMO_DO_MOTIVO } from "@/shared/kernel/minimos-da-ficha";
 import { REGIMES } from "@/shared/kernel/regimes";
 
@@ -127,6 +128,29 @@ export const gerirLinkSchema = z.object({
 });
 
 export const obterLinkSchema = z.object({ fichaId: z.guid() });
+
+const marcaDaProvidencia = {
+  chave: z.string().min(1).max(60),
+  estado: z.enum(ESTADOS_DA_PROVIDENCIA),
+  data: z.iso.date().nullable(),
+  observacao: texto(500).nullable(),
+  valor: texto(100).nullable(),
+  setorDoAcesso: texto(60).nullable(),
+};
+
+export const listarProvidenciasDaFichaSchema = z.object({ fichaId: z.guid() });
+
+export const listarProvidenciasDoClienteSchema = z.object({ clienteId: z.guid() });
+
+export const marcarProvidenciaDaFichaSchema = z.object({
+  fichaId: z.guid(),
+  ...marcaDaProvidencia,
+});
+
+export const marcarProvidenciaDoClienteSchema = z.object({
+  clienteId: z.guid(),
+  ...marcaDaProvidencia,
+});
 
 export const listarDelegaveisSchema = z.object({ fichaId: z.guid() });
 

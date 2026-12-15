@@ -5,6 +5,7 @@ import { SupabaseFichaRepository } from "@/modules/fichas/infra/repositories/fic
 import { ConflictError } from "@/shared/errors/conflict.error";
 import { ForbiddenError } from "@/shared/errors/forbidden.error";
 import { ValidationError } from "@/shared/errors/validation.error";
+import { CATALOGO_INICIAL_DE_PROVIDENCIAS } from "@/shared/kernel/catalogo-de-providencias";
 
 import {
   adminDoBanco,
@@ -16,7 +17,13 @@ import { CASOS_DA_FICHA, type CasoDaFicha } from "../../test-support/casos-de-ac
 import { removerClientesDeTeste } from "../../test-support/clientes-de-teste";
 import { FICHA_CONFIRMAVEL } from "../../test-support/fichas-falsas";
 
-const CNPJS = ["11222333000181", "45723174000110", "04252011000110"];
+const CNPJS = [
+  "11222333000181",
+  "45723174000110",
+  "04252011000110",
+  "11222333000262",
+  "11222333000343",
+];
 
 const ator = (nome: string): CasoDaFicha => {
   const caso = CASOS_DA_FICHA.find((item) => item.nome === nome);
@@ -51,7 +58,10 @@ const PASSOS = {
   valores: { honorariosMensais: 850 },
 };
 
-async function fichaConfirmada(passos: Record<string, Record<string, unknown>> = PASSOS) {
+async function fichaConfirmada(
+  passos: Record<string, Record<string, unknown>> = PASSOS,
+  cumprir = true,
+) {
   const id = crypto.randomUUID();
   idsCriados.push(id);
   const adm = await repositorioDe("Funcionário do ADM");
@@ -64,7 +74,26 @@ async function fichaConfirmada(passos: Record<string, Record<string, unknown>> =
   resultados.push(await adm.enviar(id), await (await repositorioDe("Admin")).confirmar(id));
   const falha = resultados.find((resultado) => !resultado.ok);
   if (falha && !falha.ok) throw new Error(falha.error.message);
+  if (cumprir) await cumprirObrigatorias(id);
   return id;
+}
+
+async function cumprirObrigatorias(fichaId: string, exceto: string[] = []) {
+  const marcadoPor = await idDe("Funcionário do Societário");
+  const { error } = await adminDoBanco()
+    .from("ficha_providencias")
+    .insert(
+      CATALOGO_INICIAL_DE_PROVIDENCIAS.filter(
+        (modelo) => modelo.obrigatoria && !exceto.includes(modelo.chave),
+      ).map((modelo) => ({
+        ficha_id: fichaId,
+        chave: modelo.chave,
+        estado: "feito",
+        valor: modelo.valor === null ? null : "1234",
+        marcado_por: marcadoPor,
+      })),
+    );
+  if (error) throw new Error(error.message);
 }
 
 const concluir = async (fichaId: string, cnpj: string, nome = "Funcionário do Societário") =>
@@ -282,4 +311,91 @@ describe("recusas", () => {
       ]).toEqual(["42501", "42501", "42501", "42501"]);
     },
   );
+});
+
+describe("providências na conclusão", () => {
+  const CNPJ_DAS_PROVIDENCIAS = [CNPJS[1]];
+
+  async function clienteDaConclusao(fichaId: string, cnpj: string) {
+    const concluida = await concluir(fichaId, cnpj);
+    if (!concluida.ok) throw new Error(concluida.error.message);
+    return concluida.value.clienteId;
+  }
+
+  it("não conclui com obrigatória a fazer e diz qual falta", async () => {
+    const id = await fichaConfirmada(PASSOS, false);
+    await cumprirObrigatorias(id, ["procuracao_do_escritorio"]);
+
+    const concluida = await concluir(id, CNPJ_DAS_PROVIDENCIAS[0]);
+
+    expect(!concluida.ok && concluida.error).toBeInstanceOf(ValidationError);
+    expect(!concluida.ok && concluida.error.message).toContain("Procuração do escritório");
+    expect(await clientesComCnpj(CNPJ_DAS_PROVIDENCIAS[0])).toHaveLength(0);
+    expect((await linhas("fichas", "id", id))[0].estado).toBe("confirmada");
+  });
+
+  it("o documento anexado cumpre a providência, sem marcar nada", async () => {
+    const id = await fichaConfirmada(PASSOS, false);
+    await cumprirObrigatorias(id, ["contrato_de_prestacao"]);
+    const { error } = await adminDoBanco()
+      .from("ficha_documentos")
+      .insert({
+        id: crypto.randomUUID(),
+        ficha_id: id,
+        categoria: "contrato_de_prestacao",
+        versao: 1,
+        caminho: `${id}/contrato.pdf`,
+        nome_do_arquivo: "contrato.pdf",
+        tipo_mime: "application/pdf",
+        tamanho_em_bytes: 10,
+        enviado_por: await idDe("Funcionário do Societário"),
+      });
+    if (error) throw new Error(error.message);
+
+    const clienteId = await clienteDaConclusao(id, CNPJ_DAS_PROVIDENCIAS[0]);
+
+    expect(await linhas("clientes", "id", clienteId)).toHaveLength(1);
+  });
+
+  it("as postergáveis seguem para o Cliente e as obrigatórias não", async () => {
+    const id = await fichaConfirmada();
+    const clienteId = await clienteDaConclusao(id, CNPJS[4]);
+
+    const doCliente = await linhas("cliente_providencias", "cliente_id", clienteId);
+
+    expect(doCliente.map((linha) => linha.chave).sort()).toEqual([
+      "alvara",
+      "bombeiros",
+      "ponto_de_referencia",
+      "protocolo_da_abertura",
+      "vigilancia_sanitaria",
+      "vinculo_com_a_prefeitura",
+    ]);
+    expect(doCliente.every((linha) => linha.estado === "a_fazer")).toBe(true);
+    expect(doCliente.find((linha) => linha.chave === "vinculo_com_a_prefeitura")).toMatchObject({
+      acesso_a_portal: true,
+      valor_tipo: "protocolo",
+    });
+  });
+
+  it("grava no Cliente o protocolo e o código no sistema contábil", async () => {
+    const id = await fichaConfirmada();
+    await adminDoBanco()
+      .from("ficha_providencias")
+      .insert({
+        ficha_id: id,
+        chave: "protocolo_da_abertura",
+        estado: "feito",
+        valor: "PROT-2026-1",
+        marcado_por: await idDe("Funcionário do Societário"),
+      });
+
+    const clienteId = await clienteDaConclusao(id, CNPJS[3]);
+
+    const [cliente] = await linhas("clientes", "id", clienteId);
+    expect(cliente).toMatchObject({
+      protocolo: "PROT-2026-1",
+      codigo_no_sistema_contabil: "1234",
+    });
+  });
 });

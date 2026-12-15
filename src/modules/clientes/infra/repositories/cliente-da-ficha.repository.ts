@@ -52,6 +52,11 @@ function erroDaGravacao(error: ErroDoBanco, status: number): AppError {
   if (error.code === PG_PARAMETRO_INVALIDO) {
     return new ValidationError("Um contato do formulário está com o WhatsApp sem DDD.");
   }
+  if (error.code === PG_VIOLACAO_DE_CHECK && error.message === "faltam providências obrigatórias") {
+    return new ValidationError(
+      `Faltam providências obrigatórias: ${error.details ?? "confira a lista"}.`,
+    );
+  }
   if (error.code === PG_VIOLACAO_DE_CHECK) {
     return new ValidationError("Há dados no formulário que o cadastro do Cliente não aceita.");
   }

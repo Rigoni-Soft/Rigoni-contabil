@@ -3,6 +3,7 @@ import type {
   DocumentoDaFichaDto,
   EventoDaLinhaDoTempoDto,
   FichaResumoDto,
+  ProvidenciaDoClienteDto,
 } from "@/modules/fichas/application/dtos/ficha.dto";
 import type { ArquivoDaFichaStorage } from "@/modules/fichas/application/ports/out/arquivo-da-ficha.provider";
 import type { AtividadeRepository } from "@/modules/fichas/application/ports/out/atividade.repository";
@@ -24,6 +25,11 @@ import type {
   ProspectRepository,
 } from "@/modules/fichas/application/ports/out/prospect.repository";
 import type {
+  MarcaGravada,
+  ProvidenciaRepository,
+  ProvidenciasLidasDaFicha,
+} from "@/modules/fichas/application/ports/out/providencia.repository";
+import type {
   AtorDaSessaoDto,
   SessaoPort,
 } from "@/modules/fichas/application/ports/out/sessao.provider";
@@ -31,6 +37,7 @@ import type { FichaRestaurar } from "@/modules/fichas/domain/builders/ficha.buil
 import { Ficha } from "@/modules/fichas/domain/entities/ficha.entity";
 import type { AtividadeDaTabela } from "@/modules/fichas/domain/services/atividades-da-ficha.service";
 import type { AppError } from "@/shared/errors/app.error";
+import { CATALOGO_INICIAL_DE_PROVIDENCIAS } from "@/shared/kernel/catalogo-de-providencias";
 import { err, ok, type Result } from "@/shared/kernel/result";
 
 export const ADMIN: AtorDaSessaoDto = { id: "admin-1", papel: "admin", setor: "administrativo" };
@@ -362,6 +369,37 @@ export class ArquivoDaFichaStorageEmMemoria implements ArquivoDaFichaStorage {
 
   async remover(caminhos: string[]): Promise<Result<void, AppError>> {
     this.removidos.push(...caminhos);
+    return ok(undefined);
+  }
+}
+
+export class ProvidenciaRepositoryEmMemoria implements ProvidenciaRepository {
+  readonly marcas: { alvo: string; marca: MarcaGravada }[] = [];
+  readonly doCliente: ProvidenciaDoClienteDto[] = [];
+  falhaAoLer: AppError | null = null;
+  falhaAoMarcar: AppError | null = null;
+  lidas: ProvidenciasLidasDaFicha = {
+    catalogo: [...CATALOGO_INICIAL_DE_PROVIDENCIAS],
+    registros: [],
+  };
+
+  async lerDaFicha(): Promise<Result<ProvidenciasLidasDaFicha, AppError>> {
+    return this.falhaAoLer ? err(this.falhaAoLer) : ok(this.lidas);
+  }
+
+  async marcarNaFicha(fichaId: string, marca: MarcaGravada): Promise<Result<void, AppError>> {
+    if (this.falhaAoMarcar) return err(this.falhaAoMarcar);
+    this.marcas.push({ alvo: fichaId, marca });
+    return ok(undefined);
+  }
+
+  async listarDoCliente(): Promise<Result<ProvidenciaDoClienteDto[], AppError>> {
+    return ok(this.doCliente);
+  }
+
+  async marcarNoCliente(clienteId: string, marca: MarcaGravada): Promise<Result<void, AppError>> {
+    if (this.falhaAoMarcar) return err(this.falhaAoMarcar);
+    this.marcas.push({ alvo: clienteId, marca });
     return ok(undefined);
   }
 }

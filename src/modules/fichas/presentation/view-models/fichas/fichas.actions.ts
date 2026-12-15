@@ -12,6 +12,10 @@ import {
   makeListarDelegaveisDaFicha,
   makeListarDocumentosDaFicha,
   makeListarFichas,
+  makeListarProvidenciasDaFicha,
+  makeListarProvidenciasDoCliente,
+  makeMarcarProvidenciaDaFicha,
+  makeMarcarProvidenciaDoCliente,
   makeObterFicha,
   makeObterLinkDaFicha,
   makeRemoverAtividadeDaFicha,
@@ -26,6 +30,8 @@ import type {
   FichaDto,
   FichaResumoDto,
   LinkDaFichaDto,
+  ProvidenciaDoClienteDto,
+  ProvidenciasDaFichaDto,
 } from "@/modules/fichas/application/dtos/ficha.dto";
 import type { AnexarDocumentoDaFichaOutput } from "@/modules/fichas/application/ports/in/anexar-documento-da-ficha.provider";
 import type { AtribuirAtividadeDaFichaOutput } from "@/modules/fichas/application/ports/in/atribuir-atividade-da-ficha.provider";
@@ -44,6 +50,10 @@ import {
   listarDelegaveisSchema,
   listarDocumentosSchema,
   listarFichasSchema,
+  listarProvidenciasDaFichaSchema,
+  listarProvidenciasDoClienteSchema,
+  marcarProvidenciaDaFichaSchema,
+  marcarProvidenciaDoClienteSchema,
   obterFichaSchema,
   obterLinkSchema,
   removerAtividadeSchema,
@@ -89,6 +99,38 @@ export async function concluirFichaAction(
   const parsed = concluirFichaSchema.safeParse(input);
   if (!parsed.success) return ENTRADA_INVALIDA;
   return toActionResult(await (await makeConcluirFicha()).execute(parsed.data));
+}
+
+export async function listarProvidenciasDaFichaAction(
+  input: unknown,
+): Promise<ActionResult<ProvidenciasDaFichaDto>> {
+  const parsed = listarProvidenciasDaFichaSchema.safeParse(input);
+  if (!parsed.success) return ENTRADA_INVALIDA;
+  return toActionResult(await (await makeListarProvidenciasDaFicha()).execute(parsed.data.fichaId));
+}
+
+export async function marcarProvidenciaDaFichaAction(input: unknown): Promise<ActionResult<null>> {
+  const parsed = marcarProvidenciaDaFichaSchema.safeParse(input);
+  if (!parsed.success) return ENTRADA_INVALIDA;
+  return semDados(await (await makeMarcarProvidenciaDaFicha()).execute(parsed.data));
+}
+
+export async function listarProvidenciasDoClienteAction(
+  input: unknown,
+): Promise<ActionResult<ProvidenciaDoClienteDto[]>> {
+  const parsed = listarProvidenciasDoClienteSchema.safeParse(input);
+  if (!parsed.success) return ENTRADA_INVALIDA;
+  return toActionResult(
+    await (await makeListarProvidenciasDoCliente()).execute(parsed.data.clienteId),
+  );
+}
+
+export async function marcarProvidenciaDoClienteAction(
+  input: unknown,
+): Promise<ActionResult<null>> {
+  const parsed = marcarProvidenciaDoClienteSchema.safeParse(input);
+  if (!parsed.success) return ENTRADA_INVALIDA;
+  return semDados(await (await makeMarcarProvidenciaDoCliente()).execute(parsed.data));
 }
 
 export async function gerirLinkAction(

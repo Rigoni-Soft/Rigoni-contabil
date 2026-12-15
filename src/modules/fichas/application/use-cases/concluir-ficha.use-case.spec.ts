@@ -2,17 +2,20 @@ import type {
   AplicadorDeFichaNoClientePort,
   FichaConcluidaDto,
 } from "@/modules/fichas/application/ports/out/aplicador-de-ficha-no-cliente.provider";
+import { ConsultaError } from "@/shared/errors/consulta.error";
 import { ForbiddenError } from "@/shared/errors/forbidden.error";
 import { NotFoundError } from "@/shared/errors/not-found.error";
 import { ValidationError } from "@/shared/errors/validation.error";
 import { ok } from "@/shared/kernel/result";
 
 import {
+  DocumentoDaFichaRepositoryEmMemoria,
   FICHA_CONFIRMAVEL,
   fichaDeAbertura,
   FichaRepositoryEmMemoria,
   FUNCIONARIO_SOCIETARIO,
   LIDER_ADM,
+  ProvidenciaRepositoryEmMemoria,
   sessaoDe,
 } from "../../../../../test-support/fichas-falsas";
 import { ConcluirFicha } from "./concluir-ficha.use-case";
@@ -29,9 +32,25 @@ function montar(ator = FUNCIONARIO_SOCIETARIO, estado = "confirmada") {
       return ok({ clienteId: "cliente-1" });
     },
   };
-  const concluir = new ConcluirFicha(sessaoDe(ator), fichas, aplicador);
+  const providencias = new ProvidenciaRepositoryEmMemoria();
+  providencias.lidas = {
+    catalogo: providencias.lidas.catalogo,
+    registros: providencias.lidas.catalogo.map((modelo) => ({
+      chave: modelo.chave,
+      estado: "feito" as const,
+      data: null,
+      observacao: null,
+      valor: null,
+      setorDoAcesso: null,
+      marcadoEm: null,
+    })),
+  };
+  const documentos = new DocumentoDaFichaRepositoryEmMemoria();
+  const concluir = new ConcluirFicha(sessaoDe(ator), fichas, aplicador, providencias, documentos);
   return {
     aplicadas,
+    providencias,
+    documentos,
     executar: (cnpj = CNPJ, fichaId = "ficha-1") => concluir.execute({ fichaId, cnpj }),
   };
 }
@@ -70,5 +89,79 @@ describe("ConcluirFicha", () => {
 
     expect(resultado.ok).toBe(false);
     expect(aplicadas).toEqual([]);
+  });
+
+  describe("trava das providências obrigatórias", () => {
+    it("não conclui com obrigatória a fazer e diz quais faltam", async () => {
+      const { aplicadas, providencias, executar } = montar();
+      providencias.lidas.registros = providencias.lidas.registros.filter(
+        (registro) => registro.chave !== "codigo_do_simples",
+      );
+
+      const resultado = await executar();
+
+      expect(!resultado.ok && resultado.error).toBeInstanceOf(ValidationError);
+      expect(!resultado.ok && resultado.error.message).toContain("Código do Simples Nacional");
+      expect(aplicadas).toEqual([]);
+    });
+
+    it("conclui quando a que faltava é marcada como não se aplica", async () => {
+      const { aplicadas, providencias, executar } = montar();
+      providencias.lidas.registros = providencias.lidas.registros.map((registro) =>
+        registro.chave === "codigo_do_simples"
+          ? { ...registro, estado: "nao_se_aplica" as const }
+          : registro,
+      );
+
+      const resultado = await executar();
+
+      expect(resultado.ok).toBe(true);
+      expect(aplicadas).toHaveLength(1);
+    });
+
+    it("conclui quando o documento da providência está anexado, sem marcar", async () => {
+      const { aplicadas, providencias, documentos, executar } = montar();
+      providencias.lidas.registros = providencias.lidas.registros.filter(
+        (registro) => registro.chave !== "receita_estadual",
+      );
+      documentos.documentos.push({
+        id: "d1",
+        categoria: "receita_estadual",
+        socioRef: null,
+        rotulo: null,
+        versao: 1,
+        nomeDoArquivo: "re.pdf",
+        tipoMime: "application/pdf",
+        tamanhoEmBytes: 10,
+        enviadoEm: "2026-12-15T10:00:00Z",
+      });
+
+      const resultado = await executar();
+
+      expect(resultado.ok).toBe(true);
+      expect(aplicadas).toHaveLength(1);
+    });
+
+    it("as postergáveis a fazer não travam", async () => {
+      const { aplicadas, providencias, executar } = montar();
+      providencias.lidas.registros = providencias.lidas.registros.filter(
+        (registro) => registro.chave !== "bombeiros" && registro.chave !== "alvara",
+      );
+
+      const resultado = await executar();
+
+      expect(resultado.ok).toBe(true);
+      expect(aplicadas).toHaveLength(1);
+    });
+
+    it("repassa a falha de leitura das providências sem aplicar", async () => {
+      const { aplicadas, providencias, executar } = montar();
+      providencias.falhaAoLer = new ConsultaError("banco fora");
+
+      const resultado = await executar();
+
+      expect(!resultado.ok && resultado.error).toBe(providencias.falhaAoLer);
+      expect(aplicadas).toEqual([]);
+    });
   });
 });

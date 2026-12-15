@@ -100,3 +100,33 @@ export type ConsultaDeCnpjDto = {
   inscricaoEstadual: string | null;
   consultadoEm: string;
 };
+
+export type ProvidenciaDaFichaDto = {
+  chave: string;
+  nome: string;
+  obrigatoria: boolean;
+  estado: string;
+  data: string | null;
+  observacao: string | null;
+  valor: string | null;
+  tipoDeValor: string | null;
+  documento: string | null;
+  documentoAnexado: boolean;
+  acessoAPortal: boolean;
+  setorDoAcesso: string | null;
+  prazo: string | null;
+  diasParaVencer: number | null;
+  vencida: boolean;
+  cumprida: boolean;
+  marcadoEm: string | null;
+};
+
+export type ProvidenciasDaFichaDto = {
+  providencias: ProvidenciaDaFichaDto[];
+  pendentesParaConcluir: string[];
+};
+
+export type ProvidenciaDoClienteDto = Omit<
+  ProvidenciaDaFichaDto,
+  "obrigatoria" | "documentoAnexado" | "prazo" | "diasParaVencer" | "vencida" | "cumprida"
+>;
