@@ -853,9 +853,6 @@ describe("ObrigacoesFiscaisSerproGateway — assinatura do termo", () => {
     const xml = termo();
 
     const assinado = assinarTermoDeAutorizacao(xml, {
-      cpf: "12345678901",
-      nome: "Teste Procurador",
-      nomeContratante: "EMPRESA TESTE LTDA",
       certificadoP12: pfx,
       certificadoSenha: "senha-teste",
     });
@@ -872,9 +869,6 @@ describe("ObrigacoesFiscaisSerproGateway — assinatura do termo", () => {
 
     expect(() =>
       assinarTermoDeAutorizacao(termo(), {
-        cpf: "12345678901",
-        nome: "Teste Procurador",
-        nomeContratante: "EMPRESA TESTE LTDA",
         certificadoP12: pfx,
         certificadoSenha: "errada",
       }),

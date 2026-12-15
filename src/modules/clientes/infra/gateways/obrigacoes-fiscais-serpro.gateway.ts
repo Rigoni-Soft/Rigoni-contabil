@@ -510,7 +510,10 @@ export function montarTermoDeAutorizacao(entrada: {
   );
 }
 
-export function assinarTermoDeAutorizacao(xml: string, procurador: ProcuradorSerpro): string {
+export function assinarTermoDeAutorizacao(
+  xml: string,
+  procurador: Pick<ProcuradorSerpro, "certificadoP12" | "certificadoSenha">,
+): string {
   const { chavePrivadaPem, certificadoPem } = chavesDoProcurador(procurador);
   const assinatura = new SignedXml({
     privateKey: chavePrivadaPem,
@@ -536,7 +539,9 @@ export function assinarTermoDeAutorizacao(xml: string, procurador: ProcuradorSer
   return assinatura.getSignedXml();
 }
 
-function chavesDoProcurador(procurador: ProcuradorSerpro): {
+function chavesDoProcurador(
+  procurador: Pick<ProcuradorSerpro, "certificadoP12" | "certificadoSenha">,
+): {
   chavePrivadaPem: string;
   certificadoPem: string;
 } {
