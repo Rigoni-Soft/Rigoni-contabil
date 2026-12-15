@@ -32,9 +32,12 @@ const TIPO_DE_IDENTIFICADOR_PF_NO_SERPRO = 1;
 const MARGEM_DE_RENOVACAO_DO_TOKEN_PROCURADOR_MS = 60_000;
 const C14N_URI = "http://www.w3.org/TR/2001/REC-xml-c14n-20010315";
 
-const DAS_POR_REGIME: Record<RegimeDoSimples, { sistema: string; servico: string }> = {
-  simples_nacional: { sistema: "PGDASD", servico: "GERARDAS12" },
-  mei: { sistema: "PGMEI", servico: "GERARDASPDF21" },
+const DAS_POR_REGIME: Record<
+  RegimeDoSimples,
+  { sistema: string; servico: string; dispensaProcurador: boolean }
+> = {
+  simples_nacional: { sistema: "PGDASD", servico: "GERARDAS12", dispensaProcurador: false },
+  mei: { sistema: "PGMEI", servico: "GERARDASPDF21", dispensaProcurador: true },
 };
 
 type ServicosDoParcelamento = { sistema: string; consulta: string; emissao: string };
@@ -206,7 +209,7 @@ export class ObrigacoesFiscaisSerproGateway implements ObrigacoesFiscaisPort {
         vencimento: dataIso(dataVencimento),
       });
     } catch (erro) {
-      const exigeProcuracao = pedido !== undefined && regime === "simples_nacional";
+      const exigeProcuracao = pedido !== undefined && !DAS_POR_REGIME[regime].dispensaProcurador;
       return err(
         exigeProcuracao ? await this.falhaConferindoProcuracao(cnpj, erro) : falhaFiscal(erro),
       );
@@ -449,7 +452,10 @@ export class ObrigacoesFiscaisSerproGateway implements ObrigacoesFiscaisPort {
     repetirSe401 = true,
   ): Promise<unknown> {
     const { access, jwt } = await this.autenticar();
-    const procuradorEfetivo = idSistema !== "PGMEI" ? this.cred.procurador : undefined;
+    const dispensaProcurador = Object.values(DAS_POR_REGIME).some(
+      (servico) => servico.sistema === idSistema && servico.dispensaProcurador,
+    );
+    const procuradorEfetivo = dispensaProcurador ? undefined : this.cred.procurador;
     const tokenProcurador = procuradorEfetivo
       ? await this.tokenProcuradorDe(procuradorEfetivo)
       : null;
