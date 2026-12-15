@@ -53,11 +53,7 @@ const envelopeObjeto = (dados: unknown) => ({
   corpo: JSON.stringify({ dados }),
 });
 
-type RespostaDeTeste = {
-  status: number;
-  corpo: string;
-  headers?: { etag?: string; expires?: string };
-};
+type RespostaDeTeste = Awaited<ReturnType<TransporteHttp>>;
 
 function httpDeTeste(...respostas: RespostaDeTeste[]) {
   const http = jest.fn<ReturnType<TransporteHttp>, [RequisicaoHttp]>();
