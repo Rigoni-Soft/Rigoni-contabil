@@ -122,7 +122,7 @@ describe("env: procurador CPF do Serpro (AutenticaProcurador)", () => {
 
   async function carregarEnvCom(variaveis: Record<string, string | undefined>) {
     jest.resetModules();
-    const ambiente: Record<string, string> = { ...ORIGINAL, ...BASE };
+    const ambiente: typeof process.env = { ...ORIGINAL, ...BASE };
     for (const [chave, valor] of Object.entries(variaveis)) {
       if (valor === undefined) delete ambiente[chave];
       else ambiente[chave] = valor;
