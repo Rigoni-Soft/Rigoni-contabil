@@ -23,7 +23,7 @@ export type RegimeDoSimples = "simples_nacional" | "mei";
 
 export type PedidoDas = {
   regime: RegimeDoSimples;
-  periodo: string;
+  periodo?: string;
 };
 
 export type PedidoGuiasParcelamento = {

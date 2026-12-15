@@ -103,3 +103,63 @@ describe("env: segredo do link do formulário em Production da Vercel", () => {
     await expect(carregarEnv({ VERCEL_ENV: "preview" })).resolves.toBeUndefined();
   });
 });
+
+describe("env: procurador CPF do Serpro (AutenticaProcurador)", () => {
+  const PROCURADOR_COMPLETO = {
+    SERPRO_PROCURADOR_CPF: "12345678901",
+    SERPRO_PROCURADOR_NOME: "Teste Procurador",
+    SERPRO_CONTRATANTE_NOME: "EMPRESA TESTE LTDA",
+    SERPRO_PROCURADOR_CERTIFICADO_P12_BASE64: "c12=",
+    SERPRO_PROCURADOR_CERTIFICADO_SENHA: "senha",
+  };
+  const OMITIDAS = {
+    SERPRO_PROCURADOR_CPF: undefined,
+    SERPRO_PROCURADOR_NOME: undefined,
+    SERPRO_CONTRATANTE_NOME: undefined,
+    SERPRO_PROCURADOR_CERTIFICADO_P12_BASE64: undefined,
+    SERPRO_PROCURADOR_CERTIFICADO_SENHA: undefined,
+  };
+
+  async function carregarEnvCom(variaveis: Record<string, string | undefined>) {
+    jest.resetModules();
+    const ambiente: typeof process.env = { ...ORIGINAL, ...BASE };
+    for (const [chave, valor] of Object.entries(variaveis)) {
+      if (valor === undefined) delete ambiente[chave];
+      else ambiente[chave] = valor;
+    }
+    process.env = ambiente;
+    return import("@/env");
+  }
+
+  it("aceita o CPF com máscara e normaliza para 11 dígitos", async () => {
+    const modulo = await carregarEnvCom({
+      ...OMITIDAS,
+      ...PROCURADOR_COMPLETO,
+      SERPRO_PROCURADOR_CPF: "123.456.789-01",
+    });
+
+    expect(modulo.SERPRO_PROCURADOR_CPF).toBe("12345678901");
+  });
+
+  it("recusa CPF inválido mesmo após normalizar", async () => {
+    await expect(
+      carregarEnvCom({
+        ...OMITIDAS,
+        ...PROCURADOR_COMPLETO,
+        SERPRO_PROCURADOR_CPF: "123.456",
+      }),
+    ).rejects.toThrow(/SERPRO_PROCURADOR_CPF/);
+  });
+
+  it("recusa conjunto parcial das variáveis do procurador", async () => {
+    await expect(
+      carregarEnvCom({ ...OMITIDAS, SERPRO_PROCURADOR_CPF: "12345678901" }),
+    ).rejects.toThrow(/juntas ou nenhuma/);
+  });
+
+  it("aceita o conjunto completo e o caminho sem procurador", async () => {
+    await expect(carregarEnvCom({ ...OMITIDAS, ...PROCURADOR_COMPLETO })).resolves.toBeDefined();
+    const semProcurador = await carregarEnvCom({ ...OMITIDAS });
+    expect(semProcurador.SERPRO_PROCURADOR_CPF).toBeUndefined();
+  });
+});
