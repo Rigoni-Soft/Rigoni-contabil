@@ -191,12 +191,18 @@ export class ObrigacoesFiscaisSerproGateway implements ObrigacoesFiscaisPort {
   async buscarDas(cnpj: string, pedido?: PedidoDas): Promise<Result<GuiaDasDto, AppError>> {
     const regime = pedido?.regime ?? "simples_nacional";
     const periodo = pedido?.periodo ? pedido.periodo.replace("-", "") : mesAnterior(this.agora());
-    const { sistema, servico } = DAS_POR_REGIME[regime];
+    const { sistema, servico, dispensaProcurador } = DAS_POR_REGIME[regime];
     try {
       const das = dasSchema.parse(
-        await this.chamar("Emitir", cnpj, sistema, servico, "1.0", {
-          periodoApuracao: periodo,
-        }),
+        await this.chamar(
+          "Emitir",
+          cnpj,
+          sistema,
+          servico,
+          "1.0",
+          { periodoApuracao: periodo },
+          dispensaProcurador,
+        ),
       );
       const { valores, dataVencimento } = das.detalhamento;
       return ok({
@@ -209,7 +215,7 @@ export class ObrigacoesFiscaisSerproGateway implements ObrigacoesFiscaisPort {
         vencimento: dataIso(dataVencimento),
       });
     } catch (erro) {
-      const exigeProcuracao = pedido !== undefined && !DAS_POR_REGIME[regime].dispensaProcurador;
+      const exigeProcuracao = pedido !== undefined && !dispensaProcurador;
       return err(
         exigeProcuracao ? await this.falhaConferindoProcuracao(cnpj, erro) : falhaFiscal(erro),
       );
@@ -449,12 +455,10 @@ export class ObrigacoesFiscaisSerproGateway implements ObrigacoesFiscaisPort {
     idServico: string,
     versaoSistema: string,
     dados: Record<string, unknown>,
+    dispensaProcurador = false,
     repetirSe401 = true,
   ): Promise<unknown> {
     const { access, jwt } = await this.autenticar();
-    const dispensaProcurador = Object.values(DAS_POR_REGIME).some(
-      (servico) => servico.sistema === idSistema && servico.dispensaProcurador,
-    );
     const procuradorEfetivo = dispensaProcurador ? undefined : this.cred.procurador;
     const tokenProcurador = procuradorEfetivo
       ? await this.tokenProcuradorDe(procuradorEfetivo)
@@ -478,7 +482,16 @@ export class ObrigacoesFiscaisSerproGateway implements ObrigacoesFiscaisPort {
     if (r.status === 401 && repetirSe401) {
       this.descartarTokenOAuthSeIgual(access);
       if (this.tokenProcurador?.token === tokenProcurador) this.tokenProcurador = null;
-      return this.chamar(operacao, contribuinte, idSistema, idServico, versaoSistema, dados, false);
+      return this.chamar(
+        operacao,
+        contribuinte,
+        idSistema,
+        idServico,
+        versaoSistema,
+        dados,
+        dispensaProcurador,
+        false,
+      );
     }
     if (STATUS_SEM_DADOS.includes(r.status)) return null;
     if (r.status !== 200) {
