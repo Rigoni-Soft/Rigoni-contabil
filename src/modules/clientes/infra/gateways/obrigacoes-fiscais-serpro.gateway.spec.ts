@@ -553,6 +553,49 @@ describe("ObrigacoesFiscaisSerproGateway — DAS de um período", () => {
     expect(r.ok && r.value.vencimento).toBe("2025-10-20");
   });
 
+  it("DAS em objeto com valores em texto, pdfBase64 e detalhamento em lista", async () => {
+    const { gw } = gateway(
+      token,
+      envelopeObjeto({
+        pdfBase64: "JVBERg==",
+        detalhamento: [
+          {
+            periodoApuracao: "202509",
+            numeroDocumento: "1",
+            dataVencimento: "20251020",
+            valores: { total: "1.234,56", multa: "234,56" },
+          },
+        ],
+      }),
+    );
+
+    const r = await gw.buscarDas(CLIENTE, SIMPLES);
+
+    expect(r.ok && r.value.pdfBase64).toBe("JVBERg==");
+    expect(r.ok && r.value.valorCentavos).toBe(123456);
+    expect(r.ok && r.value.multaCentavos).toBe(23456);
+    expect(r.ok && r.value.vencimento).toBe("2025-10-20");
+  });
+
+  it("DAS em objeto com vencimento dd/mm/aaaa", async () => {
+    const { gw } = gateway(
+      token,
+      envelopeObjeto({
+        pdf: "JVBERg==",
+        detalhamento: {
+          periodoApuracao: "202509",
+          numeroDocumento: "1",
+          dataVencimento: "20/10/2025",
+          valores: { total: 1234.56 },
+        },
+      }),
+    );
+
+    const r = await gw.buscarDas(CLIENTE, SIMPLES);
+
+    expect(r.ok && r.value.vencimento).toBe("2025-10-20");
+  });
+
   it("lista vazia como objeto ([]) com código mapeado é recusa", async () => {
     const { gw } = gateway(token, {
       status: 200,
@@ -603,6 +646,24 @@ describe("ObrigacoesFiscaisSerproGateway — causa da falha no log", () => {
     expect(registrado).toContain("[serpro] falha:");
     expect(registrado).toContain("invalid_union");
     expect(registrado).not.toContain("SEGREDO-PDF");
+  });
+
+  it("falha de união expande os ramos no log, sem vazar valores", async () => {
+    const { gw } = gateway(
+      token,
+      envelope({
+        pdf: "JVBERg==",
+        detalhamento: { dataVencimento: "20260120", valores: { total: true } },
+      }),
+    );
+
+    const r = await gw.buscarDas(CLIENTE);
+
+    expect(!r.ok && r.error).toBeInstanceOf(ServicoExternoError);
+    const registrado = jest.mocked(console.error).mock.calls.flat().join(" ");
+    expect(registrado).toContain("invalid_union");
+    expect(registrado).toContain("total");
+    expect(registrado).not.toContain("JVBERg==");
   });
 });
 
