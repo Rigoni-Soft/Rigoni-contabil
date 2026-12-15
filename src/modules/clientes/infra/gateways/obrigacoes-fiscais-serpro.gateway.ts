@@ -572,12 +572,9 @@ function chavesDoProcurador(
       forge.util.createBuffer(procurador.certificadoP12.toString("latin1")),
     );
     const p12 = forge.pkcs12.pkcs12FromAsn1(asn1, procurador.certificadoSenha);
-    const chaves =
-      p12.getBags({ bagType: forge.pki.oids.pkcs8ShroudedKeyBag })[
-        forge.pki.oids.pkcs8ShroudedKeyBag
-      ] ?? [];
-    const certificados =
-      p12.getBags({ bagType: forge.pki.oids.certBag })[forge.pki.oids.certBag] ?? [];
+    const bags = (oid: string) => p12.getBags({ bagType: oid })[oid] ?? [];
+    const chaves = bags(forge.pki.oids.pkcs8ShroudedKeyBag);
+    const certificados = bags(forge.pki.oids.certBag);
     for (const bag of chaves) {
       const chave = bag.key;
       if (!chave) continue;
@@ -585,10 +582,9 @@ function chavesDoProcurador(
       const folha = certificados.find((item) => {
         if (!item.cert) return false;
         const chavePublica = item.cert.publicKey as forge.pki.rsa.PublicKey;
-        return (
-          chavePublica.n.toString() === chavePrivada.n.toString() &&
-          chavePublica.e.toString() === chavePrivada.e.toString()
-        );
+        const modulo = chavePublica.n.toString();
+        const expoente = chavePublica.e.toString();
+        return modulo === chavePrivada.n.toString() && expoente === chavePrivada.e.toString();
       });
       if (folha?.cert) {
         const { notBefore, notAfter } = folha.cert.validity;
@@ -653,8 +649,10 @@ function vigenciaUmAnoDepois(hoje: string): string {
   const dia = Number(hoje.slice(6, 8));
   const data = new Date(Date.UTC(ano, mes - 1, dia));
   if (data.getUTCMonth() !== mes - 1) data.setUTCDate(0);
-  const dois = (n: number) => String(n).padStart(2, "0");
-  return `${data.getUTCFullYear()}${dois(data.getUTCMonth() + 1)}${dois(data.getUTCDate())}`;
+  const doisDigitos = (n: number) => String(n).padStart(2, "0");
+  return `${data.getUTCFullYear()}${doisDigitos(data.getUTCMonth() + 1)}${doisDigitos(
+    data.getUTCDate(),
+  )}`;
 }
 
 function recusaDaResposta(corpo: string): Recusa | undefined {
