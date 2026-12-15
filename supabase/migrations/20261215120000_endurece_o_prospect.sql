@@ -1,8 +1,5 @@
 BEGIN;
 
--- prospect_salvar_passo: teto do payload, trava da Ficha e escrita condicional das atividades.
--- O `p_esperado` leva as atividades que a app leu antes de montar a nova lista: se outra aba ou
--- outro clique gravou no meio, a escrita falha (P0409) em vez de perder uma atividade.
 DROP FUNCTION public.prospect_salvar_passo(text, text, jsonb);
 
 CREATE FUNCTION public.prospect_salvar_passo(
@@ -40,12 +37,9 @@ $$;
 REVOKE ALL ON FUNCTION public.prospect_salvar_passo(text, text, jsonb, jsonb) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.prospect_salvar_passo(text, text, jsonb, jsonb) TO service_role;
 
--- Nome do arquivo anexado: o anônimo não manda texto sem teto para o banco.
 ALTER TABLE public.ficha_documentos ADD CONSTRAINT ficha_documentos_nome_tamanho
     CHECK (char_length(nome_do_arquivo) BETWEEN 1 AND 255) NOT VALID;
 
--- Abandono: vale o último link da Ficha. Expirado, ou revogado sem um novo, e sem retomada por
--- 7 dias a partir do fim do link (a revogação grava a Ficha junto, por isso a folga de 1 minuto).
 CREATE OR REPLACE FUNCTION public.cancelar_fichas_com_link_abandonado() RETURNS integer
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO 'public'
@@ -78,7 +72,6 @@ begin
 end;
 $$;
 
--- Aviso de devolução: não banido e best-effort (a falha do aviso não desfaz a devolução).
 CREATE OR REPLACE FUNCTION public.notificar_formulario_devolvido() RETURNS trigger
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO 'public'

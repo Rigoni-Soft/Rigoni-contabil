@@ -12,10 +12,6 @@ export type DocumentoGravado = {
   tamanhoEmBytes: number;
 };
 
-/**
- * Sobe o arquivo no Storage e registra o documento; se o registro falha, o arquivo some do
- * Storage. Quem chama decide como registrar (sessão do ADM ou link do prospect).
- */
 export class GravadorDeDocumentoDaFicha {
   constructor(private readonly arquivos: ArquivoDaFichaStorage) {}
 

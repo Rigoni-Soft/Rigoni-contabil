@@ -21,7 +21,6 @@ type BotaoDeAcaoProps = Omit<React.ComponentProps<typeof Button>, "variant" | "s
 
 type Estilo = {
   variant: "default" | "destructive" | "outline";
-  /** Sem ícone próprio, a ação só existe no modo texto. */
   Icone?: LucideIcon;
   rotuloPadrao: string;
 };
@@ -93,7 +92,6 @@ export const BotaoExcluir = criarBotaoDeAcao({
   Icone: Trash2,
   rotuloPadrao: "Remover",
 });
-/** Ação neutra de texto (contorno), sem ícone: "Enviar ao ADM", "Revogar delegação". */
 export const BotaoNeutro = criarBotaoDeAcao({
   variant: "outline",
   rotuloPadrao: "Continuar",

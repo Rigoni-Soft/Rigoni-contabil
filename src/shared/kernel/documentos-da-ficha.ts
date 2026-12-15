@@ -102,10 +102,8 @@ export function somaDosTamanhos(documentos: readonly { tamanhoEmBytes: number }[
   return documentos.reduce((total, documento) => total + documento.tamanhoEmBytes, 0);
 }
 
-/** Nome que o cliente informou, sem controle nem barra e no máximo 255 caracteres; vazio vira "arquivo". */
 export function nomeDoArquivoDaFicha(nome: string): string {
   const limpo = nome
-    // eslint-disable-next-line no-control-regex
     .replace(/[\u0000-\u001F\u007F/\\]/g, "")
     .trim()
     .slice(0, TAMANHO_MAXIMO_DO_NOME_DO_ARQUIVO)

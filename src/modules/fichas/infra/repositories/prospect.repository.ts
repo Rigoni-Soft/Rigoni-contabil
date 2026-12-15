@@ -88,13 +88,13 @@ export class SupabaseProspectRepository implements ProspectRepository {
     tokenHash: string,
     passo: string,
     dados: Record<string, unknown>,
-    esperado?: unknown[],
+    atividadesLidas?: unknown[],
   ): Promise<Result<void, AppError>> {
     return this.escrever("prospect_salvar_passo", {
       p_hash: tokenHash,
       p_passo: passo,
       p_dados: dados,
-      ...(esperado && { p_esperado: esperado }),
+      ...(atividadesLidas && { p_esperado: atividadesLidas }),
     });
   }
 

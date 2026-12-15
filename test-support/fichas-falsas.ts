@@ -192,7 +192,6 @@ export class ProspectRepositoryEmMemoria implements ProspectRepository {
   dentroDoLimite = true;
   private readonly ficha: FichaPeloTokenDto | null;
 
-  /** Atividades que o caso de uso leu antes de cada escrita condicional. */
   esperados: unknown[][] = [];
 
   constructor(parcial: Partial<FichaPeloTokenDto> | null = {}) {

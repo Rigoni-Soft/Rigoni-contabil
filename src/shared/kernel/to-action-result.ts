@@ -8,7 +8,6 @@ export const ENTRADA_INVALIDA = {
   error: { code: "VALIDATION_ERROR", message: "Dados inválidos." },
 } as const;
 
-/** Resultado de um caso de uso que só confirma: devolve `data: null` em vez do valor. */
 export function semDados(resultado: Result<unknown, AppError>): ActionResult<null> {
   return resultado.ok ? { ok: true, data: null } : toActionResult(resultado);
 }
