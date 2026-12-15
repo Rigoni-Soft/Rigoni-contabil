@@ -159,7 +159,7 @@ const dasSchema = umOuLista(
 const envelopeSchema = z.object({ dados: z.unknown().optional() });
 const tokenProcuradorSchema = z.object({
   autenticar_procurador_token: z.string().min(1),
-  data_hora_expiracao: z.string(),
+  data_hora_expiracao: z.string().optional(),
 });
 const parcelamentoSchema = umOuLista(z.object({ docArrecadacaoPdfB64: z.string() }));
 const parcelasSchema = z.object({
@@ -592,8 +592,8 @@ function expiraEmDoCabecalho(expires: string | undefined, agora: Date): number {
   return Number.isNaN(convertido) ? proximaMeiaNoiteBrasilia(agora) : convertido;
 }
 
-function expiracaoDoTokenProcurador(valor: string, agora: Date): number {
-  const convertido = Date.parse(`${valor}-03:00`);
+function expiracaoDoTokenProcurador(valor: string | undefined, agora: Date): number {
+  const convertido = valor ? Date.parse(`${valor}-03:00`) : Number.NaN;
   return Number.isNaN(convertido) ? proximaMeiaNoiteBrasilia(agora) : convertido;
 }
 

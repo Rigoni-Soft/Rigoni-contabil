@@ -634,6 +634,41 @@ describe("ObrigacoesFiscaisSerproGateway — procurador CPF (AutenticaProcurador
     expect(urls.filter((u) => u.endsWith("/Emitir"))).toHaveLength(2);
   });
 
+  it("resposta 200 sem data_hora_expiracao usa o fallback e reutiliza o token", async () => {
+    const { http, gw } = comProcurador(
+      token,
+      envelope({ autenticar_procurador_token: "token-procurador" }),
+      dasSimples,
+      dasSimples,
+    );
+
+    await gw.buscarDas(CLIENTE);
+    const r = await gw.buscarDas(CLIENTE);
+
+    expect(r.ok).toBe(true);
+    const urls = http.mock.calls.map((c) => c[0].url as string);
+    expect(urls.filter((u) => u.endsWith("/Apoiar"))).toHaveLength(1);
+  });
+
+  it("chamadas paralelas compartilham o envio único do termo", async () => {
+    const http = jest
+      .fn<ReturnType<TransporteHttp>, [RequisicaoHttp]>()
+      .mockImplementation(async (req) => {
+        if (req.url === CRED_COM_PROCURADOR.urlAutenticacao) return token;
+        if (req.url.endsWith("/Apoiar")) {
+          await new Promise((resolve) => setTimeout(resolve, 30));
+          return tokenProcurador("2026-01-16T00:00:00");
+        }
+        return dasSimples;
+      });
+    const gw = new ObrigacoesFiscaisSerproGateway(CRED_COM_PROCURADOR, http, AGORA);
+
+    const [a, b] = await Promise.all([gw.buscarDas(CLIENTE), gw.buscarDas(CLIENTE)]);
+
+    expect(a.ok && b.ok).toBe(true);
+    expect(http.mock.calls.filter((c) => c[0].url.endsWith("/Apoiar"))).toHaveLength(1);
+  });
+
   it("token do procurador expirado gera um novo envio do termo", async () => {
     const { http, gw } = comProcurador(
       token,
