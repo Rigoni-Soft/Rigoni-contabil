@@ -448,13 +448,11 @@ export class ObrigacoesFiscaisSerproGateway implements ObrigacoesFiscaisPort {
     repetirSe401 = true,
   ): Promise<unknown> {
     const { access, jwt } = await this.autenticar();
-    const procurador = this.cred.procurador;
-    const usaProcurador = Boolean(procurador) && idSistema !== "PGMEI";
-    const tokenProcurador =
-      usaProcurador && procurador ? await this.tokenProcuradorDe(procurador) : null;
-    const { contratante, autorPedidoDados } = this.identidades(
-      usaProcurador ? procurador : undefined,
-    );
+    const procuradorEfetivo = idSistema !== "PGMEI" ? this.cred.procurador : undefined;
+    const tokenProcurador = procuradorEfetivo
+      ? await this.tokenProcuradorDe(procuradorEfetivo)
+      : null;
+    const { contratante, autorPedidoDados } = this.identidades(procuradorEfetivo);
     const r = await this.http({
       url: `${this.cred.urlBase}/${operacao}`,
       headers: {
