@@ -177,6 +177,7 @@ export class ObrigacoesFiscaisSerproGateway implements ObrigacoesFiscaisPort {
   private token: { access: string; jwt: string; expiraEm: number } | null = null;
   private tokenEmVoo: Promise<{ access: string; jwt: string }> | null = null;
   private tokenProcurador: { token: string; expiraEm: number } | null = null;
+  private tokenProcuradorEmVoo: Promise<string> | null = null;
 
   constructor(
     private readonly cred: CredenciaisSerpro,
@@ -340,7 +341,10 @@ export class ObrigacoesFiscaisSerproGateway implements ObrigacoesFiscaisPort {
     ) {
       return this.tokenProcurador.token;
     }
-    return this.gerarTokenProcurador(procurador);
+    this.tokenProcuradorEmVoo ??= this.gerarTokenProcurador(procurador).finally(() => {
+      this.tokenProcuradorEmVoo = null;
+    });
+    return this.tokenProcuradorEmVoo;
   }
 
   private async gerarTokenProcurador(
