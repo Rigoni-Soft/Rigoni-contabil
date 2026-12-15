@@ -587,6 +587,7 @@ function chavesDoProcurador(
 function tokenDoCabecalhoEtag(etag: string | undefined): string | null {
   const limpo = etag
     ?.trim()
+    .replace(/^W\//i, "")
     .replace(/^"|"$/g, "")
     .replace(/^autenticar_procurador_token:/, "");
   return limpo || null;

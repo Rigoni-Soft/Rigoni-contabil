@@ -721,6 +721,28 @@ describe("ObrigacoesFiscaisSerproGateway — procurador CPF (AutenticaProcurador
     });
   });
 
+  it("304 com etag fraco (W/) devolve o token limpo", async () => {
+    const { http, gw } = comProcurador(
+      token,
+      {
+        status: 304,
+        corpo: "",
+        headers: {
+          etag: 'W/"autenticar_procurador_token:token-fraco"',
+          expires: "Fri, 16 Jan 2026 03:00:00 GMT",
+        },
+      },
+      dasSimples,
+    );
+
+    const r = await gw.buscarDas(CLIENTE);
+
+    expect(r.ok).toBe(true);
+    expect(http.mock.calls[2][0].headers).toMatchObject({
+      autenticar_procurador_token: "token-fraco",
+    });
+  });
+
   it("consulta de autorização usa o CPF do procurador como outorgado", async () => {
     const { http, gw } = comProcurador(
       token,
