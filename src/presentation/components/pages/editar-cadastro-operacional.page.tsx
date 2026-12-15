@@ -13,6 +13,7 @@ type EditarCadastroOperacionalPageProps = {
   observacoesRh?: React.ReactNode;
   origem?: React.ReactNode;
   acaoDeAlteracao?: React.ReactNode;
+  documentos?: React.ReactNode;
   providencias?: React.ReactNode;
   voltarHref?: string;
 };
@@ -27,6 +28,7 @@ export function EditarCadastroOperacionalPage({
   observacoesRh,
   origem,
   acaoDeAlteracao,
+  documentos,
   providencias,
   voltarHref = "/",
 }: EditarCadastroOperacionalPageProps) {
@@ -42,6 +44,7 @@ export function EditarCadastroOperacionalPage({
           {formulario}
           {origem && <CartaoDaTela>{origem}</CartaoDaTela>}
           {acaoDeAlteracao && <CartaoDaTela>{acaoDeAlteracao}</CartaoDaTela>}
+          {documentos && <CartaoDaTela>{documentos}</CartaoDaTela>}
           {providencias && <CartaoDaTela>{providencias}</CartaoDaTela>}
           {(acompanhamentoRh || observacoesRh) && (
             <CartaoDaTela>

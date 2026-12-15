@@ -32,6 +32,8 @@ import { DocumentoContratualDoClienteContainer } from "@/modules/clientes/presen
 import { alteracaoEmFocoDaUrl } from "@/modules/clientes/presentation/view-models/visualizar-documento-contratual/documentos-contratuais.presenter";
 import { carregarDocumentosContratuais } from "@/modules/clientes/presentation/view-models/visualizar-documento-contratual/visualizar-documento-contratual.server";
 import { AbrirAlteracaoContainer } from "@/modules/fichas/presentation/view-models/abrir-alteracao/abrir-alteracao.container";
+import { DocumentosDoClienteContainer } from "@/modules/fichas/presentation/view-models/documentos-do-cliente/documentos-do-cliente.container";
+import { carregarDocumentosDoCliente } from "@/modules/fichas/presentation/view-models/documentos-do-cliente/documentos-do-cliente.server";
 import { ProvidenciasContainer } from "@/modules/fichas/presentation/view-models/providencias/providencias.container";
 import { opcoesDeSetor } from "@/modules/fichas/presentation/view-models/providencias/providencias.presenter";
 import { carregarProvidenciasDoCliente } from "@/modules/fichas/presentation/view-models/providencias/providencias.server";
@@ -132,6 +134,12 @@ function acaoDeAlteracao(clienteId: string, sessao: Sessao) {
   ) : undefined;
 }
 
+async function documentosDoCliente(clienteId: string, sessao: Sessao) {
+  const carga = await carregarDocumentosDoCliente(clienteId, sessao);
+  if (!carga || (carga.documentos.length === 0 && carga.anexaveis.length === 0)) return undefined;
+  return <DocumentosDoClienteContainer clienteId={clienteId} {...carga} />;
+}
+
 async function origemDoCliente(clienteId: string) {
   const linhas = await carregarOrigemDoCliente(clienteId);
   return linhas ? <OrigemDoCliente linhas={linhas} /> : undefined;
@@ -204,6 +212,7 @@ async function cadastroDoAdm(
       }
       origem={await origemDoCliente(id)}
       acaoDeAlteracao={acaoDeAlteracao(id, sessao)}
+      documentos={await documentosDoCliente(id, sessao)}
       providencias={await providenciasDoCliente(id, sessao)}
       formulario={
         <CartaoDosDadosDoCliente>
@@ -352,6 +361,7 @@ export default async function Page({ params, searchParams }: Props) {
       }
       origem={await origemDoCliente(id)}
       acaoDeAlteracao={acaoDeAlteracao(id, sessao)}
+      documentos={await documentosDoCliente(id, sessao)}
       providencias={await providenciasDoCliente(id, sessao)}
       formulario={formulario}
     />

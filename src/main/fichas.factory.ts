@@ -38,6 +38,7 @@ import type { RemoverAtividadeDaFichaPort } from "@/modules/fichas/application/p
 import type { RemoverDocumentoDaFichaPort } from "@/modules/fichas/application/ports/in/remover-documento-da-ficha.provider";
 import type { SalvarPassoDaFichaPort } from "@/modules/fichas/application/ports/in/salvar-passo-da-ficha.provider";
 import type { TransitarFichaPort } from "@/modules/fichas/application/ports/in/transitar-ficha.provider";
+import type { LeitorDoClientePort } from "@/modules/fichas/application/ports/out/leitor-do-cliente.provider";
 import type { SessaoPort } from "@/modules/fichas/application/ports/out/sessao.provider";
 import { AnexarDocumentoDaFicha } from "@/modules/fichas/application/use-cases/anexar-documento-da-ficha.use-case";
 import { AtribuirAtividadeDaFicha } from "@/modules/fichas/application/use-cases/atribuir-atividade-da-ficha.use-case";
@@ -122,6 +123,10 @@ export async function makeCriarFichaDeTransferencia(): Promise<CriarFichaDeTrans
     new SupabaseCnpjEmUsoRepository(supabase),
     new ConsultorDeCnpjHttpGateway(CNPJ_PRINCIPAL, CNPJ_RESERVA),
   );
+}
+
+export async function makeLeitorDoCliente(): Promise<LeitorDoClientePort> {
+  return new SupabaseLeitorDoClienteAdapter(await createSupabaseServer());
 }
 
 export async function makeCriarFichaDeAlteracao(): Promise<CriarFichaDeAlteracaoPort> {

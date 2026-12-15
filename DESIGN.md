@@ -1136,6 +1136,14 @@ que não atribui, vê uma por Setor em que falta ("… no Setor Contábil", `Fai
   a portal, Observação (500) e o aviso "Não coloque senha nem dados de acesso na observação.". Rodapé "Salvar" verde e
   "Cancelar" vermelho; ao fechar o foco volta ao lápis da mesma linha. Admin e ADM só leem. Quando falta alguma
   obrigatória, `AvisoDeStatus` `atencao` lista os nomes ("Faltam para concluir: ...").
+- **Documentos do Cliente** (#487, `DocumentosDoCliente`, num `CartaoDaTela` do cadastro do Cliente, antes das
+  providências): reaproveita `GrupoDeDocumentos` e `LinhaDeDocumento` do passo Documentos da Ficha, agora com
+  "Abrir" (link assinado, em outra aba) na versão atual. Só aparecem as categorias que o ator lê (há documento) ou que
+  ele pode anexar: quem só lê vê a linha sem o botão de anexar ("Sem documento" quando falta); Líder e Responsável de
+  outro Setor veem só contrato social, alterações e cartão CNPJ. Anexar de novo é "Anexar nova versão": a versão
+  anterior fica em "Versões anteriores" e nada tem botão de remover. "Outros" pede o nome antes de anexar e só aparece
+  para quem pode. O erro da região vai em `AvisoDeStatus` `erro`. Sem documento e sem direito de anexar, a região
+  some.
 - **Alteração de Cliente** (#482): no cadastro do Cliente, um cartão com `BotaoDeAbrirAlteracao` ("Abrir formulário de
   alteração", contorno; só Admin, ADM e Societário) explica que empresa, CNPJ, e-mail, endereço, atividades, sócios,
   valores e Regime só mudam por formulário; o formulário dos dados (`DadosDoClienteForm`) fica em `somenteLeitura`, sem

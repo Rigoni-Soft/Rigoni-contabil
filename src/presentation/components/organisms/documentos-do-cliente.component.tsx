@@ -1,0 +1,72 @@
+import { AvisoDeStatus } from "@/presentation/components/atoms/aviso-de-status.component";
+import { BotaoDeArquivo } from "@/presentation/components/atoms/botao-de-arquivo.component";
+import { Pilha } from "@/presentation/components/atoms/caixa.component";
+import { Texto } from "@/presentation/components/atoms/texto.component";
+import { CampoDeTexto } from "@/presentation/components/molecules/campo-de-texto.component";
+import { GrupoDeDocumentos } from "@/presentation/components/molecules/grupo-de-documentos.component";
+
+type NovoDocumentoAvulso = {
+  rotulo: string;
+  aoMudarRotulo: (rotulo: string) => void;
+  aoEscolher: (arquivo: File) => void;
+};
+
+type DocumentosDoClienteProps = {
+  grupos: GrupoDeDocumentos[];
+  /** Presente só para quem pode anexar em "Outros". */
+  avulso?: NovoDocumentoAvulso;
+  aceitar: string;
+  ocupado: boolean;
+  erro?: string;
+};
+
+export function DocumentosDoCliente({
+  grupos,
+  avulso,
+  aceitar,
+  ocupado,
+  erro,
+}: DocumentosDoClienteProps) {
+  return (
+    <Pilha espaco={4} como="section" aria-labelledby="documentos-do-cliente">
+      <Pilha espaco={1}>
+        <Texto como="h2" variante="subtela" id="documentos-do-cliente">
+          Documentos
+        </Texto>
+        <Texto variante="apoio">
+          Anexar de novo cria uma nova versão: a anterior fica no histórico e nada se apaga. Não
+          coloque senha nem dados de acesso em documentos.
+        </Texto>
+      </Pilha>
+      {erro && <AvisoDeStatus tipo="erro" legivel texto={erro} />}
+      {grupos.length === 0 && !avulso && (
+        <Texto variante="apoio">Nenhum documento disponível.</Texto>
+      )}
+      {grupos.map((grupo) => (
+        <GrupoDeDocumentos key={grupo.titulo} {...grupo} aceitar={aceitar} ocupado={ocupado} />
+      ))}
+      {avulso && (
+        <Pilha espaco={2}>
+          <CampoDeTexto
+            id="cliente-documento-outros-rotulo"
+            rotulo="Nome do novo documento"
+            maxLength={80}
+            ajuda={
+              avulso.rotulo.trim() === "" ? "Preencha o nome para anexar em Outros." : undefined
+            }
+            value={avulso.rotulo}
+            onChange={(evento) => avulso.aoMudarRotulo(evento.target.value)}
+          />
+          <BotaoDeArquivo
+            id="cliente-documento-outros"
+            rotulo="Anexar em Outros"
+            rotuloAcessivel="Anexar documento em Outros"
+            aceitar={aceitar}
+            ocupado={ocupado || avulso.rotulo.trim() === ""}
+            onEscolher={avulso.aoEscolher}
+          />
+        </Pilha>
+      )}
+    </Pilha>
+  );
+}
