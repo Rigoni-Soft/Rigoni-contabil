@@ -29,6 +29,8 @@ export interface ProspectRepository {
     tokenHash: string,
     passo: string,
     dados: Record<string, unknown>,
+    /** Atividades como a app as leu; o banco recusa a escrita se mudaram desde então. */
+    esperado?: unknown[],
   ): Promise<Result<void, AppError>>;
   registrarDocumento(
     tokenHash: string,

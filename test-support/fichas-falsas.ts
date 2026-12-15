@@ -192,6 +192,9 @@ export class ProspectRepositoryEmMemoria implements ProspectRepository {
   dentroDoLimite = true;
   private readonly ficha: FichaPeloTokenDto | null;
 
+  /** Atividades que o caso de uso leu antes de cada escrita condicional. */
+  esperados: unknown[][] = [];
+
   constructor(parcial: Partial<FichaPeloTokenDto> | null = {}) {
     this.ficha = parcial && {
       fichaId: "ficha-1",
@@ -234,7 +237,9 @@ export class ProspectRepositoryEmMemoria implements ProspectRepository {
     _hash: string,
     passo: string,
     dados: Record<string, unknown>,
+    esperado?: unknown[],
   ): Promise<Result<void, AppError>> {
+    if (esperado) this.esperados.push(esperado);
     return this.gravar("salvarPasso", passo, dados);
   }
 

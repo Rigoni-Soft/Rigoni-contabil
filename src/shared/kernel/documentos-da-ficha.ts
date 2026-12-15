@@ -96,6 +96,23 @@ export function ehCategoriaDoSocio(categoria: string): categoria is CategoriaDoS
   return (CATEGORIAS_DO_SOCIO as readonly string[]).includes(categoria);
 }
 
+export const TAMANHO_MAXIMO_DO_NOME_DO_ARQUIVO = 255;
+
+export function somaDosTamanhos(documentos: readonly { tamanhoEmBytes: number }[]): number {
+  return documentos.reduce((total, documento) => total + documento.tamanhoEmBytes, 0);
+}
+
+/** Nome que o cliente informou, sem controle nem barra e no máximo 255 caracteres; vazio vira "arquivo". */
+export function nomeDoArquivoDaFicha(nome: string): string {
+  const limpo = nome
+    // eslint-disable-next-line no-control-regex
+    .replace(/[\u0000-\u001F\u007F/\\]/g, "")
+    .trim()
+    .slice(0, TAMANHO_MAXIMO_DO_NOME_DO_ARQUIVO)
+    .trim();
+  return limpo === "" ? "arquivo" : limpo;
+}
+
 export function validarDocumentoDaFicha(
   tipoMime: string,
   bytes: number,

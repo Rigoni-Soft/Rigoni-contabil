@@ -6,7 +6,7 @@ import {
   listarDocumentosAction,
   removerDocumentoAction,
 } from "@/modules/fichas/presentation/view-models/fichas/fichas.actions";
-import { validarDocumentoDaFicha } from "@/shared/kernel/documentos-da-ficha";
+import { somaDosTamanhos, validarDocumentoDaFicha } from "@/shared/kernel/documentos-da-ficha";
 
 import {
   documentosDaFicha,
@@ -73,7 +73,7 @@ export function useDocumentosDaFicha({ fichaId, estado, socios, garantirFicha }:
     arquivo: File,
     extra: { socioRef?: string; rotulo?: string } = {},
   ) => {
-    const jaNaFicha = documentos.reduce((total, doc) => total + doc.tamanhoEmBytes, 0);
+    const jaNaFicha = somaDosTamanhos(documentos);
     const validacao = validarDocumentoDaFicha(arquivo.type, arquivo.size, jaNaFicha);
     if (validacao.erro) {
       setErro(validacao.erro);

@@ -9,6 +9,7 @@ import {
   COMO_O_ADM,
   ehCategoriaDeDocumento,
   podeAnexarDocumentoNaFicha,
+  somaDosTamanhos,
   validarDocumentoDaFicha,
 } from "@/shared/kernel/documentos-da-ficha";
 
@@ -38,7 +39,7 @@ export function useAnexosDoProspect({
     arquivo: File,
     extra: { socioRef?: string; rotulo?: string } = {},
   ) => {
-    const jaNaFicha = documentos.reduce((total, doc) => total + doc.tamanhoEmBytes, 0);
+    const jaNaFicha = somaDosTamanhos(documentos);
     const validacao = validarDocumentoDaFicha(arquivo.type, arquivo.size, jaNaFicha);
     if (validacao.erro) {
       recusar(validacao.erro);

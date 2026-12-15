@@ -9,9 +9,11 @@ import { INDISPONIVEL } from "@/modules/fichas/application/services/escrita-pelo
 import { fichaPeloTokenSchema } from "@/modules/fichas/infra/dtos/prospect-row.dto";
 import {
   erroDoBanco,
+  PG_CONFLITO_DE_ESCRITA,
   PG_ESTADO_INVALIDO,
   PG_LIMITE_EXCEDIDO,
   PG_NAO_ENCONTRADO,
+  PG_PARAMETRO_INVALIDO,
   PG_SEM_PERMISSAO,
   PG_VIOLACAO_DE_CHECK,
 } from "@/modules/fichas/infra/mappers/erro-do-banco.mapper";
@@ -34,6 +36,8 @@ function erroDaEscrita(error: { code?: string }): AppError {
       [PG_VIOLACAO_DE_CHECK]: new ValidationError(
         "Informe o seu nome, o nome da empresa e a data.",
       ),
+      [PG_PARAMETRO_INVALIDO]: new ValidationError("Os dados enviados são grandes demais."),
+      [PG_CONFLITO_DE_ESCRITA]: new ConflictError("As atividades mudaram. Tente de novo."),
       [PG_LIMITE_EXCEDIDO]: new ValidationError(DOCUMENTOS_DA_FICHA_TAMANHO_RECUSADO),
     },
     "Não foi possível salvar. Tente novamente.",
@@ -84,11 +88,13 @@ export class SupabaseProspectRepository implements ProspectRepository {
     tokenHash: string,
     passo: string,
     dados: Record<string, unknown>,
+    esperado?: unknown[],
   ): Promise<Result<void, AppError>> {
     return this.escrever("prospect_salvar_passo", {
       p_hash: tokenHash,
       p_passo: passo,
       p_dados: dados,
+      ...(esperado && { p_esperado: esperado }),
     });
   }
 

@@ -187,6 +187,24 @@ describe("o que o prospect alcança", () => {
     ]);
   });
 
+  it("a escrita das atividades leva o que foi lido, para o banco recusar se mudou no meio", async () => {
+    const lidas = [{ ...ODONTOLOGIA, principal: true }];
+    const { executar, prospects } = cenario({ passos: { atividade: { atividades: lidas } } });
+
+    await executar({ acao: "remover_atividade", cnae: ODONTOLOGIA.cnae });
+    await executar({ acao: "atribuir_atividade", cnae: ODONTOLOGIA.cnae, principal: false });
+
+    expect(prospects.esperados).toEqual([lidas, lidas]);
+  });
+
+  it("passo que não é de atividade não leva condição", async () => {
+    const { executar, prospects } = cenario();
+
+    await executar(salvar("endereco", { cidade: "Cascavel" }));
+
+    expect(prospects.esperados).toEqual([]);
+  });
+
   it("identifica quem preenche e envia, avisando o escritório", async () => {
     const { executar, prospects, notificador } = cenario();
 

@@ -11,7 +11,9 @@ import { Ficha } from "@/modules/fichas/domain/entities/ficha.entity";
 import { SupabaseFichaRepository } from "@/modules/fichas/infra/repositories/ficha.repository";
 import { SupabaseLinkDaFichaRepository } from "@/modules/fichas/infra/repositories/link-da-ficha.repository";
 import { SupabaseProspectRepository } from "@/modules/fichas/infra/repositories/prospect.repository";
+import { ConflictError } from "@/shared/errors/conflict.error";
 import { ForbiddenError } from "@/shared/errors/forbidden.error";
+import { ValidationError } from "@/shared/errors/validation.error";
 import { gerarToken, hashDoToken } from "@/shared/kernel/token-do-link";
 
 import {
@@ -214,6 +216,73 @@ describe("ação por token no banco", () => {
     expect(cancelada.estado).toBe("cancelada");
     expect(cancelada.cancelada_em).not.toBeNull();
     expect((await linhas("fichas", "id", recente.id))[0].estado).toBe("rascunho");
+  });
+
+  it("cancela também o link só revogado sem retomada, e não a Ficha com link novo ativo", async () => {
+    const revogado = await fichaComLink();
+    const recente = await fichaComLink();
+    const comLinkNovo = await fichaComLink();
+    const diasAtras = (dias: number) => new Date(Date.now() - dias * 86_400_000).toISOString();
+    const admin = adminDoBanco();
+    const revogarHa = async (id: string, dias: number) => {
+      await admin
+        .from("fichas")
+        .update({ atualizada_em: diasAtras(dias) })
+        .eq("id", id);
+      await admin
+        .from("ficha_links")
+        .update({ revogado_em: diasAtras(dias), gerado_em: diasAtras(dias + 7) })
+        .eq("ficha_id", id);
+    };
+    await revogarHa(revogado.id, 8);
+    await revogarHa(recente.id, 6);
+    await revogarHa(comLinkNovo.id, 8);
+    await admin.from("ficha_links").insert({
+      ficha_id: comLinkNovo.id,
+      token_hash: await hashDoToken(gerarToken()),
+      gerado_por: "00000000-0000-0000-0000-000000000000",
+      expira_em: new Date(Date.now() + 5 * 86_400_000).toISOString(),
+    });
+
+    await makeCancelarFichasAbandonadas().execute();
+
+    expect((await linhas("fichas", "id", revogado.id))[0].estado).toBe("cancelada");
+    expect((await linhas("fichas", "id", recente.id))[0].estado).toBe("rascunho");
+    expect((await linhas("fichas", "id", comLinkNovo.id))[0].estado).toBe("rascunho");
+  });
+
+  it("recusa passo grande demais e escrita de atividades sobre leitura velha", async () => {
+    const { token } = await fichaComLink();
+    const hash = await hashDoToken(token);
+    const prospects = new SupabaseProspectRepository(adminDoBanco());
+    await prospects.aceitar(hash, "teste");
+
+    const grande = await prospects.salvarPasso(hash, "empresa", {
+      nomeFantasia: "x".repeat(70_000),
+    });
+    const primeira = await prospects.salvarPasso(
+      hash,
+      "atividade",
+      { atividades: [{ cnae: "1" }] },
+      [],
+    );
+    const velha = await prospects.salvarPasso(
+      hash,
+      "atividade",
+      { atividades: [{ cnae: "2" }] },
+      [],
+    );
+    const atual = await prospects.salvarPasso(
+      hash,
+      "atividade",
+      { atividades: [{ cnae: "1" }, { cnae: "2" }] },
+      [{ cnae: "1" }],
+    );
+
+    expect(!grande.ok && grande.error).toBeInstanceOf(ValidationError);
+    expect(primeira.ok).toBe(true);
+    expect(!velha.ok && velha.error).toBeInstanceOf(ConflictError);
+    expect(atual.ok).toBe(true);
   });
 
   it("nem sessão nem anon chamam as funções do prospect", async () => {

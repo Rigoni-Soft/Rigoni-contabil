@@ -109,18 +109,27 @@ export class PreencherPeloLink implements PreencherPeloLinkPort {
     input: Entrada<"atribuir_atividade"> | Entrada<"remover_atividade">,
   ): Promise<Result<void, AppError>> {
     const atuais = atividadesDoPasso(ficha.passos.atividade);
+    const lidas = Array.isArray(ficha.passos.atividade?.atividades)
+      ? ficha.passos.atividade.atividades
+      : [];
     const cnae = input.cnae.replace(/\D/g, "");
     if (input.acao === "remover_atividade") {
-      return this.prospects.salvarPasso(hash, "atividade", {
-        atividades: removerAtividade(atuais, cnae),
-      });
+      return this.prospects.salvarPasso(
+        hash,
+        "atividade",
+        { atividades: removerAtividade(atuais, cnae) },
+        lidas,
+      );
     }
     const escolhida = await this.atividades.buscarPorCnae(cnae);
     if (!escolhida.ok) return escolhida;
     if (!escolhida.value) return err(new NotFoundError("Atividade não encontrada."));
-    return this.prospects.salvarPasso(hash, "atividade", {
-      atividades: atribuirAtividade(atuais, escolhida.value, input.principal),
-    });
+    return this.prospects.salvarPasso(
+      hash,
+      "atividade",
+      { atividades: atribuirAtividade(atuais, escolhida.value, input.principal) },
+      lidas,
+    );
   }
 
   private async enviar({ hash, ficha }: FichaAberta): Promise<Result<void, AppError>> {
