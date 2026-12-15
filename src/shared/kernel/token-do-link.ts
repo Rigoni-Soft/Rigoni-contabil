@@ -6,7 +6,7 @@ export const gerarToken = (): string =>
 
 export async function hashDoToken(token: string): Promise<string> {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token));
-  return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+  return Buffer.from(digest).toString("hex");
 }
 
 export async function tokenDaSemente(semente: string, segredo: string): Promise<string> {
