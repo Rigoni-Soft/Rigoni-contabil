@@ -117,7 +117,6 @@ test.describe("URA: falar com atendente lista os Setores", () => {
   });
 
   test("o número escolhido na lista abre o Atendimento no Setor @smoke", async ({ request }) => {
-    // Fora do expediente (8h-18h SP, dia útil) a URA só avisa que está fechado e não abre Atendimento.
     test.skip(!(await escritorioAberto()), "Escritório fechado: a URA não abre Atendimento agora.");
     await receber(request, OPCAO_ATENDENTE);
     expect(await atendimentoDoCliente()).toEqual([]);
