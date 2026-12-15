@@ -1,3 +1,5 @@
+import type { AcoesNaFicha } from "@/modules/fichas/domain/entities/ficha.entity";
+
 type DadosDoPassoDto = Record<string, unknown>;
 
 export type EventoDaLinhaDoTempoDto = {
@@ -5,6 +7,7 @@ export type EventoDaLinhaDoTempoDto = {
   evento: string;
   atorNome: string;
   motivo: string | null;
+  envolvidoNome: string | null;
   criadoEm: string;
 };
 
@@ -17,12 +20,24 @@ export type FichaResumoDto = {
   atualizadaEm: string;
 };
 
+export type LinkDaFichaDto = {
+  estado: "ativo" | "expirado" | "revogado";
+  expiraEm: string;
+  token: string | null;
+};
+
+export type DelegavelDto = { id: string; nome: string; setor: string };
+
 export type FichaDto = {
   id: string;
   tipo: string;
   estado: string;
   passos: Record<string, DadosDoPassoDto>;
   pendenciasParaEnviar: string[];
+  delegado: { id: string; nome: string } | null;
+  acoes: AcoesNaFicha;
+  comOProspect: boolean;
+  prospect: { nome: string; contato: string } | null;
   linhaDoTempo: EventoDaLinhaDoTempoDto[];
 };
 

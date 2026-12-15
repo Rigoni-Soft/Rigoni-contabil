@@ -2,11 +2,10 @@ import { expect, test, type Page } from "@playwright/test";
 
 import {
   atribuirResponsavelComoLider,
-  cnpjUnico,
   criarClienteComoAdmin,
   empresaUnica,
+  gravarClienteDoE2E,
   login,
-  pdf,
 } from "./support/criar-cliente";
 
 async function sair(page: Page) {
@@ -48,22 +47,10 @@ test.describe("Visualizar contrato social e alterações (#140)", () => {
 
   test("com alteração o Líder vê só a de maior nº, sem escolher outra", async ({ page }) => {
     const empresa = empresaUnica("Visualizar Alteracao E2E Ltda");
-    await login(page, "admin@rigonicontabil.local", "admin123");
-    await expect(page).toHaveURL("/");
-    await page.goto("/admin/clientes/novo");
-    await page.getByLabel("Empresa").fill(empresa);
-    await page.getByLabel("CNPJ").fill(cnpjUnico());
-    await page.getByLabel("Regime").selectOption("simples_nacional");
-    await page.getByLabel("Contrato social").setInputFiles(pdf("contrato-social.pdf"));
-    await page.getByRole("button", { name: "Adicionar" }).click();
-    await page.getByLabel("Data da alteração 1").fill("2026-02-01");
-    await page.getByLabel("Arquivo da alteração 1").setInputFiles(pdf("1-alteracao.pdf"));
-    await page.getByRole("button", { name: "Adicionar" }).click();
-    await page.getByLabel("Data da alteração 2").fill("2026-03-01");
-    await page.getByLabel("Arquivo da alteração 2").setInputFiles(pdf("2-alteracao.pdf"));
-    await page.getByRole("button", { name: "Cadastrar" }).click();
-    await expect(page.getByText(empresa)).toBeVisible();
-    await sair(page);
+    await gravarClienteDoE2E(empresa, "simples_nacional", [
+      { numero: 1, data: "2026-02-01" },
+      { numero: 2, data: "2026-03-01" },
+    ]);
 
     await entrarEm(page, "lider.sn@rigonicontabil.local", "lider123");
     await abrirCliente(page, empresa);

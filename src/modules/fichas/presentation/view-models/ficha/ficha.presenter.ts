@@ -12,13 +12,21 @@ import type {
   EventoDaLinhaDoTempoDto,
   FichaDto,
 } from "@/modules/fichas/application/dtos/ficha.dto";
+import { pode } from "@/shared/kernel/acesso-ao-cliente";
 import {
   MENSAGEM_DATA,
   MENSAGEM_NOME,
   MENSAGEM_REGIME,
   pendenciasMinimasDaAbertura,
 } from "@/shared/kernel/minimos-da-ficha";
+import { PAPEL_ADMIN } from "@/shared/kernel/papeis";
 import { REGIME_LABEL, REGIMES } from "@/shared/kernel/regimes";
+import { ROTA_FICHAS } from "@/shared/kernel/rotas";
+
+export const dadosDoProspect = ({ nome, contato }: { nome: string; contato: string }) => [
+  { rotulo: "Preenchido pelo prospect", valor: nome },
+  { rotulo: "Contato", valor: contato },
+];
 
 export const PASSO_DA_REVISAO = "revisao";
 
@@ -99,17 +107,37 @@ const TIPOS: Record<string, string> = {
 };
 const ESTADOS: Record<string, string> = {
   rascunho: "Rascunho",
-  enviada: "Enviada",
+  enviada: "Preenchido pelo prospect",
   em_complemento_do_adm: "Em complemento do ADM",
   aguardando_confirmacao: "Aguardando confirmação",
-  confirmada: "Confirmada",
-  concluida: "Concluída",
-  devolvida: "Devolvida",
-  cancelada: "Cancelada",
+  confirmada: "Confirmado",
+  concluida: "Concluído",
+  devolvida: "Devolvido",
+  cancelada: "Cancelado",
 };
 const EVENTOS: Record<string, string> = {
-  criada: "Ficha criada",
-  enviada: "Ficha enviada",
+  criada: "Formulário criado",
+  enviada: "Formulário enviado",
+  enviada_ao_adm: "Formulário enviado ao ADM",
+  confirmada: "Formulário confirmado",
+  devolvida: "Formulário devolvido",
+  delegada: "Confirmação delegada",
+  delegacao_revogada: "Delegação revogada",
+  concluida: "Abertura concluída",
+  link_gerado: "Link de formulário gerado",
+  link_revogado: "Link de formulário revogado",
+  preenchida_pelo_prospect: "Preenchido pelo prospect",
+  enviada_pelo_prospect: "Enviado pelo prospect",
+  cancelada: "Formulário cancelado",
+  cancelada_por_abandono: "Formulário cancelado por abandono",
+};
+const COM_ENVOLVIDO: Record<string, string> = {
+  delegada: "a",
+  delegacao_revogada: "de",
+};
+const SETORES_DOS_LIDERES: Record<string, string> = {
+  administrativo: "ADM",
+  societario: "Societário",
 };
 
 export const tiposParaOFiltro = (): Array<[string, string]> => Object.entries(TIPOS);
@@ -126,13 +154,43 @@ export function quandoFormatado(iso: string): string {
 }
 
 export function eventosDaFicha(eventos: EventoDaLinhaDoTempoDto[]): EventoDaFicha[] {
-  return eventos.map((evento) => ({
-    id: evento.id,
-    rotulo: EVENTOS[evento.evento] ?? evento.evento,
-    autor: evento.atorNome,
-    quando: quandoFormatado(evento.criadoEm),
-  }));
+  return eventos.map((evento) => {
+    const rotulo = EVENTOS[evento.evento] ?? evento.evento;
+    const ligacao = COM_ENVOLVIDO[evento.evento];
+    return {
+      id: evento.id,
+      rotulo:
+        ligacao && evento.envolvidoNome ? `${rotulo} ${ligacao} ${evento.envolvidoNome}` : rotulo,
+      detalhe: evento.motivo ? `Motivo: ${evento.motivo}` : undefined,
+      autor: evento.atorNome,
+      quando: quandoFormatado(evento.criadoEm),
+    };
+  });
 }
+
+export function motivoDaDevolucao(
+  estado: string,
+  eventos: EventoDaLinhaDoTempoDto[],
+): string | undefined {
+  if (estado !== "devolvida") return undefined;
+  return eventos.findLast((evento) => evento.evento === "devolvida")?.motivo ?? undefined;
+}
+
+export const hrefDoClienteCriado = (clienteId: string): string => `/clientes/${clienteId}`;
+
+export function atalhoDoCnpjEmUso(
+  campos?: Record<string, string[]>,
+): { href: string; rotulo: string } | undefined {
+  const cliente = campos?.clienteId?.[0];
+  if (cliente) return { href: hrefDoClienteCriado(cliente), rotulo: "Abrir o Cliente" };
+  const outra = campos?.fichaId?.[0];
+  return outra
+    ? { href: `${ROTA_FICHAS}/${outra}`, rotulo: "Abrir o outro formulário" }
+    : undefined;
+}
+
+export const rotuloDoLider = ({ nome, setor }: { nome: string; setor: string }): string =>
+  `${nome} (Líder do ${SETORES_DOS_LIDERES[setor] ?? setor})`;
 
 const texto = (valor: unknown): string => (typeof valor === "string" ? valor : "");
 const numeroComoTexto = (valor: unknown): string =>
@@ -308,6 +366,9 @@ export function pendenciasDaFicha(dados: DadosDaFicha): PendenciaDoPasso[] {
     .filter(([, mensagens]) => mensagens.length > 0)
     .map(([passoId, mensagens]) => ({ passoId, rotulo: ROTULOS[passoId], mensagens }));
 }
+
+export const estaComOAdm = (estado: string, ator: Parameters<typeof pode>[0]): boolean =>
+  estado === "devolvida" && (ator?.papel === PAPEL_ADMIN || !pode(ator, "completar_ficha"));
 
 export const podeEnviar = (dados: DadosDaFicha): boolean => minimosDaAbertura(dados).length === 0;
 

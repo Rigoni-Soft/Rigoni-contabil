@@ -41,7 +41,7 @@ describe("schemas das Server Actions da Ficha", () => {
     );
   });
 
-  it("recusa valor negativo, passo desconhecido e Ficha sem id válido", () => {
+  it("recusa valor negativo, passo desconhecido e Formulário sem id válido", () => {
     expect(
       salvarPassoSchema.safeParse({ fichaId: FICHA, passo: "valores", dados: { irpjAnual: -1 } })
         .success,

@@ -76,7 +76,6 @@ const MATRIZ = {
     lider_setor: { setores: SN_E_RH, liberados: ADM },
     funcionario: { setores: SN_E_RH, exigeResponsavel: "em_qualquer_setor", liberados: ADM },
   },
-  criar_cliente: { admin: SEM_RESTRICAO },
 } satisfies Record<string, Partial<Record<Papel, Regra>>>;
 
 export type AcaoNoCliente = keyof typeof MATRIZ;

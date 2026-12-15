@@ -1,6 +1,13 @@
 import { FonteDeNotificacaoDeCliente } from "./fonte-de-notificacao-de-cliente.gateway";
 
-const base = { clienteId: "c1", alteracaoNumero: null, mensagem: null, regime: null, setor: null };
+const base = {
+  clienteId: "c1",
+  fichaId: null,
+  alteracaoNumero: null,
+  mensagem: null,
+  regime: null,
+  setor: null,
+};
 
 describe("FonteDeNotificacaoDeCliente", () => {
   const fonte = new FonteDeNotificacaoDeCliente();

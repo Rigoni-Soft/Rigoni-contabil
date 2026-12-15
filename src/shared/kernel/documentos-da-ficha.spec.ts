@@ -4,14 +4,37 @@ import {
   DOCUMENTO_TIPO_RECUSADO,
   DOCUMENTO_VAZIO_RECUSADO,
   DOCUMENTOS_DA_FICHA_TAMANHO_RECUSADO,
+  nomeDoArquivoDaFicha,
   podeAnexarDocumentoNaFicha,
   ROTULO_DA_CATEGORIA,
+  somaDosTamanhos,
   TAMANHO_MAXIMO_DO_DOCUMENTO,
   TAMANHO_MAXIMO_DOS_DOCUMENTOS_DA_FICHA,
   validarDocumentoDaFicha,
 } from "@/shared/kernel/documentos-da-ficha";
 
 const MB = 1024 * 1024;
+
+describe("somaDosTamanhos", () => {
+  it("soma os tamanhos e dá zero sem documentos", () => {
+    expect(somaDosTamanhos([])).toBe(0);
+    expect(somaDosTamanhos([{ tamanhoEmBytes: 3 }, { tamanhoEmBytes: 4 }])).toBe(7);
+  });
+});
+
+describe("nomeDoArquivoDaFicha", () => {
+  it("tira controle e barras e apara", () => {
+    expect(nomeDoArquivoDaFicha("  ../a\u0000b\\c/d.pdf \n")).toBe("..abcd.pdf");
+  });
+
+  it("corta em 255 caracteres", () => {
+    expect(nomeDoArquivoDaFicha("x".repeat(400))).toHaveLength(255);
+  });
+
+  it("nome vazio vira 'arquivo'", () => {
+    expect(nomeDoArquivoDaFicha(" \u0001 ")).toBe("arquivo");
+  });
+});
 
 describe("validarDocumentoDaFicha", () => {
   it.each([

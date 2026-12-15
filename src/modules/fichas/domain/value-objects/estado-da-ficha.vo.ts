@@ -18,7 +18,7 @@ export class EstadoDaFicha {
 
   static criar(entrada: string): Result<EstadoDaFicha, ValidationError> {
     if (!ESTADOS_DA_FICHA.includes(entrada as EstadoDaFichaValor)) {
-      return err(new ValidationError(`Estado da Ficha inválido: ${entrada}`));
+      return err(new ValidationError(`Estado do formulário inválido: ${entrada}`));
     }
     return ok(new EstadoDaFicha({ valor: entrada as EstadoDaFichaValor }));
   }

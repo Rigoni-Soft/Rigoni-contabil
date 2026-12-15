@@ -1,6 +1,7 @@
 export type NotificacaoParaApresentar = {
   tipo: string;
   clienteId: string | null;
+  fichaId: string | null;
   alteracaoNumero: number | null;
   mensagem: string | null;
   regime: string | null;

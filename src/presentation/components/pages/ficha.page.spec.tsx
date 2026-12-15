@@ -7,7 +7,7 @@ describe("FichaPage", () => {
     render(
       <FichaPage
         header={<header>cabeçalho</header>}
-        titulo="Ficha de abertura"
+        titulo="Formulário de abertura"
         voltarHref="/fichas"
         trilha={<nav>trilha</nav>}
         passo={<p>passo</p>}
@@ -15,7 +15,7 @@ describe("FichaPage", () => {
       />,
     );
 
-    expect(screen.getByRole("heading", { name: "Ficha de abertura" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Formulário de abertura" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Voltar/ })).toHaveAttribute("href", "/fichas");
     for (const texto of ["trilha", "passo", "tempo"]) {
       expect(screen.getByText(texto)).toBeInTheDocument();

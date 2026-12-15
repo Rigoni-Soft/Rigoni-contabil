@@ -22,13 +22,13 @@ export class RemoverAtividadeDaFicha implements RemoverAtividadeDaFichaPort {
   ): Promise<Result<AtribuirAtividadeDaFichaOutput, AppError>> {
     const ator = await this.sessao.usuarioAtual();
     if (!ator || !pode(ator, "preencher_ficha")) {
-      return err(new ForbiddenError("Você não preenche Ficha."));
+      return err(new ForbiddenError("Você não preenche formulário."));
     }
     const lida = await this.fichas.buscarPorId(input.fichaId);
     if (!lida.ok) return lida;
-    if (!lida.value) return err(new NotFoundError("Ficha não encontrada."));
+    if (!lida.value) return err(new NotFoundError("Formulário não encontrado."));
 
-    const alterada = lida.value.removerAtividade(input.cnae.replace(/\D/g, ""));
+    const alterada = lida.value.removerAtividade(ator, input.cnae.replace(/\D/g, ""));
     if (!alterada.ok) return alterada;
     const salvo = await this.fichas.salvarPasso(
       input.fichaId,

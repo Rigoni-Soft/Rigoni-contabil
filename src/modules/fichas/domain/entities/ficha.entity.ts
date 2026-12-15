@@ -7,23 +7,67 @@ import {
   type AtividadeDaTabela,
 } from "@/modules/fichas/domain/services/atividades-da-ficha.service";
 import { pendenciasParaEnviar } from "@/modules/fichas/domain/services/minimos-de-envio.service";
-import { EstadoDaFicha } from "@/modules/fichas/domain/value-objects/estado-da-ficha.vo";
+import { pendenciasParaConfirmar } from "@/modules/fichas/domain/services/requisitos-para-confirmar.service";
+import {
+  EstadoDaFicha,
+  type EstadoDaFichaValor,
+} from "@/modules/fichas/domain/value-objects/estado-da-ficha.vo";
 import { PassoDaFicha } from "@/modules/fichas/domain/value-objects/passo-da-ficha.vo";
 import type { TipoDeFicha } from "@/modules/fichas/domain/value-objects/tipo-de-ficha.vo";
 import { ConflictError } from "@/shared/errors/conflict.error";
+import { ForbiddenError } from "@/shared/errors/forbidden.error";
 import { ValidationError } from "@/shared/errors/validation.error";
-import type { DadosDosPassos } from "@/shared/kernel/minimos-da-ficha";
+import { pode } from "@/shared/kernel/acesso-ao-cliente";
+import {
+  MENSAGEM_DO_MOTIVO,
+  TAMANHO_MAXIMO_DO_MOTIVO,
+  type DadosDosPassos,
+} from "@/shared/kernel/minimos-da-ficha";
 import { err, ok, type Result } from "@/shared/kernel/result";
 
 export type FichaId = string;
+
+export type AtorDaFicha = { id: string; papel: string; setor: string };
+
+export type AcoesNaFicha = {
+  editar: boolean;
+  enviar: boolean;
+  confirmar: boolean;
+  devolver: boolean;
+  delegar: boolean;
+  revogarDelegacao: boolean;
+  concluir: boolean;
+  gerenciarLink: boolean;
+};
 
 export type FichaProps = {
   id: FichaId;
   tipo: TipoDeFicha;
   estado: EstadoDaFicha;
   criadaPor: string;
+  preenchidaPor: readonly string[];
+  delegadoId: string | null;
+  comOProspect: boolean;
+  prospect: IdentificacaoDoProspect | null;
   passos: DadosDosPassos;
 };
+
+export type IdentificacaoDoProspect = { nome: string; contato: string };
+
+type Recusa = ForbiddenError | ConflictError;
+
+const ANTES_DA_CONFIRMACAO: readonly EstadoDaFichaValor[] = [
+  "rascunho",
+  "devolvida",
+  "em_complemento_do_adm",
+  "enviada",
+];
+const NA_MESA_DO_ADMIN: readonly EstadoDaFichaValor[] = ["enviada", "aguardando_confirmacao"];
+
+const PREENCHEU_NAO_CONFIRMA = "Quem preencheu ou completou o formulário não pode confirmá-lo.";
+const foraDoEstado = () => err(new ConflictError("O estado do formulário não permite esta ação."));
+const estaComOProspect = () =>
+  err(new ConflictError("O formulário está com o prospect. Para preenchê-lo, revogue o link."));
 
 export class Ficha {
   private constructor(private readonly props: Readonly<FichaProps>) {}
@@ -48,6 +92,18 @@ export class Ficha {
     return this.props.criadaPor;
   }
 
+  get delegadoId(): string | null {
+    return this.props.delegadoId;
+  }
+
+  get comOProspect(): boolean {
+    return this.props.comOProspect;
+  }
+
+  get prospect(): IdentificacaoDoProspect | null {
+    return this.props.prospect;
+  }
+
   get passos(): DadosDosPassos {
     return this.props.passos;
   }
@@ -60,38 +116,226 @@ export class Ficha {
     return pendenciasParaEnviar(this.props.tipo.valor, this.props.passos);
   }
 
+  pendenciasParaConfirmar(): string[] {
+    return pendenciasParaConfirmar(this.props.tipo.valor, this.props.passos);
+  }
+
+  acoesPara(ator: AtorDaFicha): AcoesNaFicha {
+    return {
+      editar: this.autorizaEdicao(ator).ok,
+      enviar: this.autorizaEnvio(ator).ok,
+      confirmar: this.autorizaConfirmacao(ator).ok,
+      devolver: this.autorizaDevolucao(ator).ok,
+      delegar: this.autorizaDelegacao(ator).ok,
+      revogarDelegacao: this.autorizaRevogacao(ator).ok,
+      concluir: this.autorizaConclusao(ator).ok,
+      gerenciarLink: this.autorizaLink(ator, "gerar").ok,
+    };
+  }
+
   atribuirAtividade(
+    ator: AtorDaFicha,
     escolhida: AtividadeDaTabela,
     principal: boolean,
-  ): Result<Ficha, ConflictError> {
-    return this.comAtividades(atribuirAtividade(this.atividades, escolhida, principal));
+  ): Result<Ficha, Recusa> {
+    return this.comAtividades(ator, atribuirAtividade(this.atividades, escolhida, principal));
   }
 
-  removerAtividade(cnae: string): Result<Ficha, ConflictError> {
-    return this.comAtividades(removerAtividade(this.atividades, cnae));
+  removerAtividade(ator: AtorDaFicha, cnae: string): Result<Ficha, Recusa> {
+    return this.comAtividades(ator, removerAtividade(this.atividades, cnae));
   }
 
-  private comAtividades(atividades: AtividadeDaFicha[]): Result<Ficha, ConflictError> {
-    const passo = PassoDaFicha.criar("atividade");
-    if (!passo.ok) throw passo.error;
-    return this.salvarPasso(passo.value, { ...this.props.passos.atividade, atividades });
+  salvarPasso(
+    ator: AtorDaFicha,
+    passo: PassoDaFicha,
+    dados: Record<string, unknown>,
+  ): Result<Ficha, Recusa> {
+    const autorizada = this.autorizaEdicao(ator);
+    if (!autorizada.ok) return autorizada;
+    return ok(this.com({ passos: { ...this.props.passos, [passo.valor]: dados } }));
   }
 
-  salvarPasso(passo: PassoDaFicha, dados: Record<string, unknown>): Result<Ficha, ConflictError> {
-    if (!this.props.estado.emRascunho) {
-      return err(new ConflictError("A Ficha já foi enviada e não aceita mais alteração."));
-    }
-    return ok(new Ficha({ ...this.props, passos: { ...this.props.passos, [passo.valor]: dados } }));
-  }
-
-  enviar(): Result<Ficha, ConflictError | ValidationError> {
-    if (!this.props.estado.emRascunho) {
-      return err(new ConflictError("A Ficha já foi enviada."));
-    }
+  enviar(ator: AtorDaFicha): Result<Ficha, Recusa | ValidationError> {
+    const autorizada = this.autorizaEnvio(ator);
+    if (!autorizada.ok) return autorizada;
     const pendencias = this.pendenciasParaEnviar();
     if (pendencias.length > 0) return err(new ValidationError(pendencias.join(" ")));
-    const enviada = EstadoDaFicha.criar("enviada");
-    if (!enviada.ok) return enviada;
-    return ok(new Ficha({ ...this.props, estado: enviada.value }));
+    return this.noEstado(
+      ator.papel === "admin" ? "em_complemento_do_adm" : "aguardando_confirmacao",
+    );
+  }
+
+  confirmar(ator: AtorDaFicha): Result<Ficha, Recusa | ValidationError> {
+    const autorizada = this.autorizaConfirmacao(ator);
+    if (!autorizada.ok) return autorizada;
+    const pendencias = this.pendenciasParaConfirmar();
+    if (pendencias.length > 0) return err(new ValidationError(pendencias.join(" ")));
+    return this.noEstado("confirmada");
+  }
+
+  devolver(ator: AtorDaFicha, motivo: string): Result<Ficha, Recusa | ValidationError> {
+    const autorizada = this.autorizaDevolucao(ator);
+    if (!autorizada.ok) return autorizada;
+    const escrito = motivo.trim();
+    if (escrito === "" || escrito.length > TAMANHO_MAXIMO_DO_MOTIVO) {
+      return err(new ValidationError(MENSAGEM_DO_MOTIVO));
+    }
+    return this.noEstado("devolvida", { delegadoId: null });
+  }
+
+  concluir(ator: AtorDaFicha): Result<Ficha, Recusa | ValidationError> {
+    const autorizada = this.autorizaConclusao(ator);
+    if (!autorizada.ok) return autorizada;
+    const pendencias = this.pendenciasParaConfirmar();
+    if (pendencias.length > 0) return err(new ValidationError(pendencias.join(" ")));
+    return this.noEstado("concluida");
+  }
+
+  delegar(ator: AtorDaFicha, lider: AtorDaFicha): Result<Ficha, Recusa | ValidationError> {
+    const autorizada = this.autorizaDelegacao(ator);
+    if (!autorizada.ok) return autorizada;
+    const ehLiderQueConfirma =
+      lider.papel === "lider_setor" && pode(lider, "confirmar_ficha", { delegadoDaFicha: true });
+    if (!ehLiderQueConfirma) {
+      return err(new ValidationError("Só se delega a um Líder do ADM ou do Societário."));
+    }
+    if (this.props.preenchidaPor.includes(lider.id)) {
+      return err(new ValidationError(PREENCHEU_NAO_CONFIRMA));
+    }
+    return ok(this.com({ delegadoId: lider.id }));
+  }
+
+  revogarDelegacao(ator: AtorDaFicha): Result<Ficha, Recusa> {
+    const autorizada = this.autorizaRevogacao(ator);
+    return autorizada.ok ? ok(this.com({ delegadoId: null })) : autorizada;
+  }
+
+  autorizaLink(ator: AtorDaFicha, acao: "gerar" | "revogar"): Result<void, Recusa> {
+    if (!pode(ator, "gerar_link_da_ficha")) {
+      return err(new ForbiddenError("Só o Admin e o ADM cuidam do link do prospect."));
+    }
+    const temLink = this.acaoDePreencher() === "completar_ficha";
+    const noEstado = acao === "revogar" || this.props.estado.emRascunho;
+    return temLink && noEstado ? ok(undefined) : foraDoEstado();
+  }
+
+  private autorizaEdicao(ator: AtorDaFicha): Result<void, Recusa> {
+    const livre = this.livreParaEscrita(ator);
+    if (!livre.ok) return livre;
+    const { valor } = this.props.estado;
+    if (valor === "aguardando_confirmacao" && ator.papel === "admin") return ok(undefined);
+    if (valor === "confirmada") {
+      return pode(ator, "concluir_ficha")
+        ? ok(undefined)
+        : err(new ConflictError("O formulário confirmado só é alterado pelo Societário."));
+    }
+    if (!pode(ator, this.acaoDePreencher())) {
+      return err(new ForbiddenError("Você não preenche este formulário."));
+    }
+    return ANTES_DA_CONFIRMACAO.includes(valor)
+      ? ok(undefined)
+      : err(new ConflictError("O formulário já foi enviado e não aceita mais alteração."));
+  }
+
+  private autorizaEnvio(ator: AtorDaFicha): Result<void, Recusa> {
+    if (!pode(ator, this.acaoDePreencher())) {
+      return err(new ForbiddenError("Você não envia este formulário."));
+    }
+    const livre = this.livreParaEscrita(ator);
+    if (!livre.ok) return livre;
+    const { valor } = this.props.estado;
+    const jaEstaComOAdm = ator.papel === "admin" && valor === "em_complemento_do_adm";
+    return ANTES_DA_CONFIRMACAO.includes(valor) && !jaEstaComOAdm
+      ? ok(undefined)
+      : err(new ConflictError("O formulário já foi enviado."));
+  }
+
+  private autorizaConfirmacao(ator: AtorDaFicha): Result<void, Recusa> {
+    const delegadoDaFicha = this.props.delegadoId === ator.id;
+    if (!pode(ator, "confirmar_ficha", { delegadoDaFicha })) {
+      return err(new ForbiddenError("Só o Admin ou quem recebeu a delegação confirma."));
+    }
+    if (this.props.comOProspect) return estaComOProspect();
+    const ehAdmin = ator.papel === "admin";
+    if (!ehAdmin && this.props.preenchidaPor.includes(ator.id)) {
+      return err(new ForbiddenError(PREENCHEU_NAO_CONFIRMA));
+    }
+    const { valor } = this.props.estado;
+    const preenchidaPeloProprioAdmin =
+      valor === "rascunho" && ehAdmin && this.props.criadaPor === ator.id;
+    return NA_MESA_DO_ADMIN.includes(valor) || preenchidaPeloProprioAdmin
+      ? ok(undefined)
+      : foraDoEstado();
+  }
+
+  private livreParaEscrita(ator: AtorDaFicha): Result<void, Recusa> {
+    const decidindoPorDelegacao =
+      this.props.delegadoId === ator.id && NA_MESA_DO_ADMIN.includes(this.props.estado.valor);
+    if (decidindoPorDelegacao) {
+      return err(new ForbiddenError("Quem recebeu a delegação só confirma ou devolve."));
+    }
+    return this.props.comOProspect ? estaComOProspect() : ok(undefined);
+  }
+
+  private autorizaDevolucao(ator: AtorDaFicha): Result<void, Recusa> {
+    const { valor } = this.props.estado;
+    const delegadoDaFicha = this.props.delegadoId === ator.id;
+    const podeDevolver =
+      valor === "confirmada"
+        ? pode(ator, "concluir_ficha")
+        : pode(ator, "confirmar_ficha", { delegadoDaFicha });
+    if (!podeDevolver) return err(new ForbiddenError("Você não devolve este formulário."));
+    return valor === "confirmada" || NA_MESA_DO_ADMIN.includes(valor)
+      ? ok(undefined)
+      : foraDoEstado();
+  }
+
+  private autorizaConclusao(ator: AtorDaFicha): Result<void, Recusa> {
+    if (!pode(ator, "concluir_ficha")) {
+      return err(new ForbiddenError("Só o Societário conclui o formulário."));
+    }
+    const conclui =
+      this.props.estado.valor === "confirmada" && this.props.tipo.valor === "abertura";
+    return conclui ? ok(undefined) : foraDoEstado();
+  }
+
+  private autorizaDelegacao(ator: AtorDaFicha): Result<void, Recusa> {
+    if (!pode(ator, "delegar_ficha")) {
+      return err(new ForbiddenError("Só o Admin delega a confirmação."));
+    }
+    return NA_MESA_DO_ADMIN.includes(this.props.estado.valor) ? ok(undefined) : foraDoEstado();
+  }
+
+  private autorizaRevogacao(ator: AtorDaFicha): Result<void, Recusa> {
+    const autorizada = this.autorizaDelegacao(ator);
+    if (!autorizada.ok) return autorizada;
+    return this.props.delegadoId
+      ? ok(undefined)
+      : err(new ConflictError("O formulário não tem delegação."));
+  }
+
+  private acaoDePreencher(): "completar_ficha" | "preencher_ficha" {
+    const { valor } = this.props.tipo;
+    return valor === "abertura" || valor === "transferencia"
+      ? "completar_ficha"
+      : "preencher_ficha";
+  }
+
+  private comAtividades(ator: AtorDaFicha, atividades: AtividadeDaFicha[]): Result<Ficha, Recusa> {
+    const passo = PassoDaFicha.criar("atividade");
+    if (!passo.ok) throw passo.error;
+    return this.salvarPasso(ator, passo.value, { ...this.props.passos.atividade, atividades });
+  }
+
+  private noEstado(
+    valor: EstadoDaFichaValor,
+    alteracoes: Partial<FichaProps> = {},
+  ): Result<Ficha, ValidationError> {
+    const estado = EstadoDaFicha.criar(valor);
+    return estado.ok ? ok(this.com({ ...alteracoes, estado: estado.value })) : estado;
+  }
+
+  private com(alteracoes: Partial<FichaProps>): Ficha {
+    return new Ficha({ ...this.props, ...alteracoes });
   }
 }

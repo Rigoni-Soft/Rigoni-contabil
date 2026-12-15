@@ -46,8 +46,12 @@ describe("matriz de acesso à Ficha", () => {
     );
   });
 
-  it("a criação de Cliente da matriz antiga segue só com o Admin até a Ficha substituí-la", () => {
-    expect(pode({ papel: "admin", setor: "administrativo" }, "criar_cliente")).toBe(true);
-    expect(pode({ papel: "lider_setor", setor: "societario" }, "criar_cliente")).toBe(false);
+  it("só o Societário cria Cliente, e pela Ficha", () => {
+    expect(pode({ papel: "admin", setor: "administrativo" }, "criar_cliente_pela_ficha")).toBe(
+      false,
+    );
+    expect(pode({ papel: "lider_setor", setor: "societario" }, "criar_cliente_pela_ficha")).toBe(
+      true,
+    );
   });
 });

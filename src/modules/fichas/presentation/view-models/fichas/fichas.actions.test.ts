@@ -6,9 +6,14 @@ import {
   atribuirAtividadeAction,
   buscarAtividadesAction,
   buscarFichasAction,
+  concluirFichaAction,
+  gerirLinkAction,
+  listarDelegaveisAction,
   listarDocumentosAction,
+  obterLinkAction,
   removerAtividadeAction,
   removerDocumentoAction,
+  transitarFichaAction,
 } from "./fichas.actions";
 
 const FICHA = "9f1c9c6e-9d1a-4c9a-8b1e-2e2a4a5b6c7d";
@@ -22,6 +27,11 @@ const executar = {
   buscarFicha: jest.fn(),
   atribuirAtividade: jest.fn(),
   removerAtividade: jest.fn(),
+  transitar: jest.fn(),
+  concluir: jest.fn(),
+  gerirLink: jest.fn(),
+  obterLink: jest.fn(),
+  listarDelegaveis: jest.fn(),
 };
 
 jest.mock("@/main/busca.factory", () => ({
@@ -30,6 +40,11 @@ jest.mock("@/main/busca.factory", () => ({
 }));
 
 jest.mock("@/main/fichas.factory", () => ({
+  makeTransitarFicha: async () => ({ execute: executar.transitar }),
+  makeConcluirFicha: async () => ({ execute: executar.concluir }),
+  makeGerirLinkDaFicha: async () => ({ execute: executar.gerirLink }),
+  makeObterLinkDaFicha: async () => ({ execute: executar.obterLink }),
+  makeListarDelegaveisDaFicha: async () => ({ execute: executar.listarDelegaveis }),
   makeListarDocumentosDaFicha: async () => ({ execute: executar.listarDocumentos }),
   makeAnexarDocumentoDaFicha: async () => ({ execute: executar.anexarDocumento }),
   makeRemoverDocumentoDaFicha: async () => ({ execute: executar.removerDocumento }),
@@ -99,7 +114,7 @@ describe("fichas.actions: documentos (integração)", () => {
   });
 
   it("remover traduz a recusa do caso de uso", async () => {
-    executar.removerDocumento.mockResolvedValue(err(new ForbiddenError("Ficha enviada.")));
+    executar.removerDocumento.mockResolvedValue(err(new ForbiddenError("Formulário enviado.")));
 
     const resultado = await removerDocumentoAction({ fichaId: FICHA, documentoId: DOCUMENTO });
 
@@ -160,12 +175,49 @@ describe("fichas.actions: atividades e busca (integração)", () => {
     expect(removida.ok).toBe(true);
     expect(executar.removerAtividade).toHaveBeenCalledWith({ fichaId: FICHA, cnae: "4721102" });
 
-    executar.removerAtividade.mockResolvedValue(err(new ForbiddenError("Ficha enviada.")));
+    executar.removerAtividade.mockResolvedValue(err(new ForbiddenError("Formulário enviado.")));
     expect(recusado(await removerAtividadeAction({ fichaId: FICHA, cnae: "4721102" }))).toBe(
       "FORBIDDEN",
     );
     expect(recusado(await removerAtividadeAction({ fichaId: FICHA, cnae: "1" }))).toBe(
       "VALIDATION_ERROR",
     );
+  });
+});
+
+describe("fichas.actions: confirmação, conclusão e link (integração)", () => {
+  it.each([
+    ["transitar", transitarFichaAction, executar.transitar, { fichaId: FICHA, acao: "confirmar" }],
+    ["concluir", concluirFichaAction, executar.concluir, { fichaId: FICHA, cnpj: "1" }],
+    ["gerir o link", gerirLinkAction, executar.gerirLink, { fichaId: FICHA, acao: "gerar" }],
+  ])(
+    "%s entrega a entrada ao caso de uso e traduz a recusa",
+    async (_nome, action, caso, entrada) => {
+      caso.mockResolvedValue(err(new ForbiddenError("Não pode.")));
+
+      expect(recusado(await action(entrada))).toBe("FORBIDDEN");
+      expect(caso).toHaveBeenCalledWith(entrada);
+    },
+  );
+
+  it.each([
+    ["obter o link", obterLinkAction, executar.obterLink],
+    ["listar os delegáveis", listarDelegaveisAction, executar.listarDelegaveis],
+  ])("%s entrega só o id da Ficha", async (_nome, action, caso) => {
+    caso.mockResolvedValue(ok(null));
+
+    expect((await action({ fichaId: FICHA })).ok).toBe(true);
+    expect(caso).toHaveBeenCalledWith(FICHA);
+  });
+
+  it.each([
+    ["transitar", transitarFichaAction, executar.transitar],
+    ["concluir", concluirFichaAction, executar.concluir],
+    ["gerir o link", gerirLinkAction, executar.gerirLink],
+    ["obter o link", obterLinkAction, executar.obterLink],
+    ["listar os delegáveis", listarDelegaveisAction, executar.listarDelegaveis],
+  ])("%s recusa fichaId inválido sem chamar o caso de uso", async (_nome, action, caso) => {
+    expect(recusado(await action({ fichaId: "1" }))).toBe("VALIDATION_ERROR");
+    expect(caso).not.toHaveBeenCalled();
   });
 });

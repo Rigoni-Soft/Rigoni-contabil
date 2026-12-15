@@ -3,6 +3,7 @@ import { FonteDeNotificacaoDeAtendimento } from "./fonte-de-notificacao-de-atend
 const nota = {
   tipo: "sem_meio_de_envio",
   clienteId: "c1",
+  fichaId: null,
   alteracaoNumero: null,
   regime: null,
   setor: null,

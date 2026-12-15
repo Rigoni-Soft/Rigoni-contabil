@@ -29,8 +29,8 @@ type ListaDeFichasProps = {
 
 function resumoDaLista(buscando: boolean, quantidade: number): string {
   if (buscando) return "Buscando…";
-  if (quantidade === 0) return "Nenhuma Ficha encontrada.";
-  return quantidade === 1 ? "1 Ficha" : `${quantidade} Fichas`;
+  if (quantidade === 0) return "Nenhum formulário encontrado.";
+  return quantidade === 1 ? "1 formulário" : `${quantidade} formulários`;
 }
 
 export function ListaDeFichas({
@@ -50,7 +50,7 @@ export function ListaDeFichas({
     <Pilha espaco={3}>
       <CampoDeTexto
         id="fichas-busca"
-        rotulo="Buscar Ficha"
+        rotulo="Buscar formulário"
         value={termo}
         placeholder={`Nome da empresa (ao menos ${TAMANHO_MINIMO_DO_TERMO_DE_BUSCA} caracteres)`}
         onChange={(evento) => aoMudarTermo(evento.target.value)}

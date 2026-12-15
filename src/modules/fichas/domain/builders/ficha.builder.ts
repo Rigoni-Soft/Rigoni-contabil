@@ -1,4 +1,8 @@
-import type { Ficha, FichaProps } from "@/modules/fichas/domain/entities/ficha.entity";
+import type {
+  Ficha,
+  FichaProps,
+  IdentificacaoDoProspect,
+} from "@/modules/fichas/domain/entities/ficha.entity";
 import { EstadoDaFicha } from "@/modules/fichas/domain/value-objects/estado-da-ficha.vo";
 import { PassoDaFicha } from "@/modules/fichas/domain/value-objects/passo-da-ficha.vo";
 import { TipoDeFicha } from "@/modules/fichas/domain/value-objects/tipo-de-ficha.vo";
@@ -11,6 +15,10 @@ export type FichaRestaurar = {
   tipo: string;
   estado: string;
   criadaPor: string;
+  preenchidaPor?: readonly string[];
+  delegadoId?: string | null;
+  comOProspect?: boolean;
+  prospect?: IdentificacaoDoProspect | null;
   passos: Record<string, Record<string, unknown>>;
 };
 
@@ -19,6 +27,10 @@ export class FichaBuilder {
   private tipo?: string;
   private estado = "rascunho";
   private criadaPor?: string;
+  private preenchidaPor: readonly string[] = [];
+  private delegadoId: string | null = null;
+  private comOProspect = false;
+  private prospect: IdentificacaoDoProspect | null = null;
   private passos: Record<string, Record<string, unknown>> = {};
 
   constructor(private readonly criar: (props: FichaProps) => Ficha) {}
@@ -43,14 +55,18 @@ export class FichaBuilder {
     this.tipo = dados.tipo;
     this.estado = dados.estado;
     this.criadaPor = dados.criadaPor;
+    this.preenchidaPor = dados.preenchidaPor ?? [];
+    this.delegadoId = dados.delegadoId ?? null;
+    this.comOProspect = dados.comOProspect ?? false;
+    this.prospect = dados.prospect ?? null;
     this.passos = dados.passos;
     return this;
   }
 
   build(): Result<Ficha, ValidationError> {
     const erros: string[] = [];
-    if (!this.id) erros.push("Ficha sem id.");
-    if (!this.criadaPor) erros.push("Ficha sem autor.");
+    if (!this.id) erros.push("Formulário sem id.");
+    if (!this.criadaPor) erros.push("Formulário sem autor.");
     const tipo = TipoDeFicha.criar(this.tipo ?? "");
     if (!tipo.ok) erros.push(tipo.error.message);
     const estado = EstadoDaFicha.criar(this.estado);
@@ -67,6 +83,10 @@ export class FichaBuilder {
         tipo: tipo.value,
         estado: estado.value,
         criadaPor: this.criadaPor,
+        preenchidaPor: this.preenchidaPor,
+        delegadoId: this.delegadoId,
+        comOProspect: this.comOProspect,
+        prospect: this.prospect,
         passos: passos.value,
       }),
     );

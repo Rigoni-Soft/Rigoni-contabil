@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 
+import { SecaoDeFormularios } from "@/presentation/components/organisms/secao-de-formularios.component";
 import { HomePage } from "@/presentation/components/pages/home.page";
 import { CabecalhoDoShellContainer } from "@/presentation/view-models/shell/cabecalho-do-shell.container";
 import {
@@ -8,9 +9,10 @@ import {
 } from "@/presentation/view-models/shell/shell.server";
 import { ShellNavContainer } from "@/modules/atendimento/presentation/view-models/atendimento-central/shell-nav.container";
 import { BuscarClienteContainer } from "@/modules/clientes/presentation/view-models/buscar-cliente/buscar-cliente.container";
+import { carregarFilasDaTelaInicial } from "@/modules/fichas/presentation/view-models/lista-de-fichas/lista-de-fichas.server";
 import { SinoNotificacoesContainer } from "@/modules/notificacoes/presentation/view-models/sino/sino-notificacoes.container";
-import { pode } from "@/shared/kernel/acesso-ao-cliente";
 import { escopoDoUsuario } from "@/shared/kernel/escopo-do-usuario";
+import { ROTA_FICHAS } from "@/shared/kernel/rotas";
 
 export default async function Home() {
   const sessao = await exigirSessao();
@@ -18,6 +20,7 @@ export default async function Home() {
   if (home !== "/") redirect(home);
 
   const setores = await carregarSetoresDaNavegacao();
+  const filas = await carregarFilasDaTelaInicial(sessao);
 
   return (
     <HomePage
@@ -28,7 +31,11 @@ export default async function Home() {
         />
       }
       nav={<ShellNavContainer setores={setores} />}
-      comFormularios={pode(sessao, "ver_ficha")}
+      formularios={
+        filas !== undefined && (
+          <SecaoDeFormularios filas={filas} href={ROTA_FICHAS} tentarNovamenteHref="/" />
+        )
+      }
       busca={
         <BuscarClienteContainer
           papel={sessao.papel}

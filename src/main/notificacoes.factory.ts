@@ -5,6 +5,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { createSupabaseServer } from "@/main/supabase-server.factory";
 import { FonteDeNotificacaoDeAtendimento } from "@/modules/atendimento/infra/gateways/fonte-de-notificacao-de-atendimento.gateway";
 import { FonteDeNotificacaoDeCliente } from "@/modules/clientes/infra/gateways/fonte-de-notificacao-de-cliente.gateway";
+import { FonteDeNotificacaoDeFicha } from "@/modules/fichas/infra/gateways/fonte-de-notificacao-de-ficha.gateway";
 import type { ContarNotificacoesNaoVistasPort } from "@/modules/notificacoes/application/ports/in/contar-notificacoes-nao-vistas.provider";
 import type { ListarNotificacoesPort } from "@/modules/notificacoes/application/ports/in/listar-notificacoes.provider";
 import type { MarcarNotificacaoVistaPort } from "@/modules/notificacoes/application/ports/in/marcar-notificacao-vista.provider";
@@ -18,7 +19,11 @@ import { ConsoleRegistroDeErrosGateway as ConsoleUsuarios } from "@/modules/usua
 import { SupabaseSessaoGateway } from "@/modules/usuarios/infra/gateways/supabase-sessao.gateway";
 import { SupabaseUsuarioRepository } from "@/modules/usuarios/infra/repositories/usuario.repository";
 
-const fontes = [new FonteDeNotificacaoDeCliente(), new FonteDeNotificacaoDeAtendimento()];
+const fontes = [
+  new FonteDeNotificacaoDeCliente(),
+  new FonteDeNotificacaoDeAtendimento(),
+  new FonteDeNotificacaoDeFicha(),
+];
 
 function sessaoViaUsuarios(supabase: SupabaseClient): SessaoPort {
   const obterSessao = new ObterSessao(

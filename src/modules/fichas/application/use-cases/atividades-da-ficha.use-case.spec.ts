@@ -82,7 +82,7 @@ describe("AtribuirAtividadeDaFicha", () => {
   });
 
   it("não altera Ficha já enviada nem para quem não preenche", async () => {
-    const enviada = cenario(LIDER_ADM, "enviada");
+    const enviada = cenario(LIDER_ADM, "aguardando_confirmacao");
     const recepcao = cenario(FUNCIONARIO_RECEPCAO);
     const entrada = { fichaId: "ficha-1", cnae: ODONTOLOGIA.cnae, principal: false };
 
@@ -111,8 +111,8 @@ describe("RemoverAtividadeDaFicha", () => {
     expect(fichas.dadosGravados[0]).toEqual({ atividades: [{ ...ADVOCACIA, principal: false }] });
   });
 
-  it("não remove de Ficha enviada", async () => {
-    const { remover } = cenario(LIDER_ADM, "enviada");
+  it("não remove de Ficha que aguarda a confirmação", async () => {
+    const { remover } = cenario(LIDER_ADM, "aguardando_confirmacao");
 
     const resultado = await remover.execute({ fichaId: "ficha-1", cnae: ODONTOLOGIA.cnae });
 

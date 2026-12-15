@@ -29,12 +29,43 @@ jest.mock("@/modules/fichas/presentation/view-models/fichas/fichas.actions", () 
   removerAtividadeAction: jest.fn(),
 }));
 
-const FICHA: FichaDoAssistente = { id: "f1", estado: "rascunho", passos: {}, veValores: true };
+const ACOES = {
+  editar: true,
+  enviar: true,
+  confirmar: false,
+  devolver: false,
+  delegar: false,
+  revogarDelegacao: false,
+  concluir: false,
+  gerenciarLink: false,
+};
+const FICHA: FichaDoAssistente = {
+  id: "f1",
+  estado: "rascunho",
+  passos: {},
+  veValores: true,
+  acoes: ACOES,
+};
+const ENVIADA: FichaDoAssistente = {
+  ...FICHA,
+  estado: "enviada",
+  acoes: { ...ACOES, editar: false, enviar: false },
+};
 function montar(ficha = FICHA) {
   const cliente = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   const wrapper = ({ children }: { children: ReactNode }) =>
     createElement(QueryClientProvider, { client: cliente }, children);
   return renderHook(() => useFicha(ficha), { wrapper });
+}
+
+function montarAtualizavel() {
+  const cliente = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const wrapper = ({ children }: { children: ReactNode }) =>
+    createElement(QueryClientProvider, { client: cliente }, children);
+  return renderHook((ficha: FichaDoAssistente) => useFicha(ficha), {
+    wrapper,
+    initialProps: FICHA,
+  });
 }
 
 beforeEach(() => {
@@ -80,12 +111,12 @@ describe("useFicha — Ficha ainda não gravada", () => {
     expect(salvarPassoDaFichaAction).toHaveBeenCalledWith(
       expect.objectContaining({ fichaId: "nova-id", passo: "empresa" }),
     );
-    expect(replaceState).toHaveBeenCalledWith(null, "", "/fichas/nova-id");
+    expect(replaceState).toHaveBeenCalledWith(null, "", "/admin/formularios/nova-id");
     expect(result.current.passoAtual).toBe("endereco");
     replaceState.mockRestore();
   });
 
-  it("os passos seguintes reaproveitam a Ficha criada", async () => {
+  it("os passos seguintes reaproveitam o formulário criado", async () => {
     const { result } = montar(SEM_FICHA);
     act(() => result.current.mudar("empresa", { porte: "me" }));
     await act(() => result.current.irPara("endereco"));
@@ -350,20 +381,44 @@ describe("useFicha", () => {
     expect(result.current.podeEnviar).toBe(true);
   });
 
-  it("Ficha já enviada abre na Revisão, onde está o aviso de envio", () => {
-    expect(montar({ ...FICHA, estado: "enviada" }).result.current.passoAtual).toBe("revisao");
-    expect(
-      montar({ ...FICHA, estado: "enviada", veValores: false }).result.current.passoAtual,
-    ).toBe("revisao");
+  it("quem já não envia abre no passo Empresa, com os dados à vista", () => {
+    expect(montar(ENVIADA).result.current.passoAtual).toBe("empresa");
+    expect(montar(ENVIADA).result.current.enviadaAgora).toBe(false);
   });
 
   it("Ficha já enviada abre sem salvar nem pedir envio", async () => {
-    const { result } = montar({ ...FICHA, estado: "enviada" });
+    const { result } = montar(ENVIADA);
     act(() => result.current.mudar("empresa", { porte: "me" }));
 
     await act(() => result.current.irPara("endereco"));
 
     expect(result.current.enviada).toBe(true);
     expect(salvarPassoDaFichaAction).not.toHaveBeenCalled();
+  });
+});
+
+describe("useFicha: passos relidos do servidor", () => {
+  const doProspect = {
+    ...FICHA,
+    passos: { endereco: { cidade: "Recife" }, empresa: { nomeFantasia: "Pão" } },
+  };
+
+  it("mostra o que foi gravado por fora, sem o campo antigo na memória", () => {
+    const { result, rerender } = montarAtualizavel();
+
+    rerender(doProspect);
+
+    expect(result.current.dados.endereco.cidade).toBe("Recife");
+    expect(result.current.dados.empresa.nomeFantasia).toBe("Pão");
+  });
+
+  it("mantém o passo que ainda não foi salvo", () => {
+    const { result, rerender } = montarAtualizavel();
+    act(() => result.current.mudar("endereco", { cidade: "Olinda" }));
+
+    rerender(doProspect);
+
+    expect(result.current.dados.endereco.cidade).toBe("Olinda");
+    expect(result.current.dados.empresa.nomeFantasia).toBe("Pão");
   });
 });

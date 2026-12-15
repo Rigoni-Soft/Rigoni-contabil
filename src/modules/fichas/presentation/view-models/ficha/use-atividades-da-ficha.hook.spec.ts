@@ -169,13 +169,13 @@ describe("useAtividadesDaFicha", () => {
   it("falha do servidor mantém a lista e diz o erro", async () => {
     jest.mocked(atribuirAtividadeAction).mockResolvedValue({
       ok: false,
-      error: { code: "FORBIDDEN", message: "Você não preenche Ficha." },
+      error: { code: "FORBIDDEN", message: "Você não preenche formulário." },
     });
     const { result } = montar({ atividade: { atividades: [PADARIA] } });
 
     await act(async () => result.current.aoAdicionarSecundaria("7020400"));
 
-    expect(result.current.erro).toBe("Você não preenche Ficha.");
+    expect(result.current.erro).toBe("Você não preenche formulário.");
     expect(result.current.escolhidas).toHaveLength(1);
     expect(result.current.ocupado).toBe(false);
   });

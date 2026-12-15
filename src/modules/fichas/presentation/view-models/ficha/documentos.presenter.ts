@@ -49,7 +49,7 @@ const versaoDe = (doc: DocumentoDaFichaDto): VersaoDeDocumento => ({
   id: doc.id,
   versao: doc.versao,
   nome: doc.nomeDoArquivo,
-  quando: quandoFormatado(doc.enviadoEm),
+  quando: doc.enviadoEm ? quandoFormatado(doc.enviadoEm) : undefined,
   tamanho: formatarTamanho(doc.tamanhoEmBytes),
 });
 

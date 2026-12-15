@@ -76,7 +76,7 @@ describe("useListaDeFichas", () => {
     expect(result.current.fichas[0]).toMatchObject({
       nome: "Mercearia Ltda",
       tipo: "Baixa",
-      estado: "Enviada",
+      estado: "Preenchido pelo prospect",
     });
   });
 
@@ -98,7 +98,9 @@ describe("useListaDeFichas", () => {
     act(() => result.current.aoMudarTipo("baixa"));
 
     await waitFor(() =>
-      expect(result.current.erro).toBe("Não foi possível carregar as Fichas. Tente novamente."),
+      expect(result.current.erro).toBe(
+        "Não foi possível carregar os formulários. Tente novamente.",
+      ),
     );
   });
 });

@@ -34,6 +34,6 @@ describe("PendenciasDaFicha", () => {
   it("enviada, avisa que a Ficha foi enviada", () => {
     render(<PendenciasDaFicha {...base} enviada />);
 
-    expect(screen.getByText("A Ficha foi enviada.")).toBeInTheDocument();
+    expect(screen.getByText("O formulário foi enviado.")).toBeInTheDocument();
   });
 });

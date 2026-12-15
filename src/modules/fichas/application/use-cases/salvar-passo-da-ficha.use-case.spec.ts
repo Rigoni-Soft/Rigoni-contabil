@@ -43,8 +43,8 @@ describe("SalvarPassoDaFicha", () => {
     expect(resultado.ok && resultado.value.pendenciasParaEnviar).toEqual([]);
   });
 
-  it("o Societário preenche, mas não os valores", async () => {
-    const { fichas, salvar } = cenario(FUNCIONARIO_SOCIETARIO);
+  it("o Societário preenche a confirmada, mas não os valores", async () => {
+    const { fichas, salvar } = cenario(FUNCIONARIO_SOCIETARIO, "confirmada");
 
     const empresa = await salvar.execute({ fichaId: "ficha-1", passo: "empresa", dados: {} });
     const valores = await salvar.execute({ fichaId: "ficha-1", passo: "valores", dados: {} });
@@ -81,7 +81,7 @@ describe("SalvarPassoDaFicha", () => {
   });
 
   it("não aceita alteração depois de enviada", async () => {
-    const { fichas, salvar } = cenario(LIDER_ADM, "enviada");
+    const { fichas, salvar } = cenario(LIDER_ADM, "aguardando_confirmacao");
 
     const resultado = await salvar.execute({ fichaId: "ficha-1", passo: "empresa", dados: {} });
 

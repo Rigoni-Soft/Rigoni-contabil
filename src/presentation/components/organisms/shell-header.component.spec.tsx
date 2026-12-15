@@ -180,24 +180,6 @@ describe("ShellHeader", () => {
     );
   });
 
-  it("Admin vê 'Cadastrar Cliente' apontando pro cadastro de cliente", () => {
-    render(
-      <ShellHeader
-        nome="Cledson"
-        papel="admin"
-        setor="administrativo"
-        setorRotulo="administrativo"
-        sino={<button>Notificações</button>}
-        sair={<button>Sair</button>}
-      />,
-    );
-
-    expect(screen.getByRole("link", { name: /cadastrar cliente/i })).toHaveAttribute(
-      "href",
-      "/admin/clientes/novo",
-    );
-  });
-
   it("não tem 'Formulários' no menu do cabeçalho", () => {
     render(
       <ShellHeader
@@ -213,7 +195,7 @@ describe("ShellHeader", () => {
     expect(screen.queryByRole("link", { name: "Formulários" })).not.toBeInTheDocument();
   });
 
-  it("Líder e Funcionário não veem 'Cadastrar Cliente' (só Admin, #33)", () => {
+  it("ninguém cadastra Cliente fora das Fichas", () => {
     render(
       <ShellHeader
         nome="Jéssica"
@@ -329,7 +311,7 @@ describe("ShellHeader", () => {
 
     it("as ações por Papel moram no menu: Admin tem as do Admin, Líder cadastra Funcionário", () => {
       const { rerender } = render(<ShellHeader {...base} papel="admin" />);
-      for (const nome of ["Cadastrar Líder", "Cadastrar Cliente", "Usuários", "Feriados"]) {
+      for (const nome of ["Cadastrar Líder", "Usuários", "Feriados"]) {
         expect(screen.getByRole("link", { name: nome })).toBeInTheDocument();
       }
 

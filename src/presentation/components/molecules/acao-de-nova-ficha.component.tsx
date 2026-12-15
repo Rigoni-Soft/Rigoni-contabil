@@ -7,7 +7,7 @@ export function AcaoDeNovaFicha() {
   return (
     <LinkDeAcao href={`${ROTA_FICHAS}/nova`} variant="ghost" size="sm">
       <Plus aria-hidden="true" />
-      Nova Ficha de abertura
+      Novo formulário de abertura
     </LinkDeAcao>
   );
 }

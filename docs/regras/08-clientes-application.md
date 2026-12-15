@@ -3,12 +3,12 @@
 Conhecimento que vivia em comentários, agora por tema.
 
 ## Compensação de upload e resultado incerto
-Falha definitiva depois do upload apaga os arquivos enviados. Resposta perdida (`ResultadoIncertoError`) não prova rollback, e leitura vazia também não (commit tardio, linha oculta por RLS): só a leitura confirmando a gravação vira sucesso; qualquer outro desfecho mantém os arquivos e pede conferência manual. Falha da própria compensação não mascara o erro original: vira `EstadoInconsistenteError` + auditoria `falha_compensacao` + log com os caminhos. Resultado incerto sem confirmação mantém os arquivos (`manterUploadsParaConferencia` em criar-cliente; `DesfechoDaGravacaoIncerta` em salvar-parcelamentos).
-Onde vive: use-cases/criar-cliente, anexar-alteracao-contratual, anexar-guia-parcela-pgfn, trocar-guia-parcela-pgfn, remover-guia-parcela-pgfn, salvar-parcelamentos-cliente, guia-parcela-pgfn-compartilhado.
+Falha definitiva depois do upload apaga os arquivos enviados. Resposta perdida (`ResultadoIncertoError`) não prova rollback, e leitura vazia também não (commit tardio, linha oculta por RLS): só a leitura confirmando a gravação vira sucesso; qualquer outro desfecho mantém os arquivos e pede conferência manual. Falha da própria compensação não mascara o erro original: vira `EstadoInconsistenteError` + auditoria `falha_compensacao` + log com os caminhos. Resultado incerto sem confirmação mantém os arquivos (`DesfechoDaGravacaoIncerta` em salvar-parcelamentos).
+Onde vive: use-cases/anexar-alteracao-contratual, anexar-guia-parcela-pgfn, trocar-guia-parcela-pgfn, remover-guia-parcela-pgfn, salvar-parcelamentos-cliente, guia-parcela-pgfn-compartilhado.
 
 ## Auditoria: sucesso no banco, falha no caso de uso
 A auditoria de sucesso nasce de gatilhos na mesma transação da escrita (clientes, cliente_atividades_mensais, responsável, alteração contratual). O caso de uso audita só falha e falha_compensacao (best-effort, sem estado a preservar). Na edição dos dados do Cliente o sucesso nasce na própria RPC.
-Onde vive: ports/out/auditoria.provider, use-cases/criar-cliente, editar-cadastro-operacional-cliente, editar-dados-do-cliente, atribuir-responsavel-cliente.
+Onde vive: ports/out/auditoria.provider, use-cases/editar-cadastro-operacional-cliente, editar-dados-do-cliente, atribuir-responsavel-cliente.
 
 ## Portas próprias por módulo
 Módulos não se importam (arquitetura.md 3.11): o main adapta auditoria e sessão a portas locais. A sessão inclui o Setor do ator porque a auditoria de cliente.criar registra o Setor de quem cadastrou.

@@ -27,7 +27,7 @@ export class ListarDocumentosDaFicha implements ListarDocumentosDaFichaPort {
     }
     const lida = await this.fichas.buscarPorId(fichaId);
     if (!lida.ok) return lida;
-    if (!lida.value) return err(new NotFoundError("Ficha não encontrada."));
+    if (!lida.value) return err(new NotFoundError("Formulário não encontrado."));
     const lista = await this.documentos.listar(fichaId);
     if (!lista.ok) return lista;
 

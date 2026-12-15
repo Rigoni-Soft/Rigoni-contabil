@@ -15,7 +15,6 @@ type CampoDeOpcoesProps = React.ComponentProps<"select"> & {
   placeholder?: string;
   placeholderDesabilitado?: boolean;
   erro?: string;
-  aviso?: string;
   ajuda?: string;
   className?: string;
 };
@@ -28,7 +27,6 @@ export function CampoDeOpcoes({
   placeholder,
   placeholderDesabilitado,
   erro,
-  aviso,
   ajuda,
   className,
   ...props
@@ -47,7 +45,7 @@ export function CampoDeOpcoes({
         aria-describedby={descricaoDoCampo(
           props["aria-describedby"],
           ajuda && `${id}-ajuda`,
-          (erro || aviso) && `${id}-mensagem`,
+          erro && `${id}-mensagem`,
         )}
       >
         {placeholder !== undefined && (
@@ -67,7 +65,6 @@ export function CampoDeOpcoes({
         </Texto>
       )}
       {erro && <FieldError id={`${id}-mensagem`}>{erro}</FieldError>}
-      {!erro && aviso && <FieldError id={`${id}-mensagem`}>{aviso}</FieldError>}
     </Pilha>
   );
 }

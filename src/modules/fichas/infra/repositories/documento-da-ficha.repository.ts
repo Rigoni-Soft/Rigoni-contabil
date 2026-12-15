@@ -10,6 +10,15 @@ import {
   COLUNAS_DO_DOCUMENTO_DA_FICHA,
   documentoDaFichaRowSchema,
 } from "@/modules/fichas/infra/dtos/documento-da-ficha-row.dto";
+import {
+  erroDoBanco,
+  PG_ESTADO_INVALIDO,
+  PG_LIMITE_EXCEDIDO,
+  PG_NAO_ENCONTRADO,
+  PG_SEM_PERMISSAO,
+  PG_VIOLACAO_DE_CHECK,
+  PG_VIOLACAO_DE_UNICIDADE,
+} from "@/modules/fichas/infra/mappers/erro-do-banco.mapper";
 import type { AppError } from "@/shared/errors/app.error";
 import { ConflictError } from "@/shared/errors/conflict.error";
 import { ConsultaError } from "@/shared/errors/consulta.error";
@@ -20,33 +29,27 @@ import { ValidationError } from "@/shared/errors/validation.error";
 import { DOCUMENTOS_DA_FICHA_TAMANHO_RECUSADO } from "@/shared/kernel/documentos-da-ficha";
 import { err, ok, type Result } from "@/shared/kernel/result";
 
-const PG_SEM_PERMISSAO = "42501";
-const PG_NAO_ENCONTRADO = "P0002";
-const PG_ESTADO_INVALIDO = "55000";
-const PG_VIOLACAO_DE_CHECK = "23514";
-const PG_LIMITE_EXCEDIDO = "54000";
-const PG_VIOLACAO_DE_UNICIDADE = "23505";
-
 type ErroDoBanco = { code?: string; message: string };
 
 function erroDaEscrita(error: ErroDoBanco): AppError {
-  if (error.code === PG_SEM_PERMISSAO) {
-    return new ForbiddenError("Você não pode fazer isso nos documentos da Ficha.");
-  }
-  if (error.code === PG_NAO_ENCONTRADO) return new NotFoundError("Documento não encontrado.");
-  if (error.code === PG_ESTADO_INVALIDO) {
-    return new ConflictError("Depois da confirmação o documento só ganha nova versão.");
-  }
-  if (error.code === PG_LIMITE_EXCEDIDO) {
-    return new ValidationError(DOCUMENTOS_DA_FICHA_TAMANHO_RECUSADO);
-  }
-  if (error.code === PG_VIOLACAO_DE_CHECK) {
-    return new ValidationError("Os dados do documento não são válidos.");
-  }
-  if (error.code === PG_VIOLACAO_DE_UNICIDADE) {
-    return new ConflictError("Outro envio deste documento acabou de chegar. Tente novamente.");
-  }
-  return new PersistenciaError("Não foi possível salvar o documento. Tente novamente.");
+  return erroDoBanco(
+    error.code,
+    {
+      [PG_SEM_PERMISSAO]: new ForbiddenError(
+        "Você não pode fazer isso nos documentos do formulário.",
+      ),
+      [PG_NAO_ENCONTRADO]: new NotFoundError("Documento não encontrado."),
+      [PG_ESTADO_INVALIDO]: new ConflictError(
+        "Depois da confirmação o documento só ganha nova versão.",
+      ),
+      [PG_LIMITE_EXCEDIDO]: new ValidationError(DOCUMENTOS_DA_FICHA_TAMANHO_RECUSADO),
+      [PG_VIOLACAO_DE_CHECK]: new ValidationError("Os dados do documento não são válidos."),
+      [PG_VIOLACAO_DE_UNICIDADE]: new ConflictError(
+        "Outro envio deste documento acabou de chegar. Tente novamente.",
+      ),
+    },
+    "Não foi possível salvar o documento. Tente novamente.",
+  );
 }
 
 export class SupabaseDocumentoDaFichaRepository implements DocumentoDaFichaRepository {
@@ -61,7 +64,7 @@ export class SupabaseDocumentoDaFichaRepository implements DocumentoDaFichaRepos
     if (error) return err(new ConsultaError(`Erro ao listar os documentos: ${error.message}`));
     const lidos = z.array(documentoDaFichaRowSchema).safeParse(data);
     if (!lidos.success) {
-      return err(new ConsultaError("Os documentos da Ficha vieram num formato inesperado."));
+      return err(new ConsultaError("Os documentos do formulário vieram num formato inesperado."));
     }
     return ok(
       lidos.data.map((linha) => ({

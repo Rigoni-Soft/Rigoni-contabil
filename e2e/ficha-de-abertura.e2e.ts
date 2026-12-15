@@ -3,7 +3,7 @@ import { login } from "./support/criar-cliente";
 
 const ADM = ["funcionario.adm@rigonicontabil.local", "func123"] as const;
 
-test.describe("Ficha de abertura em rascunho", () => {
+test.describe("Formulário de abertura em rascunho", () => {
   test("o ADM cria, preenche passo a passo, vê a pendência na revisão e envia @smoke", async ({
     page,
   }) => {
@@ -11,12 +11,12 @@ test.describe("Ficha de abertura em rascunho", () => {
     await login(page, ...ADM);
     await expect(page).toHaveURL("/administrativo");
 
-    await page.goto("/fichas");
+    await page.goto("/admin/formularios");
     await expect(page.getByRole("heading", { name: "Formulários", level: 1 })).toBeVisible();
 
-    await page.getByRole("link", { name: "Nova Ficha de abertura" }).click();
-    await expect(page).toHaveURL(/\/fichas\/nova$/);
-    await expect(page.getByRole("heading", { name: "Ficha de abertura" })).toBeVisible();
+    await page.getByRole("link", { name: "Novo formulário de abertura" }).click();
+    await expect(page).toHaveURL(/\/admin\/formularios\/nova$/);
+    await expect(page.getByRole("heading", { name: "Formulário de abertura" })).toBeVisible();
 
     const razaoSocial = `Padaria E2E ${Date.now()} Ltda`;
     await page.getByLabel(/Razão social, 1ª opção/).fill(razaoSocial);
@@ -25,7 +25,7 @@ test.describe("Ficha de abertura em rascunho", () => {
 
     await page.getByRole("button", { name: /Endereço/ }).click();
     await expect(page.getByRole("heading", { name: "Endereço" })).toBeVisible();
-    await expect(page).toHaveURL(/\/fichas\/[0-9a-f-]{36}$/);
+    await expect(page).toHaveURL(/\/admin\/formularios\/[0-9a-f-]{36}$/);
     const urlDaFicha = page.url();
     await page.getByLabel("Cidade").fill("Santos");
 
@@ -39,10 +39,10 @@ test.describe("Ficha de abertura em rascunho", () => {
 
     await page.getByRole("button", { name: /Revisão/ }).click();
     await page.getByRole("button", { name: "Enviar" }).click();
-    await expect(page.getByText("A Ficha foi enviada.")).toBeVisible();
-    await expect(page.getByText("Ficha enviada")).toBeVisible();
+    await expect(page.getByText("O formulário foi enviado.")).toBeVisible();
+    await expect(page.getByText("Formulário enviado")).toBeVisible();
 
-    await page.goto("/fichas");
+    await page.goto("/admin/formularios");
     await expect(page.getByRole("link", { name: new RegExp(razaoSocial) })).toBeVisible();
     await page.goto(urlDaFicha);
     await expect(page.getByRole("button", { name: /Empresa/ })).toBeVisible();

@@ -5,6 +5,7 @@ const BASE = {
 };
 
 const ORIGINAL = { ...process.env };
+const SEGREDO_DO_LINK = "segredo-do-link-de-teste-com-mais-de-32-caracteres";
 
 async function carregarEnv(variaveis: Record<string, string>) {
   jest.resetModules();
@@ -36,7 +37,12 @@ describe("env: Serpro trial em Production da Vercel", () => {
 
   it("aceita o trial enquanto o modo serpro está desligado", async () => {
     await expect(
-      carregarEnv({ VERCEL_ENV: "production", ...LEITORES_ESCOLHIDOS, SERPRO_AMBIENTE: "trial" }),
+      carregarEnv({
+        VERCEL_ENV: "production",
+        FICHA_LINK_SEGREDO: SEGREDO_DO_LINK,
+        ...LEITORES_ESCOLHIDOS,
+        SERPRO_AMBIENTE: "trial",
+      }),
     ).resolves.toBeUndefined();
   });
 });
@@ -58,6 +64,7 @@ describe("env: leitores falsos em Production da Vercel", () => {
     await expect(
       carregarEnv({
         VERCEL_ENV: "production",
+        FICHA_LINK_SEGREDO: SEGREDO_DO_LINK,
         LEITURA_CARTAO_MODO: "indisponivel",
         EXTRACAO_CONVENCAO_MODO: "indisponivel",
       }),
@@ -127,5 +134,32 @@ describe("env: procurador CPF do Serpro (AutenticaProcurador)", () => {
     await expect(carregarEnvCom({ ...OMITIDAS, ...PROCURADOR_COMPLETO })).resolves.toBeDefined();
     const semProcurador = await carregarEnvCom({ ...OMITIDAS });
     expect(semProcurador.SERPRO_PROCURADOR_CPF).toBeUndefined();
+  });
+});
+
+describe("env: segredo do link do formulário em Production da Vercel", () => {
+  const LEITORES = { LEITURA_CARTAO_MODO: "indisponivel", EXTRACAO_CONVENCAO_MODO: "indisponivel" };
+
+  it("recusa o segredo de exemplo, inclusive o padrão herdado, já no boot", async () => {
+    await expect(carregarEnv({ VERCEL_ENV: "production", ...LEITORES })).rejects.toThrow(
+      /FICHA_LINK_SEGREDO/,
+    );
+    await expect(
+      carregarEnv({
+        VERCEL_ENV: "production",
+        ...LEITORES,
+        FICHA_LINK_SEGREDO: "segredo-link-falso",
+      }),
+    ).rejects.toThrow(/FICHA_LINK_SEGREDO/);
+  });
+
+  it("aceita um segredo próprio", async () => {
+    await expect(
+      carregarEnv({ VERCEL_ENV: "production", ...LEITORES, FICHA_LINK_SEGREDO: SEGREDO_DO_LINK }),
+    ).resolves.toBeUndefined();
+  });
+
+  it("o exemplo continua valendo em dev, CI e Preview", async () => {
+    await expect(carregarEnv({ VERCEL_ENV: "preview" })).resolves.toBeUndefined();
   });
 });

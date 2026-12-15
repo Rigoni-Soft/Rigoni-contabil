@@ -5,7 +5,10 @@ import { SupabaseResponsavelClienteRepository } from "@/modules/clientes/infra/r
 import { ResultadoIncertoError } from "@/shared/errors/resultado-incerto.error";
 import { mesAtual } from "@/shared/kernel/mes-atual";
 
-import { removerClientesDeTeste } from "../../../../../test-support/clientes-de-teste";
+import {
+  gravarClienteDeTeste,
+  removerClientesDeTeste,
+} from "../../../../../test-support/clientes-de-teste";
 import { SupabaseClienteParcelamentoRepository } from "./cliente-parcelamento.repository";
 import { SupabaseClienteRepository } from "./cliente.repository";
 
@@ -62,7 +65,7 @@ async function criarClienteResponsavelFuncionarioSN(cnpj: string): Promise<strin
     .build();
   if (!construido.ok) throw new Error("setup inválido");
   const admin = await comoAdmin();
-  const criado = await new SupabaseClienteRepository(admin).criar(construido.value);
+  const criado = await gravarClienteDeTeste(construido.value);
   if (!criado.ok) throw new Error("falha ao criar cliente: " + criado.error.message);
   const lider = await comoLiderSN();
   const atribuido = await new SupabaseResponsavelClienteRepository(lider).atribuir(

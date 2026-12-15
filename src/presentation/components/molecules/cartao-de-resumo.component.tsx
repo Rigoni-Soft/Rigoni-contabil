@@ -3,6 +3,8 @@ import Link from "next/link";
 import { AnelDeProgresso } from "@/presentation/components/atoms/anel-de-progresso.component";
 import { Texto } from "@/presentation/components/atoms/texto.component";
 import { corDeStatus } from "@/presentation/lib/cor-de-status";
+import { CARTAO_CLICAVEL } from "@/presentation/lib/moldura-do-cartao";
+import { cn } from "@/presentation/lib/utils";
 
 type CartaoDeResumoProps = {
   href: string;
@@ -22,7 +24,7 @@ export function CartaoDeResumo({
   return (
     <Link
       href={href}
-      className="flex h-full flex-col items-center gap-3 rounded-xl border border-border bg-card p-4 text-center shadow-sm transition-colors hover:border-ring hover:bg-accent/50"
+      className={cn(CARTAO_CLICAVEL, "flex h-full flex-col items-center gap-3 text-center")}
     >
       <AnelDeProgresso
         quantidade={quantidade}

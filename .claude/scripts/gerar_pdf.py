@@ -7,6 +7,8 @@ Uso: python -I gerar_pdf.py <entrada.md> <saida.pdf> --pr 200 --titulo "Resposta
 Markdown aceito: `## ` seção (H2), `### ` subseção (H3), parágrafos, `- ` itens, tabelas `| a | b |`
 (1ª linha = cabeçalho, 2ª = separador), listas `1. `, blocos ``` de código (monoespaçado, linha longa é
 quebrada), **negrito**, `código`. Linha `> texto` = nota pequena. `--rotulo` troca o rótulo do topo.
+Linha `![legenda](caminho.jpg)` = imagem na largura da página, caminho relativo ao `.md`; com imagem no
+documento, cada `### ` começa em página nova se sobrar menos que o print.
 """
 import argparse
 import datetime
@@ -19,10 +21,12 @@ from reportlab.lib.enums import TA_LEFT
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle
 from reportlab.lib.units import mm
+from reportlab.lib.utils import ImageReader
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import (
-    BaseDocTemplate, Frame, PageTemplate, Paragraph, Spacer, Table, TableStyle, XPreformatted,
+    BaseDocTemplate, CondPageBreak, Frame, Image, PageTemplate, Paragraph, Spacer, Table, TableStyle,
+    XPreformatted,
 )
 
 FONTES = Path(reportlab.__file__).parent / "fonts"
@@ -78,8 +82,17 @@ def tabela(linhas: list[str], largura: float) -> Table:
     return t
 
 
-def montar(md: str, largura: float) -> list:
+def imagem(caminho: Path, largura: float) -> Image:
+    l, a = ImageReader(str(caminho)).getSize()
+    escala = min(largura / l, 118 * mm / a)  # print de celular é alto: limita a altura
+    img = Image(str(caminho), width=l * escala, height=a * escala)
+    img.hAlign = "LEFT"
+    return img
+
+
+def montar(md: str, largura: float, base: Path) -> list:
     fluxo, buf_tab, buf_p = [], [], []
+    com_prints = bool(re.search(r"^!\[", md, re.M))
 
     def fecha_tab():
         if buf_tab:
@@ -114,7 +127,12 @@ def montar(md: str, largura: float) -> list:
         elif l.startswith("## "):
             fecha_p(); fluxo.append(Paragraph(inline(l[3:]), H2))
         elif l.startswith("### "):
-            fecha_p(); fluxo.append(Paragraph(inline(l[4:]), H3))
+            fecha_p()
+            if com_prints:
+                fluxo.append(CondPageBreak(160 * mm))
+            fluxo.append(Paragraph(inline(l[4:]), H3))
+        elif achado := re.match(r"^!\[.*\]\((.+)\)$", l):
+            fecha_p(); fluxo.extend([imagem(base / achado[1], largura), Spacer(1, 6)])
         elif l.startswith("> "):
             fecha_p(); fluxo.append(Paragraph(inline(l[2:]), NOTA))
         elif re.match(r"^\d+\. ", l):
@@ -157,7 +175,8 @@ def main() -> None:
         topo.append(Paragraph(inline(arg.subtitulo), SUB))
     if arg.status:
         topo.append(Paragraph(inline(arg.status), STATUS))
-    doc.build(topo + montar(Path(arg.entrada).read_text(encoding="utf-8"), larg))
+    entrada = Path(arg.entrada)
+    doc.build(topo + montar(entrada.read_text(encoding="utf-8"), larg, entrada.parent))
     print(arg.saida)
 
 

@@ -1,9 +1,5 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
-import { SupabaseClienteDaFichaRepository } from "@/modules/clientes/infra/repositories/cliente-da-ficha.repository";
-import { ForbiddenError } from "@/shared/errors/forbidden.error";
-import { ValidationError } from "@/shared/errors/validation.error";
-
 import {
   adminDoBanco,
   atribuirResponsaveis,
@@ -11,7 +7,6 @@ import {
   prepararAtores,
   removerAtores,
 } from "../../../../../test-support/atores-de-acesso";
-import { dadosDaFichaDeTeste } from "../../../../../test-support/cadastro-de-teste";
 import {
   CASOS_DA_FICHA,
   type CasoDaFicha,
@@ -35,11 +30,9 @@ const ator = (nome: string): CasoDaFicha => {
 let clienteId: string;
 let clienteAntigoId: string;
 
-async function gravarComo(nome: string, dados = dadosDaFichaDeTeste({ cnpj: CNPJ_DA_FICHA })) {
-  const supabase = await entrarComoAtor(ator(nome));
-  const id = crypto.randomUUID();
-  const resultado = await new SupabaseClienteDaFichaRepository(supabase).gravar(id, dados);
-  return { id, resultado };
+async function exigir(gravacao: PromiseLike<{ error: { message: string } | null }>) {
+  const { error } = await gravacao;
+  if (error) throw new Error(error.message);
 }
 
 async function linhasVisiveis(supabase: SupabaseClient, tabela: string, id: string) {
@@ -49,12 +42,40 @@ async function linhasVisiveis(supabase: SupabaseClient, tabela: string, id: stri
   return data.length;
 }
 
+async function clienteComDadosDaFicha(cnpj: string) {
+  const admin = adminDoBanco();
+  const id = crypto.randomUUID();
+  await exigir(
+    admin.from("clientes").insert({ id, empresa: "Padaria Pão Quente Ltda", cnpj, regime: "mei" }),
+  );
+  await exigir(
+    admin.from("cliente_socios").insert(
+      ["pf", "pj"].map((tipo) => ({
+        id: crypto.randomUUID(),
+        cliente_id: id,
+        tipo,
+        nome: `Sócio ${tipo}`,
+      })),
+    ),
+  );
+  await exigir(
+    admin.from("cliente_atividades").insert(
+      ["1091102", "4721102"].map((cnae) => ({
+        id: crypto.randomUUID(),
+        cliente_id: id,
+        cnae,
+        descricao: "Padaria",
+      })),
+    ),
+  );
+  await exigir(admin.from("cliente_valores").insert({ cliente_id: id, honorarios_mensais: 850 }));
+  return id;
+}
+
 beforeAll(async () => {
   await removerClientesDeTeste(CNPJS);
   await prepararAtores(CASOS_DA_FICHA);
-  const { id, resultado } = await gravarComo("Líder do Societário");
-  if (!resultado.ok) throw new Error(resultado.error.message);
-  clienteId = id;
+  clienteId = await clienteComDadosDaFicha(CNPJ_DA_FICHA);
   clienteAntigoId = await criarClienteDeTeste(CNPJ_DO_ANTIGO, "simples_nacional");
   await atribuirResponsaveis(clienteId, CASOS_DA_FICHA);
 });
@@ -62,73 +83,6 @@ beforeAll(async () => {
 afterAll(async () => {
   await removerClientesDeTeste(CNPJS);
   await removerAtores(CASOS_DA_FICHA);
-});
-
-describe("gravação do Cliente com os dados da Ficha", () => {
-  it("grava o Cliente e as tabelas ligadas numa chamada, com os caminhos já prontos", async () => {
-    const admin = adminDoBanco();
-
-    const cliente = await admin.from("clientes").select("*").eq("id", clienteId).single();
-    expect(cliente.data).toMatchObject({
-      nome_fantasia: "Pão Quente",
-      cidade: "São Paulo",
-      uf: "SP",
-      origem: "abertura",
-      data_inicio_responsabilidade: "2026-12-01",
-      protocolo: "2026-0001",
-    });
-    expect(await linhasVisiveis(admin, "cliente_socios", clienteId)).toBe(2);
-    expect(await linhasVisiveis(admin, "cliente_atividades", clienteId)).toBe(2);
-    const valores = await admin.from("cliente_valores").select("*").eq("cliente_id", clienteId);
-    expect(Number(valores.data?.[0].honorarios_mensais)).toBe(850.5);
-    const operacional = await admin
-      .from("cliente_cadastro_operacional_sn")
-      .select("cliente_id")
-      .eq("cliente_id", clienteId);
-    expect(operacional.data).toHaveLength(1);
-  });
-
-  it.each(["Admin", "Líder do ADM", "Funcionário do ADM", "Líder do SN", "Líder da Recepção"])(
-    "recusa quem não é do Societário: %s",
-    async (nome) => {
-      const { resultado } = await gravarComo(nome);
-
-      expect(resultado.ok).toBe(false);
-      if (!resultado.ok) expect(resultado.error).toBeInstanceOf(ForbiddenError);
-    },
-  );
-
-  it("o Funcionário do Societário também grava", async () => {
-    const dados = dadosDaFichaDeTeste({
-      cnpj: CNPJ_DO_ANTIGO.replace(/.$/, "0"),
-      socios: [],
-      atividades: [],
-      valores: null,
-    });
-    const { id, resultado } = await gravarComo("Funcionário do Societário", dados);
-
-    expect(resultado.ok).toBe(true);
-    await adminDoBanco().from("clientes").delete().eq("id", id);
-  });
-
-  it("CNPJ repetido volta como erro de validação e não deixa linha ligada", async () => {
-    const { id, resultado } = await gravarComo("Líder do Societário");
-
-    expect(resultado.ok).toBe(false);
-    if (!resultado.ok) expect(resultado.error).toBeInstanceOf(ValidationError);
-    expect(await linhasVisiveis(adminDoBanco(), "cliente_socios", id)).toBe(0);
-  });
-
-  it("recusa duas atividades principais e CNAE fora do formato, sem gravar o Cliente", async () => {
-    const dados = dadosDaFichaDeTeste({ cnpj: "42600006000136" });
-    dados.atividades = dados.atividades.map((atividade) => ({ ...atividade, principal: true }));
-
-    const { id, resultado } = await gravarComo("Líder do Societário", dados);
-
-    expect(resultado.ok).toBe(false);
-    const cliente = await adminDoBanco().from("clientes").select("id").eq("id", id);
-    expect(cliente.data).toHaveLength(0);
-  });
 });
 
 describe("leitura pela política (RLS)", () => {

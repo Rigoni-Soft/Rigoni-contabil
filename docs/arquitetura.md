@@ -216,7 +216,7 @@ e2e/  supabase/  docs/  scripts/  CLAUDE.md
 
 | Camada | Faz | Não faz |
 |---|---|---|
-| `shared` | Pré-condições (*guard clauses*), `Result`, erros base, DTOs genéricos (`ActionResult`, paginação), helpers puros | Regra de negócio de qualquer módulo (exceções: a política de acesso ao Cliente, ADR 0026, os predicados de Papel e Setor usados por mais de um módulo, em `papeis.ts`, e a regra de envio mínimo da Ficha de abertura, lida pelo domain e pela tela, em `minimos-da-ficha.ts`); importar framework, Supabase ou React |
+| `shared` | Pré-condições (*guard clauses*), `Result`, erros base, DTOs genéricos (`ActionResult`, paginação), helpers puros | Regra de negócio de qualquer módulo (exceções: a política de acesso ao Cliente, ADR 0026, os predicados de Papel e Setor usados por mais de um módulo, em `papeis.ts`, a regra de envio mínimo da Ficha de abertura e o limite do motivo de devolução, lidos pelo domain e pela tela, em `minimos-da-ficha.ts`, quem anexa cada documento e o que o link pode anexar, em `documentos-da-ficha.ts`, e o bucket de cada caminho de documento, lido por `clientes` e `atendimento`, em `bucket-do-documento.ts`); importar framework, Supabase ou React |
 | `domain` | Entidades, agregados, value objects, builders, domain services, regras e invariantes | Saber que existe banco, HTTP, React ou Next |
 | `application` | Casos de uso, portas IN e OUT, DTOs de entrada/saída, orquestração e autorização | Acessar Supabase, importar `infra` ou `presentation` |
 | `infra` | Implementar portas OUT (Supabase, serviços externos), validar linhas com Zod, mapear Row ↔ entidade | Regra de negócio; ser chamada por quem não seja `main` |
@@ -342,7 +342,7 @@ DTOs são objetos simples (sem classes): a serialização do React Server Compon
 - `Result<T, E>` (em `shared`) representa falha esperada: validação, não encontrado, conflito, proibido.
 - Hierarquia base em `shared/errors`: `AppError` → `DomainError`, `ValidationError`, `ForbiddenError`, `NotFoundError`, `EstadoInconsistenteError`, `ServicoExternoError` (falha esperada de serviço de terceiros, como o Serpro), `ConsultaError` (falha ao ler do banco numa consulta, nos gateways de leitura), `GeracaoDeDocumentoError` (falha ao montar um documento, como o PDF do cartão de ponto, no servidor), `RecusaFiscalError` (o provedor fiscal não emite a guia por um motivo do Cliente ou do período: falha esperada, sem nova tentativa).
 - A Server Action converte `Result`/`AppError` em `ActionResult` serializável; erros nunca atravessam a fronteira como exceção.
-- **Exceção inesperada e falha de transporte ainda rejeitam a Server Action** (bug no caso de uso, corpo acima de `bodySizeLimit`, arquivo que o navegador não lê, rede). A regra acima vale para o que é esperado; o Container que chama a action trata a rejeição com `try/catch/finally` (solta o botão pendente) e **diz a causa em vez de culpar sempre a conexão**: `TypeError` (o `fetch` não saiu) = sem conexão; qualquer outra = erro inesperado, com o erro completo em `console.error`. Exemplo: o `catch` de `criar-cliente.container.tsx`. O que o usuário pode corrigir antes do envio (ex.: soma de arquivos acima de 10 MB) é validado no schema, para nunca chegar ao transporte.
+- **Exceção inesperada e falha de transporte ainda rejeitam a Server Action** (bug no caso de uso, corpo acima de `bodySizeLimit`, arquivo que o navegador não lê, rede). A regra acima vale para o que é esperado; o Container que chama a action trata a rejeição com `try/catch/finally` (solta o botão pendente) e **diz a causa em vez de culpar sempre a conexão**: `TypeError` (o `fetch` não saiu) = sem conexão; qualquer outra = erro inesperado, com o erro completo em `console.error`. Exemplo: o `catch` de `criar-usuario.container.tsx`. O que o usuário pode corrigir antes do envio (ex.: soma de arquivos acima de 10 MB) é validado no schema, para nunca chegar ao transporte.
 
 ```ts
 export type ErrorDto = { code: string; message: string; fields?: Record<string, string[]> };
@@ -377,7 +377,7 @@ export const makeCriarMembro = (): CriarMembroPort =>
 - Uma função `makeXxx()` por caso de uso, devolvendo a **porta IN**.
 - **Por requisição, nunca singleton:** o cliente Supabase depende dos cookies do usuário (sessão e RLS). Um singleton misturaria sessões.
 - `import "server-only"` obrigatório em `main/**`.
-- É o único lugar com `new` de adaptador. Chaves privilegiadas (`service_role`) só existem aqui, nas fábricas que a regra `service-role-so-em-fabricas-permitidas` lista: jobs e webhooks, sem sessão, e as exceções em que uma requisição de usuário com sessão usa o cliente privilegiado depois da autorização no caso de uso (criação e manutenção de conta em `usuarios.factory.ts`, ADR 0001, inclusive a leitura do alvo para auditar a recusa, ADR 0015; Painel de Atendimento, ADR 0005; avatar, ADR 0012; PDFs de PGFN, `docs/regras/02-scripts-check-rotas.md`; Registro de auditoria, ADR 0001). Fora delas, nunca no caminho de uma requisição de usuário com sessão. A ação por token (§3.13), sem sessão, usa a fábrica própria, `fichas-publica.factory.ts`. **[lint]**
+- É o único lugar com `new` de adaptador. Chaves privilegiadas (`service_role`) só existem aqui, nas fábricas que a regra `service-role-so-em-fabricas-permitidas` lista: jobs e webhooks, sem sessão, e as exceções em que uma requisição de usuário com sessão usa o cliente privilegiado depois da autorização no caso de uso (criação e manutenção de conta em `usuarios.factory.ts`, ADR 0001, inclusive a leitura do alvo para auditar a recusa, ADR 0015; Painel de Atendimento, ADR 0005; avatar, ADR 0012; PDFs de PGFN, `docs/regras/02-scripts-check-rotas.md`; Registro de auditoria, ADR 0001; conclusão da Ficha em `aplicador-de-ficha.factory.ts`, ADR 0027). Fora delas, nunca no caminho de uma requisição de usuário com sessão. A ação por token (§3.13), sem sessão, usa a fábrica própria, `fichas-publica.factory.ts`. **[lint]**
 - **`main/client/`** reúne as factories que rodam no navegador (Realtime e upload em partes, ADR 0007). Não importa `server-only` nem o `main` de servidor, e só `*.realtime.ts` e `*.upload.ts` a importam.
 
 ### 3.11 Comunicação entre módulos
@@ -424,7 +424,8 @@ Terceira forma de borda, ao lado da Server Action com sessão e do webhook. Serv
 
 A tela não importa Supabase. O acesso restrito do servidor entra só por `fichas-publica.factory.ts`, que está na lista de fábricas permitidas a usar `service_role` (`service-role-so-em-fabricas-permitidas`) e só pode ser importada por `modules/fichas/presentation/` (`acesso-publico-so-no-modulo-fichas`). **[lint]**
 
-**Exceção temporária (até a #474):** o módulo `fichas` ainda não existe, e por isso `fichas-publica.factory.ts` expõe `criarAcessoRestritoDaFicha`, que devolve o cliente `service_role` cru em vez de um `makeXxx()` com porta IN (§3.10). Não há consumidor. O lint barra o `import` de `@supabase/*` na tela, mas não o uso do objeto devolvido; a #474 troca a função pela porta IN antes de a primeira tela chamá-la.
+A fábrica expõe só `makeXxx()` com a porta IN do `fichas`; o cliente `service_role` não sai dela. Toda
+função do banco que a ação por token chama resolve a Ficha pelo hash do token, nunca por um id recebido.
 
 A exceção de sessão é uma **lista explícita**: `ficha/[token]/page.tsx` em `PAGINAS_PUBLICAS` (`scripts/check-troca-senha-guard.mjs`). Nenhuma outra rota, nem uma filha dela, fica sem sessão. A ação por token não abre `route.ts` e valida com Zod como as demais, então `check-rotas` e `check-actions` valem para ela sem exceção.
 
@@ -696,6 +697,7 @@ Três camadas, cada uma com um propósito, sem repetir regra:
 | Escrita | Server Action dentro de `useMutation`, invalidando por prefixo de chave |
 
 - Toda Server Action devolve `ActionResult<T>`.
+- Texto de tela que pede uma ação ("revogue o link") aparece só para quem tem a permissão dessa ação; sem ela, o texto apenas descreve o estado.
 - Como não há Route Handlers, leituras reativas não têm cache HTTP; o cache delas é o do React Query.
 **Decisão sobre leituras reativas.** A documentação do Next.js informa que o cliente despacha Server Functions **uma de cada vez** (detalhe de implementação que pode mudar) e recomenda buscar dados em Server Components ou agrupar o trabalho em uma única função. A solução de melhor desempenho e menor custo de manutenção é manter **um único mecanismo** (React Query + Server Action) e impedir que a fila serial apareça:
 

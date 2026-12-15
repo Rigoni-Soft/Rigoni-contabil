@@ -5,7 +5,7 @@ export type VersaoDeDocumento = {
   id: string;
   versao: number;
   nome: string;
-  quando: string;
+  quando?: string;
   tamanho: string;
 };
 
@@ -16,7 +16,8 @@ export function HistoricoDeVersoes({ versoes }: { versoes: VersaoDeDocumento[] }
       <Texto variante="nota">Versões anteriores</Texto>
       {versoes.map((versao) => (
         <Texto key={versao.id} variante="apoio" className="break-words tabular-nums">
-          Versão {versao.versao}: {versao.nome} · {versao.tamanho} · {versao.quando}
+          Versão {versao.versao}: {versao.nome} · {versao.tamanho}
+          {versao.quando && ` · ${versao.quando}`}
         </Texto>
       ))}
     </Pilha>

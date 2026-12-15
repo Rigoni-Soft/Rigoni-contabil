@@ -1,6 +1,6 @@
 ---
 name: roteiro-teste-local
-description: Gera, em PDF na pasta Downloads, o roteiro completo de teste manual local (yarn dev) de um grupo de issues antes de subir a PR — preparo com db reset, logins do seed, dados concretos a cadastrar, SQLs que simulam ações externas e passos com resultado esperado. Só gera se houver UI no grupo. Uso — /roteiro-teste-local [base].
+description: Executa no navegador o teste local (yarn dev) de um grupo de issues antes da PR e entrega em PDF, na pasta Downloads, o print de cada tela com o resultado, para o usuário confirmar ou pedir mudança. Só roda se houver UI no grupo. Uso — /roteiro-teste-local [base].
 argument-hint: [base]
 disable-model-invocation: true
 ---
@@ -16,27 +16,38 @@ Argumento: `$ARGUMENTS` = base do diff. Sem base: `gh pr view --json baseRefName
 
 Chame o subagent `levantador-de-roteiro` (modo `local`) com a base e as issues. Ele só lê e devolve telas, papéis, campos com valor válido e inválido, gatilhos e SQLs, e critérios de aceitação. Use o retorno; não releia o que ele já trouxe.
 
-## 3. Escrever o roteiro (markdown em `.claude/state/<branch com / trocado por ->/roteiro.md`)
+## 3. Escrever o `capturar.js` (em `.claude/state/<branch com / trocado por ->/`)
 
-O markdown fica ao lado do ledger (ignorado pelo git), não numa pasta temporária: quem pedir "atualize o roteiro" em outra sessão parte dele e só edita os passos que mudaram. Se o arquivo já existe, **atualize-o** em vez de reescrever.
+O roteiro é **executado**: você faz cada ação no navegador e entrega o print de cada tela, para o usuário só confirmar ou pedir mudança. O `capturar.js` (Playwright, `require` de `node_modules/@playwright/test`) é a fonte única: executa os passos, grava os prints em `prints/` e gera o `roteiro.md`. Ele fica ao lado do ledger (ignorado pelo git): se já existe, edite os passos que mudaram.
 
-**Tudo concreto, sem placeholder** (o usuário já reclamou disto): nada de `<CNPJ>`, "um arquivo qualquer" ou "uma data". Seções:
+Passos a cobrir, por critério de aceitação: caminho feliz, borda e **o que não pode acontecer** (papel sem acesso, valor inválido com a mensagem exata). Valor inválido só entra se o campo o deixar chegar (`maxLength`, `min`, `max`, `required`). Um passo **Responsivo** por tela: 320 px, sem rolagem horizontal e botões de 44 px.
 
-1. **Antes de começar:** branch (`git switch <branch>`), `yarn install`, `npx supabase start`, **`npx supabase db reset`**, o bloco `.env.local` **completo**: toda variável obrigatória de `.env.example` e `src/env*.ts` com o valor concreto (chaves do Supabase local via `npx supabase status -o env`, modos `falso`/`mock`, `PORT=8800`, `CRON_SECRET` se houver job), pois faltar uma só impede o app de subir e, se a integração for mock, `yarn mock:api`. Depois `yarn dev` e o endereço `http://localhost:8800`. Cada comando em bloco de código, na ordem.
-2. **Quem vai usar:** tabela só dos logins do `supabase/seed.sql` que o teste usa: e-mail, senha, papel, setor, para que serve.
-3. **Dados a cadastrar:** tabela com o valor exato de cada campo de cada cadastro (empresa, CNPJ gerado com `node .claude/scripts/gerar-cnpj.mjs <n>` e conferido, e-mail, telefone, datas). Arquivos: o conteúdo e o comando que o cria, ou o caminho de um existente (`supabase/arquivos-seed/`, `mock-api/`).
-4. **SQLs que simulam ações externas:** cada um com o comando completo (`psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -c "..."` ou no Studio em `http://127.0.0.1:54323`), os ids reais e o que o SQL representa. Webhook e job: o `curl` completo com o cabeçalho. Cada SQL em bloco próprio, rotulado "rode uma vez, no preparo" ou "só no passo N"; nunca um SQL e o seu desfazer no mesmo bloco, pois o usuário cola o bloco inteiro. Os SQLs "no preparo" vão também para `preparo.sql` ao lado do roteiro (ledger), e a seção 1 fecha com o comando que o roda (`docker exec -i supabase_db_<projeto> psql -U postgres < preparo.sql`): sem o preparo, as URLs do roteiro dão "não encontrado".
-5. **Roteiro:** uma tabela por issue, colunas `# | Passo | Resultado esperado | OK | Obs.`, com `[ ]` na coluna OK. Cubra, por critério de aceitação: caminho feliz, borda e **o que não pode acontecer** (papel sem acesso, valor inválido com a mensagem exata). Passo e resultado dizem o texto que aparece na tela. **Valor inválido só entra se o campo o deixar chegar**: confira `maxLength`, `min`, `max` e `required` do campo no código antes de escrever o passo (um `maxLength={120}` corta a 121ª letra ao colar, então o erro de 121 caracteres nunca aparece; o passo vira "o campo aceita só 120"). Inclua um passo **Responsivo** por tela de UI do grupo: a 320 px de largura, sem rolagem horizontal e com alvos de toque de 44 px (é o que o audit do gate não consegue ver lendo o código).
-6. **Voltar ao zero:** `npx supabase db reset`, e o que mais precisa limpar.
-7. **Se algo falhar:** onde olhar (terminal do `yarn dev`, console do navegador, `npx supabase status`).
+Contexto do navegador com `permissions: ["clipboard-read", "clipboard-write"]`, senão todo "copiar" falha só no teste.
 
-## 4. Conferir antes de entregar
+Cada passo tem: id, a ação em uma frase, o resultado esperado com o texto da tela, a verificação automática (`expect`) e o print. No `roteiro.md`, cada passo é:
 
-- Todo login existe no `seed.sql`; toda rota existe em `src/app`; todo CNPJ passou no `--validar`; toda coluna e tabela dos SQLs existe nas migrations.
-- Sem placeholder: `grep -nE "<[A-Za-z_-]+>|qualquer|\.\.\.|TODO" <md>` fora dos blocos de código não pode achar nada.
+```
+### A1 · <título curto>
+**Ação:** ... (quem fez)
+**Esperado:** ...
+**Obtido:** passou | falhou: <motivo> | não executado: <motivo>
+![A1](prints/A1.jpg)
+[ ] Confirmo    [ ] Modificar: ______________________
+```
+
+O documento abre com a tabela-resumo (id, ação, obtido) e fecha com como repetir à mão: URL, logins, comandos. Dado digitado e arquivo anexado aparecem com o valor concreto.
+
+## 4. Executar
+
+1. Use o `yarn dev` já aberto; sem servidor no ar, peça ao usuário para subir.
+2. Banco: rode o `preparo.sql` (usuários que o `seed.sql` não tem) e a migration pendente (`npx supabase migration up --local --include-all`). `db reset` apaga os dados do usuário: só com ordem dele. Gatilho externo (tempo, job, webhook) você mesmo simula, por `docker exec` no banco local ou `curl`.
+3. `node capturar.js`. Passo que falhou: confira se é o roteiro (seletor, texto velho) e corrija o script, ou se é o sistema, e então o registro fica "falhou" e vai para o relatório. Não edita código do produto, não faz commit nem push.
+4. Líder de Setor criado pelo preparo ocupa a vaga única e derruba `yarn check:int-local` (`perfis_um_lider_ativo_por_setor`): ao terminar, avise ou desative.
+
+Critério de fim: todo passo com um dos três "Obtido" e, sendo tela, com print.
 
 ## 5. PDF
 
-`python -I .claude/scripts/gerar_pdf.py <md> "C:\Users\csbet\Downloads\Roteiro_Teste_Local_<branch-sem-barra>_Rigoni_Contabil.pdf" --titulo "Roteiro de teste manual" --subtitulo "<branch> • issues #a, #b" --status "TESTE LOCAL ANTES DA PR" --tipo "teste manual local" --rotulo "Teste manual"`. Renderize a 1ª página e confira com `Read`.
+`python -I .claude/scripts/gerar_pdf.py <roteiro.md> "C:\Users\csbet\Downloads\Roteiro_Teste_Local_<branch-sem-barra>_Rigoni_Contabil.pdf" --titulo "Roteiro de teste manual" --subtitulo "<branch> • issues #a, #b" --status "TESTE LOCAL ANTES DA PR" --tipo "teste manual local" --rotulo "Teste manual"`. Confira com `Read` alguns prints (um por tela) antes de entregar: print sem a coisa que o passo descreve não vale.
 
-Reporte: caminho do PDF, issues cobertas e o que não foi coberto. O teste em si é do usuário.
+Reporte: caminho do PDF, quantos passaram, o que falhou ou não rodou, e o que ficou no banco. A decisão de cada tela é do usuário.

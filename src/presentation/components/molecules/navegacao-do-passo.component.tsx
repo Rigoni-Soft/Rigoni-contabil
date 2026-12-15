@@ -6,6 +6,7 @@ type NavegacaoDoPassoProps = {
   aoVoltar?: () => void;
   aoAvancar?: () => void;
   aoEnviar?: () => void;
+  rotuloDoEnviar?: string;
   podeEnviar?: boolean;
   enviando?: boolean;
   salvando: boolean;
@@ -15,6 +16,7 @@ export function NavegacaoDoPasso({
   aoVoltar,
   aoAvancar,
   aoEnviar,
+  rotuloDoEnviar = "Enviar",
   podeEnviar = true,
   enviando = false,
   salvando,
@@ -40,7 +42,7 @@ export function NavegacaoDoPasso({
             if (podeEnviar && !enviando) aoEnviar();
           }}
         >
-          {enviando ? "Enviando…" : "Enviar"}
+          {enviando ? "Enviando…" : rotuloDoEnviar}
         </Button>
       )}
       <Texto variante="nota" role="status" className="self-center">

@@ -9,7 +9,7 @@ const PDF = (conteudo: string) => ({
   buffer: Buffer.from(`%PDF-1.4 ${conteudo}`),
 });
 
-test.describe("Ficha de abertura: passos Atividade e Documentos", () => {
+test.describe("Formulário de abertura: passos Atividade e Documentos", () => {
   test("o ADM escolhe a atividade principal e anexa o RG e CPF do sócio, com versão nova, no passo Sócios", async ({
     page,
   }) => {
@@ -17,15 +17,15 @@ test.describe("Ficha de abertura: passos Atividade e Documentos", () => {
     await login(page, ...ADM);
     await expect(page).toHaveURL("/administrativo");
 
-    await page.goto("/fichas/nova");
-    await expect(page.getByRole("heading", { name: "Ficha de abertura" })).toBeVisible();
+    await page.goto("/admin/formularios/nova");
+    await expect(page.getByRole("heading", { name: "Formulário de abertura" })).toBeVisible();
     await page
       .getByLabel(/Razão social, 1ª opção/)
       .fill(`Padaria Atividade E2E ${Date.now()} Ltda`);
 
     await page.getByRole("button", { name: /Atividade/ }).click();
     await expect(page.getByRole("heading", { name: "Atividade", exact: true })).toBeVisible();
-    await expect(page).toHaveURL(/\/fichas\/[0-9a-f-]{36}$/);
+    await expect(page).toHaveURL(/\/admin\/formularios\/[0-9a-f-]{36}$/);
 
     await page.getByLabel("Descrição ou CNAE").fill("4721102");
     const resultado = page.getByRole("button", { name: /^Definir como principal/ }).first();

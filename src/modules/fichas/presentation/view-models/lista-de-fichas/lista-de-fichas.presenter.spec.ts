@@ -21,7 +21,7 @@ describe("fichasDaLista", () => {
     });
   });
 
-  it("Ficha sem nome ainda aparece com texto de apoio", () => {
+  it("Formulário sem nome ainda aparece com texto de apoio", () => {
     const [linha] = fichasDaLista([
       {
         id: "f2",

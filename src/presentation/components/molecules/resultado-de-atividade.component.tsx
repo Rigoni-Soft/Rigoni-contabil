@@ -42,7 +42,7 @@ export function ResultadoDeAtividade({
           <Texto como="span" variante="apoio" className="tabular-nums">
             {cnaeFormatado}
           </Texto>
-          <Etiqueta>{regime}</Etiqueta>
+          {regime && <Etiqueta>{regime}</Etiqueta>}
           {anexos.length > 0 && <Etiqueta>Anexo {anexos.join(", ")}</Etiqueta>}
           {fatorR && <Etiqueta>Fator R</Etiqueta>}
           {principal && <Etiqueta>Principal</Etiqueta>}

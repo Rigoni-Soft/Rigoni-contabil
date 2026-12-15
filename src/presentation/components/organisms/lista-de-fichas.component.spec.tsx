@@ -29,13 +29,13 @@ describe("ListaDeFichas", () => {
     render(<ListaDeFichas {...base} fichas={[FICHA]} />);
 
     expect(screen.getByRole("link", { name: /Padaria Ltda/ })).toHaveAttribute("href", "/fichas/1");
-    expect(screen.getByRole("status")).toHaveTextContent("1 Ficha");
+    expect(screen.getByRole("status")).toHaveTextContent("1 formulário");
   });
 
   it("sem Fichas, diz que nenhuma foi encontrada", () => {
     render(<ListaDeFichas {...base} fichas={[]} />);
 
-    expect(screen.getByRole("status")).toHaveTextContent("Nenhuma Ficha encontrada.");
+    expect(screen.getByRole("status")).toHaveTextContent("Nenhum formulário encontrado.");
   });
 
   it("os filtros por tipo e estado avisam o ViewModel", async () => {
@@ -61,14 +61,18 @@ describe("ListaDeFichas", () => {
     const aoMudarTermo = jest.fn();
     render(<ListaDeFichas {...base} fichas={[]} aoMudarTermo={aoMudarTermo} />);
 
-    await userEvent.type(screen.getByLabelText("Buscar Ficha"), "p");
+    await userEvent.type(screen.getByLabelText("Buscar formulário"), "p");
 
     expect(aoMudarTermo).toHaveBeenCalledWith("p");
   });
 
   it("mostra o erro no lugar da contagem", () => {
-    render(<ListaDeFichas {...base} fichas={[]} erro="Não foi possível carregar as Fichas." />);
+    render(
+      <ListaDeFichas {...base} fichas={[]} erro="Não foi possível carregar os formulários." />,
+    );
 
-    expect(screen.getByRole("alert")).toHaveTextContent("Não foi possível carregar as Fichas.");
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "Não foi possível carregar os formulários.",
+    );
   });
 });

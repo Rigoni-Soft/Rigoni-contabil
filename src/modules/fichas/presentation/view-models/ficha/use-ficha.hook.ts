@@ -34,25 +34,65 @@ export type FichaDoAssistente = {
   estado: string;
   passos: FichaDto["passos"];
   veValores: boolean;
+  acoes: FichaDto["acoes"];
+  comOProspect?: boolean;
+  comOAdm?: boolean;
+  enviaAoAdm?: boolean;
+  acoesComOProspect?: FichaDto["acoes"];
+  delegadoNome?: string;
+  motivo?: string;
 };
 
+const ESTADOS_COM_QUEM_PREENCHE = ["rascunho", "devolvida"];
+
 const ERRO_AO_SALVAR = "Não foi possível salvar o rascunho. Tente novamente.";
-const ERRO_AO_ENVIAR = "Não foi possível enviar a Ficha. Tente novamente.";
+const ERRO_AO_ENVIAR = "Não foi possível enviar o formulário. Tente novamente.";
 const AVISO_DO_CEP = "Não foi possível consultar o CEP agora. Preencha o endereço à mão.";
 
-export function useFicha({ id, estado, passos, veValores }: FichaDoAssistente) {
+export function useFicha({
+  id,
+  estado,
+  passos,
+  veValores,
+  acoes: acoesDoServidor,
+  comOProspect: comOProspectDoServidor = false,
+  acoesComOProspect,
+  delegadoNome,
+  motivo,
+  comOAdm = false,
+  enviaAoAdm = false,
+}: FichaDoAssistente) {
   const router = useRouter();
+  const [linkNaFichaNova, setLinkNaFichaNova] = useState(false);
+  const comOProspect = id === null ? linkNaFichaNova : comOProspectDoServidor;
+  const acoes =
+    id === null && linkNaFichaNova && acoesComOProspect ? acoesComOProspect : acoesDoServidor;
   const [idCriado, setIdCriado] = useState<string | null>(null);
   const fichaId = idCriado ?? id;
   const [dados, setDados] = useState<DadosDaFicha>(() => dadosIniciais(passos));
   const [passoAtual, setPassoAtual] = useState<PassoDoAssistente>(
-    () => (estado === "rascunho" ? "empresa" : passosDoAssistente(veValores).at(-1)) ?? "empresa",
+    () =>
+      (estado === "rascunho" || !acoesDoServidor.enviar
+        ? "empresa"
+        : passosDoAssistente(veValores).at(-1)) ?? "empresa",
   );
   const [sujos, setSujos] = useState<ReadonlySet<PassoComDados>>(new Set());
+  const assinatura = JSON.stringify(passos);
+  const [passosLidos, setPassosLidos] = useState(assinatura);
+  if (assinatura !== passosLidos) {
+    setPassosLidos(assinatura);
+    setDados((atual) => ({
+      ...dadosIniciais(passos),
+      ...Object.fromEntries([...sujos].map((passo) => [passo, atual[passo]])),
+    }));
+  }
   const [salvando, setSalvando] = useState(false);
   const [enviando, setEnviando] = useState(false);
-  const [enviada, setEnviada] = useState(estado !== "rascunho");
+  const [enviadaNoEstado, setEnviadaNoEstado] = useState<string | null>(null);
+  const enviada =
+    enviadaNoEstado === estado || (!acoes.enviar && !ESTADOS_COM_QUEM_PREENCHE.includes(estado));
   const [erro, setErro] = useState<string | undefined>();
+  const [erroNaBarra, setErroNaBarra] = useState(false);
   const [buscandoCep, setBuscandoCep] = useState(false);
   const [avisoDoCep, setAvisoDoCep] = useState<string | undefined>();
   const [tocados, setTocados] = useState<ReadonlySet<CampoObrigatorioDaEmpresa>>(new Set());
@@ -99,7 +139,7 @@ export function useFicha({ id, estado, passos, veValores }: FichaDoAssistente) {
 
   const documentos = useDocumentosDaFicha({
     fichaId,
-    estado: enviada && estado === "rascunho" ? "enviada" : estado,
+    estado,
     socios: sociosParaDocumento(dados.socios.socios),
     garantirFicha: () => (sujos.size > 0 ? salvarSujos() : garantirFicha()),
   });
@@ -108,13 +148,15 @@ export function useFicha({ id, estado, passos, veValores }: FichaDoAssistente) {
   const executar = async <T>(
     marcar: (ativo: boolean) => void,
     operacao: () => Promise<T>,
+    daBarra = false,
   ): Promise<T | undefined> => {
     marcar(true);
     setErro(undefined);
+    setErroNaBarra(daBarra);
     try {
       return await operacao();
     } catch (falha) {
-      console.error("Falha ao salvar ou enviar a Ficha", falha);
+      console.error("Falha ao salvar ou enviar o formulário", falha);
       setErro(mensagemDaFalha(falha));
       return undefined;
     } finally {
@@ -124,7 +166,7 @@ export function useFicha({ id, estado, passos, veValores }: FichaDoAssistente) {
 
   const irPara = async (destino: PassoDoAssistente) => {
     if (destino === passoAtual) return;
-    if (enviada || sujos.size === 0) {
+    if (!acoes.editar || sujos.size === 0) {
       setErro(undefined);
       setPassoAtual(destino);
       return;
@@ -158,23 +200,40 @@ export function useFicha({ id, estado, passos, veValores }: FichaDoAssistente) {
     }
   };
 
-  const enviar = async () => {
-    const enviadaAgora = await executar(setEnviando, async () => {
-      const alvo = await salvarSujos();
-      if (!alvo) {
-        setErro((atual) => atual ?? ERRO_AO_ENVIAR);
-        return false;
-      }
-      const resultado = await enviarFichaAction({ fichaId: alvo });
-      if (!resultado.ok) {
-        setErro(resultado.error.message || ERRO_AO_ENVIAR);
-        return false;
-      }
-      return true;
-    });
-    if (!enviadaAgora) return;
-    setEnviada(true);
+  const enviar = async (daBarra = false): Promise<boolean> => {
+    const enviadaAgora = await executar(
+      setEnviando,
+      async () => {
+        const alvo = await salvarSujos();
+        if (!alvo) {
+          setErro((atual) => atual ?? ERRO_AO_ENVIAR);
+          return false;
+        }
+        const resultado = await enviarFichaAction({ fichaId: alvo });
+        if (!resultado.ok) {
+          setErro(resultado.error.message || ERRO_AO_ENVIAR);
+          return false;
+        }
+        return true;
+      },
+      daBarra,
+    );
+    if (!enviadaAgora) return false;
+    setEnviadaNoEstado(estado);
     router.refresh();
+    return true;
+  };
+
+  const salvarPendentes = async (daBarra = false): Promise<string | null> => {
+    const alvo = await executar(
+      setSalvando,
+      async () => {
+        const salva = await salvarSujos();
+        return salva ?? (sujos.size === 0 ? await garantirFicha() : null);
+      },
+      daBarra,
+    );
+    return alvo ?? null;
   };
 
   return {
@@ -196,7 +255,22 @@ export function useFicha({ id, estado, passos, veValores }: FichaDoAssistente) {
     salvando,
     enviando,
     enviada,
-    erro,
+    enviadaAgora: enviadaNoEstado !== null,
+    estado,
+    acoes,
+    comOProspect,
+    comOAdm,
+    enviaAoAdm,
+    marcarLinkNaFichaNova: setLinkNaFichaNova,
+    delegadoNome,
+    motivo,
+    fichaId,
+    jaGravada: id !== null,
+    salvarPendentes,
+    podeEditar: acoes.editar,
+    podeEnviarDaqui: acoes.enviar && !enviada,
+    erro: erroNaBarra ? undefined : erro,
+    erroDaBarra: erroNaBarra ? erro : undefined,
     buscandoCep,
     avisoDoCep,
     buscarCep,

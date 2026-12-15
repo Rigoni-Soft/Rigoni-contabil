@@ -22,8 +22,8 @@ type NovoDocumentoAvulso = {
 type PassoDocumentosProps = {
   grupos: GrupoDeDocumentos[];
   avulso: NovoDocumentoAvulso;
-  valores: ValoresDoPassoDocumentos;
-  aoMudar: (parcial: Partial<ValoresDoPassoDocumentos>) => void;
+  valores?: ValoresDoPassoDocumentos;
+  aoMudar?: (parcial: Partial<ValoresDoPassoDocumentos>) => void;
   aceitar: string;
   ocupado: boolean;
   erro?: string;
@@ -38,14 +38,14 @@ export function PassoDocumentos({
   ocupado,
   erro,
 }: PassoDocumentosProps) {
-  const { tem, validade } = valores.certificadoDigital;
+  const certificado = valores?.certificadoDigital;
   const atualizarCertificado = (parcial: Partial<{ tem: boolean; validade: string }>) =>
-    aoMudar({ certificadoDigital: { ...valores.certificadoDigital, ...parcial } });
+    certificado && aoMudar?.({ certificadoDigital: { ...certificado, ...parcial } });
 
   return (
     <CartaoDoPasso
       titulo="Documentos"
-      apoio="Anexe PDF, DOC, DOCX, JPEG ou PNG, até 10 MB cada e 50 MB por Ficha. Documento que falta não impede o envio."
+      apoio="Anexe PDF, DOC, DOCX, JPEG ou PNG, até 10 MB cada e 50 MB por formulário. Documento que falta não impede o envio."
       colunas={false}
     >
       <Pilha espaco={4}>
@@ -87,26 +87,28 @@ export function PassoDocumentos({
           />
         </GrupoDeDocumentos>
 
-        <Pilha espaco={2}>
-          <Texto como="h3" variante="destaque">
-            Certificado digital
-          </Texto>
-          <Texto variante="apoio">Só registramos se a empresa tem e até quando vale.</Texto>
-          <CaixaDeMarcacao
-            rotulo="A empresa tem certificado digital"
-            checked={tem}
-            onChange={(evento) => atualizarCertificado({ tem: evento.target.checked })}
-          />
-          {tem && (
-            <CampoDeTexto
-              id="ficha-certificado-validade"
-              rotulo="Validade do certificado"
-              type="date"
-              value={validade}
-              onChange={(evento) => atualizarCertificado({ validade: evento.target.value })}
+        {certificado && (
+          <Pilha espaco={2}>
+            <Texto como="h3" variante="destaque">
+              Certificado digital
+            </Texto>
+            <Texto variante="apoio">Só registramos se a empresa tem e até quando vale.</Texto>
+            <CaixaDeMarcacao
+              rotulo="A empresa tem certificado digital"
+              checked={certificado.tem}
+              onChange={(evento) => atualizarCertificado({ tem: evento.target.checked })}
             />
-          )}
-        </Pilha>
+            {certificado.tem && (
+              <CampoDeTexto
+                id="ficha-certificado-validade"
+                rotulo="Validade do certificado"
+                type="date"
+                value={certificado.validade}
+                onChange={(evento) => atualizarCertificado({ validade: evento.target.value })}
+              />
+            )}
+          </Pilha>
+        )}
       </Pilha>
     </CartaoDoPasso>
   );

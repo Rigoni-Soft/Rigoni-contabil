@@ -4,7 +4,8 @@ import type { Result } from "@/shared/kernel/result";
 export type FichaConcluidaDto = {
   fichaId: string;
   tipo: string;
-  passos: Record<string, Record<string, unknown>>;
+  cnpj: string;
+  atorId: string;
 };
 
 export interface AplicadorDeFichaNoClientePort {

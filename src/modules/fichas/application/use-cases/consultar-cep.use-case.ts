@@ -17,7 +17,7 @@ export class ConsultarCep implements ConsultarCepPort {
   async execute(cep: string): Promise<Result<EnderecoPorCepDto, AppError>> {
     const ator = await this.sessao.usuarioAtual();
     if (!ator || !pode(ator, "preencher_ficha")) {
-      return err(new ForbiddenError("Você não preenche Ficha."));
+      return err(new ForbiddenError("Você não preenche formulário."));
     }
     const digitos = cep.replace(/\D/g, "");
     if (digitos.length !== 8) return err(new ValidationError("CEP inválido."));

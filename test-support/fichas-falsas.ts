@@ -1,4 +1,5 @@
 import type {
+  DelegavelDto,
   DocumentoDaFichaDto,
   EventoDaLinhaDoTempoDto,
   FichaResumoDto,
@@ -11,13 +12,22 @@ import type {
 } from "@/modules/fichas/application/ports/out/documento-da-ficha.repository";
 import type { FichaRepository } from "@/modules/fichas/application/ports/out/ficha.repository";
 import type {
+  LinkDaFichaRepository,
+  LinkGravadoDto,
+} from "@/modules/fichas/application/ports/out/link-da-ficha.repository";
+import type {
   EventoDeFicha,
   NotificadorPort,
 } from "@/modules/fichas/application/ports/out/notificador.provider";
 import type {
+  FichaPeloTokenDto,
+  ProspectRepository,
+} from "@/modules/fichas/application/ports/out/prospect.repository";
+import type {
   AtorDaSessaoDto,
   SessaoPort,
 } from "@/modules/fichas/application/ports/out/sessao.provider";
+import type { FichaRestaurar } from "@/modules/fichas/domain/builders/ficha.builder";
 import { Ficha } from "@/modules/fichas/domain/entities/ficha.entity";
 import type { AtividadeDaTabela } from "@/modules/fichas/domain/services/atividades-da-ficha.service";
 import type { AppError } from "@/shared/errors/app.error";
@@ -32,6 +42,11 @@ export const LIDER_ADM: AtorDaSessaoDto = {
 export const FUNCIONARIO_SOCIETARIO: AtorDaSessaoDto = {
   id: "soc-1",
   papel: "funcionario",
+  setor: "societario",
+};
+export const LIDER_SOCIETARIO: AtorDaSessaoDto = {
+  id: "soc-lider-1",
+  papel: "lider_setor",
   setor: "societario",
 };
 export const LIDER_SN: AtorDaSessaoDto = {
@@ -55,6 +70,8 @@ export class FichaRepositoryEmMemoria implements FichaRepository {
   readonly dadosGravados: Record<string, unknown>[] = [];
   readonly enviadas: string[] = [];
   falhaAoGravar: AppError | null = null;
+  readonly transicoes: unknown[][] = [];
+  lideres: DelegavelDto[] = [];
 
   async criar(ficha: Ficha): Promise<Result<void, AppError>> {
     if (this.falhaAoGravar) return err(this.falhaAoGravar);
@@ -83,6 +100,32 @@ export class FichaRepositoryEmMemoria implements FichaRepository {
     return ok(undefined);
   }
 
+  async confirmar(fichaId: string): Promise<Result<void, AppError>> {
+    return this.transitar("confirmar", fichaId);
+  }
+
+  async devolver(fichaId: string, motivo: string): Promise<Result<void, AppError>> {
+    return this.transitar("devolver", fichaId, motivo);
+  }
+
+  async delegar(fichaId: string, liderId: string): Promise<Result<void, AppError>> {
+    return this.transitar("delegar", fichaId, liderId);
+  }
+
+  async revogarDelegacao(fichaId: string): Promise<Result<void, AppError>> {
+    return this.transitar("revogarDelegacao", fichaId);
+  }
+
+  async delegaveis(): Promise<Result<DelegavelDto[], AppError>> {
+    return ok(this.lideres);
+  }
+
+  private async transitar(...chamada: unknown[]): Promise<Result<void, AppError>> {
+    if (this.falhaAoGravar) return err(this.falhaAoGravar);
+    this.transicoes.push(chamada);
+    return ok(undefined);
+  }
+
   async listar(): Promise<Result<FichaResumoDto[], AppError>> {
     return ok(
       [...this.fichas.values()].map((ficha) => ({
@@ -101,6 +144,126 @@ export class FichaRepositoryEmMemoria implements FichaRepository {
   }
 }
 
+export class LinkDaFichaRepositoryEmMemoria implements LinkDaFichaRepository {
+  agora = new Date("2026-12-14T12:00:00Z");
+  readonly hashes: string[] = [];
+  readonly links: LinkGravadoDto[] = [];
+
+  async buscar(): Promise<Result<LinkGravadoDto | null, AppError>> {
+    return ok(this.links.at(-1) ?? null);
+  }
+
+  async gerar(
+    _fichaId: string,
+    tokenHash: string,
+    semente: string,
+  ): Promise<Result<void, AppError>> {
+    this.revogarAtivo();
+    this.hashes.push(tokenHash);
+    this.links.push({
+      expiraEm: this.emSeteDias(),
+      revogadoEm: null,
+      tokenHash,
+      semente,
+    });
+    return ok(undefined);
+  }
+
+  async revogar(): Promise<Result<void, AppError>> {
+    this.revogarAtivo();
+    return ok(undefined);
+  }
+
+  private revogarAtivo(): void {
+    this.links.forEach((link, indice) => {
+      this.links[indice] = { ...link, revogadoEm: link.revogadoEm ?? this.agora.toISOString() };
+    });
+  }
+
+  private emSeteDias(): string {
+    return new Date(this.agora.getTime() + 7 * 86_400_000).toISOString();
+  }
+}
+
+export class ProspectRepositoryEmMemoria implements ProspectRepository {
+  readonly chamadas: unknown[][] = [];
+  readonly limites: [string, number][] = [];
+  consultas = 0;
+  dentroDoLimite = true;
+  private readonly ficha: FichaPeloTokenDto | null;
+
+  esperados: unknown[][] = [];
+
+  constructor(parcial: Partial<FichaPeloTokenDto> | null = {}) {
+    this.ficha = parcial && {
+      fichaId: "ficha-1",
+      tipo: "abertura",
+      estado: "rascunho",
+      expiraEm: "2026-12-21T12:00:00Z",
+      revogadoEm: null,
+      aceitou: true,
+      nome: null,
+      contato: null,
+      passos: {},
+      documentos: [],
+      ...parcial,
+    };
+  }
+
+  async abrir(): Promise<Result<FichaPeloTokenDto | null, AppError>> {
+    this.consultas += 1;
+    return ok(this.ficha);
+  }
+
+  async consumir(
+    _hash: string,
+    tipo: "escrita" | "upload",
+    maximo: number,
+  ): Promise<Result<boolean, AppError>> {
+    this.limites.push([tipo, maximo]);
+    return ok(this.dentroDoLimite);
+  }
+
+  async aceitar(_hash: string, versao: string): Promise<Result<void, AppError>> {
+    return this.gravar("aceitar", versao);
+  }
+
+  async identificar(_hash: string, nome: string, contato: string): Promise<Result<void, AppError>> {
+    return this.gravar("identificar", nome, contato);
+  }
+
+  async salvarPasso(
+    _hash: string,
+    passo: string,
+    dados: Record<string, unknown>,
+    esperado?: unknown[],
+  ): Promise<Result<void, AppError>> {
+    if (esperado) this.esperados.push(esperado);
+    return this.gravar("salvarPasso", passo, dados);
+  }
+
+  async registrarDocumento(
+    _hash: string,
+    documento: Omit<NovoDocumentoDaFicha, "fichaId">,
+  ): Promise<Result<{ versao: number }, AppError>> {
+    this.chamadas.push(["registrarDocumento", documento.categoria]);
+    return ok({ versao: 1 });
+  }
+
+  async enviar(): Promise<Result<void, AppError>> {
+    return this.gravar("enviar");
+  }
+
+  async cancelarAbandonadas(): Promise<Result<number, AppError>> {
+    return ok(0);
+  }
+
+  private async gravar(...chamada: unknown[]): Promise<Result<void, AppError>> {
+    this.chamadas.push(chamada);
+    return ok(undefined);
+  }
+}
+
 export class NotificadorEspiao implements NotificadorPort {
   readonly eventos: EventoDeFicha[] = [];
 
@@ -113,9 +276,12 @@ export class NotificadorEspiao implements NotificadorPort {
 export function fichaDeAbertura(
   passos: Record<string, Record<string, unknown>> = {},
   estado = "rascunho",
+  extra: Partial<
+    Pick<FichaRestaurar, "criadaPor" | "preenchidaPor" | "delegadoId" | "comOProspect">
+  > = {},
 ): Ficha {
   const construida = Ficha.builder()
-    .restaurar({ id: "ficha-1", tipo: "abertura", estado, criadaPor: "adm-1", passos })
+    .restaurar({ id: "ficha-1", tipo: "abertura", estado, criadaPor: "adm-1", passos, ...extra })
     .build();
   if (!construida.ok) throw new Error(construida.error.message);
   return construida.value;
@@ -207,4 +373,12 @@ export const EMPRESA_COMPLETA = {
   razaoSocial: ["Padaria Pão Quente Ltda", "Pão Quente Comércio Ltda"],
   data: "2026-12-15",
   regime: "simples_nacional",
+};
+
+export const FICHA_CONFIRMAVEL = {
+  empresa: EMPRESA_COMPLETA,
+  atividade: { atividades: [{ ...ODONTOLOGIA, principal: true }] },
+  socios: {
+    socios: [{ id: "s1", tipo: "pf", nome: "Sócia de Teste", identificacao: "52998224725" }],
+  },
 };
