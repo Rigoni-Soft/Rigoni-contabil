@@ -1,5 +1,7 @@
 import { request } from "node:https";
 
+import forge from "node-forge";
+import { SignedXml } from "xml-crypto";
 import { z } from "zod";
 
 import type {
@@ -26,6 +28,12 @@ const TIMEOUT_MS = 15_000;
 const TIPO_DE_IDENTIFICADOR_CNPJ_NO_SERPRO = 2;
 const MARGEM_DE_RENOVACAO_DO_TOKEN_EM_SEGUNDOS = 60;
 const STATUS_SEM_DADOS = [204, 404];
+const TIPO_DE_IDENTIFICADOR_PF_NO_SERPRO = 1;
+const MARGEM_DE_RENOVACAO_DO_TOKEN_PROCURADOR_MS = 60_000;
+const C14N_URI = "http://www.w3.org/TR/2001/REC-xml-c14n-20010315";
+const RSA_SHA256_URI = "http://www.w3.org/2001/04/xmldsig-more#rsa-sha256";
+const SHA256_URI = "http://www.w3.org/2001/04/xmlenc#sha256";
+const ENVELOPED_URI = "http://www.w3.org/2000/09/xmldsig#enveloped-signature";
 
 const DAS_POR_REGIME: Record<RegimeDoSimples, { sistema: string; servico: string }> = {
   simples_nacional: { sistema: "PGDASD", servico: "GERARDAS12" },
@@ -58,7 +66,7 @@ const RECUSA_POR_MENSAGEM: Record<string, Recusa> = {
 };
 const CODIGO_DE_MENSAGEM = /ER_[EN]\d{3}|MSG_(?:ISN_\d{3}|A\d{4}|\d{5})/g;
 
-type RespostaHttp = { status: number; corpo: string };
+type RespostaHttp = { status: number; corpo: string; headers?: Record<string, string> };
 export type RequisicaoHttp = {
   url: string;
   headers: Record<string, string>;
@@ -68,10 +76,21 @@ export type RequisicaoHttp = {
 };
 export type TransporteHttp = (req: RequisicaoHttp) => Promise<RespostaHttp>;
 
+export type ProcuradorSerpro = {
+  cpf: string;
+  nome: string;
+  certificadoP12: Buffer;
+  certificadoSenha: string;
+};
+
+export type AssinadorDeTermo = (xml: string, procurador: ProcuradorSerpro) => string;
+
 export type CredenciaisSerpro = {
   urlAutenticacao: string;
   urlBase: string;
   cnpjEscritorio: string;
+  nomeContratante?: string;
+  procurador?: ProcuradorSerpro;
   acesso:
     | { tipo: "trial"; token: string }
     | {
@@ -98,7 +117,16 @@ export const transporteNode: TransporteHttp = (req) =>
         const partes: Buffer[] = [];
         res.on("data", (p: Buffer) => partes.push(p));
         res.on("end", () =>
-          resolve({ status: res.statusCode ?? 0, corpo: Buffer.concat(partes).toString("utf8") }),
+          resolve({
+            status: res.statusCode ?? 0,
+            corpo: Buffer.concat(partes).toString("utf8"),
+            headers: Object.fromEntries(
+              Object.entries(res.headers).map(([nome, valor]) => [
+                nome,
+                Array.isArray(valor) ? valor.join(", ") : (valor ?? ""),
+              ]),
+            ),
+          }),
         );
       },
     );
@@ -131,7 +159,13 @@ const dasSchema = umOuLista(
     detalhamento: umOuLista(detalhamentoSchema, listaDeUmPeriodoSo),
   }),
 );
-const envelopeSchema = z.object({ dados: z.string().optional() });
+// O Serpro devolve `dados` como string com JSON (exemplos/trial) ou como objeto já parseado
+// (produção); o `chamar` normaliza os dois antes dos schemas de cada serviço.
+const envelopeSchema = z.object({ dados: z.unknown().optional() });
+const tokenProcuradorSchema = z.object({
+  autenticar_procurador_token: z.string(),
+  data_hora_expiracao: z.string(),
+});
 const parcelamentoSchema = umOuLista(z.object({ docArrecadacaoPdfB64: z.string() }));
 const parcelasSchema = z.object({
   listaParcela: z.array(
@@ -146,11 +180,14 @@ const emCentavos = (reais: number) => Math.round(reais * 100);
 
 export class ObrigacoesFiscaisSerproGateway implements ObrigacoesFiscaisPort {
   private token: { access: string; jwt: string; expiraEm: number } | null = null;
+  private tokenProcurador: { token: string; expiraEm: number } | null = null;
+  private tokenProcuradorEmVoo: Promise<string> | null = null;
 
   constructor(
     private readonly cred: CredenciaisSerpro,
     private readonly http: TransporteHttp = transporteNode,
     private readonly agora: () => Date = () => new Date(),
+    private readonly assinador: AssinadorDeTermo = assinarTermoDeAutorizacao,
   ) {}
 
   async buscarDas(cnpj: string, pedido?: PedidoDas): Promise<Result<GuiaDasDto, AppError>> {
@@ -242,8 +279,12 @@ export class ObrigacoesFiscaisSerproGateway implements ObrigacoesFiscaisPort {
       const dados = await this.chamar("Consultar", cnpj, "PROCURACOES", "OBTERPROCURACAO41", "1", {
         outorgante: cnpj,
         tipoOutorgante: String(TIPO_DE_IDENTIFICADOR_CNPJ_NO_SERPRO),
-        outorgado: this.cred.cnpjEscritorio,
-        tipoOutorgado: String(TIPO_DE_IDENTIFICADOR_CNPJ_NO_SERPRO),
+        outorgado: this.cred.procurador?.cpf ?? this.cred.cnpjEscritorio,
+        tipoOutorgado: String(
+          this.cred.procurador
+            ? TIPO_DE_IDENTIFICADOR_PF_NO_SERPRO
+            : TIPO_DE_IDENTIFICADOR_CNPJ_NO_SERPRO,
+        ),
       });
       const hoje = hojeIso(this.agora()).replaceAll("-", "");
       const vigentes = procuracoesSchema
@@ -287,6 +328,95 @@ export class ObrigacoesFiscaisSerproGateway implements ObrigacoesFiscaisPort {
     return this.token;
   }
 
+  private async tokenProcuradorDe(procurador: ProcuradorSerpro): Promise<string> {
+    if (
+      this.tokenProcurador &&
+      this.tokenProcurador.expiraEm - MARGEM_DE_RENOVACAO_DO_TOKEN_PROCURADOR_MS >
+        this.agora().getTime()
+    ) {
+      return this.tokenProcurador.token;
+    }
+    this.tokenProcuradorEmVoo ??= this.gerarTokenProcurador(procurador).finally(() => {
+      this.tokenProcuradorEmVoo = null;
+    });
+    return this.tokenProcuradorEmVoo;
+  }
+
+  private async gerarTokenProcurador(
+    procurador: ProcuradorSerpro,
+    repetirSe401 = true,
+  ): Promise<string> {
+    const xml = montarTermoDeAutorizacao({
+      cnpjContratante: this.cred.cnpjEscritorio,
+      nomeContratante: this.cred.nomeContratante ?? "",
+      cpfProcurador: procurador.cpf,
+      nomeProcurador: procurador.nome,
+      hoje: hojeIso(this.agora()).replaceAll("-", ""),
+    });
+    const xmlAssinado = this.assinador(xml, procurador);
+    const { access, jwt } = await this.autenticar();
+    const escritorio = {
+      numero: this.cred.cnpjEscritorio,
+      tipo: TIPO_DE_IDENTIFICADOR_CNPJ_NO_SERPRO,
+    };
+    const autor = { numero: procurador.cpf, tipo: TIPO_DE_IDENTIFICADOR_PF_NO_SERPRO };
+    const r = await this.http({
+      url: `${this.cred.urlBase}/Apoiar`,
+      headers: {
+        Authorization: `Bearer ${access}`,
+        ...(jwt && { jwt_token: jwt }),
+        "Content-Type": "application/json",
+      },
+      corpo: JSON.stringify({
+        contratante: escritorio,
+        autorPedidoDados: autor,
+        contribuinte: autor,
+        pedidoDados: {
+          idSistema: "AUTENTICAPROCURADOR",
+          idServico: "ENVIOXMLASSINADO81",
+          versaoSistema: "1.0",
+          dados: JSON.stringify({
+            xml: Buffer.from(xmlAssinado, "utf8").toString("base64"),
+          }),
+        },
+      }),
+    });
+    if (r.status === 401 && repetirSe401) {
+      this.token = null;
+      return this.gerarTokenProcurador(procurador, false);
+    }
+    if (r.status === 304) {
+      const token = tokenDoCabecalhoEtag(r.headers?.etag);
+      if (!token) throw new ErroSerpro("Serpro não devolveu o token do procurador.");
+      this.tokenProcurador = { token, expiraEm: expiraEmDoCabecalho(r.headers?.expires) };
+      return token;
+    }
+    if (r.status !== 200) {
+      throw new ErroSerpro(`Serviço fiscal respondeu ${r.status}.`, recusaDaResposta(r.corpo));
+    }
+    const dados = tokenProcuradorSchema.parse(this.dadosDaResposta(r.corpo));
+    this.tokenProcurador = {
+      token: dados.autenticar_procurador_token,
+      expiraEm: expiracaoDoTokenProcurador(dados.data_hora_expiracao),
+    };
+    return dados.autenticar_procurador_token;
+  }
+
+  private dadosDaResposta(corpo: string): unknown {
+    const { dados: emitido } = envelopeSchema.parse(JSON.parse(corpo));
+    const semDados =
+      emitido === undefined ||
+      emitido === null ||
+      emitido === "" ||
+      emitido === "[]" ||
+      (Array.isArray(emitido) && emitido.length === 0);
+    const recusa = semDados ? recusaDaResposta(corpo) : undefined;
+    if (recusa || emitido === undefined || emitido === null || emitido === "") {
+      throw new ErroSerpro("Serviço fiscal não devolveu dados.", recusa);
+    }
+    return typeof emitido === "string" ? JSON.parse(emitido) : emitido;
+  }
+
   private async chamar(
     operacao: "Emitir" | "Consultar",
     contribuinte: string,
@@ -297,37 +427,172 @@ export class ObrigacoesFiscaisSerproGateway implements ObrigacoesFiscaisPort {
     repetirSe401 = true,
   ): Promise<unknown> {
     const { access, jwt } = await this.autenticar();
+    const procurador = this.cred.procurador;
+    const tokenProcurador = procurador ? await this.tokenProcuradorDe(procurador) : null;
     const escritorio = {
       numero: this.cred.cnpjEscritorio,
       tipo: TIPO_DE_IDENTIFICADOR_CNPJ_NO_SERPRO,
     };
+    const autor = procurador
+      ? { numero: procurador.cpf, tipo: TIPO_DE_IDENTIFICADOR_PF_NO_SERPRO }
+      : escritorio;
     const r = await this.http({
       url: `${this.cred.urlBase}/${operacao}`,
       headers: {
         Authorization: `Bearer ${access}`,
         ...(jwt && { jwt_token: jwt }),
+        ...(tokenProcurador && { autenticar_procurador_token: tokenProcurador }),
         "Content-Type": "application/json",
       },
       corpo: JSON.stringify({
         contratante: escritorio,
-        autorPedidoDados: escritorio,
+        autorPedidoDados: autor,
         contribuinte: { numero: contribuinte, tipo: TIPO_DE_IDENTIFICADOR_CNPJ_NO_SERPRO },
         pedidoDados: { idSistema, idServico, versaoSistema, dados: JSON.stringify(dados) },
       }),
     });
     if (r.status === 401 && repetirSe401) {
       this.token = null;
+      this.tokenProcurador = null;
       return this.chamar(operacao, contribuinte, idSistema, idServico, versaoSistema, dados, false);
     }
     if (STATUS_SEM_DADOS.includes(r.status)) return null;
     if (r.status !== 200) {
       throw new ErroSerpro(`Serviço fiscal respondeu ${r.status}.`, recusaDaResposta(r.corpo));
     }
-    const { dados: emitido } = envelopeSchema.parse(JSON.parse(r.corpo));
-    const recusa = !emitido || emitido === "[]" ? recusaDaResposta(r.corpo) : undefined;
-    if (recusa || !emitido) throw new ErroSerpro("Serviço fiscal não devolveu dados.", recusa);
-    return JSON.parse(emitido);
+    return this.dadosDaResposta(r.corpo);
   }
+}
+
+const TEXTO_DO_TERMO =
+  "Autorizo a empresa CONTRATANTE, identificada neste termo de autorização como DESTINATÁRIO, a executar as requisições dos serviços web disponibilizados pela API INTEGRA CONTADOR, onde terei o papel de AUTOR PEDIDO DE DADOS no corpo da mensagem enviada na requisição do serviço web. Esse termo de autorização está assinado digitalmente com o certificado digital do PROCURADOR ou OUTORGADO DO CONTRIBUINTE responsável, identificado como AUTOR DO PEDIDO DE DADOS.";
+const TEXTO_DO_AVISO_LEGAL =
+  "O acesso a estas informações foi autorizado pelo próprio PROCURADOR ou OUTORGADO DO CONTRIBUINTE, responsável pela informação, via assinatura digital. É dever do destinatário da autorização e consumidor deste acesso observar a adoção de base legal para o tratamento dos dados recebidos conforme artigos 7º ou 11º da LGPD (Lei n.º 13.709, de 14 de agosto de 2018), aos direitos do titular dos dados (art. 9º, 17 e 18, da LGPD) e aos princípios que norteiam todos os tratamentos de dados no Brasil (art. 6º, da LGPD).";
+const TEXTO_DA_FINALIDADE =
+  "A finalidade única e exclusiva desse TERMO DE AUTORIZAÇÃO, é garantir que o CONTRATANTE apresente a API INTEGRA CONTADOR esse consentimento do PROCURADOR ou OUTORGADO DO CONTRIBUINTE assinado digitalmente, para que possa realizar as requisições dos serviços web da API INTEGRA CONTADOR em nome do AUTOR PEDIDO DE DADOS (PROCURADOR ou OUTORGADO DO CONTRIBUINTE).";
+
+// Termo no padrão do manual do AutenticaProcurador: documento compacto, textos fixos oficiais.
+export function montarTermoDeAutorizacao(entrada: {
+  cnpjContratante: string;
+  nomeContratante: string;
+  cpfProcurador: string;
+  nomeProcurador: string;
+  hoje: string;
+}): string {
+  const atributo = escaparAtributoXml;
+  return (
+    '<?xml version="1.0" encoding="UTF-8"?>' +
+    "<termoDeAutorizacao><dados>" +
+    '<sistema id="API Integra Contador"/>' +
+    `<termo texto="${atributo(TEXTO_DO_TERMO)}"/>` +
+    `<avisoLegal texto="${atributo(TEXTO_DO_AVISO_LEGAL)}"/>` +
+    `<finalidade texto="${atributo(TEXTO_DA_FINALIDADE)}"/>` +
+    `<dataAssinatura data="${entrada.hoje}"/>` +
+    `<vigencia data="${vigenciaUmAnoDepois(entrada.hoje)}"/>` +
+    `<destinatario nome="${atributo(entrada.nomeContratante)}" numero="${entrada.cnpjContratante}" papel="contratante" tipo="PJ"/>` +
+    `<assinadoPor nome="${atributo(entrada.nomeProcurador)}" numero="${entrada.cpfProcurador}" papel="autor pedido de dados" tipo="PF"/>` +
+    "</dados></termoDeAutorizacao>"
+  );
+}
+
+export function assinarTermoDeAutorizacao(xml: string, procurador: ProcuradorSerpro): string {
+  const { chavePrivadaPem, certificadoPem } = chavesDoProcurador(procurador);
+  const assinatura = new SignedXml({
+    privateKey: chavePrivadaPem,
+    publicCert: certificadoPem,
+    canonicalizationAlgorithm: C14N_URI,
+    signatureAlgorithm: RSA_SHA256_URI,
+  });
+  assinatura.addReference({
+    xpath: "/*",
+    isEmptyUri: true,
+    digestAlgorithm: SHA256_URI,
+    transforms: [ENVELOPED_URI, C14N_URI],
+  });
+  assinatura.computeSignature(xml, {
+    location: { reference: "/termoDeAutorizacao/dados", action: "after" },
+  });
+  return assinatura.getSignedXml();
+}
+
+function chavesDoProcurador(procurador: ProcuradorSerpro): {
+  chavePrivadaPem: string;
+  certificadoPem: string;
+} {
+  try {
+    const asn1 = forge.asn1.fromDer(
+      forge.util.createBuffer(procurador.certificadoP12.toString("latin1")),
+    );
+    const p12 = forge.pkcs12.pkcs12FromAsn1(asn1, procurador.certificadoSenha);
+    const chaves =
+      p12.getBags({ bagType: forge.pki.oids.pkcs8ShroudedKeyBag })[
+        forge.pki.oids.pkcs8ShroudedKeyBag
+      ] ?? [];
+    const certificados =
+      p12.getBags({ bagType: forge.pki.oids.certBag })[forge.pki.oids.certBag] ?? [];
+    for (const bag of chaves) {
+      if (!bag.key) continue;
+      const folha = certificados.find(
+        (item) => item.cert && mesmosModulos(item.cert.publicKey, bag.key),
+      );
+      if (folha?.cert) {
+        return {
+          chavePrivadaPem: forge.pki.privateKeyToPem(bag.key),
+          certificadoPem: forge.pki.certificateToPem(folha.cert),
+        };
+      }
+    }
+    throw new Error("sem par chave-certificado");
+  } catch {
+    throw new ErroSerpro("Certificado do procurador não pôde ser lido com a senha informada.");
+  }
+}
+
+function mesmosModulos(publica: unknown, privada: unknown): boolean {
+  const modulo = (valor: unknown): string => {
+    if (typeof valor !== "object" || valor === null || !("n" in valor) || !("e" in valor))
+      return "";
+    const { n, e } = valor as { n: { toString(): string }; e: { toString(): string } };
+    return `${n.toString()}:${e.toString()}`;
+  };
+  const primeiro = modulo(publica);
+  return primeiro !== "" && primeiro === modulo(privada);
+}
+
+function tokenDoCabecalhoEtag(etag: string | undefined): string | null {
+  const limpo = etag
+    ?.trim()
+    .replace(/^"|"$/g, "")
+    .replace(/^autenticar_procurador_token:/, "");
+  return limpo || null;
+}
+
+function expiraEmDoCabecalho(expires: string | undefined): number {
+  const convertido = expires ? Date.parse(expires) : Number.NaN;
+  return Number.isNaN(convertido) ? 0 : convertido;
+}
+
+// data_hora_expiracao vem em horário de Brasília, sem fuso.
+function expiracaoDoTokenProcurador(valor: string): number {
+  const comFuso = Date.parse(`${valor}-03:00`);
+  if (!Number.isNaN(comFuso)) return comFuso;
+  const direto = Date.parse(valor);
+  return Number.isNaN(direto) ? 0 : direto;
+}
+
+const escaparAtributoXml = (valor: string): string =>
+  valor
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&apos;")
+    .replaceAll(">", "&gt;");
+
+function vigenciaUmAnoDepois(hoje: string): string {
+  const ano = Number(hoje.slice(0, 4)) + 1;
+  const mesDia = hoje.slice(4);
+  const bissexto = (ano % 4 === 0 && ano % 100 !== 0) || ano % 400 === 0;
+  return mesDia === "0229" && !bissexto ? `${ano}0228` : `${ano}${mesDia}`;
 }
 
 function recusaDaResposta(corpo: string): Recusa | undefined {

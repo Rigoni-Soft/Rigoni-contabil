@@ -13,6 +13,11 @@ import {
   SERPRO_CNPJ_ESCRITORIO,
   SERPRO_CONSUMER_KEY,
   SERPRO_CONSUMER_SECRET,
+  SERPRO_CONTRATANTE_NOME,
+  SERPRO_PROCURADOR_CERTIFICADO_P12_BASE64,
+  SERPRO_PROCURADOR_CERTIFICADO_SENHA,
+  SERPRO_PROCURADOR_CPF,
+  SERPRO_PROCURADOR_NOME,
   SERPRO_TOKEN_TRIAL,
   SERPRO_URL_AUTENTICACAO,
   SERPRO_URL_CND_CERTIDAO,
@@ -57,6 +62,15 @@ export function makeObrigacoesFiscais(): ObrigacoesFiscaisPort {
     urlAutenticacao: SERPRO_URL_AUTENTICACAO ?? urls.autenticacao,
     urlBase: SERPRO_URL_INTEGRA_CONTADOR ?? urls.integraContador,
     cnpjEscritorio: SERPRO_CNPJ_ESCRITORIO!,
+    ...(SERPRO_PROCURADOR_CPF && {
+      nomeContratante: SERPRO_CONTRATANTE_NOME,
+      procurador: {
+        cpf: SERPRO_PROCURADOR_CPF,
+        nome: SERPRO_PROCURADOR_NOME!,
+        certificadoP12: Buffer.from(SERPRO_PROCURADOR_CERTIFICADO_P12_BASE64!, "base64"),
+        certificadoSenha: SERPRO_PROCURADOR_CERTIFICADO_SENHA!,
+      },
+    }),
     acesso:
       SERPRO_AMBIENTE === "trial"
         ? { tipo: "trial", token: SERPRO_TOKEN_TRIAL ?? TOKEN_TRIAL_PADRAO }

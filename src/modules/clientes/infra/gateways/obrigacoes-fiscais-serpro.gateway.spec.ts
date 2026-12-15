@@ -1,7 +1,12 @@
+import forge from "node-forge";
+import { SignedXml } from "xml-crypto";
+
 import { ForbiddenError } from "@/shared/errors/forbidden.error";
 import { ServicoExternoError } from "@/shared/errors/servico-externo.error";
 
 import {
+  assinarTermoDeAutorizacao,
+  montarTermoDeAutorizacao,
   ObrigacoesFiscaisSerproGateway,
   type RequisicaoHttp,
   type TransporteHttp,
@@ -42,6 +47,10 @@ const token = {
 const envelope = (dados: unknown) => ({
   status: 200,
   corpo: JSON.stringify({ dados: JSON.stringify(dados) }),
+});
+const envelopeObjeto = (dados: unknown) => ({
+  status: 200,
+  corpo: JSON.stringify({ dados }),
 });
 
 function gateway(...respostas: { status: number; corpo: string }[]) {
@@ -432,6 +441,44 @@ describe("ObrigacoesFiscaisSerproGateway — DAS de um período", () => {
     expect((await gw.buscarDas(CLIENTE, MEI)).ok).toBe(true);
   });
 
+  it("aceita dados como objeto, como na resposta de produção", async () => {
+    const { gw } = gateway(token, envelopeObjeto([{ pdf: "JVBERg==", detalhamento }]));
+
+    const r = await gw.buscarDas(CLIENTE, SIMPLES);
+
+    expect(r).toEqual({
+      ok: true,
+      value: {
+        nomeArquivo: `das-${CLIENTE}-202509.pdf`,
+        pdfBase64: "JVBERg==",
+        competencia: "2025-09",
+        valorCentavos: 5815,
+        multaCentavos: 800,
+        jurosCentavos: 1015,
+        vencimento: "2025-10-20",
+      },
+    });
+  });
+
+  it("aceita dados como objeto único, sem lista", async () => {
+    const { gw } = gateway(token, envelopeObjeto({ pdf: "JVBERg==", detalhamento }));
+
+    const r = await gw.buscarDas(CLIENTE, MEI);
+
+    expect(r.ok && r.value.vencimento).toBe("2025-10-20");
+  });
+
+  it("lista vazia como objeto ([]) com código mapeado é recusa", async () => {
+    const { gw } = gateway(token, {
+      status: 200,
+      corpo: JSON.stringify({ mensagens: [{ codigo: "Aviso-PGMEI-MSG_23018" }], dados: [] }),
+    });
+
+    const r = await gw.buscarDas(CLIENTE, MEI);
+
+    expect(!r.ok && r.error).toMatchObject({ code: "RECUSA_FISCAL", recusa: "ja_pago" });
+  });
+
   it("Simples sem procuração é ForbiddenError", async () => {
     const { http, gw } = gateway(token, { status: 403, corpo: "" }, envelope([]));
 
@@ -471,5 +518,245 @@ describe("ObrigacoesFiscaisSerproGateway — causa da falha no log", () => {
     expect(registrado).toContain("[serpro] falha:");
     expect(registrado).toContain("invalid_union");
     expect(registrado).not.toContain("SEGREDO-PDF");
+  });
+});
+
+describe("ObrigacoesFiscaisSerproGateway — procurador CPF (AutenticaProcurador)", () => {
+  const PROCURADOR = {
+    cpf: "12345678901",
+    nome: "Teste Procurador",
+    certificadoP12: Buffer.from("p12-falso"),
+    certificadoSenha: "senha",
+  };
+  const CRED_COM_PROCURADOR = {
+    ...CRED,
+    nomeContratante: "EMPRESA TESTE LTDA",
+    procurador: PROCURADOR,
+  };
+  const tokenProcurador = (expiracao: string) =>
+    envelope({ autenticar_procurador_token: "token-procurador", data_hora_expiracao: expiracao });
+  const dasSimples = envelope([
+    {
+      pdf: "JVBERg==",
+      detalhamento: {
+        periodoApuracao: "202512",
+        numeroDocumento: "1",
+        dataVencimento: "20260120",
+        valores: { total: 1234.56 },
+      },
+    },
+  ]);
+
+  function comProcurador(
+    ...respostas: { status: number; corpo: string; headers?: Record<string, string> }[]
+  ) {
+    const http = jest.fn<ReturnType<TransporteHttp>, [RequisicaoHttp]>();
+    respostas.forEach((r) => http.mockResolvedValueOnce(r));
+    const assinador = jest.fn((xml: string) => `<assinado>${xml}</assinado>`);
+    const gw = new ObrigacoesFiscaisSerproGateway(CRED_COM_PROCURADOR, http, AGORA, assinador);
+    return { http, gw, assinador };
+  }
+
+  const corpoDaChamada = (http: jest.Mock, n: number) => JSON.parse(http.mock.calls[n][0].corpo);
+  const urlDaChamada = (http: jest.Mock, n: number) => http.mock.calls[n][0].url as string;
+
+  it("envia o termo assinado ao Apoiar e usa o token do procurador nas chamadas", async () => {
+    const { http, gw, assinador } = comProcurador(
+      token,
+      tokenProcurador("2026-01-16T00:00:00"),
+      dasSimples,
+    );
+
+    const r = await gw.buscarDas(CLIENTE);
+
+    expect(r.ok).toBe(true);
+    expect(assinador).toHaveBeenCalledTimes(1);
+    expect(assinador.mock.calls[0][0]).toContain("<termoDeAutorizacao>");
+    expect(assinador.mock.calls[0][0]).toContain('dataAssinatura data="20260115"');
+    expect(urlDaChamada(http, 1)).toBe("https://api.test/v1/Apoiar");
+    const pedidoApoiar = corpoDaChamada(http, 1);
+    expect(pedidoApoiar.pedidoDados).toMatchObject({
+      idSistema: "AUTENTICAPROCURADOR",
+      idServico: "ENVIOXMLASSINADO81",
+    });
+    expect(pedidoApoiar.autorPedidoDados).toEqual({ numero: "12345678901", tipo: 1 });
+    expect(
+      Buffer.from(JSON.parse(pedidoApoiar.pedidoDados.dados).xml, "base64").toString("utf8"),
+    ).toContain("<assinado>");
+    expect(corpoDaChamada(http, 2).autorPedidoDados).toEqual({
+      numero: "12345678901",
+      tipo: 1,
+    });
+    expect(corpoDaChamada(http, 2).contratante).toEqual({ numero: "11222333000181", tipo: 2 });
+    expect(http.mock.calls[2][0].headers).toMatchObject({
+      autenticar_procurador_token: "token-procurador",
+    });
+  });
+
+  it("reusa o token do procurador na segunda chamada, sem reenviar o termo", async () => {
+    const { http, gw, assinador } = comProcurador(
+      token,
+      tokenProcurador("2026-01-16T00:00:00"),
+      dasSimples,
+      dasSimples,
+    );
+
+    await gw.buscarDas(CLIENTE);
+    await gw.buscarDas(CLIENTE);
+
+    const urls = http.mock.calls.map((c) => c[0].url as string);
+    expect(urls.filter((u) => u.endsWith("/Apoiar"))).toHaveLength(1);
+    expect(urls.filter((u) => u.endsWith("/Emitir"))).toHaveLength(2);
+    expect(assinador).toHaveBeenCalledTimes(1);
+  });
+
+  it("token do procurador expirado gera um novo envio do termo", async () => {
+    const { http, gw, assinador } = comProcurador(
+      token,
+      tokenProcurador("2026-01-15T00:00:00"),
+      dasSimples,
+      tokenProcurador("2026-01-16T00:00:00"),
+      dasSimples,
+    );
+
+    await gw.buscarDas(CLIENTE);
+    const r = await gw.buscarDas(CLIENTE);
+
+    expect(r.ok).toBe(true);
+    const urls = http.mock.calls.map((c) => c[0].url as string);
+    expect(urls.filter((u) => u.endsWith("/Apoiar"))).toHaveLength(2);
+    expect(assinador).toHaveBeenCalledTimes(2);
+  });
+
+  it("304 no envio do termo usa o token do cabeçalho etag", async () => {
+    const { http, gw } = comProcurador(
+      token,
+      {
+        status: 304,
+        corpo: "",
+        headers: {
+          etag: '"autenticar_procurador_token:token-do-etag"',
+          expires: "Fri, 16 Jan 2026 03:00:00 GMT",
+        },
+      },
+      dasSimples,
+    );
+
+    const r = await gw.buscarDas(CLIENTE);
+
+    expect(r.ok).toBe(true);
+    expect(http.mock.calls[2][0].headers).toMatchObject({
+      autenticar_procurador_token: "token-do-etag",
+    });
+  });
+
+  it("consulta de autorização usa o CPF do procurador como outorgado", async () => {
+    const { http, gw } = comProcurador(
+      token,
+      tokenProcurador("2026-01-16T00:00:00"),
+      envelope([{ dtexpiracao: "20991231" }]),
+    );
+
+    const r = await gw.consultarAutorizacao(CLIENTE);
+
+    expect(r).toEqual({ ok: true, value: { vigente: true, dataExpiracao: "2099-12-31" } });
+    expect(JSON.parse(corpoDaChamada(http, 2).pedidoDados.dados)).toMatchObject({
+      outorgante: CLIENTE,
+      tipoOutorgante: "2",
+      outorgado: "12345678901",
+      tipoOutorgado: "1",
+    });
+  });
+
+  it("sem procurador configurado, mantém o autor escritório e nenhum header extra", async () => {
+    const { http, gw } = gateway(token, dasSimples);
+
+    await gw.buscarDas(CLIENTE);
+
+    expect(http.mock.calls[1][0].headers).not.toHaveProperty("autenticar_procurador_token");
+    expect(corpoDaChamada(http, 1).autorPedidoDados).toEqual({
+      numero: "11222333000181",
+      tipo: 2,
+    });
+  });
+});
+
+describe("ObrigacoesFiscaisSerproGateway — assinatura do termo", () => {
+  function certificadoDeTeste() {
+    const keys = forge.pki.rsa.generateKeyPair(2048);
+    const cert = forge.pki.createCertificate();
+    cert.publicKey = keys.publicKey;
+    cert.serialNumber = "01";
+    cert.validity.notBefore = new Date();
+    cert.validity.notAfter = new Date();
+    cert.validity.notAfter.setFullYear(cert.validity.notBefore.getFullYear() + 1);
+    const attrs = [{ name: "commonName", value: "Teste Procurador" }];
+    cert.setSubject(attrs);
+    cert.setIssuer(attrs);
+    cert.sign(keys.privateKey, forge.md.sha256.create());
+    const asn1 = forge.pkcs12.toPkcs12Asn1(keys.privateKey, [cert], "senha-teste", {
+      algorithm: "3des",
+    });
+    return {
+      pfx: Buffer.from(forge.asn1.toDer(asn1).getBytes(), "latin1"),
+      certificadoPem: forge.pki.certificateToPem(cert),
+    };
+  }
+
+  const termo = (hoje = "20260115") =>
+    montarTermoDeAutorizacao({
+      cnpjContratante: "11222333000181",
+      nomeContratante: "EMPRESA TESTE LTDA",
+      cpfProcurador: "12345678901",
+      nomeProcurador: "Teste Procurador",
+      hoje,
+    });
+
+  it("monta o termo com datas e escapa o nome do contratante", () => {
+    const xml = montarTermoDeAutorizacao({
+      cnpjContratante: "11222333000181",
+      nomeContratante: "A & B LTDA",
+      cpfProcurador: "12345678901",
+      nomeProcurador: "Teste Procurador",
+      hoje: "20280229",
+    });
+
+    expect(xml).toContain('dataAssinatura data="20280229"');
+    expect(xml).toContain('vigencia data="20290228"');
+    expect(xml).toContain('nome="A &amp; B LTDA"');
+    expect(xml).toContain(
+      'assinadoPor nome="Teste Procurador" numero="12345678901" papel="autor pedido de dados" tipo="PF"',
+    );
+  });
+
+  it("assina no padrão enveloped/RSA-SHA256 e a assinatura verifica", () => {
+    const { pfx, certificadoPem } = certificadoDeTeste();
+    const xml = termo();
+
+    const assinado = assinarTermoDeAutorizacao(xml, {
+      cpf: "12345678901",
+      nome: "Teste Procurador",
+      certificadoP12: pfx,
+      certificadoSenha: "senha-teste",
+    });
+
+    expect(assinado).toContain("<Signature");
+    expect(assinado).toContain("X509Certificate");
+    const verificador = new SignedXml({ publicCert: certificadoPem });
+    verificador.loadSignature(assinado.match(/<Signature[\s\S]*<\/Signature>/)![0]);
+    expect(verificador.checkSignature(xml)).toBe(true);
+  });
+
+  it("senha errada do p12 vira erro tratado, sem vazar o erro do forge", () => {
+    const { pfx } = certificadoDeTeste();
+
+    expect(() =>
+      assinarTermoDeAutorizacao(termo(), {
+        cpf: "12345678901",
+        nome: "Teste Procurador",
+        certificadoP12: pfx,
+        certificadoSenha: "errada",
+      }),
+    ).toThrow("não pôde ser lido");
   });
 });
