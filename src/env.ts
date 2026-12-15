@@ -28,6 +28,15 @@ const resultado = z
     SERPRO_CERTIFICADO_P12_BASE64: z.string().min(1).optional(),
     SERPRO_CERTIFICADO_SENHA: z.string().min(1).optional(),
     SERPRO_CNPJ_ESCRITORIO: z.string().regex(CNPJ_ALFANUMERICO).optional(),
+    SERPRO_PROCURADOR_CPF: z
+      .string()
+      .transform((valor) => valor.replaceAll(/\D/g, ""))
+      .pipe(z.string().regex(/^\d{11}$/))
+      .optional(),
+    SERPRO_PROCURADOR_NOME: z.string().min(1).optional(),
+    SERPRO_CONTRATANTE_NOME: z.string().min(1).optional(),
+    SERPRO_PROCURADOR_CERTIFICADO_P12_BASE64: z.string().min(1).optional(),
+    SERPRO_PROCURADOR_CERTIFICADO_SENHA: z.string().min(1).optional(),
     CND_MODO: z.enum(["mock", "serpro"]).default("mock"),
     SERPRO_CND_CONSUMER_KEY: z.string().min(1).optional(),
     SERPRO_CND_CONSUMER_SECRET: z.string().min(1).optional(),
@@ -95,6 +104,23 @@ const resultado = z
     },
   )
   .refine(
+    (v) => {
+      const procurador = [
+        v.SERPRO_PROCURADOR_CPF,
+        v.SERPRO_PROCURADOR_NOME,
+        v.SERPRO_CONTRATANTE_NOME,
+        v.SERPRO_PROCURADOR_CERTIFICADO_P12_BASE64,
+        v.SERPRO_PROCURADOR_CERTIFICADO_SENHA,
+      ];
+      return procurador.every(Boolean) || procurador.every((item) => !item);
+    },
+    {
+      message:
+        "As variáveis do procurador CPF (SERPRO_PROCURADOR_CPF, SERPRO_PROCURADOR_NOME, SERPRO_CONTRATANTE_NOME, SERPRO_PROCURADOR_CERTIFICADO_P12_BASE64 e SERPRO_PROCURADOR_CERTIFICADO_SENHA) devem ser informadas juntas ou nenhuma.",
+      path: ["SERPRO_PROCURADOR_CPF"],
+    },
+  )
+  .refine(
     (v) =>
       v.CND_MODO !== "serpro" ||
       v.SERPRO_AMBIENTE === "trial" ||
@@ -145,6 +171,13 @@ const resultado = z
     SERPRO_CERTIFICADO_P12_BASE64: process.env.SERPRO_CERTIFICADO_P12_BASE64 || undefined,
     SERPRO_CERTIFICADO_SENHA: process.env.SERPRO_CERTIFICADO_SENHA || undefined,
     SERPRO_CNPJ_ESCRITORIO: process.env.SERPRO_CNPJ_ESCRITORIO || undefined,
+    SERPRO_PROCURADOR_CPF: process.env.SERPRO_PROCURADOR_CPF || undefined,
+    SERPRO_PROCURADOR_NOME: process.env.SERPRO_PROCURADOR_NOME || undefined,
+    SERPRO_CONTRATANTE_NOME: process.env.SERPRO_CONTRATANTE_NOME || undefined,
+    SERPRO_PROCURADOR_CERTIFICADO_P12_BASE64:
+      process.env.SERPRO_PROCURADOR_CERTIFICADO_P12_BASE64 || undefined,
+    SERPRO_PROCURADOR_CERTIFICADO_SENHA:
+      process.env.SERPRO_PROCURADOR_CERTIFICADO_SENHA || undefined,
     CND_MODO: process.env.CND_MODO || undefined,
     SERPRO_CND_CONSUMER_KEY: process.env.SERPRO_CND_CONSUMER_KEY || undefined,
     SERPRO_CND_CONSUMER_SECRET: process.env.SERPRO_CND_CONSUMER_SECRET || undefined,
@@ -194,6 +227,11 @@ export const {
   SERPRO_CERTIFICADO_P12_BASE64,
   SERPRO_CERTIFICADO_SENHA,
   SERPRO_CNPJ_ESCRITORIO,
+  SERPRO_PROCURADOR_CPF,
+  SERPRO_PROCURADOR_NOME,
+  SERPRO_CONTRATANTE_NOME,
+  SERPRO_PROCURADOR_CERTIFICADO_P12_BASE64,
+  SERPRO_PROCURADOR_CERTIFICADO_SENHA,
   CND_MODO,
   SERPRO_CND_CONSUMER_KEY,
   SERPRO_CND_CONSUMER_SECRET,
