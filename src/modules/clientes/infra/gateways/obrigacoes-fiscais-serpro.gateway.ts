@@ -495,18 +495,17 @@ export function montarTermoDeAutorizacao(entrada: {
   nomeProcurador: string;
   hoje: string;
 }): string {
-  const atributo = escaparAtributoXml;
   return (
     '<?xml version="1.0" encoding="UTF-8"?>' +
     "<termoDeAutorizacao><dados>" +
     '<sistema id="API Integra Contador"/>' +
-    `<termo texto="${atributo(TEXTO_DO_TERMO)}"/>` +
-    `<avisoLegal texto="${atributo(TEXTO_DO_AVISO_LEGAL)}"/>` +
-    `<finalidade texto="${atributo(TEXTO_DA_FINALIDADE)}"/>` +
+    `<termo texto="${escaparAtributoXml(TEXTO_DO_TERMO)}"/>` +
+    `<avisoLegal texto="${escaparAtributoXml(TEXTO_DO_AVISO_LEGAL)}"/>` +
+    `<finalidade texto="${escaparAtributoXml(TEXTO_DA_FINALIDADE)}"/>` +
     `<dataAssinatura data="${entrada.hoje}"/>` +
     `<vigencia data="${vigenciaUmAnoDepois(entrada.hoje)}"/>` +
-    `<destinatario nome="${atributo(entrada.nomeContratante)}" numero="${entrada.cnpjContratante}" papel="contratante" tipo="PJ"/>` +
-    `<assinadoPor nome="${atributo(entrada.nomeProcurador)}" numero="${entrada.cpfProcurador}" papel="autor pedido de dados" tipo="PF"/>` +
+    `<destinatario nome="${escaparAtributoXml(entrada.nomeContratante)}" numero="${entrada.cnpjContratante}" papel="contratante" tipo="PJ"/>` +
+    `<assinadoPor nome="${escaparAtributoXml(entrada.nomeProcurador)}" numero="${entrada.cpfProcurador}" papel="autor pedido de dados" tipo="PF"/>` +
     "</dados></termoDeAutorizacao>"
   );
 }
@@ -555,11 +554,14 @@ function chavesDoProcurador(procurador: ProcuradorSerpro): {
     for (const bag of chaves) {
       const chave = bag.key;
       if (!chave) continue;
-      const priv = chave as forge.pki.rsa.PrivateKey;
+      const chavePrivada = chave as forge.pki.rsa.PrivateKey;
       const folha = certificados.find((item) => {
         if (!item.cert) return false;
-        const pub = item.cert.publicKey as forge.pki.rsa.PublicKey;
-        return pub.n.toString() === priv.n.toString() && pub.e.toString() === priv.e.toString();
+        const chavePublica = item.cert.publicKey as forge.pki.rsa.PublicKey;
+        return (
+          chavePublica.n.toString() === chavePrivada.n.toString() &&
+          chavePublica.e.toString() === chavePrivada.e.toString()
+        );
       });
       if (folha?.cert) {
         return {
