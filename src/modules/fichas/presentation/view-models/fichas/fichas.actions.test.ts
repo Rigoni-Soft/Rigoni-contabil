@@ -13,12 +13,10 @@ import {
   gerirLinkAction,
   listarDelegaveisAction,
   listarDocumentosAction,
-  listarDocumentosDoClienteAction,
   listarProvidenciasDaFichaAction,
   listarProvidenciasDoClienteAction,
   marcarProvidenciaDaFichaAction,
   marcarProvidenciaDoClienteAction,
-  obterDiferencaDaAlteracaoAction,
   obterLinkAction,
   obterLinkDoDocumentoDoClienteAction,
   removerAtividadeAction,
@@ -42,9 +40,7 @@ const executar = {
   criarTransferencia: jest.fn(),
   criarAlteracao: jest.fn(),
   anexarDocumentoDoCliente: jest.fn(),
-  listarDocumentosDoCliente: jest.fn(),
   linkDoDocumentoDoCliente: jest.fn(),
-  diferencaDaAlteracao: jest.fn(),
   gerirLink: jest.fn(),
   obterLink: jest.fn(),
   listarDelegaveis: jest.fn(),
@@ -65,9 +61,7 @@ jest.mock("@/main/fichas.factory", () => ({
   makeCriarFichaDeTransferencia: async () => ({ execute: executar.criarTransferencia }),
   makeCriarFichaDeAlteracao: async () => ({ execute: executar.criarAlteracao }),
   makeAnexarDocumentoDoCliente: async () => ({ execute: executar.anexarDocumentoDoCliente }),
-  makeListarDocumentosDoCliente: async () => ({ execute: executar.listarDocumentosDoCliente }),
   makeObterLinkDoDocumentoDoCliente: async () => ({ execute: executar.linkDoDocumentoDoCliente }),
-  makeObterDiferencaDaAlteracao: async () => ({ execute: executar.diferencaDaAlteracao }),
   makeGerirLinkDaFicha: async () => ({ execute: executar.gerirLink }),
   makeObterLinkDaFicha: async () => ({ execute: executar.obterLink }),
   makeListarDelegaveisDaFicha: async () => ({ execute: executar.listarDelegaveis }),
@@ -272,16 +266,14 @@ describe("fichas.actions: documentos do Cliente (integração)", () => {
     expect(recusado(await anexarDocumentoDoClienteAction(sem))).toBe("VALIDATION_ERROR");
   });
 
-  it("lista e abre entregando só o id e traduz a recusa", async () => {
-    executar.listarDocumentosDoCliente.mockResolvedValue(ok([]));
+  it("abre o documento entregando só o id e traduz a recusa", async () => {
     executar.linkDoDocumentoDoCliente.mockResolvedValue(err(new ForbiddenError("Não pode.")));
 
-    expect((await listarDocumentosDoClienteAction({ clienteId: FICHA })).ok).toBe(true);
-    expect(executar.listarDocumentosDoCliente).toHaveBeenCalledWith(FICHA);
     expect(recusado(await obterLinkDoDocumentoDoClienteAction({ documentoId: DOCUMENTO }))).toBe(
       "FORBIDDEN",
     );
-    expect(recusado(await listarDocumentosDoClienteAction({ clienteId: "1" }))).toBe(
+    expect(executar.linkDoDocumentoDoCliente).toHaveBeenCalledWith(DOCUMENTO);
+    expect(recusado(await obterLinkDoDocumentoDoClienteAction({ documentoId: "1" }))).toBe(
       "VALIDATION_ERROR",
     );
   });
@@ -299,16 +291,6 @@ describe("fichas.actions: alteração (integração)", () => {
       "VALIDATION_ERROR",
     );
     expect(executar.criarAlteracao).toHaveBeenCalledTimes(1);
-  });
-
-  it("obtém a diferença entregando só o id da Ficha e traduz a recusa", async () => {
-    executar.diferencaDaAlteracao.mockResolvedValue(err(new ForbiddenError("Não pode.")));
-
-    expect(recusado(await obterDiferencaDaAlteracaoAction({ fichaId: FICHA }))).toBe("FORBIDDEN");
-    expect(executar.diferencaDaAlteracao).toHaveBeenCalledWith(FICHA);
-    expect(recusado(await obterDiferencaDaAlteracaoAction({ fichaId: "1" }))).toBe(
-      "VALIDATION_ERROR",
-    );
   });
 });
 

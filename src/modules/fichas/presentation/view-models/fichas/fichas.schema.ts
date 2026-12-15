@@ -128,8 +128,6 @@ export const concluirFichaSchema = z.object({ fichaId: z.guid(), cnpj: texto(18)
 
 export const criarFichaDeAlteracaoSchema = z.object({ clienteId: z.guid() });
 
-export const obterDiferencaDaAlteracaoSchema = z.object({ fichaId: z.guid() });
-
 export const criarFichaDeTransferenciaSchema = z.object({ cnpj: texto(18) });
 
 export const gerirLinkSchema = z.object({
@@ -198,8 +196,6 @@ export const anexarDocumentoDoClienteSchema = z.object({
   dataDaAlteracao: z.iso.date().optional(),
   arquivo: z.instanceof(File),
 });
-
-export const listarDocumentosDoClienteSchema = z.object({ clienteId: z.guid() });
 
 export const linkDoDocumentoDoClienteSchema = z.object({ documentoId: z.guid() });
 

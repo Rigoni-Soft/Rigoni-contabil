@@ -14,13 +14,11 @@ import {
   makeGerirLinkDaFicha,
   makeListarDelegaveisDaFicha,
   makeListarDocumentosDaFicha,
-  makeListarDocumentosDoCliente,
   makeListarFichas,
   makeListarProvidenciasDaFicha,
   makeListarProvidenciasDoCliente,
   makeMarcarProvidenciaDaFicha,
   makeMarcarProvidenciaDoCliente,
-  makeObterDiferencaDaAlteracao,
   makeObterFicha,
   makeObterLinkDaFicha,
   makeObterLinkDoDocumentoDoCliente,
@@ -31,8 +29,6 @@ import {
 } from "@/main/fichas.factory";
 import type {
   DelegavelDto,
-  DiferencaDaAlteracaoDto,
-  DocumentoDoClienteDto,
   DocumentosDaFichaDto,
   EnderecoPorCepDto,
   FichaDto,
@@ -62,14 +58,12 @@ import {
   gerirLinkSchema,
   linkDoDocumentoDoClienteSchema,
   listarDelegaveisSchema,
-  listarDocumentosDoClienteSchema,
   listarDocumentosSchema,
   listarFichasSchema,
   listarProvidenciasDaFichaSchema,
   listarProvidenciasDoClienteSchema,
   marcarProvidenciaDaFichaSchema,
   marcarProvidenciaDoClienteSchema,
-  obterDiferencaDaAlteracaoSchema,
   obterFichaSchema,
   obterLinkSchema,
   removerAtividadeSchema,
@@ -93,14 +87,6 @@ export async function criarFichaDeAlteracaoAction(
   const parsed = criarFichaDeAlteracaoSchema.safeParse(input);
   if (!parsed.success) return ENTRADA_INVALIDA;
   return toActionResult(await (await makeCriarFichaDeAlteracao()).execute(parsed.data));
-}
-
-export async function obterDiferencaDaAlteracaoAction(
-  input: unknown,
-): Promise<ActionResult<DiferencaDaAlteracaoDto>> {
-  const parsed = obterDiferencaDaAlteracaoSchema.safeParse(input);
-  if (!parsed.success) return ENTRADA_INVALIDA;
-  return toActionResult(await (await makeObterDiferencaDaAlteracao()).execute(parsed.data.fichaId));
 }
 
 export async function criarFichaDeTransferenciaAction(
@@ -238,16 +224,6 @@ export async function anexarDocumentoDoClienteAction(
   const parsed = anexarDocumentoDoClienteSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return ENTRADA_INVALIDA;
   return toActionResult(await (await makeAnexarDocumentoDoCliente()).execute(parsed.data));
-}
-
-export async function listarDocumentosDoClienteAction(
-  input: unknown,
-): Promise<ActionResult<DocumentoDoClienteDto[]>> {
-  const parsed = listarDocumentosDoClienteSchema.safeParse(input);
-  if (!parsed.success) return ENTRADA_INVALIDA;
-  return toActionResult(
-    await (await makeListarDocumentosDoCliente()).execute(parsed.data.clienteId),
-  );
 }
 
 export async function obterLinkDoDocumentoDoClienteAction(

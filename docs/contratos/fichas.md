@@ -120,7 +120,7 @@ só o servidor lê).
 | Regra | Onde vale |
 | --- | --- |
 | `LeitorDoCliente` lê os dados da Ficha do Cliente pela RPC `ler_dados_da_ficha_do_cliente`, com os valores só para quem os vê | `src/main/leitor-do-cliente.factory.ts` |
-| A revisão mostra só os campos alterados, valor atual e proposto: `obterDiferencaDaAlteracaoAction({ fichaId })` devolve `campos` e `conflito` | `diferencasDaAlteracao`, RPC `ficha_de_alteracao_em_conflito` |
+| A revisão mostra só os campos alterados, valor atual e proposto: `ObterDiferencaDaAlteracao` devolve `campos` e `conflito` à tela da Ficha | `diferencasDaAlteracao`, RPC `ficha_de_alteracao_em_conflito` |
 | Concluir aplica a alteração pela RPC `concluir_ficha_de_alteracao`: reconfere o "antes" (`PT409` "o Cliente mudou desde que o formulário foi aberto"), grava um evento de Mudança de cadastro por campo (uma linha por coleção: atividades, sócios, valores) com `ficha_id` | RPC, `mudancas_de_cadastro` |
 | A troca de Regime não passa por esta conclusão (`23514`); tem fluxo próprio | RPC |
 | A edição direta de empresa, CNPJ e e-mail (`editar_dados_do_cliente`) é recusada (`55000`) quando muda algo; salvar sem mudar segue aceito | RPC |
@@ -138,4 +138,4 @@ Ficam em `cliente_documentos`, no bucket `fichas`, com o caminho `<clienteId>/<a
 | Anexar: o Societário, qualquer categoria; Admin e ADM, só o primeiro grupo (sócios, "Outros" e os de empresa que já existe). Anexar de novo gera a versão seguinte, nunca se apaga | `anexarDocumentoDoClienteAction`, RPC `registrar_documento_do_cliente`, `pode_anexar_no_cliente` |
 | Ler: contrato social, alterações e cartão CNPJ, Líder e Responsável de todo Setor; o resto só Admin, ADM e Societário | RLS `cliente_documentos_select` (`pode_ver_documento_do_cliente`) |
 | A alteração contratual anexada cria a Alteração contratual do Cliente (número sugerido ou informado e data) e dispara o aviso de nova alteração que já existe | `registrar_documento_do_cliente`, trigger `avisar_nova_alteracao` |
-| `listarDocumentosDoClienteAction({ clienteId })` devolve só as versões que o ator lê; `obterLinkDoDocumentoDoClienteAction({ documentoId })` devolve um link assinado de 2 minutos | RLS e Storage |
+| `ListarDocumentosDoCliente` devolve só as versões que o ator lê (a RLS filtra); `obterLinkDoDocumentoDoClienteAction({ documentoId })` devolve um link assinado de 2 minutos | RLS e Storage |
