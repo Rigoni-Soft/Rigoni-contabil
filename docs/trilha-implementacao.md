@@ -93,8 +93,8 @@ Prioridade, nesta ordem, **sem intercalar**: (A) a **Ficha de ponta a ponta**, d
 
 - [ ] **C1: Providências** (spec #372; depende de A7; 2 tickets)
   - Nota: Destrava cancelamento, baixa, troca de Regime e dashboard do Societário.
-    - [ ] #464 (backend): Providências: catálogo inicial, cópia na Ficha, estados e trava da conclusão (espera #462)
-    - [ ] #465 (frontend): Providências na Ficha e no Cliente (espera #463, #464)
+    - [x] #464 (backend): Providências: catálogo inicial, cópia na Ficha, estados e trava da conclusão (espera #462)
+    - [x] #465 (frontend): Providências na Ficha e no Cliente (espera #463, #464)
 
 ## Rodada 5 (2 PRs em paralelo, 5 tickets): Ficha
 
