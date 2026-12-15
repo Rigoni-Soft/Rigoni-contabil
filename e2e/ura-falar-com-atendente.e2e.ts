@@ -3,6 +3,7 @@ import { createHmac } from "node:crypto";
 import type { APIRequestContext } from "@playwright/test";
 
 import { MENU_DA_URA } from "../src/modules/atendimento/application/mensagens/textos-da-ura";
+import { estaAbertoEm } from "../src/modules/atendimento/domain/services/expediente.service";
 import {
   SETORES_POR_PAGINA,
   setoresDaUra,
@@ -74,6 +75,12 @@ async function numeroDoSetorNaLista(slug: string): Promise<string> {
   return String(posicao + 1);
 }
 
+async function escritorioAberto(): Promise<boolean> {
+  const { data, error } = await admin.from("feriados").select("data");
+  if (error) throw error;
+  return estaAbertoEm(new Date(), new Set(data.map((feriado) => feriado.data)));
+}
+
 async function atendimentoDoCliente() {
   const { data, error } = await admin
     .from("atendimentos")
@@ -110,6 +117,8 @@ test.describe("URA: falar com atendente lista os Setores", () => {
   });
 
   test("o número escolhido na lista abre o Atendimento no Setor @smoke", async ({ request }) => {
+    // Fora do expediente (8h-18h SP, dia útil) a URA só avisa que está fechado e não abre Atendimento.
+    test.skip(!(await escritorioAberto()), "Escritório fechado: a URA não abre Atendimento agora.");
     await receber(request, OPCAO_ATENDENTE);
     expect(await atendimentoDoCliente()).toEqual([]);
 
@@ -124,6 +133,7 @@ test.describe("URA: falar com atendente lista os Setores", () => {
   });
 
   test("0 na lista de Setores abre o Atendimento na recepção", async ({ request }) => {
+    test.skip(!(await escritorioAberto()), "Escritório fechado: a URA não abre Atendimento agora.");
     await receber(request, OPCAO_ATENDENTE);
     await receber(request, "0");
 
