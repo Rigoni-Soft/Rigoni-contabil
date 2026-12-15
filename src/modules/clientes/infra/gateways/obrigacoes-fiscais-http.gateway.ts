@@ -46,7 +46,12 @@ export class ObrigacoesFiscaisHttpGateway implements ObrigacoesFiscaisPort {
   ) {}
 
   buscarDas(cnpj: string, pedido?: PedidoDas): Promise<Result<GuiaDasDto, AppError>> {
-    const consulta = pedido ? `?${new URLSearchParams(pedido)}` : "";
+    const consulta = pedido
+      ? `?${new URLSearchParams({
+          regime: pedido.regime,
+          ...(pedido.periodo ? { periodo: pedido.periodo } : {}),
+        })}`
+      : "";
     return this.obter(cnpj, `das${consulta}`, dasSchema);
   }
 

@@ -15,7 +15,10 @@ function montar(
 ) {
   const consultados: string[] = [];
   const obrigacoes: ObrigacoesFiscais = {
-    buscarDas: async (c) => (consultados.push(`das:${c}`), ok(PDF)),
+    buscarDas: async (c, p?: { regime: string }) => (
+      consultados.push(`das:${c}:${p?.regime ?? "padrao"}`),
+      ok(PDF)
+    ),
     buscarGuiasParcelamento: async (c, p) => (
       consultados.push(`parcelamentos:${c}:${p.regime}:${p.ignorar.join("+")}`),
       ok(disponiveis.filter((g) => !p.ignorar.includes(g.parcela)))
@@ -45,7 +48,9 @@ describe("GuiasFiscaisGateway", () => {
   it.each(["das", "cnd"] as const)("busca %s pelo CNPJ do cadastro do Cliente", async (tipo) => {
     const { guias, consultados } = montar();
     expect(await guias.buscar("c1", tipo)).toEqual({ ok: true, value: PDF });
-    expect(consultados.filter((c) => c !== "autorizacao")).toEqual([`${tipo}:11222333000181`]);
+    expect(consultados.filter((c) => c !== "autorizacao")).toEqual([
+      tipo === "das" ? "das:11222333000181:simples_nacional" : "cnd:11222333000181",
+    ]);
   });
 
   describe("guia de parcelamento", () => {
@@ -112,7 +117,7 @@ describe("GuiasFiscaisGateway", () => {
     const r = await guias.buscar("c1", "das");
 
     expect(r).toEqual({ ok: true, value: PDF });
-    expect(consultados).toEqual(["das:11222333000181"]);
+    expect(consultados).toEqual(["das:11222333000181:mei"]);
   });
 
   it("sem autorização vigente é ForbiddenError e não busca o PDF", async () => {

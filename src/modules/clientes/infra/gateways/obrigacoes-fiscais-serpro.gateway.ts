@@ -186,7 +186,7 @@ export class ObrigacoesFiscaisSerproGateway implements ObrigacoesFiscaisPort {
 
   async buscarDas(cnpj: string, pedido?: PedidoDas): Promise<Result<GuiaDasDto, AppError>> {
     const regime = pedido?.regime ?? "simples_nacional";
-    const periodo = pedido ? pedido.periodo.replace("-", "") : mesAnterior(this.agora());
+    const periodo = pedido?.periodo ? pedido.periodo.replace("-", "") : mesAnterior(this.agora());
     const { sistema, servico } = DAS_POR_REGIME[regime];
     try {
       const das = dasSchema.parse(
