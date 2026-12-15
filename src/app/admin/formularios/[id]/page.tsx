@@ -102,6 +102,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
     <FichaProviderContainer
       ficha={{
         id: ficha.value.id,
+        tipo: ficha.value.tipo === "transferencia" ? "transferencia" : "abertura",
         estado: ficha.value.estado,
         passos: ficha.value.passos,
         veValores: pode(sessao, "ver_valores_da_ficha"),

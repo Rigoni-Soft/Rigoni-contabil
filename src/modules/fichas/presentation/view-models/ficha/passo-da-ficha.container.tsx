@@ -10,6 +10,7 @@ import { PassoEmpresa } from "@/presentation/components/organisms/passo-empresa.
 import { PassoEndereco } from "@/presentation/components/organisms/passo-endereco.component";
 import { PassoImovel } from "@/presentation/components/organisms/passo-imovel.component";
 import { PassoSocios } from "@/presentation/components/organisms/passo-socios.component";
+import { PassoTransferencia } from "@/presentation/components/organisms/passo-transferencia.component";
 import { PassoValores } from "@/presentation/components/organisms/passo-valores.component";
 import { PendenciasDaFicha } from "@/presentation/components/organisms/pendencias-da-ficha.component";
 
@@ -56,7 +57,17 @@ export function PassoDaFichaContainer() {
     <Pilha espaco={4}>
       {!revisao ? (
         <Caixa como="fieldset" disabled={!ficha.podeEditar} className="min-w-0">
-          {passoAtual === "empresa" && (
+          {passoAtual === "empresa" && ficha.tipo === "transferencia" && (
+            <PassoTransferencia
+              valores={dados.empresa}
+              regimes={REGIMES_DA_FICHA}
+              portes={PORTES}
+              erros={ficha.errosDaEmpresa}
+              aoSair={ficha.aoSairDoCampo}
+              aoMudar={(parcial) => mudar("empresa", parcial)}
+            />
+          )}
+          {passoAtual === "empresa" && ficha.tipo !== "transferencia" && (
             <PassoEmpresa
               valores={dados.empresa}
               regimes={REGIMES_DA_FICHA}

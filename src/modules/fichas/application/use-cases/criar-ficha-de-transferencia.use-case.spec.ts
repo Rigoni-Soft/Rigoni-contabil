@@ -93,6 +93,7 @@ describe("CriarFichaDeTransferencia", () => {
       cnpj: "11222333000181",
       razaoSocial: ["Padaria Boa LTDA"],
       nomeFantasia: "Padaria Boa",
+      consultaEm: "2026-12-15T10:00:00Z",
     });
     expect(fichas.dadosGravados[2]).toMatchObject({ cep: "85800000", uf: "PR" });
   });

@@ -31,6 +31,7 @@ const empresa = z
     cnpj: texto(18),
     escritorioAntigo: texto(200),
     dataDeInicio: z.union([z.literal(""), z.iso.date()]),
+    consultaEm: texto(40),
   })
   .partial();
 

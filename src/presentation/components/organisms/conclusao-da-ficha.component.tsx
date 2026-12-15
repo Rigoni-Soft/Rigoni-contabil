@@ -16,6 +16,8 @@ export type ConclusaoDaFichaProps = {
   falha?: string;
   hrefDoCliente?: string;
   refDoResultado?: React.Ref<HTMLParagraphElement>;
+  /** Na transferência o CNPJ já veio no formulário: só se confere. */
+  transferencia?: boolean;
 };
 
 const ATALHO = "text-sm underline underline-offset-4 pointer-coarse:py-3";
@@ -31,6 +33,7 @@ export function ConclusaoDaFicha({
   falha,
   hrefDoCliente,
   refDoResultado,
+  transferencia = false,
 }: ConclusaoDaFichaProps) {
   if (hrefDoCliente) {
     return (
@@ -40,7 +43,11 @@ export function ConclusaoDaFicha({
           tabIndex={-1}
           tipo="sucesso"
           legivel
-          texto="Abertura concluída. O Cliente foi criado."
+          texto={
+            transferencia
+              ? "Transferência concluída. O Cliente foi criado."
+              : "Abertura concluída. O Cliente foi criado."
+          }
         />
         <LinkDeAcao href={hrefDoCliente} variant="link" className={ATALHO}>
           Abrir o Cliente
@@ -61,14 +68,17 @@ export function ConclusaoDaFicha({
       }}
     >
       <Texto como="h2" variante="subtela" id="conclusao-da-ficha">
-        Concluir a abertura
+        {transferencia ? "Concluir a transferência" : "Concluir a abertura"}
       </Texto>
       <Texto variante="apoio">
-        Registre o CNPJ emitido. O Cliente nasce com os dados deste formulário.
+        {transferencia
+          ? "Confira o CNPJ. O Cliente nasce com os dados deste formulário e a origem da transferência."
+          : "Registre o CNPJ emitido. O Cliente nasce com os dados deste formulário."}
       </Texto>
       <CampoDeCnpj
         id="conclusao-cnpj"
         obrigatorio
+        readOnly={transferencia}
         value={cnpj}
         onChange={aoMudarCnpj}
         onBlur={aoSairDoCnpj}

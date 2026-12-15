@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 
+import { formatarCnpj } from "@/presentation/lib/cnpj-mask";
 import { mensagemDaFalha } from "@/presentation/lib/mensagem-da-falha";
 import { CARACTERES_DO_CNPJ, normalizarCnpj } from "@/shared/kernel/cnpj";
 
@@ -17,7 +18,10 @@ export function useConclusaoDaFicha() {
   const router = useRouter();
   const conclusao = useConcluirFichaMutation();
   const refDoResultado = useRef<HTMLParagraphElement>(null);
-  const [cnpj, setCnpj] = useState("");
+  const transferencia = ficha.tipo === "transferencia";
+  const [cnpj, setCnpj] = useState(() =>
+    transferencia ? formatarCnpj(ficha.dados.empresa.cnpj) : "",
+  );
   const [saiuDoCnpj, setSaiuDoCnpj] = useState(false);
   const [concluindo, setConcluindo] = useState(false);
   const [erro, setErro] = useState<ErroDaConclusao | undefined>();
@@ -75,5 +79,6 @@ export function useConclusaoDaFicha() {
     falha,
     hrefDoCliente: clienteId ? hrefDoClienteCriado(clienteId) : undefined,
     refDoResultado,
+    transferencia,
   };
 }

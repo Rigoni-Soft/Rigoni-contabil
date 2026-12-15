@@ -45,6 +45,33 @@ beforeEach(() => {
     .mockResolvedValue({ ok: true, data: { clienteId: "c1" } });
 });
 
+describe("useConclusaoDaFicha na transferência", () => {
+  it("já traz o CNPJ do formulário, mascarado, e conclui com ele", async () => {
+    const ficha = {
+      tipo: "transferencia",
+      dados: { empresa: { cnpj: "11222333000181" } },
+      acoes: { concluir: true },
+      salvarPendentes,
+    } as unknown as FichaDoContexto;
+    const cliente = new QueryClient();
+    const wrapper = ({ children }: { children: ReactNode }) =>
+      createElement(
+        QueryClientProvider,
+        { client: cliente },
+        createElement(FichaContext, { value: ficha }, children),
+      );
+    const { result } = renderHook(() => useConclusaoDaFicha(), { wrapper });
+
+    expect(result.current.transferencia).toBe(true);
+    expect(result.current.cnpj).toBe("11.222.333/0001-81");
+    expect(result.current.podeConcluir).toBe(true);
+
+    await act(async () => result.current.aoConcluir());
+
+    expect(concluirFichaAction).toHaveBeenCalledWith({ fichaId: "f1", cnpj: "11.222.333/0001-81" });
+  });
+});
+
 describe("useConclusaoDaFicha", () => {
   it("só aparece para quem pode concluir", () => {
     expect(montar(false).result.current.visivel).toBe(false);

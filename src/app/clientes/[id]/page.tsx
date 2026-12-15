@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 
 import { CampoResponsavel } from "@/presentation/components/molecules/campo-responsavel.component";
 import { FalhaDeCarga } from "@/presentation/components/molecules/falha-de-carga.component";
+import { OrigemDoCliente } from "@/presentation/components/molecules/origem-do-cliente.component";
 import { CartaoDosDadosDoCliente } from "@/presentation/components/organisms/cartao-dos-dados-do-cliente.component";
 import { FaixasSemResponsavel } from "@/presentation/components/organisms/faixas-sem-responsavel.component";
 import { EditarCadastroOperacionalPage } from "@/presentation/components/pages/editar-cadastro-operacional.page";
@@ -23,6 +24,7 @@ import { ObservacoesDoRhContainer } from "@/modules/clientes/presentation/view-m
 import { ContatosDoAdmContainer } from "@/modules/clientes/presentation/view-models/editar-dados-do-cliente/contatos-do-adm.container";
 import { DadosDoClienteContainer } from "@/modules/clientes/presentation/view-models/editar-dados-do-cliente/dados-do-cliente.container";
 import { carregarDadosDoCliente } from "@/modules/clientes/presentation/view-models/editar-dados-do-cliente/dados-do-cliente.server";
+import { carregarOrigemDoCliente } from "@/modules/clientes/presentation/view-models/origem-do-cliente/origem-do-cliente.server";
 import { ResponsavelDoSetorContainer } from "@/modules/clientes/presentation/view-models/responsavel-do-setor/responsavel-do-setor.container";
 import { ondeAtribuirResponsavel } from "@/modules/clientes/presentation/view-models/responsavel-do-setor/responsavel-do-setor.presenter";
 import { carregarResponsavelDoSetor } from "@/modules/clientes/presentation/view-models/responsavel-do-setor/responsavel-do-setor.server";
@@ -123,6 +125,11 @@ async function acompanhamentoRhDoCliente(
 
 type Sessao = Awaited<ReturnType<typeof exigirSessao>>;
 
+async function origemDoCliente(clienteId: string) {
+  const linhas = await carregarOrigemDoCliente(clienteId);
+  return linhas ? <OrigemDoCliente linhas={linhas} /> : undefined;
+}
+
 async function providenciasDoCliente(clienteId: string, sessao: Sessao) {
   if (!pode(sessao, "ver_ficha")) return undefined;
   const lidas = await carregarProvidenciasDoCliente(clienteId);
@@ -188,6 +195,7 @@ async function cadastroDoAdm(
           <AnexarAlteracaoContratualContainer clienteId={id} documentosIniciais={iniciais} />
         ) : undefined
       }
+      origem={await origemDoCliente(id)}
       providencias={await providenciasDoCliente(id, sessao)}
       formulario={
         <CartaoDosDadosDoCliente>
@@ -334,6 +342,7 @@ export default async function Page({ params, searchParams }: Props) {
           />
         ) : undefined
       }
+      origem={await origemDoCliente(id)}
       providencias={await providenciasDoCliente(id, sessao)}
       formulario={formulario}
     />

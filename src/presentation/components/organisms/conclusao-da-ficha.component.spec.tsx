@@ -50,6 +50,21 @@ describe("ConclusaoDaFicha", () => {
     );
   });
 
+  it("na transferência o CNPJ só se confere e o texto é o da transferência", async () => {
+    const props = montar({ transferencia: true });
+
+    expect(screen.getByRole("heading", { name: "Concluir a transferência" })).toBeInTheDocument();
+    expect(screen.getByLabelText(/CNPJ/)).toHaveAttribute("readonly");
+    await concluir();
+    expect(props.aoConcluir).toHaveBeenCalled();
+  });
+
+  it("transferência concluída avisa que o Cliente foi criado", () => {
+    montar({ hrefDoCliente: "/clientes/c1", transferencia: true });
+
+    expect(screen.getByRole("status")).toHaveTextContent("Transferência concluída");
+  });
+
   it("concluída, troca o formulário pelo atalho do Cliente", () => {
     montar({ hrefDoCliente: "/clientes/c1" });
 

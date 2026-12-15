@@ -62,7 +62,10 @@ export class CriarFichaDeTransferencia implements CriarFichaDeTransferenciaPort 
     const consulta = await this.consultor.consultar(cnpj);
     if (!consulta.ok) return;
     const sugeridos = passosSugeridosPelaConsulta(consulta.value);
-    const empresa = mesclarSugestoes({ cnpj }, sugeridos.empresa);
+    const empresa = mesclarSugestoes(
+      { cnpj },
+      { ...sugeridos.empresa, consultaEm: consulta.value.consultadoEm },
+    );
     await this.fichas.salvarPasso(fichaId, "empresa", empresa);
     if (Object.keys(sugeridos.endereco).length > 0) {
       await this.fichas.salvarPasso(fichaId, "endereco", sugeridos.endereco);

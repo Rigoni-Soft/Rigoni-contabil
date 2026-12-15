@@ -25,12 +25,14 @@ import {
   type DadosDaFicha,
   type PassoComDados,
   type PassoDoAssistente,
+  type TipoDoAssistente,
 } from "./ficha.presenter";
 import { useAtividadesDaFicha } from "./use-atividades-da-ficha.hook";
 import { useDocumentosDaFicha } from "./use-documentos-da-ficha.hook";
 
 export type FichaDoAssistente = {
   id: string | null;
+  tipo?: TipoDoAssistente;
   estado: string;
   passos: FichaDto["passos"];
   veValores: boolean;
@@ -51,6 +53,7 @@ const AVISO_DO_CEP = "Não foi possível consultar o CEP agora. Preencha o ender
 
 export function useFicha({
   id,
+  tipo = "abertura",
   estado,
   passos,
   veValores,
@@ -143,7 +146,7 @@ export function useFicha({
     socios: sociosParaDocumento(dados.socios.socios),
     garantirFicha: () => (sujos.size > 0 ? salvarSujos() : garantirFicha()),
   });
-  const pendencias = [...pendenciasDaFicha(dados), ...documentos.pendencias];
+  const pendencias = [...pendenciasDaFicha(dados, tipo), ...documentos.pendencias];
 
   const executar = async <T>(
     marcar: (ativo: boolean) => void,
@@ -241,13 +244,14 @@ export function useFicha({
     mudar,
     atividades,
     documentos,
-    errosDaEmpresa: errosDaEmpresa(dados.empresa, tocados),
+    tipo,
+    errosDaEmpresa: errosDaEmpresa(dados.empresa, tocados, tipo),
     aoSairDoCampo: (campo: CampoObrigatorioDaEmpresa) =>
       setTocados((atual) => new Set(atual).add(campo)),
     passoAtual,
     trilha: trilhaDoAssistente(veValores, passoAtual, pendencias, enviada),
     pendencias,
-    podeEnviar: podeEnviar(dados),
+    podeEnviar: podeEnviar(dados, tipo),
     ehRevisao: passoAtual === PASSO_DA_REVISAO,
     irPara,
     aoVoltar: anterior ? () => void irPara(anterior) : undefined,

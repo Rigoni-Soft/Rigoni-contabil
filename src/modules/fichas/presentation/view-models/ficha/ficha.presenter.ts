@@ -1,10 +1,10 @@
 import type { EventoDaFicha } from "@/presentation/components/organisms/linha-do-tempo-da-ficha.component";
 import type { ContatoDaFicha } from "@/presentation/components/organisms/passo-contatos.component";
 import type { ValoresDoPassoDocumentos } from "@/presentation/components/organisms/passo-documentos.component";
-import type { ValoresDoPassoEmpresa } from "@/presentation/components/organisms/passo-empresa.component";
 import type { ValoresDoPassoEndereco } from "@/presentation/components/organisms/passo-endereco.component";
 import type { ValoresDoPassoImovel } from "@/presentation/components/organisms/passo-imovel.component";
 import type { SocioDaFicha } from "@/presentation/components/organisms/passo-socios.component";
+import type { ValoresDoPassoTransferencia } from "@/presentation/components/organisms/passo-transferencia.component";
 import type { ValoresDoPassoValores } from "@/presentation/components/organisms/passo-valores.component";
 import type { PendenciaDoPasso } from "@/presentation/components/organisms/pendencias-da-ficha.component";
 import type { PassoDaTrilhaItem } from "@/presentation/components/organisms/trilha-de-passos.component";
@@ -15,9 +15,12 @@ import type {
 import { pode } from "@/shared/kernel/acesso-ao-cliente";
 import {
   MENSAGEM_DATA,
+  MENSAGEM_DATA_DE_INICIO,
+  MENSAGEM_ESCRITORIO_ANTIGO,
   MENSAGEM_NOME,
   MENSAGEM_REGIME,
   pendenciasMinimasDaAbertura,
+  pendenciasMinimasDaTransferencia,
 } from "@/shared/kernel/minimos-da-ficha";
 import { PAPEL_ADMIN } from "@/shared/kernel/papeis";
 import { REGIME_LABEL, REGIMES } from "@/shared/kernel/regimes";
@@ -41,8 +44,10 @@ export type PassoDoAssistente =
   | "documentos"
   | typeof PASSO_DA_REVISAO;
 
+export type TipoDoAssistente = "abertura" | "transferencia";
+
 export type DadosDaFicha = {
-  empresa: ValoresDoPassoEmpresa;
+  empresa: ValoresDoPassoTransferencia;
   endereco: ValoresDoPassoEndereco;
   imovel: ValoresDoPassoImovel;
   contatos: { contatos: ContatoDaFicha[] };
@@ -218,6 +223,10 @@ export function dadosIniciais(passos: FichaDto["passos"]): DadosDaFicha {
       nomeFantasia: texto(empresa.nomeFantasia),
       telefone: texto(empresa.telefone),
       email: texto(empresa.email),
+      cnpj: texto(empresa.cnpj),
+      escritorioAntigo: texto(empresa.escritorioAntigo),
+      dataDeInicio: texto(empresa.dataDeInicio),
+      consultaEm: texto(empresa.consultaEm),
     },
     endereco: {
       cep: texto(endereco.cep),
@@ -281,8 +290,14 @@ export function dadosParaSalvar(
   dados: DadosDaFicha,
 ): Record<string, unknown> {
   if (passo === "empresa") {
-    const { razaoSocial, ...resto } = dados.empresa;
-    return { ...resto, razaoSocial: razaoSocial.map((nome) => nome.trim()).filter(Boolean) };
+    const { razaoSocial, cnpj, escritorioAntigo, dataDeInicio, consultaEm, ...resto } =
+      dados.empresa;
+    const daTransferencia = { cnpj, escritorioAntigo, dataDeInicio, consultaEm };
+    return {
+      ...resto,
+      ...Object.fromEntries(Object.entries(daTransferencia).filter(([, valor]) => valor !== "")),
+      razaoSocial: razaoSocial.map((nome) => nome.trim()).filter(Boolean),
+    };
   }
   if (passo === "endereco") {
     return { ...dados.endereco, cep: dados.endereco.cep.replace(DIGITOS, "") };
@@ -310,14 +325,25 @@ export function dadosParaSalvar(
 
 const EMAIL = /^[^@\s]+@[^@\s]+$/;
 
-export type CampoObrigatorioDaEmpresa = "razaoSocial" | "data" | "regime";
+export type CampoObrigatorioDaEmpresa =
+  "razaoSocial" | "data" | "regime" | "escritorioAntigo" | "dataDeInicio";
 export type ErrosDaEmpresa = Partial<Record<CampoObrigatorioDaEmpresa, string>>;
 
 export function errosDaEmpresa(
   empresa: DadosDaFicha["empresa"],
   tocados: ReadonlySet<CampoObrigatorioDaEmpresa>,
+  tipo: TipoDoAssistente = "abertura",
 ): ErrosDaEmpresa {
   const erros: ErrosDaEmpresa = {};
+  if (tipo === "transferencia") {
+    if (tocados.has("escritorioAntigo") && !empresa.escritorioAntigo.trim()) {
+      erros.escritorioAntigo = MENSAGEM_ESCRITORIO_ANTIGO;
+    }
+    if (tocados.has("dataDeInicio") && !empresa.dataDeInicio) {
+      erros.dataDeInicio = MENSAGEM_DATA_DE_INICIO;
+    }
+    return erros;
+  }
   if (tocados.has("razaoSocial") && !empresa.razaoSocial[0]?.trim()) {
     erros.razaoSocial = MENSAGEM_NOME;
   }
@@ -326,11 +352,15 @@ export function errosDaEmpresa(
   return erros;
 }
 
-const minimosDaAbertura = (dados: DadosDaFicha): string[] =>
-  pendenciasMinimasDaAbertura({ empresa: dadosParaSalvar("empresa", dados) });
+const minimosDoEnvio = (dados: DadosDaFicha, tipo: TipoDoAssistente): string[] => {
+  const passos = { empresa: dadosParaSalvar("empresa", dados) };
+  return tipo === "transferencia"
+    ? pendenciasMinimasDaTransferencia(passos)
+    : pendenciasMinimasDaAbertura(passos);
+};
 
-function pendenciasDaEmpresa(dados: DadosDaFicha): string[] {
-  const pendencias = minimosDaAbertura(dados);
+function pendenciasDaEmpresa(dados: DadosDaFicha, tipo: TipoDoAssistente): string[] {
+  const pendencias = minimosDoEnvio(dados, tipo);
   const { email } = dados.empresa;
   if (email && !EMAIL.test(email)) pendencias.push("O e-mail está inválido.");
   return pendencias;
@@ -356,9 +386,12 @@ function pendenciasDosSocios({ socios }: DadosDaFicha): string[] {
   return pendencias;
 }
 
-export function pendenciasDaFicha(dados: DadosDaFicha): PendenciaDoPasso[] {
+export function pendenciasDaFicha(
+  dados: DadosDaFicha,
+  tipo: TipoDoAssistente = "abertura",
+): PendenciaDoPasso[] {
   const porPasso: Array<[PassoDoAssistente, string[]]> = [
-    ["empresa", pendenciasDaEmpresa(dados)],
+    ["empresa", pendenciasDaEmpresa(dados, tipo)],
     ["contatos", pendenciasDosContatos(dados)],
     ["socios", pendenciasDosSocios(dados)],
   ];
@@ -370,7 +403,8 @@ export function pendenciasDaFicha(dados: DadosDaFicha): PendenciaDoPasso[] {
 export const estaComOAdm = (estado: string, ator: Parameters<typeof pode>[0]): boolean =>
   estado === "devolvida" && (ator?.papel === PAPEL_ADMIN || !pode(ator, "completar_ficha"));
 
-export const podeEnviar = (dados: DadosDaFicha): boolean => minimosDaAbertura(dados).length === 0;
+export const podeEnviar = (dados: DadosDaFicha, tipo: TipoDoAssistente = "abertura"): boolean =>
+  minimosDoEnvio(dados, tipo).length === 0;
 
 export function passosDoAssistente(veValores: boolean): PassoDoAssistente[] {
   return ORDEM.filter((passo) => passo !== "valores" || veValores);

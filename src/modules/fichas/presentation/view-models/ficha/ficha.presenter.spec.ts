@@ -1,6 +1,7 @@
 import {
   dadosIniciais,
   dadosParaSalvar,
+  errosDaEmpresa,
   estaComOAdm,
   eventosDaFicha,
   passosDoAssistente,
@@ -180,6 +181,78 @@ describe("ficha.presenter", () => {
 
     expect(evento).toMatchObject({ rotulo: "Formulário criado", autor: "Ana" });
     expect(evento.quando).toContain("10/12/2026");
+  });
+});
+
+describe("transferência recebida", () => {
+  const TRANSFERIDA = {
+    empresa: {
+      cnpj: "11222333000181",
+      razaoSocial: ["Padaria Boa LTDA"],
+      escritorioAntigo: "Contábil Antiga",
+      dataDeInicio: "2027-01-10",
+      consultaEm: "2026-12-15T13:04:00.000Z",
+    },
+  };
+
+  it("lê CNPJ, escritório antigo, início e dia da consulta do passo", () => {
+    expect(dadosIniciais(TRANSFERIDA).empresa).toMatchObject({
+      cnpj: "11222333000181",
+      escritorioAntigo: "Contábil Antiga",
+      dataDeInicio: "2027-01-10",
+      consultaEm: "2026-12-15T13:04:00.000Z",
+    });
+  });
+
+  it("a abertura não leva campos de transferência vazios ao servidor", () => {
+    const salvo = dadosParaSalvar("empresa", dadosIniciais({ empresa: { razaoSocial: ["A"] } }));
+
+    expect(salvo).not.toHaveProperty("cnpj");
+    expect(salvo).not.toHaveProperty("escritorioAntigo");
+    expect(salvo).not.toHaveProperty("dataDeInicio");
+    expect(salvo).not.toHaveProperty("consultaEm");
+  });
+
+  it("a transferência devolve ao servidor o que a Ficha já tinha", () => {
+    expect(dadosParaSalvar("empresa", dadosIniciais(TRANSFERIDA))).toMatchObject(
+      TRANSFERIDA.empresa,
+    );
+  });
+
+  it("só envia com CNPJ, escritório antigo e início, sem exigir a data da abertura nem o Regime", () => {
+    const vazio = dadosIniciais({ empresa: { cnpj: "11222333000181" } });
+
+    expect(podeEnviar(vazio, "transferencia")).toBe(false);
+    expect(podeEnviar(dadosIniciais(TRANSFERIDA), "transferencia")).toBe(true);
+    expect(podeEnviar(dadosIniciais(TRANSFERIDA), "abertura")).toBe(false);
+  });
+
+  it("as pendências da empresa são as da transferência", () => {
+    const pendencias = pendenciasDaFicha(
+      dadosIniciais({ empresa: { cnpj: "11222333000181" } }),
+      "transferencia",
+    ).find(({ passoId }) => passoId === "empresa");
+
+    expect(pendencias?.mensagens).toEqual([
+      "Informe o escritório antigo (até 200 caracteres).",
+      "Informe a data de início da responsabilidade.",
+    ]);
+  });
+
+  it("o erro só aparece no campo tocado e não cobra os campos da abertura", () => {
+    const dados = dadosIniciais({ empresa: { cnpj: "11222333000181" } });
+
+    expect(errosDaEmpresa(dados.empresa, new Set(), "transferencia")).toEqual({});
+    expect(
+      errosDaEmpresa(
+        dados.empresa,
+        new Set(["escritorioAntigo", "dataDeInicio", "data"]),
+        "transferencia",
+      ),
+    ).toEqual({
+      escritorioAntigo: "Informe o escritório antigo (até 200 caracteres).",
+      dataDeInicio: "Informe a data de início da responsabilidade.",
+    });
   });
 });
 

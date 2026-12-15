@@ -1136,6 +1136,17 @@ que não atribui, vê uma por Setor em que falta ("… no Setor Contábil", `Fai
   a portal, Observação (500) e o aviso "Não coloque senha nem dados de acesso na observação.". Rodapé "Salvar" verde e
   "Cancelar" vermelho; ao fechar o foco volta ao lápis da mesma linha. Admin e ADM só leem. Quando falta alguma
   obrigatória, `AvisoDeStatus` `atencao` lista os nomes ("Faltam para concluir: ...").
+- **Transferência recebida** (#478): "Novo formulário de transferência" fica ao lado do de abertura
+  (`AcaoDeNovaFicha`) e leva a `/admin/formularios/nova-transferencia`, onde `NovaTransferencia` (cartão com
+  `CampoDeCnpj`, obrigatório, e "Abrir formulário") cria a Ficha já com o CNPJ. CNPJ de Cliente ou de outra Ficha
+  mostra a recusa no campo e o atalho "Abrir o Cliente" ou "Abrir o outro formulário" (Cliente inativo manda abrir a
+  Ficha de alteração). No assistente, o passo Empresa vira `PassoTransferencia`: CNPJ só de leitura no topo,
+  `SugestaoDaConsulta` ("Dados da consulta do CNPJ em dd/mm. Confira e corrija o que estiver diferente.", ou "A consulta
+  do CNPJ não preencheu os dados. Preencha à mão." quando a consulta falhou), os dados da consulta em campos editáveis e
+  os obrigatórios "Escritório antigo" e "Início da responsabilidade" (data passada ou futura); a Revisão cobra só o
+  que a transferência exige para enviar. O Societário conclui no mesmo formulário de CNPJ, que aqui só confere o CNPJ
+  ("Concluir a transferência"). No cadastro do Cliente, `OrigemDoCliente` (`CartaoDaTela` acima das providências, só
+  quando há origem gravada) lista a origem, o escritório antigo e o início da responsabilidade.
 - **Nova ficha** (`/admin/formularios/nova`): o mesmo assistente sem Ficha gravada; o primeiro salvar cria o rascunho.
 - **Cabeçalho da Ficha:** largura `ficha` (até a soma da trilha e do formulário, para título e ações terminarem
   onde o cartão termina); ao lado do título, a `Etiqueta` com a etapa (Rascunho, Preenchido pelo prospect, Confirmado etc.).
