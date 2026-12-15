@@ -3,6 +3,7 @@ import { err, ok } from "@/shared/kernel/result";
 
 import {
   anexarDocumentoAction,
+  anexarDocumentoDoClienteAction,
   atribuirAtividadeAction,
   buscarAtividadesAction,
   buscarFichasAction,
@@ -12,12 +13,14 @@ import {
   gerirLinkAction,
   listarDelegaveisAction,
   listarDocumentosAction,
+  listarDocumentosDoClienteAction,
   listarProvidenciasDaFichaAction,
   listarProvidenciasDoClienteAction,
   marcarProvidenciaDaFichaAction,
   marcarProvidenciaDoClienteAction,
   obterDiferencaDaAlteracaoAction,
   obterLinkAction,
+  obterLinkDoDocumentoDoClienteAction,
   removerAtividadeAction,
   removerDocumentoAction,
   transitarFichaAction,
@@ -38,6 +41,9 @@ const executar = {
   concluir: jest.fn(),
   criarTransferencia: jest.fn(),
   criarAlteracao: jest.fn(),
+  anexarDocumentoDoCliente: jest.fn(),
+  listarDocumentosDoCliente: jest.fn(),
+  linkDoDocumentoDoCliente: jest.fn(),
   diferencaDaAlteracao: jest.fn(),
   gerirLink: jest.fn(),
   obterLink: jest.fn(),
@@ -58,6 +64,9 @@ jest.mock("@/main/fichas.factory", () => ({
   makeConcluirFicha: async () => ({ execute: executar.concluir }),
   makeCriarFichaDeTransferencia: async () => ({ execute: executar.criarTransferencia }),
   makeCriarFichaDeAlteracao: async () => ({ execute: executar.criarAlteracao }),
+  makeAnexarDocumentoDoCliente: async () => ({ execute: executar.anexarDocumentoDoCliente }),
+  makeListarDocumentosDoCliente: async () => ({ execute: executar.listarDocumentosDoCliente }),
+  makeObterLinkDoDocumentoDoCliente: async () => ({ execute: executar.linkDoDocumentoDoCliente }),
   makeObterDiferencaDaAlteracao: async () => ({ execute: executar.diferencaDaAlteracao }),
   makeGerirLinkDaFicha: async () => ({ execute: executar.gerirLink }),
   makeObterLinkDaFicha: async () => ({ execute: executar.obterLink }),
@@ -240,6 +249,41 @@ describe("fichas.actions: confirmação, conclusão e link (integração)", () =
   ])("%s recusa fichaId inválido sem chamar o caso de uso", async (_nome, action, caso) => {
     expect(recusado(await action({ fichaId: "1" }))).toBe("VALIDATION_ERROR");
     expect(caso).not.toHaveBeenCalled();
+  });
+});
+
+describe("fichas.actions: documentos do Cliente (integração)", () => {
+  it("anexa entregando o arquivo e a categoria, e exige o id do Cliente", async () => {
+    executar.anexarDocumentoDoCliente.mockResolvedValue(ok({ id: DOCUMENTO, versao: 2 }));
+    const arquivo = new File(["x"], "a.pdf", { type: "application/pdf" });
+    const formulario = new FormData();
+    formulario.set("clienteId", FICHA);
+    formulario.set("categoria", "alvara");
+    formulario.set("arquivo", arquivo);
+
+    const anexado = await anexarDocumentoDoClienteAction(formulario);
+
+    expect(anexado).toEqual({ ok: true, data: { id: DOCUMENTO, versao: 2 } });
+    expect(executar.anexarDocumentoDoCliente).toHaveBeenCalledWith(
+      expect.objectContaining({ clienteId: FICHA, categoria: "alvara" }),
+    );
+    const sem = new FormData();
+    sem.set("categoria", "alvara");
+    expect(recusado(await anexarDocumentoDoClienteAction(sem))).toBe("VALIDATION_ERROR");
+  });
+
+  it("lista e abre entregando só o id e traduz a recusa", async () => {
+    executar.listarDocumentosDoCliente.mockResolvedValue(ok([]));
+    executar.linkDoDocumentoDoCliente.mockResolvedValue(err(new ForbiddenError("Não pode.")));
+
+    expect((await listarDocumentosDoClienteAction({ clienteId: FICHA })).ok).toBe(true);
+    expect(executar.listarDocumentosDoCliente).toHaveBeenCalledWith(FICHA);
+    expect(recusado(await obterLinkDoDocumentoDoClienteAction({ documentoId: DOCUMENTO }))).toBe(
+      "FORBIDDEN",
+    );
+    expect(recusado(await listarDocumentosDoClienteAction({ clienteId: "1" }))).toBe(
+      "VALIDATION_ERROR",
+    );
   });
 });
 

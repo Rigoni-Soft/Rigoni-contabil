@@ -189,6 +189,20 @@ export const listarDocumentosSchema = z.object({ fichaId: z.guid() });
 
 export const removerDocumentoSchema = z.object({ fichaId: z.guid(), documentoId: z.guid() });
 
+export const anexarDocumentoDoClienteSchema = z.object({
+  clienteId: z.guid(),
+  categoria: z.string().min(1).max(64),
+  socioRef: z.string().max(64).optional(),
+  rotulo: z.string().max(80).optional(),
+  numeroDaAlteracao: z.coerce.number().int().min(1).max(9999).optional(),
+  dataDaAlteracao: z.iso.date().optional(),
+  arquivo: z.instanceof(File),
+});
+
+export const listarDocumentosDoClienteSchema = z.object({ clienteId: z.guid() });
+
+export const linkDoDocumentoDoClienteSchema = z.object({ documentoId: z.guid() });
+
 export const anexarDocumentoSchema = z.object({
   fichaId: z.guid(),
   categoria: z.string().min(1).max(64),

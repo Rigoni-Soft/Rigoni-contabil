@@ -127,3 +127,15 @@ só o servidor lê).
 | O aviso ao Líder do Societário do ADR 0016 não dispara na conclusão: os eventos levam a Ficha em `ficha_id` | `mudancas_de_cadastro.ficha_id` |
 
 Fora desta fatia: o botão e a revisão lado a lado (#482) e a troca de Regime (#483).
+
+## Documentos do Cliente depois da conclusão
+
+Ficam em `cliente_documentos`, no bucket `fichas`, com o caminho `<clienteId>/<arquivo>` (a alteração contratual vai em
+`<clienteId>/alteracoes-contratuais/<arquivo>`).
+
+| Regra | Onde vale |
+| --- | --- |
+| Anexar: o Societário, qualquer categoria; Admin e ADM, só o primeiro grupo (sócios, "Outros" e os de empresa que já existe). Anexar de novo gera a versão seguinte, nunca se apaga | `anexarDocumentoDoClienteAction`, RPC `registrar_documento_do_cliente`, `pode_anexar_no_cliente` |
+| Ler: contrato social, alterações e cartão CNPJ, Líder e Responsável de todo Setor; o resto só Admin, ADM e Societário | RLS `cliente_documentos_select` (`pode_ver_documento_do_cliente`) |
+| A alteração contratual anexada cria a Alteração contratual do Cliente (número sugerido ou informado e data) e dispara o aviso de nova alteração que já existe | `registrar_documento_do_cliente`, trigger `avisar_nova_alteracao` |
+| `listarDocumentosDoClienteAction({ clienteId })` devolve só as versões que o ator lê; `obterLinkDoDocumentoDoClienteAction({ documentoId })` devolve um link assinado de 2 minutos | RLS e Storage |

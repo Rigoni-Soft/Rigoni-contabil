@@ -73,6 +73,8 @@ export type DocumentoDaFichaDto = {
   enviadoEm: string;
 };
 
+export type DocumentoDoClienteDto = DocumentoDaFichaDto;
+
 export type PendenciaDeDocumentoDto = {
   categoria: string;
   socioRef: string | null;

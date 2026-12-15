@@ -14,6 +14,11 @@ import type { ConsultarCepPort } from "@/modules/fichas/application/ports/in/con
 import type { CriarFichaDeAberturaPort } from "@/modules/fichas/application/ports/in/criar-ficha-de-abertura.provider";
 import type { CriarFichaDeAlteracaoPort } from "@/modules/fichas/application/ports/in/criar-ficha-de-alteracao.provider";
 import type { CriarFichaDeTransferenciaPort } from "@/modules/fichas/application/ports/in/criar-ficha-de-transferencia.provider";
+import type {
+  AnexarDocumentoDoClientePort,
+  ListarDocumentosDoClientePort,
+  ObterLinkDoDocumentoDoClientePort,
+} from "@/modules/fichas/application/ports/in/documentos-do-cliente.provider";
 import type { EnviarFichaPort } from "@/modules/fichas/application/ports/in/enviar-ficha.provider";
 import type { GerirLinkDaFichaPort } from "@/modules/fichas/application/ports/in/gerir-link-da-ficha.provider";
 import type { ListarDelegaveisDaFichaPort } from "@/modules/fichas/application/ports/in/listar-delegaveis-da-ficha.provider";
@@ -41,6 +46,11 @@ import { ConsultarCep } from "@/modules/fichas/application/use-cases/consultar-c
 import { CriarFichaDeAbertura } from "@/modules/fichas/application/use-cases/criar-ficha-de-abertura.use-case";
 import { CriarFichaDeAlteracao } from "@/modules/fichas/application/use-cases/criar-ficha-de-alteracao.use-case";
 import { CriarFichaDeTransferencia } from "@/modules/fichas/application/use-cases/criar-ficha-de-transferencia.use-case";
+import {
+  AnexarDocumentoDoCliente,
+  ListarDocumentosDoCliente,
+  ObterLinkDoDocumentoDoCliente,
+} from "@/modules/fichas/application/use-cases/documentos-do-cliente.use-case";
 import { EnviarFicha } from "@/modules/fichas/application/use-cases/enviar-ficha.use-case";
 import { GerirLinkDaFicha } from "@/modules/fichas/application/use-cases/gerir-link-da-ficha.use-case";
 import { ListarDelegaveisDaFicha } from "@/modules/fichas/application/use-cases/listar-delegaveis-da-ficha.use-case";
@@ -64,9 +74,11 @@ import { ConsultorDeCepHttpGateway } from "@/modules/fichas/infra/gateways/consu
 import { ConsultorDeCnpjHttpGateway } from "@/modules/fichas/infra/gateways/consultor-de-cnpj-http.gateway";
 import { NotificadorNuloGateway } from "@/modules/fichas/infra/gateways/notificador-nulo.gateway";
 import { SupabaseArquivoDaFichaStorageGateway } from "@/modules/fichas/infra/gateways/supabase-arquivo-da-ficha-storage.gateway";
+import { SupabaseLinkDeArquivoGateway } from "@/modules/fichas/infra/gateways/supabase-link-de-arquivo.gateway";
 import { SupabaseAtividadeRepository } from "@/modules/fichas/infra/repositories/atividade.repository";
 import { SupabaseCnpjEmUsoRepository } from "@/modules/fichas/infra/repositories/cnpj-em-uso.repository";
 import { SupabaseDocumentoDaFichaRepository } from "@/modules/fichas/infra/repositories/documento-da-ficha.repository";
+import { SupabaseDocumentoDoClienteRepository } from "@/modules/fichas/infra/repositories/documento-do-cliente.repository";
 import { SupabaseFichaRepository } from "@/modules/fichas/infra/repositories/ficha.repository";
 import { SupabaseLinkDaFichaRepository } from "@/modules/fichas/infra/repositories/link-da-ficha.repository";
 import { SupabaseProvidenciaRepository } from "@/modules/fichas/infra/repositories/providencia.repository";
@@ -127,6 +139,32 @@ export async function makeObterDiferencaDaAlteracao(): Promise<ObterDiferencaDaA
     sessaoViaUsuarios(supabase),
     new SupabaseFichaRepository(supabase),
     new SupabaseLeitorDoClienteAdapter(supabase),
+  );
+}
+
+export async function makeAnexarDocumentoDoCliente(): Promise<AnexarDocumentoDoClientePort> {
+  const supabase = await createSupabaseServer();
+  return new AnexarDocumentoDoCliente(
+    sessaoViaUsuarios(supabase),
+    new SupabaseDocumentoDoClienteRepository(supabase),
+    new SupabaseArquivoDaFichaStorageGateway(supabase),
+  );
+}
+
+export async function makeListarDocumentosDoCliente(): Promise<ListarDocumentosDoClientePort> {
+  const supabase = await createSupabaseServer();
+  return new ListarDocumentosDoCliente(
+    sessaoViaUsuarios(supabase),
+    new SupabaseDocumentoDoClienteRepository(supabase),
+  );
+}
+
+export async function makeObterLinkDoDocumentoDoCliente(): Promise<ObterLinkDoDocumentoDoClientePort> {
+  const supabase = await createSupabaseServer();
+  return new ObterLinkDoDocumentoDoCliente(
+    sessaoViaUsuarios(supabase),
+    new SupabaseDocumentoDoClienteRepository(supabase),
+    new SupabaseLinkDeArquivoGateway(supabase),
   );
 }
 

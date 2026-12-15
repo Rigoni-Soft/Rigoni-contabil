@@ -3,6 +3,7 @@
 import { makeBuscarAtividade, makeBuscarFicha } from "@/main/busca.factory";
 import {
   makeAnexarDocumentoDaFicha,
+  makeAnexarDocumentoDoCliente,
   makeAtribuirAtividadeDaFicha,
   makeConcluirFicha,
   makeConsultarCep,
@@ -13,6 +14,7 @@ import {
   makeGerirLinkDaFicha,
   makeListarDelegaveisDaFicha,
   makeListarDocumentosDaFicha,
+  makeListarDocumentosDoCliente,
   makeListarFichas,
   makeListarProvidenciasDaFicha,
   makeListarProvidenciasDoCliente,
@@ -21,6 +23,7 @@ import {
   makeObterDiferencaDaAlteracao,
   makeObterFicha,
   makeObterLinkDaFicha,
+  makeObterLinkDoDocumentoDoCliente,
   makeRemoverAtividadeDaFicha,
   makeRemoverDocumentoDaFicha,
   makeSalvarPassoDaFicha,
@@ -29,6 +32,7 @@ import {
 import type {
   DelegavelDto,
   DiferencaDaAlteracaoDto,
+  DocumentoDoClienteDto,
   DocumentosDaFichaDto,
   EnderecoPorCepDto,
   FichaDto,
@@ -46,6 +50,7 @@ import type { CriarFichaDeTransferenciaOutput } from "@/modules/fichas/applicati
 import type { GerirLinkDaFichaOutput } from "@/modules/fichas/application/ports/in/gerir-link-da-ficha.provider";
 import type { SalvarPassoDaFichaOutput } from "@/modules/fichas/application/ports/in/salvar-passo-da-ficha.provider";
 import {
+  anexarDocumentoDoClienteSchema,
   anexarDocumentoSchema,
   atribuirAtividadeSchema,
   buscarNaAbaSchema,
@@ -55,7 +60,9 @@ import {
   criarFichaDeTransferenciaSchema,
   enviarFichaSchema,
   gerirLinkSchema,
+  linkDoDocumentoDoClienteSchema,
   listarDelegaveisSchema,
+  listarDocumentosDoClienteSchema,
   listarDocumentosSchema,
   listarFichasSchema,
   listarProvidenciasDaFichaSchema,
@@ -223,6 +230,34 @@ export async function anexarDocumentoAction(
   const parsed = anexarDocumentoSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return ENTRADA_INVALIDA;
   return toActionResult(await (await makeAnexarDocumentoDaFicha()).execute(parsed.data));
+}
+
+export async function anexarDocumentoDoClienteAction(
+  formData: FormData,
+): Promise<ActionResult<AnexarDocumentoDaFichaOutput>> {
+  const parsed = anexarDocumentoDoClienteSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return ENTRADA_INVALIDA;
+  return toActionResult(await (await makeAnexarDocumentoDoCliente()).execute(parsed.data));
+}
+
+export async function listarDocumentosDoClienteAction(
+  input: unknown,
+): Promise<ActionResult<DocumentoDoClienteDto[]>> {
+  const parsed = listarDocumentosDoClienteSchema.safeParse(input);
+  if (!parsed.success) return ENTRADA_INVALIDA;
+  return toActionResult(
+    await (await makeListarDocumentosDoCliente()).execute(parsed.data.clienteId),
+  );
+}
+
+export async function obterLinkDoDocumentoDoClienteAction(
+  input: unknown,
+): Promise<ActionResult<{ url: string }>> {
+  const parsed = linkDoDocumentoDoClienteSchema.safeParse(input);
+  if (!parsed.success) return ENTRADA_INVALIDA;
+  return toActionResult(
+    await (await makeObterLinkDoDocumentoDoCliente()).execute(parsed.data.documentoId),
+  );
 }
 
 export async function removerDocumentoAction(input: unknown): Promise<ActionResult<null>> {
