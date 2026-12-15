@@ -1,7 +1,6 @@
 import { Copy, Link2, Trash2 } from "lucide-react";
 
 import { AvisoDeStatus } from "@/presentation/components/atoms/aviso-de-status.component";
-import { type AcaoOcupavel } from "@/presentation/components/atoms/botao-ocupado.component";
 import { Linha, Pilha } from "@/presentation/components/atoms/caixa.component";
 import { Etiqueta } from "@/presentation/components/atoms/etiqueta.component";
 import { Texto } from "@/presentation/components/atoms/texto.component";
@@ -21,8 +20,8 @@ export type LinkDoProspectProps = {
     aoCopiar: () => void;
   };
   erro?: string;
-  gerar?: AcaoOcupavel;
-  revogar?: AcaoOcupavel;
+  gerar?: { ocupado: boolean; aoAcionar: () => void };
+  revogar?: { ocupado: boolean; aoAcionar: () => void };
   confirmacao?: ConfirmacaoControlada;
 };
 
@@ -45,7 +44,7 @@ export function LinkDoProspect({
       ? "Gerando…"
       : "Link de formulário";
   return (
-    <Pilha espaco="campo" className="min-w-0 items-end">
+    <Pilha espaco="campo" className="min-w-0 items-stretch sm:items-end">
       <Linha espaco={2} alinhar="inicio" justificar="fim" quebra>
         <Linha espaco={2} alinhar="centro" justificar="fim" quebra className="min-h-9 min-w-0">
           <Texto variante="nota" role="status">
@@ -55,7 +54,7 @@ export function LinkDoProspect({
             <Button
               type="button"
               variant="link"
-              aria-label={`Copiar link ${link.url}`}
+              aria-label="Copiar link do formulário"
               title="Copiar link"
               onClick={link.aoCopiar}
               className="max-w-64 min-w-0 justify-start px-0"
@@ -73,7 +72,7 @@ export function LinkDoProspect({
             type="button"
             variant="ghost"
             aria-disabled={ocupado || undefined}
-            aria-busy={acao?.ocupado || undefined}
+            aria-busy={carregando || acao?.ocupado || undefined}
             aria-haspopup={revogar ? "dialog" : undefined}
             onClick={ocupado ? undefined : acao.aoAcionar}
             className={revogar && "text-destructive hover:text-destructive"}
@@ -85,7 +84,7 @@ export function LinkDoProspect({
         </Pilha>
       </Linha>
       {link?.falha && (
-        <Pilha espaco="campo" className="min-w-0 items-end">
+        <Pilha espaco="campo" className="min-w-0 items-stretch sm:items-end">
           <AvisoDeStatus tipo="erro" legivel texto={link.falha} />
           <Texto variante="apoio" className="break-all select-all">
             {link.url}

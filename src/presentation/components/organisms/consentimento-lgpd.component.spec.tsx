@@ -44,6 +44,20 @@ describe("ConsentimentoLgpd", () => {
     expect(aoAceitar).not.toHaveBeenCalled();
   });
 
+  it("sem a declaração, o botão aponta a dica de que falta marcar", () => {
+    montar(false);
+
+    expect(
+      screen.getByRole("button", { name: "Concordo e quero preencher" }),
+    ).toHaveAccessibleDescription("Marque a declaração para continuar.");
+  });
+
+  it("com a declaração, a dica some", () => {
+    montar(true);
+
+    expect(screen.queryByText("Marque a declaração para continuar.")).not.toBeInTheDocument();
+  });
+
   it("declara e aceita", async () => {
     const { aoAceitar, aoDeclarar } = montar(true);
 

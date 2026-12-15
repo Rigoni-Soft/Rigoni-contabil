@@ -1,10 +1,9 @@
-import Link from "next/link";
-
 import { AvisoDeStatus } from "@/presentation/components/atoms/aviso-de-status.component";
+import { BotaoSalvar } from "@/presentation/components/atoms/botoes-de-acao.component";
 import { Linha, Pilha } from "@/presentation/components/atoms/caixa.component";
+import { LinkDeAcao } from "@/presentation/components/atoms/link-de-acao.component";
 import { Texto } from "@/presentation/components/atoms/texto.component";
 import { CampoDeCnpj } from "@/presentation/components/molecules/campo-de-cnpj.component";
-import { Button } from "@/presentation/components/ui/button";
 
 export type ConclusaoDaFichaProps = {
   cnpj: string;
@@ -43,9 +42,9 @@ export function ConclusaoDaFicha({
           legivel
           texto="Abertura concluída. O Cliente foi criado."
         />
-        <Link href={hrefDoCliente} className={ATALHO}>
+        <LinkDeAcao href={hrefDoCliente} variant="link" className={ATALHO}>
           Abrir o Cliente
-        </Link>
+        </LinkDeAcao>
       </Linha>
     );
   }
@@ -78,18 +77,18 @@ export function ConclusaoDaFicha({
       />
       {falha && <AvisoDeStatus tipo="erro" legivel texto={falha} />}
       {erro?.atalho && (
-        <Link href={erro.atalho.href} className={`self-start ${ATALHO}`}>
+        <LinkDeAcao href={erro.atalho.href} variant="link" className={`self-start ${ATALHO}`}>
           {erro.atalho.rotulo}
-        </Link>
+        </LinkDeAcao>
       )}
-      <Button
+      <BotaoSalvar
         type="submit"
-        className="self-start"
+        rotulo="Concluir"
+        rotuloOcupado="Concluindo…"
+        ocupado={concluindo}
         aria-disabled={!podeConcluir || concluindo || undefined}
-        aria-busy={concluindo || undefined}
-      >
-        {concluindo ? "Concluindo…" : "Concluir"}
-      </Button>
+        className="self-start"
+      />
     </Pilha>
   );
 }

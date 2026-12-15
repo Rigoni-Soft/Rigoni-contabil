@@ -5,6 +5,7 @@ import {
   BotaoCancelar,
   BotaoEditar,
   BotaoExcluir,
+  BotaoNeutro,
   BotaoSalvar,
 } from "@/presentation/components/atoms/botoes-de-acao.component";
 
@@ -36,6 +37,14 @@ describe("botões de ação", () => {
     expect(screen.getByRole("button", { name: "Cancelar" })).toHaveClass("bg-destructive");
     expect(screen.getByRole("button", { name: "Remover" })).toHaveClass("bg-destructive");
     expect(screen.getByRole("button", { name: "Editar" })).toHaveClass("border-input");
+  });
+
+  it("BotaoNeutro é contorno, sem ícone, e troca o texto quando ocupado sem girar", () => {
+    render(<BotaoNeutro rotulo="Enviar ao ADM" rotuloOcupado="Enviando…" ocupado />);
+    const botao = screen.getByRole("button", { name: "Enviando…" });
+    expect(botao).toHaveClass("border-input");
+    expect(botao).toHaveAttribute("aria-busy", "true");
+    expect(botao.querySelector("svg")).toBeNull();
   });
 
   it("modo ícone leva o rótulo em aria-label e title, sem texto visível, no tamanho único", () => {

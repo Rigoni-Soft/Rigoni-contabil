@@ -28,7 +28,7 @@ describe("LinkDoProspect", () => {
       link: { url: "https://x/ficha/abc", aoCopiar },
     });
 
-    await userEvent.click(screen.getByRole("button", { name: "Copiar link https://x/ficha/abc" }));
+    await userEvent.click(screen.getByRole("button", { name: "Copiar link do formulário" }));
     await userEvent.click(screen.getByRole("button", { name: "Revogar link" }));
 
     expect(aoCopiar).toHaveBeenCalledTimes(1);

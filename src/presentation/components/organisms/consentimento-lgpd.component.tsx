@@ -1,8 +1,8 @@
 import { AvisoDeStatus } from "@/presentation/components/atoms/aviso-de-status.component";
+import { BotaoSalvar } from "@/presentation/components/atoms/botoes-de-acao.component";
 import { CaixaDeMarcacao } from "@/presentation/components/atoms/caixa-de-marcacao.component";
 import { Pilha } from "@/presentation/components/atoms/caixa.component";
 import { Texto } from "@/presentation/components/atoms/texto.component";
-import { Button } from "@/presentation/components/ui/button";
 import { MOLDURA_DO_CARTAO } from "@/presentation/lib/moldura-do-cartao";
 
 const ITENS = [
@@ -46,7 +46,6 @@ export function ConsentimentoLgpd({
   aoAceitar,
   erro,
 }: ConsentimentoLgpdProps) {
-  const bloqueado = !declarou || aceitando;
   return (
     <Pilha
       espaco="formulario"
@@ -76,15 +75,20 @@ export function ConsentimentoLgpd({
         onChange={(evento) => aoDeclarar(evento.target.checked)}
       />
       {erro && <AvisoDeStatus tipo="erro" legivel texto={erro} />}
-      <Button
-        type="button"
+      <BotaoSalvar
+        rotulo="Concordo e quero preencher"
+        rotuloOcupado="Registrando…"
+        ocupado={aceitando}
+        bloqueado={!declarou}
+        aria-describedby={declarou ? undefined : "consentimento-dica"}
         className="w-full sm:w-auto sm:self-start"
-        aria-disabled={bloqueado || undefined}
-        aria-busy={aceitando || undefined}
-        onClick={bloqueado ? undefined : aoAceitar}
-      >
-        {aceitando ? "Registrando…" : "Concordo e quero preencher"}
-      </Button>
+        onClick={aoAceitar}
+      />
+      {!declarou && (
+        <Texto variante="nota" id="consentimento-dica">
+          Marque a declaração para continuar.
+        </Texto>
+      )}
     </Pilha>
   );
 }

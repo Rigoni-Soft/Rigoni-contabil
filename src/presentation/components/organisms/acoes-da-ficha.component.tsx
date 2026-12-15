@@ -1,8 +1,5 @@
 import { AvisoDeStatus } from "@/presentation/components/atoms/aviso-de-status.component";
-import {
-  BotaoOcupado,
-  type AcaoOcupavel,
-} from "@/presentation/components/atoms/botao-ocupado.component";
+import { BotaoNeutro, BotaoSalvar } from "@/presentation/components/atoms/botoes-de-acao.component";
 import { Linha, Pilha } from "@/presentation/components/atoms/caixa.component";
 import { Texto } from "@/presentation/components/atoms/texto.component";
 import { CampoTextarea } from "@/presentation/components/molecules/campo-textarea.component";
@@ -15,6 +12,8 @@ import {
   type PainelDeDelegacaoProps,
 } from "@/presentation/components/organisms/painel-de-delegacao.component";
 import { MOLDURA_DO_CARTAO } from "@/presentation/lib/moldura-do-cartao";
+
+type Acao = { ocupado: boolean; aoAcionar: () => void };
 
 type Devolucao = ConfirmacaoControlada & {
   motivo: string;
@@ -29,11 +28,11 @@ export type AcoesDaFichaProps = {
   motivoDaDevolucao?: string;
   erro?: string;
   refDaSituacao?: React.Ref<HTMLElement>;
-  confirmar?: AcaoOcupavel & { rotulo: string };
-  enviarAoAdm?: AcaoOcupavel;
+  confirmar?: Acao & { rotulo: string };
+  enviarAoAdm?: Acao;
   devolver?: Devolucao;
   delegar?: PainelDeDelegacaoProps;
-  revogar?: AcaoOcupavel;
+  revogar?: Acao;
   conclusao?: React.ReactNode;
 };
 
@@ -79,13 +78,20 @@ export function AcoesDaFicha({
           {conclusao}
           {temAcao && (
             <Linha espaco={3} quebra alinhar="centro">
-              {confirmar && <BotaoOcupado {...confirmar} rotuloEmCurso="Confirmando…" />}
+              {confirmar && (
+                <BotaoSalvar
+                  rotulo={confirmar.rotulo}
+                  rotuloOcupado="Confirmando…"
+                  ocupado={confirmar.ocupado}
+                  onClick={confirmar.aoAcionar}
+                />
+              )}
               {enviarAoAdm && (
-                <BotaoOcupado
-                  {...enviarAoAdm}
+                <BotaoNeutro
                   rotulo="Enviar ao ADM"
-                  rotuloEmCurso="Enviando…"
-                  variante="outline"
+                  rotuloOcupado="Enviando…"
+                  ocupado={enviarAoAdm.ocupado}
+                  onClick={enviarAoAdm.aoAcionar}
                 />
               )}
               {devolver && (
@@ -115,11 +121,11 @@ export function AcoesDaFicha({
               )}
               {delegar && <PainelDeDelegacao {...delegar} />}
               {revogar && (
-                <BotaoOcupado
-                  {...revogar}
+                <BotaoNeutro
                   rotulo="Revogar delegação"
-                  rotuloEmCurso="Revogando…"
-                  variante="outline"
+                  rotuloOcupado="Revogando…"
+                  ocupado={revogar.ocupado}
+                  onClick={revogar.aoAcionar}
                 />
               )}
             </Linha>

@@ -21,7 +21,8 @@ type BotaoDeAcaoProps = Omit<React.ComponentProps<typeof Button>, "variant" | "s
 
 type Estilo = {
   variant: "default" | "destructive" | "outline";
-  Icone: LucideIcon;
+  /** Sem ícone próprio, a ação só existe no modo texto. */
+  Icone?: LucideIcon;
   rotuloPadrao: string;
 };
 
@@ -60,10 +61,12 @@ function criarBotaoDeAcao({ variant, Icone, rotuloPadrao }: Estilo) {
         {...props}
       >
         {icone ? (
-          <Glifo
-            className={ocupado ? "size-4 motion-safe:animate-spin" : "size-4"}
-            aria-hidden="true"
-          />
+          Glifo && (
+            <Glifo
+              className={ocupado ? "size-4 motion-safe:animate-spin" : "size-4"}
+              aria-hidden="true"
+            />
+          )
         ) : (
           <>
             {girando && <LoaderCircle className="motion-safe:animate-spin" aria-hidden="true" />}
@@ -89,6 +92,11 @@ export const BotaoExcluir = criarBotaoDeAcao({
   variant: "destructive",
   Icone: Trash2,
   rotuloPadrao: "Remover",
+});
+/** Ação neutra de texto (contorno), sem ícone: "Enviar ao ADM", "Revogar delegação". */
+export const BotaoNeutro = criarBotaoDeAcao({
+  variant: "outline",
+  rotuloPadrao: "Continuar",
 });
 export const BotaoEditar = criarBotaoDeAcao({
   variant: "outline",
