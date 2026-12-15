@@ -35,11 +35,13 @@ export class GuiasFiscaisGateway implements GuiasFiscaisPort, GuiasParcelamentoP
     if (tipo === "parcelamento") return this.guiaMaisAtrasada(clienteId);
     const cadastro = await this.clientes.cadastroFiscalDoCliente(clienteId);
     if (!cadastro.ok) return cadastro;
-    const { cnpj } = cadastro.value;
-    const autorizacao = await this.obrigacoes.consultarAutorizacao(cnpj);
-    if (!autorizacao.ok) return autorizacao;
-    if (!autorizacao.value.vigente) {
-      return err(new ForbiddenError("Cliente sem autorização vigente para consulta fiscal."));
+    const { cnpj, regime } = cadastro.value;
+    if (!(tipo === "das" && regime === "mei")) {
+      const autorizacao = await this.obrigacoes.consultarAutorizacao(cnpj);
+      if (!autorizacao.ok) return autorizacao;
+      if (!autorizacao.value.vigente) {
+        return err(new ForbiddenError("Cliente sem autorização vigente para consulta fiscal."));
+      }
     }
     return tipo === "das" ? this.obrigacoes.buscarDas(cnpj) : this.certidoes.buscarCnd(cnpj);
   }

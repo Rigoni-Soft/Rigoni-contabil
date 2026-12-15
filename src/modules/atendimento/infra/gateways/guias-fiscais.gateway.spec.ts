@@ -106,6 +106,15 @@ describe("GuiasFiscaisGateway", () => {
     });
   });
 
+  it("DAS do MEI dispensa a consulta de autorização", async () => {
+    const { guias, consultados } = montar("vencida", "mei");
+
+    const r = await guias.buscar("c1", "das");
+
+    expect(r).toEqual({ ok: true, value: PDF });
+    expect(consultados).toEqual(["das:11222333000181"]);
+  });
+
   it("sem autorização vigente é ForbiddenError e não busca o PDF", async () => {
     const { guias, consultados } = montar("vencida");
     const r = await guias.buscar("c1", "das");

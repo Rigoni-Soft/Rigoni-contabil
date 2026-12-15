@@ -31,7 +31,8 @@ const resultado = z
     SERPRO_CNPJ_ESCRITORIO: z.string().regex(CNPJ_ALFANUMERICO).optional(),
     SERPRO_PROCURADOR_CPF: z
       .string()
-      .regex(/^\d{11}$/)
+      .transform((valor) => valor.replaceAll(/\D/g, ""))
+      .pipe(z.string().regex(/^\d{11}$/))
       .optional(),
     SERPRO_PROCURADOR_NOME: z.string().min(1).optional(),
     SERPRO_CONTRATANTE_NOME: z.string().min(1).optional(),

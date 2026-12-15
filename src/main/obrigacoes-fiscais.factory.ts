@@ -63,10 +63,10 @@ export function makeObrigacoesFiscais(): ObrigacoesFiscaisPort {
     urlBase: SERPRO_URL_INTEGRA_CONTADOR ?? urls.integraContador,
     cnpjEscritorio: SERPRO_CNPJ_ESCRITORIO!,
     ...(SERPRO_PROCURADOR_CPF && {
-      nomeContratante: SERPRO_CONTRATANTE_NOME,
       procurador: {
         cpf: SERPRO_PROCURADOR_CPF,
         nome: SERPRO_PROCURADOR_NOME!,
+        nomeContratante: SERPRO_CONTRATANTE_NOME!,
         certificadoP12: Buffer.from(SERPRO_PROCURADOR_CERTIFICADO_P12_BASE64!, "base64"),
         certificadoSenha: SERPRO_PROCURADOR_CERTIFICADO_SENHA!,
       },
