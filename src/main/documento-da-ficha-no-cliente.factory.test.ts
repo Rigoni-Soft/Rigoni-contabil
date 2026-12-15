@@ -5,6 +5,7 @@ import { Ficha } from "@/modules/fichas/domain/entities/ficha.entity";
 import { SupabaseArquivoDaFichaStorageGateway } from "@/modules/fichas/infra/gateways/supabase-arquivo-da-ficha-storage.gateway";
 import { SupabaseDocumentoDaFichaRepository } from "@/modules/fichas/infra/repositories/documento-da-ficha.repository";
 import { SupabaseFichaRepository } from "@/modules/fichas/infra/repositories/ficha.repository";
+import { CATALOGO_INICIAL_DE_PROVIDENCIAS } from "@/shared/kernel/catalogo-de-providencias";
 
 import {
   adminDoBanco,
@@ -76,6 +77,18 @@ beforeAll(async () => {
     new SupabaseFichaRepository(adminDoBanco()),
     new SupabaseClienteDaFichaRepository(adminDoBanco()),
   );
+  const { error: falhaNasProvidencias } = await adminDoBanco()
+    .from("ficha_providencias")
+    .insert(
+      CATALOGO_INICIAL_DE_PROVIDENCIAS.filter((modelo) => modelo.obrigatoria).map((modelo) => ({
+        ficha_id: fichaId,
+        chave: modelo.chave,
+        estado: "feito",
+        valor: modelo.valor === null ? null : "1234",
+        marcado_por: sessao.user!.id,
+      })),
+    );
+  if (falhaNasProvidencias) throw new Error(falhaNasProvidencias.message);
   clienteId = exigir(
     await aplicador.aplicar({
       atorId: sessao.user!.id,
