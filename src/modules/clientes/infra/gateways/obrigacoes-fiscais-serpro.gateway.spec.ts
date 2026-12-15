@@ -36,6 +36,10 @@ const envelope = (dados: unknown) => ({
   status: 200,
   corpo: JSON.stringify({ dados: JSON.stringify(dados) }),
 });
+const envelopeObjeto = (dados: unknown) => ({
+  status: 200,
+  corpo: JSON.stringify({ dados }),
+});
 
 function gateway(...respostas: { status: number; corpo: string }[]) {
   const http = jest.fn<ReturnType<TransporteHttp>, [RequisicaoHttp]>();
@@ -79,6 +83,63 @@ describe("ObrigacoesFiscaisSerproGateway", () => {
     expect(corpo.contribuinte.numero).toBe(CLIENTE);
     expect(corpo.pedidoDados).toMatchObject({ idSistema: "PGDASD", idServico: "GERARDAS12" });
     expect(JSON.parse(corpo.pedidoDados.dados)).toEqual({ periodoApuracao: "202512" });
+  });
+
+  it("aceita dados como objeto, como na resposta de produção", async () => {
+    const { gw } = gateway(
+      token,
+      envelopeObjeto([
+        {
+          pdf: "JVBERg==",
+          detalhamento: {
+            periodoApuracao: "202512",
+            numeroDocumento: "1",
+            dataVencimento: "20260120",
+            valores: { total: 1234.56 },
+          },
+        },
+      ]),
+    );
+
+    const r = await gw.buscarDas(CLIENTE);
+
+    expect(r).toEqual({
+      ok: true,
+      value: {
+        nomeArquivo: `das-${CLIENTE}-202512.pdf`,
+        pdfBase64: "JVBERg==",
+        competencia: "2025-12",
+        valorCentavos: 123456,
+        vencimento: "2026-01-20",
+      },
+    });
+  });
+
+  it("aceita dados como objeto único, sem lista", async () => {
+    const { gw } = gateway(
+      token,
+      envelopeObjeto({
+        pdf: "JVBERg==",
+        detalhamento: {
+          periodoApuracao: "202512",
+          numeroDocumento: "1",
+          dataVencimento: "20260120",
+          valores: { total: 1234.56 },
+        },
+      }),
+    );
+
+    const r = await gw.buscarDas(CLIENTE);
+
+    expect(r.ok && r.value.vencimento).toBe("2026-01-20");
+  });
+
+  it("lista vazia como objeto falha como falha do serviço, igual à string", async () => {
+    const { gw } = gateway(token, envelopeObjeto([]));
+
+    const r = await gw.buscarDas(CLIENTE);
+
+    expect(!r.ok && r.error).toBeInstanceOf(ServicoExternoError);
   });
 
   describe("guias de parcelamento", () => {

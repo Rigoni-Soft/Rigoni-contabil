@@ -283,8 +283,10 @@ export class ObrigacoesFiscaisSerproGateway implements ObrigacoesFiscaisPort {
     if (r.status !== 200) {
       throw new ErroSerpro(`Serviço fiscal respondeu ${r.status}.`, recusaDaResposta(r.corpo));
     }
-    const envelope = z.object({ dados: z.string() }).parse(JSON.parse(r.corpo));
-    return JSON.parse(envelope.dados);
+    // O Serpro devolve `dados` como string com JSON (exemplos/trial) ou como objeto já parseado
+    // (produção); normalizar os dois antes dos schemas de cada serviço.
+    const envelope = z.object({ dados: z.unknown() }).parse(JSON.parse(r.corpo));
+    return typeof envelope.dados === "string" ? JSON.parse(envelope.dados) : envelope.dados;
   }
 }
 
