@@ -425,7 +425,9 @@ export class ObrigacoesFiscaisSerproGateway implements ObrigacoesFiscaisPort {
       return token;
     }
     if (r.status !== 200) {
-      throw new ErroSerpro(`Serviço fiscal respondeu ${r.status}.`);
+      throw new ErroSerpro(
+        `Serviço fiscal respondeu ${r.status} em AUTENTICAPROCURADOR/ENVIOXMLASSINADO81.`,
+      );
     }
     let dadosBrutos: unknown;
     try {
@@ -519,7 +521,10 @@ export class ObrigacoesFiscaisSerproGateway implements ObrigacoesFiscaisPort {
     }
     if (STATUS_SEM_DADOS.includes(r.status)) return null;
     if (r.status !== 200) {
-      throw new ErroSerpro(`Serviço fiscal respondeu ${r.status}.`, recusaDaResposta(r.corpo));
+      throw new ErroSerpro(
+        `Serviço fiscal respondeu ${r.status} em ${idSistema}/${idServico}.`,
+        recusaDaResposta(r.corpo),
+      );
     }
     return this.dadosDaResposta(r.corpo);
   }
