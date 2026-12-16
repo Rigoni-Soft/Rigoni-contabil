@@ -485,16 +485,15 @@ export class ObrigacoesFiscaisSerproGateway implements ObrigacoesFiscaisPort {
   ): Promise<unknown> {
     const { access, jwt } = await this.autenticar();
     const procuradorEfetivo = dispensaProcurador ? undefined : this.cred.procurador;
-    const tokenProcurador =
-      procuradorEfetivo && idSistema !== "PROCURACOES"
-        ? await this.tokenProcuradorDe(procuradorEfetivo)
-        : null;
+    const tokenProcurador = procuradorEfetivo
+      ? await this.tokenProcuradorDe(procuradorEfetivo)
+      : null;
     const { contratante, autorPedidoDados } = this.identidades(procuradorEfetivo);
     const r = await this.http({
       url: `${this.cred.urlBase}/${operacao}`,
       headers: {
         Authorization: `Bearer ${access}`,
-        ...(jwt && idSistema !== "PROCURACOES" && { jwt_token: jwt }),
+        ...(jwt && { jwt_token: jwt }),
         ...(tokenProcurador && { autenticar_procurador_token: tokenProcurador }),
         "Content-Type": "application/json",
       },
