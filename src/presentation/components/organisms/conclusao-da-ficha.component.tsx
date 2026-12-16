@@ -16,7 +16,6 @@ export type ConclusaoDaFichaProps = {
   falha?: string;
   hrefDoCliente?: string;
   refDoResultado?: React.Ref<HTMLParagraphElement>;
-  /** Na transferência o CNPJ já veio no formulário: só se confere. */
   transferencia?: boolean;
 };
 

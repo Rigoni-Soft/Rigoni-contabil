@@ -30,7 +30,6 @@ type DadosDoClienteFormProps = {
   oculto?: boolean;
   erroServidor?: string;
   sucesso?: boolean;
-  /** Os dados da Ficha só mudam por Ficha de alteração: o formulário só mostra. */
   somenteLeitura?: boolean;
 };
 

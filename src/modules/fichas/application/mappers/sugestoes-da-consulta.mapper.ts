@@ -32,7 +32,6 @@ export function passosSugeridosPelaConsulta(consulta: ConsultaDeCnpjDto): Passos
   };
 }
 
-/** A consulta só preenche o que a Ficha ainda não tem: o que a pessoa digitou vence. */
 export function mesclarSugestoes(
   atual: Record<string, unknown> | undefined,
   sugerido: Record<string, unknown>,

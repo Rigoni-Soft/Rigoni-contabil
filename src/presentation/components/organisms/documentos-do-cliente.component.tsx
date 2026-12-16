@@ -13,7 +13,6 @@ type NovoDocumentoAvulso = {
 
 type DocumentosDoClienteProps = {
   grupos: GrupoDeDocumentos[];
-  /** Presente só para quem pode anexar em "Outros". */
   avulso?: NovoDocumentoAvulso;
   aceitar: string;
   ocupado: boolean;

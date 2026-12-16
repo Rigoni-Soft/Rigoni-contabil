@@ -57,7 +57,6 @@ export class EnviarFicha implements EnviarFichaPort {
     return ok(undefined);
   }
 
-  /** A transferência só sai com o documento de mudança e com um CNPJ que ainda é de ninguém. */
   private async barrarTransferencia(ficha: Ficha): Promise<Result<void, AppError>> {
     if (ficha.tipo.valor !== "transferencia") return ok(undefined);
 

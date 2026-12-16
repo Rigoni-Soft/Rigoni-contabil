@@ -6,7 +6,6 @@ const registro = (valor: unknown): Registro =>
   typeof valor === "object" && valor !== null && !Array.isArray(valor) ? (valor as Registro) : {};
 const lista = (valor: unknown): unknown[] => (Array.isArray(valor) ? valor : []);
 
-/** Converte o retrato do Cliente (RPC) na forma dos passos da Ficha, para a revisão comparar. */
 export function dadosDoClienteComoPassos(
   clienteId: string,
   retrato: unknown,

@@ -14,7 +14,6 @@ import { err, ok, type Result } from "@/shared/kernel/result";
 
 const SEM_PERMISSAO = "42501";
 
-/** Lê os dados da Ficha do Cliente pela RPC, com o acesso do ator (valores só a quem os vê). */
 export class SupabaseLeitorDoClienteAdapter implements LeitorDoClientePort {
   constructor(private readonly supabase: SupabaseClient) {}
 

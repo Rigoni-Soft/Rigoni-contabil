@@ -17,7 +17,6 @@ export type NovoDocumentoDoCliente = {
 };
 
 export interface DocumentoDoClienteRepository {
-  /** Todas as versões que o ator lê, da mais antiga à mais nova. */
   listar(clienteId: string): Promise<Result<DocumentoDoClienteDto[], AppError>>;
   registrar(documento: NovoDocumentoDoCliente): Promise<Result<{ versao: number }, AppError>>;
   caminhoDe(documentoId: string): Promise<Result<string | null, AppError>>;

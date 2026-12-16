@@ -74,7 +74,6 @@ function porCampos(
   });
 }
 
-/** Só o que a Ficha de alteração muda: o valor atual do Cliente ao lado do proposto. */
 export function diferencasDaAlteracao(
   atual: DadosDosPassos,
   proposto: DadosDosPassos,
@@ -113,7 +112,6 @@ export function diferencasDaAlteracao(
       proposto: socios(proposto.socios),
     });
   }
-  // Quem não vê os valores não os recebe em "atual": sem ele não há o que comparar.
   const valores = atual.valores
     ? porCampos("valores", CAMPOS_DOS_VALORES, atual.valores, proposto.valores, numero)
     : [];

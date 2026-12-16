@@ -21,7 +21,6 @@ type PassoEmpresaProps = {
   aoMudar: (parcial: Partial<ValoresDoPassoEmpresa>) => void;
   erros?: Partial<Record<CampoObrigatorio, string>>;
   aoSair?: (campo: CampoObrigatorio) => void;
-  /** Na alteração o Cliente já existe: sem data de início e com o Regime só de leitura. */
   alteracao?: boolean;
 };
 

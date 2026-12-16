@@ -33,7 +33,6 @@ export type CampoAlteradoDto = { chave: string; rotulo: string; atual: string; p
 export type DiferencaDaAlteracaoDto = {
   clienteId: string;
   campos: CampoAlteradoDto[];
-  /** O Cliente mudou desde que a Ficha foi aberta: o "antes" já não vale. */
   conflito: boolean;
 };
 

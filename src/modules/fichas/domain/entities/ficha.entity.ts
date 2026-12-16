@@ -105,7 +105,6 @@ export class Ficha {
     return this.props.prospect;
   }
 
-  /** O Cliente de que parte a Ficha de alteração (e que as concluídas criaram). */
   get clienteId(): string | null {
     return this.props.clienteId;
   }

@@ -26,7 +26,6 @@ import { err, ok, type Result } from "@/shared/kernel/result";
 const PASTA_DAS_ALTERACOES = "alteracoes-contratuais";
 const VALIDADE_DO_LINK_EM_SEGUNDOS = 120;
 
-/** Depois da conclusão vale a regra da Ficha que parte de um Cliente que já existe. */
 const COMO_FICHA_DE_CLIENTE_EXISTENTE = "alteracao";
 
 export class AnexarDocumentoDoCliente implements AnexarDocumentoDoClientePort {

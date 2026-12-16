@@ -1,7 +1,6 @@
 import { AvisoDeStatus } from "@/presentation/components/atoms/aviso-de-status.component";
 
 type SugestaoDaConsultaProps = {
-  /** Quando o sistema consultou o CNPJ (ISO). Sem ele, a consulta não preencheu nada. */
   consultaEm?: string;
 };
 

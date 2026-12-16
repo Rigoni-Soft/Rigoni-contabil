@@ -17,10 +17,6 @@ export type AcoesDosDocumentosDoCliente = {
 
 const categoriaDaLinha = (chave: string): string => chave.split("-")[0];
 
-/**
- * Só aparece o que o ator lê (há documento) ou pode anexar; quem só lê não vê o botão de anexar.
- * A nova versão nunca apaga a anterior: o histórico fica na própria linha.
- */
 export function documentosDoCliente(
   documentos: DocumentoDoClienteDto[],
   socios: SocioParaDocumento[],

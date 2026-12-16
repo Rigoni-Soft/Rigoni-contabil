@@ -7,11 +7,9 @@ export type DadosAtuaisDoClienteDto = {
   empresa: string;
   cnpj: string;
   regime: string;
-  /** Os dados da Ficha do Cliente na forma dos passos da Ficha. Sem `valores` para quem não os vê. */
   dados: DadosDosPassos;
 };
 
 export interface LeitorDoClientePort {
-  /** Devolve null quando o Cliente não existe ou o ator não o lê. */
   ler(clienteId: string): Promise<Result<DadosAtuaisDoClienteDto | null, AppError>>;
 }

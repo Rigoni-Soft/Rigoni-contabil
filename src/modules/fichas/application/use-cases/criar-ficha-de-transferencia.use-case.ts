@@ -57,7 +57,6 @@ export class CriarFichaDeTransferencia implements CriarFichaDeTransferenciaPort 
     return ok({ id });
   }
 
-  /** A consulta é uma ajuda: se falhar, a Ficha já nasceu com o CNPJ e o ADM preenche à mão. */
   private async aplicarSugestoes(fichaId: string, cnpj: string): Promise<void> {
     const consulta = await this.consultor.consultar(cnpj);
     if (!consulta.ok) return;

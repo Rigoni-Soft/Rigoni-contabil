@@ -15,7 +15,6 @@ export type LinhaDoDocumento = {
   atual?: VersaoDeDocumento;
   anteriores: VersaoDeDocumento[];
   aoEscolher: (arquivo: File) => void;
-  /** Quem só lê não anexa: a linha mostra e deixa abrir. */
   semAnexar?: boolean;
   aoRemover?: () => void;
   aoAbrir?: () => void;

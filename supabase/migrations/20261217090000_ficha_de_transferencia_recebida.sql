@@ -1,8 +1,5 @@
 BEGIN;
 
--- A conclusão pela RPC também recebe a Ficha de transferência recebida. Ela grava a
--- origem, o escritório antigo e a data de início no Cliente (o mapeamento vem em p_dados) e o
--- prazo das providências já conta da data de início (dataDeInicio, no passo empresa).
 
 CREATE FUNCTION public.onde_esta_o_cnpj(p_cnpj text, p_ficha_exceto uuid DEFAULT NULL)
     RETURNS jsonb

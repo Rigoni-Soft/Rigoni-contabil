@@ -1,8 +1,5 @@
 BEGIN;
 
--- Documentos do Cliente depois da conclusão: anexa-se com nova versão, nunca se apaga, e a leitura
--- segue a matriz de pode_ver_documento_do_cliente (contrato social, alterações e cartão CNPJ para
--- Líder e Responsável; o resto só Admin, ADM e Societário).
 
 CREATE UNIQUE INDEX cliente_documentos_versao_unica ON public.cliente_documentos
     (cliente_id, categoria, coalesce(socio_ref, ''), coalesce(lower(rotulo), ''), versao);

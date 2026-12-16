@@ -1,7 +1,5 @@
 BEGIN;
 
--- Ficha de alteração (ADR 0022): parte de um Cliente existente, guarda o "antes" para reconferir na
--- conclusão e só ela muda os dados da Ficha do Cliente.
 
 CREATE TABLE public.ficha_dados_do_cliente_antes (
     ficha_id uuid NOT NULL,
@@ -60,7 +58,6 @@ begin
 end;
 $$;
 
--- Os dados da Ficha do Cliente numa forma canônica, para guardar o "antes" e reconferi-lo.
 CREATE FUNCTION public.dados_da_ficha_do_cliente(p_cliente_id uuid) RETURNS jsonb
     LANGUAGE sql STABLE SECURITY DEFINER
     SET search_path TO 'public'
@@ -92,7 +89,6 @@ $$;
 REVOKE ALL ON FUNCTION public.dados_da_ficha_do_cliente(uuid) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.dados_da_ficha_do_cliente(uuid) TO service_role;
 
--- O que o ator pode ler dos dados da Ficha do Cliente: os valores só vão a quem os vê.
 CREATE FUNCTION public.ler_dados_da_ficha_do_cliente(p_cliente_id uuid) RETURNS jsonb
     LANGUAGE plpgsql STABLE SECURITY DEFINER
     SET search_path TO 'public'
@@ -116,7 +112,6 @@ $$;
 REVOKE ALL ON FUNCTION public.ler_dados_da_ficha_do_cliente(uuid) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.ler_dados_da_ficha_do_cliente(uuid) TO authenticated, service_role;
 
--- O Cliente mudou desde que a Ficha de alteração foi aberta?
 CREATE FUNCTION public.ficha_de_alteracao_em_conflito(p_ficha_id uuid) RETURNS boolean
     LANGUAGE plpgsql STABLE SECURITY DEFINER
     SET search_path TO 'public'
@@ -308,7 +303,6 @@ REVOKE ALL ON FUNCTION public.concluir_ficha_de_alteracao(uuid, uuid, jsonb, jso
 GRANT EXECUTE ON FUNCTION public.concluir_ficha_de_alteracao(uuid, uuid, jsonb, jsonb)
     TO service_role;
 
--- Os dados da Ficha só mudam por Ficha: a edição direta do ADM deixa de gravar o que mudaria.
 CREATE OR REPLACE FUNCTION public.editar_dados_do_cliente(
     p_cliente_id uuid, p_empresa text, p_cnpj text, p_email text,
     p_lido_empresa text, p_lido_cnpj text, p_lido_email text) RETURNS void
