@@ -403,6 +403,9 @@ export class ObrigacoesFiscaisSerproGateway implements ObrigacoesFiscaisPort {
       headers: {
         Authorization: `Bearer ${access}`,
         ...(jwt && { jwt_token: jwt }),
+        ...(this.cred.acesso.tipo === "producao" && {
+          "x-api-key": this.cred.acesso.consumerKey,
+        }),
         "Content-Type": "application/json",
       },
       corpo: JSON.stringify({
@@ -492,8 +495,7 @@ export class ObrigacoesFiscaisSerproGateway implements ObrigacoesFiscaisPort {
     repetirSe401 = true,
   ): Promise<unknown> {
     const { access, jwt } = await this.autenticar();
-    const procuradorEfetivo =
-      dispensaProcurador || idSistema === "PROCURACOES" ? undefined : this.cred.procurador;
+    const procuradorEfetivo = dispensaProcurador ? undefined : this.cred.procurador;
     const tokenProcurador = procuradorEfetivo
       ? await this.tokenProcuradorDe(procuradorEfetivo)
       : null;
@@ -503,6 +505,9 @@ export class ObrigacoesFiscaisSerproGateway implements ObrigacoesFiscaisPort {
       headers: {
         Authorization: `Bearer ${access}`,
         ...(jwt && { jwt_token: jwt }),
+        ...(this.cred.acesso.tipo === "producao" && {
+          "x-api-key": this.cred.acesso.consumerKey,
+        }),
         ...(tokenProcurador && { autenticar_procurador_token: tokenProcurador }),
         "Content-Type": "application/json",
       },
