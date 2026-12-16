@@ -49,6 +49,7 @@ export default async function Page({
             key={tela.escolhida?.id ?? "todas"}
             iniciais={tela.fichas}
             estadosDaFila={tela.escolhida?.estados}
+            trabalhaAsPendentes={pode(sessao, "concluir_ficha")}
           />
         ) : (
           <FalhaDeCarga

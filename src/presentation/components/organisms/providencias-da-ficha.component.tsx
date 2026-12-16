@@ -1,11 +1,8 @@
 import { AvisoDeStatus } from "@/presentation/components/atoms/aviso-de-status.component";
-import { Caixa, Pilha } from "@/presentation/components/atoms/caixa.component";
+import { Caixa, Linha, Pilha } from "@/presentation/components/atoms/caixa.component";
+import { LinkDeAcao } from "@/presentation/components/atoms/link-de-acao.component";
 import { ListaComDivisores } from "@/presentation/components/atoms/lista-com-divisores.component";
 import { Texto } from "@/presentation/components/atoms/texto.component";
-import {
-  FormularioDeProvidencia,
-  type ValoresDaProvidencia,
-} from "@/presentation/components/molecules/formulario-de-providencia.component";
 import {
   LinhaDeProvidencia,
   type ProvidenciaNaLista,
@@ -13,42 +10,28 @@ import {
 
 export type GrupoDeProvidencias = { titulo: string; providencias: ProvidenciaNaLista[] };
 
-export type ProvidenciaEmEdicao = {
-  chave: string;
-  valores: ValoresDaProvidencia;
-  aoMudar: (parcial: Partial<ValoresDaProvidencia>) => void;
-  opcoesDeEstado: { valor: string; rotulo: string }[];
-  rotuloDoValor?: string;
-  opcoesDeSetor?: { valor: string; rotulo: string }[];
-  salvando: boolean;
-  erro?: string;
-  aoSalvar: () => void;
-  aoCancelar: () => void;
-};
-
 type ProvidenciasDaFichaProps = {
   apoio?: string;
+  hrefDeProvidenciar: string;
   grupos: GrupoDeProvidencias[];
   faltamParaConcluir?: string[];
-  emEdicao?: ProvidenciaEmEdicao;
-  aoEditar?: (chave: string) => void;
-  chaveParaFocar?: string;
 };
 
 export function ProvidenciasDaFicha({
   apoio,
+  hrefDeProvidenciar,
   grupos,
   faltamParaConcluir = [],
-  emEdicao,
-  aoEditar,
-  chaveParaFocar,
 }: ProvidenciasDaFichaProps) {
   return (
     <Pilha espaco={4} como="section" aria-labelledby="providencias-titulo">
       <Pilha espaco={1}>
-        <Texto como="h2" variante="subtela" id="providencias-titulo">
-          Providências
-        </Texto>
+        <Linha espaco={3} alinhar="centro" justificar="entre" quebra>
+          <Texto como="h2" variante="subtela" id="providencias-titulo">
+            Providências
+          </Texto>
+          <LinkDeAcao href={hrefDeProvidenciar}>Providenciar</LinkDeAcao>
+        </Linha>
         {apoio && <Texto variante="apoio">{apoio}</Texto>}
       </Pilha>
       {faltamParaConcluir.length > 0 && (
@@ -58,7 +41,6 @@ export function ProvidenciasDaFicha({
           texto={`Faltam para concluir: ${faltamParaConcluir.join(", ")}.`}
         />
       )}
-      {grupos.length === 0 && <Texto variante="apoio">Nenhuma providência por aqui.</Texto>}
       {grupos.map((grupo) => (
         <Pilha espaco={2} key={grupo.titulo}>
           <Texto como="h3" variante="rotuloDeSecao">
@@ -67,19 +49,7 @@ export function ProvidenciasDaFicha({
           <ListaComDivisores cartao>
             {grupo.providencias.map((providencia) => (
               <Caixa como="li" key={providencia.chave}>
-                {emEdicao?.chave === providencia.chave ? (
-                  <FormularioDeProvidencia
-                    id={`providencia-${providencia.chave}`}
-                    nome={providencia.nome}
-                    {...emEdicao}
-                  />
-                ) : (
-                  <LinhaDeProvidencia
-                    providencia={providencia}
-                    aoEditar={aoEditar && (() => aoEditar(providencia.chave))}
-                    focarEditar={chaveParaFocar === providencia.chave}
-                  />
-                )}
+                <LinhaDeProvidencia providencia={providencia} />
               </Caixa>
             ))}
           </ListaComDivisores>

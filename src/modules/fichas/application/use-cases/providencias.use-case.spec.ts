@@ -96,15 +96,15 @@ describe("ListarProvidenciasDaFicha", () => {
     );
   });
 
-  it.each([ADMIN, LIDER_ADM, FUNCIONARIO_SOCIETARIO])("%o lê", async (ator) => {
-    expect((await montar(ator).listar.execute("ficha-1")).ok).toBe(true);
-  });
-
-  it("recusa a Recepção e a Ficha inexistente", async () => {
-    const recusada = await montar(FUNCIONARIO_RECEPCAO).listar.execute("ficha-1");
-    const ausente = await montar().listar.execute("outra");
+  it.each([ADMIN, LIDER_ADM, FUNCIONARIO_RECEPCAO])("recusa a leitura de %o", async (ator) => {
+    const recusada = await montar(ator).listar.execute("ficha-1");
 
     expect(!recusada.ok && recusada.error).toBeInstanceOf(ForbiddenError);
+  });
+
+  it("recusa a Ficha inexistente", async () => {
+    const ausente = await montar().listar.execute("outra");
+
     expect(!ausente.ok && ausente.error).toBeInstanceOf(NotFoundError);
   });
 });
@@ -191,7 +191,7 @@ describe("providências do Cliente", () => {
     marcadoEm: null,
   };
 
-  it("Admin, ADM e Societário leem; só o Societário marca", async () => {
+  it("só o Societário lê e marca", async () => {
     const societario = montar();
     societario.providencias.doCliente.push(postergada);
 
@@ -208,7 +208,8 @@ describe("providências do Cliente", () => {
 
     const adm = montar(LIDER_ADM);
     adm.providencias.doCliente.push(postergada);
-    expect((await adm.listarDoCliente.execute("c1")).ok).toBe(true);
+    const semLeitura = await adm.listarDoCliente.execute("c1");
+    expect(!semLeitura.ok && semLeitura.error).toBeInstanceOf(ForbiddenError);
     const recusada = await adm.marcarNoCliente.execute({
       clienteId: "c1",
       ...marca,

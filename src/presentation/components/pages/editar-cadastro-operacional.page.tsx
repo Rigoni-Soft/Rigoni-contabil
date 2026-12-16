@@ -43,7 +43,7 @@ export function EditarCadastroOperacionalPage({
           {responsavelDoSetor}
           {formulario}
           {origem && <CartaoDaTela>{origem}</CartaoDaTela>}
-          {acaoDeAlteracao && <CartaoDaTela>{acaoDeAlteracao}</CartaoDaTela>}
+          {acaoDeAlteracao}
           {documentos && <CartaoDaTela>{documentos}</CartaoDaTela>}
           {providencias && <CartaoDaTela>{providencias}</CartaoDaTela>}
           {(acompanhamentoRh || observacoesRh) && (

@@ -19,9 +19,7 @@ export class SupabaseOrigemDoClienteRepository implements OrigemDoClienteReposit
 
   async obter(clienteId: string): Promise<Result<OrigemDoClienteDto | null, AppError>> {
     const { data, error } = await this.supabase
-      .from("clientes")
-      .select("origem, escritorio_antigo, data_inicio_responsabilidade, data_fim_responsabilidade")
-      .eq("id", clienteId)
+      .rpc("origem_do_cliente", { p_cliente_id: clienteId })
       .maybeSingle();
     if (error) return err(new ConsultaError("Não foi possível ler a origem do Cliente."));
     if (!data) return ok(null);

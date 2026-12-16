@@ -168,19 +168,44 @@ describe("ficha.presenter", () => {
     expect(rotuloDoEstado("aguardando_confirmacao")).toBe("Aguardando confirmação");
     expect(rotuloDoTipo("x")).toBe("x");
 
-    const [evento] = eventosDaFicha([
-      {
-        id: "1",
-        evento: "criada",
-        atorNome: "Ana",
-        motivo: null,
-        envolvidoNome: null,
-        criadoEm: "2026-12-10T13:00:00Z",
-      },
-    ]);
+    const [evento] = eventosDaFicha(
+      [
+        {
+          id: "1",
+          evento: "criada",
+          atorNome: "Ana",
+          motivo: null,
+          envolvidoNome: null,
+          criadoEm: "2026-12-10T13:00:00Z",
+        },
+      ],
+      "abertura",
+    );
 
     expect(evento).toMatchObject({ rotulo: "Formulário criado", autor: "Ana" });
     expect(evento.quando).toContain("10/12/2026");
+  });
+
+  it.each([
+    ["abertura", "Abertura concluída"],
+    ["alteracao", "Alteração concluída"],
+    ["transferencia", "Transferência concluída"],
+  ])("a conclusão de %s entra na linha do tempo como %s", (tipo, rotulo) => {
+    const eventos = eventosDaFicha(
+      [
+        {
+          id: "1",
+          evento: "concluida",
+          atorNome: "Ana",
+          motivo: null,
+          envolvidoNome: null,
+          criadoEm: "2026-12-10T13:00:00Z",
+        },
+      ],
+      tipo,
+    );
+
+    expect(eventos[0].rotulo).toBe(rotulo);
   });
 });
 

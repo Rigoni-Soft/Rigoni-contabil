@@ -154,9 +154,9 @@ REVOKE ALL ON TABLE public.ficha_providencias, public.cliente_providencias
 GRANT SELECT ON TABLE public.ficha_providencias, public.cliente_providencias TO authenticated;
 GRANT ALL ON TABLE public.ficha_providencias, public.cliente_providencias TO service_role;
 CREATE POLICY ficha_providencias_select ON public.ficha_providencias
-    FOR SELECT TO authenticated USING (public.pode_acao_da_ficha('ver_ficha'));
+    FOR SELECT TO authenticated USING (public.pode_acao_da_ficha('marcar_providencia'));
 CREATE POLICY cliente_providencias_select ON public.cliente_providencias
-    FOR SELECT TO authenticated USING (public.pode_acao_da_ficha('ver_ficha'));
+    FOR SELECT TO authenticated USING (public.pode_acao_da_ficha('marcar_providencia'));
 
 CREATE FUNCTION public.exigir_marca_valida_de_providencia(
     p_valor_tipo text, p_acesso_a_portal boolean, p_estado text, p_valor text, p_setor text)

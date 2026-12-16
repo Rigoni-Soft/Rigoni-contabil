@@ -67,6 +67,7 @@ async function fichaConfirmada(
   passos: Record<string, Record<string, unknown>> = PASSOS,
   cumprir = true,
   tipo: "abertura" | "transferencia" = "abertura",
+  verificar = true,
 ) {
   const id = crypto.randomUUID();
   idsCriados.push(id);
@@ -78,9 +79,12 @@ async function fichaConfirmada(
     resultados.push(await adm.salvarPasso(id, passo, dados));
   }
   resultados.push(await adm.enviar(id), await (await repositorioDe("Admin")).confirmar(id));
+  if (verificar) {
+    resultados.push(await (await repositorioDe("Funcionário do Societário")).verificar(id));
+  }
   const falha = resultados.find((resultado) => !resultado.ok);
   if (falha && !falha.ok) throw new Error(falha.error.message);
-  if (cumprir) await cumprirObrigatorias(id);
+  if (verificar && cumprir) await cumprirObrigatorias(id);
   return id;
 }
 
@@ -128,6 +132,58 @@ afterAll(async () => {
   await admin.from("fichas").delete().in("id", idsCriados);
   await admin.from("registros_auditoria").delete().in("alvo", idsCriados);
   await removerAtores(CASOS_DA_FICHA);
+});
+
+describe("verificação do Societário", () => {
+  let id: string;
+
+  beforeAll(async () => {
+    id = await fichaConfirmada(PASSOS, false, "abertura", false);
+  });
+
+  it("avisa o Societário quando o Admin confirma, com o tipo e o nome da empresa", async () => {
+    const avisos = await linhas("notificacoes", "ficha_id", id);
+    const paraOSocietario = avisos.filter(
+      (aviso) => aviso.destinatario_id !== undefined && aviso.tipo === "formulario_confirmado",
+    );
+    const societario = await idDe("Funcionário do Societário");
+
+    expect(paraOSocietario.map((aviso) => aviso.destinatario_id)).toContain(societario);
+    expect(paraOSocietario.map((aviso) => aviso.destinatario_id)).not.toContain(
+      await idDe("Funcionário do ADM"),
+    );
+    expect(paraOSocietario[0].mensagem).toBe("Abertura de empresa: Padaria Pão Quente Ltda");
+  });
+
+  it("o banco não conclui a Ficha que não foi verificada", async () => {
+    const { error } = await adminDoBanco()
+      .from("fichas")
+      .update({ estado: "concluida" })
+      .eq("id", id);
+
+    expect(error?.code).toBe("55000");
+  });
+
+  it.each(["Admin", "Funcionário do ADM"])("%s não verifica", async (nome) => {
+    const recusada = await (await repositorioDe(nome)).verificar(id);
+
+    expect(!recusada.ok && recusada.error).toBeInstanceOf(ForbiddenError);
+  });
+
+  it("o Societário verifica uma vez, e devolver apaga a verificação", async () => {
+    const societario = await repositorioDe("Funcionário do Societário");
+
+    expect((await societario.verificar(id)).ok).toBe(true);
+    const repetida = await societario.verificar(id);
+    expect(!repetida.ok && repetida.error).toBeInstanceOf(ConflictError);
+
+    expect((await societario.devolver(id, "Falta o contrato.")).ok).toBe(true);
+    expect((await linhas("fichas", "id", id))[0].verificada_em).toBeNull();
+  });
+
+  afterAll(async () => {
+    await adminDoBanco().from("fichas").delete().eq("id", id);
+  });
 });
 
 describe("conclusão da abertura", () => {
@@ -523,6 +579,7 @@ describe("Ficha de alteração", () => {
     for (const proxima of [
       await adm.enviar(id),
       await (await repositorioDe("Admin")).confirmar(id),
+      await (await repositorioDe("Funcionário do Societário")).verificar(id),
     ]) {
       if (!proxima.ok) throw new Error(proxima.error.message);
     }

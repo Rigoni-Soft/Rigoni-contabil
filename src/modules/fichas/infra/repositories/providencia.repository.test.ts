@@ -46,7 +46,7 @@ const marca = {
   responsavel: null,
 };
 
-async function novaFicha() {
+async function novaFicha(verificada = true) {
   const id = crypto.randomUUID();
   idsCriados.push(id);
   const ficha = Ficha.builder().comId(id).comTipo("abertura").comCriadaPor("qualquer").build();
@@ -55,6 +55,11 @@ async function novaFicha() {
     await entrarComoAtor(ator("Funcionário do ADM")),
   ).criar(ficha.value);
   if (!criada.ok) throw new Error(criada.error.message);
+  const { error } = await adminDoBanco()
+    .from("fichas")
+    .update({ estado: "confirmada", verificada_em: verificada ? new Date().toISOString() : null })
+    .eq("id", id);
+  if (error) throw new Error(error.message);
   return id;
 }
 
@@ -196,16 +201,19 @@ describe("marcar na Ficha", () => {
     },
   );
 
-  it.each(["Admin", "Líder do ADM", "Funcionário do ADM", "Funcionário do Societário"])(
-    "%s lê as providências da Ficha",
-    async (nome) => {
-      const id = await novaFicha();
+  it.each([
+    ["Funcionário do Societário", 1],
+    ["Admin", 0],
+    ["Líder do ADM", 0],
+    ["Funcionário do ADM", 0],
+  ])("%s lê %i marca(s) da Ficha: só o Societário as vê", async (nome, visiveis) => {
+    const id = await novaFicha();
+    await (await providenciasDe("Funcionário do Societário")).marcarNaFicha(id, marca);
 
-      const lida = await (await providenciasDe(nome)).lerDaFicha(id);
+    const lida = await (await providenciasDe(nome)).lerDaFicha(id);
 
-      expect(lida.ok && lida.value.catalogo.length).toBeGreaterThan(0);
-    },
-  );
+    expect(lida.ok && lida.value.registros).toHaveLength(visiveis);
+  });
 
   it("quem não lê a Ficha não lê as providências", async () => {
     const id = await novaFicha();
@@ -328,16 +336,21 @@ describe("providências do Cliente", () => {
     );
   });
 
-  it.each(["Admin", "Líder do ADM", "Funcionário do Societário"])(
-    "%s lê as providências do Cliente",
-    async (nome) => {
-      const lida = await (await providenciasDe(nome)).listarDoCliente(clienteId);
+  it("o Societário lê as providências do Cliente", async () => {
+    const lida = await (
+      await providenciasDe("Funcionário do Societário")
+    ).listarDoCliente(clienteId);
 
-      expect(lida.ok && lida.value.map((item) => item.chave)).toEqual(
-        expect.arrayContaining(["bombeiros", "vinculo_com_a_prefeitura"]),
-      );
-    },
-  );
+    expect(lida.ok && lida.value.map((item) => item.chave)).toEqual(
+      expect.arrayContaining(["bombeiros", "vinculo_com_a_prefeitura"]),
+    );
+  });
+
+  it.each(["Admin", "Líder do ADM"])("%s não lê as providências do Cliente", async (nome) => {
+    const lida = await (await providenciasDe(nome)).listarDoCliente(clienteId);
+
+    expect(lida.ok && lida.value).toEqual([]);
+  });
 
   it("Setor sem acesso à Ficha não lê as providências do Cliente", async () => {
     const lida = await (await providenciasDe("Líder do SN")).listarDoCliente(clienteId);
@@ -367,6 +380,18 @@ describe("providências do Cliente", () => {
 
     expect(!comValor.ok && comValor.error).toBeInstanceOf(ValidationError);
     expect(!inexistente.ok && inexistente.error).toBeInstanceOf(NotFoundError);
+  });
+});
+
+describe("antes da verificação do Societário", () => {
+  it("o banco não aceita providência marcada", async () => {
+    const id = await novaFicha(false);
+
+    const marcada = await (
+      await providenciasDe("Funcionário do Societário")
+    ).marcarNaFicha(id, marca);
+
+    expect(!marcada.ok && marcada.error).toBeInstanceOf(ConflictError);
   });
 });
 

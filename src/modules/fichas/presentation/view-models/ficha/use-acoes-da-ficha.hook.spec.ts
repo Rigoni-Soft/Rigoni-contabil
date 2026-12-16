@@ -25,6 +25,7 @@ const NENHUMA = {
   devolver: false,
   delegar: false,
   revogarDelegacao: false,
+  verificar: false,
   concluir: false,
   gerenciarLink: false,
 };

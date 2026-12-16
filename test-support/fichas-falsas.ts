@@ -128,6 +128,10 @@ export class FichaRepositoryEmMemoria implements FichaRepository {
     return this.transitar("confirmar", fichaId);
   }
 
+  async verificar(fichaId: string): Promise<Result<void, AppError>> {
+    return this.transitar("verificar", fichaId);
+  }
+
   async devolver(fichaId: string, motivo: string): Promise<Result<void, AppError>> {
     return this.transitar("devolver", fichaId, motivo);
   }
@@ -156,6 +160,7 @@ export class FichaRepositoryEmMemoria implements FichaRepository {
         id: ficha.id,
         tipo: ficha.tipo.valor,
         estado: ficha.estado.valor,
+        verificada: ficha.verificada,
         nome: null,
         criadaEm: "2026-12-10T10:00:00Z",
         atualizadaEm: "2026-12-10T10:00:00Z",
@@ -301,11 +306,22 @@ export function fichaDeAbertura(
   passos: Record<string, Record<string, unknown>> = {},
   estado = "rascunho",
   extra: Partial<
-    Pick<FichaRestaurar, "criadaPor" | "preenchidaPor" | "delegadoId" | "comOProspect">
+    Pick<
+      FichaRestaurar,
+      "criadaPor" | "preenchidaPor" | "delegadoId" | "comOProspect" | "verificada"
+    >
   > = {},
 ): Ficha {
   const construida = Ficha.builder()
-    .restaurar({ id: "ficha-1", tipo: "abertura", estado, criadaPor: "adm-1", passos, ...extra })
+    .restaurar({
+      id: "ficha-1",
+      tipo: "abertura",
+      estado,
+      criadaPor: "adm-1",
+      verificada: estado === "confirmada",
+      passos,
+      ...extra,
+    })
     .build();
   if (!construida.ok) throw new Error(construida.error.message);
   return construida.value;
@@ -458,7 +474,14 @@ export function fichaDeTransferencia(
   estado = "rascunho",
 ): Ficha {
   const construida = Ficha.builder()
-    .restaurar({ id: "ficha-1", tipo: "transferencia", estado, criadaPor: "adm-1", passos })
+    .restaurar({
+      id: "ficha-1",
+      tipo: "transferencia",
+      estado,
+      criadaPor: "adm-1",
+      verificada: estado === "confirmada",
+      passos,
+    })
     .build();
   if (!construida.ok) throw new Error(construida.error.message);
   return construida.value;

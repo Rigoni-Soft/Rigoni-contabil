@@ -14,6 +14,12 @@ const modal = () => ({
 const devolucao = (motivo: string) => ({
   ...modal(),
   motivo,
+  textos: {
+    titulo: "Devolver o formulário",
+    rotulo: "Devolver",
+    rotuloEmCurso: "Devolvendo",
+    campo: "Motivo da devolução (obrigatório)",
+  },
   tamanhoMaximo: 1000,
   aoMudarMotivo: jest.fn(),
 });
@@ -37,6 +43,28 @@ describe("AcoesDaFicha", () => {
     expect(screen.getByText(/delegada a Rita/)).toBeInTheDocument();
     expect(screen.getByText("Motivo da devolução: Falta o RG")).toBeInTheDocument();
     expect(botoes()).toEqual([]);
+  });
+
+  it("sem verificação, o Societário vê Está tudo certo e não vê Providenciar", () => {
+    montar({ verificar: { ocupado: false, aoAcionar: jest.fn() } });
+
+    expect(screen.getByRole("button", { name: "Está tudo certo" })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Providenciar" })).not.toBeInTheDocument();
+  });
+
+  it("verificado, o Societário vê o link Providenciar", () => {
+    montar({ hrefDeProvidenciar: "/admin/formularios/f1/providencias" });
+
+    expect(screen.getByRole("link", { name: "Providenciar" })).toHaveAttribute(
+      "href",
+      "/admin/formularios/f1/providencias",
+    );
+  });
+
+  it("a situação é só para leitor de tela: a etapa já está no título", () => {
+    montar();
+
+    expect(screen.getByText("Aguardando confirmação")).toHaveClass("sr-only");
   });
 
   it.each(["", "   "])("com o motivo %p, não deixa devolver", async (motivo) => {

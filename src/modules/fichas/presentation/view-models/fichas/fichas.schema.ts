@@ -115,6 +115,7 @@ export const enviarFichaSchema = z.object({ fichaId: z.guid() });
 
 export const transitarFichaSchema = z.discriminatedUnion("acao", [
   z.object({ fichaId: z.guid(), acao: z.literal("confirmar") }),
+  z.object({ fichaId: z.guid(), acao: z.literal("verificar") }),
   z.object({
     fichaId: z.guid(),
     acao: z.literal("devolver"),

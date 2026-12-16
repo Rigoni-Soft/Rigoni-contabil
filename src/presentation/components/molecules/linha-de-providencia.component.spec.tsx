@@ -1,5 +1,4 @@
 import { render, screen } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
 
 import { LinhaDeProvidencia, type ProvidenciaNaLista } from "./linha-de-providencia.component";
 
@@ -23,20 +22,9 @@ describe("LinhaDeProvidencia", () => {
     expect(screen.getByText("Vence em 5 dias")).toBeInTheDocument();
   });
 
-  it("sem ação de editar, só lê", () => {
+  it("só lê: a marcação é da tela Providenciar", () => {
     render(<LinhaDeProvidencia providencia={providencia} />);
 
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
-  });
-
-  it("o botão de editar leva o nome da providência e dispara a edição", async () => {
-    const aoEditar = jest.fn();
-    render(<LinhaDeProvidencia providencia={providencia} aoEditar={aoEditar} />);
-
-    await userEvent.click(
-      screen.getByRole("button", { name: "Editar Código do Simples Nacional" }),
-    );
-
-    expect(aoEditar).toHaveBeenCalledTimes(1);
   });
 });

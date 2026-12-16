@@ -63,6 +63,15 @@ describe("origem do Cliente", () => {
     });
   });
 
+  it.each(["Funcionário do ADM", "Líder do ADM", "Funcionário do Societário"])(
+    "%s lê a mesma origem que o Admin",
+    async (nome) => {
+      const origem = await origemPor(nome, transferido);
+
+      expect(origem.ok && origem.value?.escritorioAntigo).toBe("Contábil Antiga");
+    },
+  );
+
   it("Cliente de antes das Fichas, sem origem gravada, devolve nulo", async () => {
     const origem = await origemPor("Admin", antigo);
 

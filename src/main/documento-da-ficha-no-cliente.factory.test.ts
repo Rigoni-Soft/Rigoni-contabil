@@ -72,6 +72,7 @@ beforeAll(async () => {
   await anexar("contrato_social", null);
   await anexar("rg_e_cpf", "s1");
   const societario = await entrarComoAtor(ator("Funcionário do Societário"));
+  exigir(await new SupabaseFichaRepository(societario).verificar(fichaId));
   const { data: sessao } = await societario.auth.getUser();
   const aplicador = new AplicadorDeFichaNoClienteAdapter(
     new SupabaseFichaRepository(adminDoBanco()),

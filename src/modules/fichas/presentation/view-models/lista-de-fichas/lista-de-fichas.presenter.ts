@@ -11,9 +11,18 @@ import { ROTA_FICHAS } from "@/shared/kernel/rotas";
 export const hrefDaFicha = (id: string): string => `${ROTA_FICHAS}/${id}`;
 
 export type Fila = {
-  id: "completar" | "confirmar" | "concluir" | "devolvidos" | "confirmados";
+  id:
+    | "completar"
+    | "confirmar"
+    | "devolvidos"
+    | "confirmados"
+    | "aberturas"
+    | "transferencias"
+    | "alteracoes"
+    | "baixas";
   titulo: string;
   estados: string[];
+  tipo?: string;
 };
 
 const PARA_COMPLETAR: Fila = {
@@ -27,14 +36,24 @@ const AGUARDANDO_CONFIRMACAO: Fila = {
   estados: ["aguardando_confirmacao"],
 };
 
-const PARA_CONCLUIR: Fila = { id: "concluir", titulo: "Para concluir", estados: ["confirmada"] };
+const PENDENTES_DO_SOCIETARIO: Fila[] = [
+  { id: "aberturas", titulo: "Aberturas pendentes", estados: ["confirmada"], tipo: "abertura" },
+  {
+    id: "transferencias",
+    titulo: "Transferências pendentes",
+    estados: ["confirmada"],
+    tipo: "transferencia",
+  },
+  { id: "alteracoes", titulo: "Alterações pendentes", estados: ["confirmada"], tipo: "alteracao" },
+  { id: "baixas", titulo: "Baixas pendentes", estados: ["confirmada"], tipo: "baixa" },
+];
 const DEVOLVIDOS: Fila = { id: "devolvidos", titulo: "Devolvidos", estados: ["devolvida"] };
 const CONFIRMADOS: Fila = { id: "confirmados", titulo: "Confirmados", estados: ["confirmada"] };
 
 export function filasDoAtor(ator: { papel: string; setor: string }): Fila[] {
   if (ator.papel === "admin") return [AGUARDANDO_CONFIRMACAO, DEVOLVIDOS, CONFIRMADOS];
   if (pode(ator, "completar_ficha")) return [PARA_COMPLETAR, DEVOLVIDOS, CONFIRMADOS];
-  return pode(ator, "concluir_ficha") ? [PARA_CONCLUIR] : [];
+  return pode(ator, "concluir_ficha") ? PENDENTES_DO_SOCIETARIO : [];
 }
 
 export function cardsDasFilas(filas: Fila[], fichasPorFila: FichaResumoDto[][]) {
@@ -56,10 +75,19 @@ export function fichasDaBusca(itens: ItemDaBusca[]) {
   }));
 }
 
-export function fichasDaLista(resumos: FichaResumoDto[]) {
+function acoesDoSocietario(ficha: FichaResumoDto) {
+  return {
+    hrefDeVerificar: hrefDaFicha(ficha.id),
+    hrefDeProvidenciar: ficha.verificada ? `${hrefDaFicha(ficha.id)}/providencias` : undefined,
+  };
+}
+
+export function fichasDaLista(resumos: FichaResumoDto[], trabalhaAsPendentes = false) {
   return resumos.map((ficha) => ({
     id: ficha.id,
     href: hrefDaFicha(ficha.id),
+    acoes:
+      trabalhaAsPendentes && ficha.estado === "confirmada" ? acoesDoSocietario(ficha) : undefined,
     nome: ficha.nome ?? "Sem nome ainda",
     tipo: rotuloDoTipo(ficha.tipo),
     estado: rotuloDoEstado(ficha.estado),

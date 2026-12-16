@@ -57,7 +57,7 @@ O Líder e o Funcionário do Societário veem todos os Clientes (na matriz e em 
 
 - Só o Admin e o ADM criam abertura e transferência; Admin, ADM e Societário criam alteração e baixa; só o Admin e o ADM veem os valores e geram o link; a Recepção, o SN, o Tributário e os demais Setores ficam fora da Ficha.
 - O **delegado** é dado do recurso (`delegadoDaFicha`): só o Líder do ADM ou do Societário, e só para confirmar ou devolver. Sem ser delegado, esses Líderes não confirmam; o Líder do Societário devolve sempre. Quem delega é só o Admin (o delegado não delega de novo).
-- O Societário (Líder e Funcionário) conclui, marca providências, cria Cliente pela Ficha e troca o Regime; o Admin e o ADM leem as providências sem marcá-las. Só o Líder do Societário anui o cancelamento.
+- O Societário (Líder e Funcionário) conclui, marca providências, cria Cliente pela Ficha e troca o Regime; só o Societário vê as providências: o Admin e o ADM não as leem (decisão do dono, 16/12/2026). Só o Líder do Societário anui o cancelamento.
 - A atividade do Cliente é lida por Admin, ADM, Societário, SN e Tributário (Líder e Funcionário; o Funcionário do SN e do Tributário só dos Clientes de que é Responsável).
 - `criar_cliente` **continua só do Admin** até o ticket que remove a gravação antiga: o Cliente criado pela Ficha usa `criar_cliente_pela_ficha`, e a emenda do ADR 0020 vale quando a antiga sair.
 - A regra de envio mínimo da Ficha de abertura (nome da empresa, data e Regime) mora em `shared/kernel/minimos-da-ficha.ts`: o domain a usa para recusar o envio e a tela, para apontar o que falta, sem que a presentation importe o domain. É a segunda exceção do §3.3 de `arquitetura.md` além da política de acesso.

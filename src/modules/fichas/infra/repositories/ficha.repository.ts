@@ -97,7 +97,7 @@ export class SupabaseFichaRepository implements FichaRepository {
     const { data, error } = await this.supabase
       .from("fichas")
       .select(
-        "id, tipo, estado, criada_por, preenchida_por, delegado_id, com_o_prospect, prospect_nome, prospect_contato, cliente_id, ficha_passos(passo, dados)",
+        "id, tipo, estado, verificada_em, criada_por, preenchida_por, delegado_id, com_o_prospect, prospect_nome, prospect_contato, cliente_id, ficha_passos(passo, dados)",
       )
       .eq("id", id)
       .maybeSingle();
@@ -117,6 +117,7 @@ export class SupabaseFichaRepository implements FichaRepository {
         preenchidaPor: linha.preenchida_por,
         delegadoId: linha.delegado_id,
         comOProspect: linha.com_o_prospect,
+        verificada: linha.verificada_em !== null,
         prospect:
           linha.prospect_nome === null
             ? null
@@ -148,6 +149,10 @@ export class SupabaseFichaRepository implements FichaRepository {
 
   async confirmar(fichaId: string): Promise<Result<void, AppError>> {
     return this.transitar("confirmar_ficha", { p_ficha_id: fichaId });
+  }
+
+  async verificar(fichaId: string): Promise<Result<void, AppError>> {
+    return this.transitar("verificar_ficha", { p_ficha_id: fichaId });
   }
 
   async devolver(fichaId: string, motivo: string): Promise<Result<void, AppError>> {
@@ -182,7 +187,9 @@ export class SupabaseFichaRepository implements FichaRepository {
   async listar(filtro: FiltroDeFichasDto): Promise<Result<FichaResumoDto[], AppError>> {
     let consulta = this.supabase
       .from("fichas")
-      .select("id, tipo, estado, criada_em, atualizada_em, ficha_passos(passo, dados)")
+      .select(
+        "id, tipo, estado, verificada_em, criada_em, atualizada_em, ficha_passos(passo, dados)",
+      )
       .eq("ficha_passos.passo", "empresa")
       .order("criada_em", { ascending: false })
       .limit(LIMITE_DA_LISTA);
@@ -198,6 +205,7 @@ export class SupabaseFichaRepository implements FichaRepository {
         id: linha.id,
         tipo: linha.tipo,
         estado: linha.estado,
+        verificada: linha.verificada_em !== null,
         nome: nomeDaEmpresa(linha.ficha_passos),
         criadaEm: linha.criada_em,
         atualizadaEm: linha.atualizada_em,

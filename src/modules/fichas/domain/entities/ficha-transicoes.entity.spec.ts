@@ -182,6 +182,7 @@ describe("delegação", () => {
       devolver: true,
       delegar: false,
       revogarDelegacao: false,
+      verificar: false,
       concluir: false,
       gerenciarLink: false,
     });
@@ -226,6 +227,56 @@ describe("delegação", () => {
 
     expect(ficha.revogarDelegacao(ADMIN).ok).toBe(false);
     expect(ficha.delegar(ADMIN, LIDER_SOCIETARIO).ok).toBe(false);
+  });
+});
+
+describe("verificação do Societário", () => {
+  const confirmada = (verificada: boolean) =>
+    fichaDeAbertura(FICHA_CONFIRMAVEL, "confirmada", { verificada });
+
+  it("o Societário verifica a confirmada", () => {
+    const verificada = confirmada(false).verificar(FUNCIONARIO_SOCIETARIO);
+
+    expect(verificada.ok && verificada.value.verificada).toBe(true);
+  });
+
+  it.each([ADMIN, LIDER_ADM])("quem não é do Societário não verifica (%o)", (ator) => {
+    const recusada = confirmada(false).verificar(ator);
+
+    expect(!recusada.ok && recusada.error).toBeInstanceOf(ForbiddenError);
+  });
+
+  it.each(["rascunho", "aguardando_confirmacao", "devolvida", "concluida"])(
+    "não verifica em %s",
+    (estado) => {
+      const recusada = fichaDeAbertura(FICHA_CONFIRMAVEL, estado).verificar(FUNCIONARIO_SOCIETARIO);
+
+      expect(!recusada.ok && recusada.error).toBeInstanceOf(ConflictError);
+    },
+  );
+
+  it("não verifica duas vezes", () => {
+    const recusada = confirmada(true).verificar(FUNCIONARIO_SOCIETARIO);
+
+    expect(!recusada.ok && recusada.error).toBeInstanceOf(ConflictError);
+  });
+
+  it("não conclui nem edita antes de verificar", () => {
+    const acoes = confirmada(false).acoesPara(FUNCIONARIO_SOCIETARIO);
+
+    expect(acoes).toMatchObject({ verificar: true, concluir: false, editar: false });
+  });
+
+  it("depois de verificar, conclui e edita", () => {
+    const acoes = confirmada(true).acoesPara(FUNCIONARIO_SOCIETARIO);
+
+    expect(acoes).toMatchObject({ verificar: false, concluir: true, editar: true });
+  });
+
+  it("devolver apaga a verificação", () => {
+    const devolvida = confirmada(true).devolver(FUNCIONARIO_SOCIETARIO, "Falta o contrato.");
+
+    expect(devolvida.ok && devolvida.value.verificada).toBe(false);
   });
 });
 

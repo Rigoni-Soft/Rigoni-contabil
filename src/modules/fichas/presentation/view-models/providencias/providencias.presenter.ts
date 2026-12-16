@@ -1,5 +1,6 @@
-import type { ValoresDaProvidencia } from "@/presentation/components/molecules/formulario-de-providencia.component";
+import type { ValoresDaProvidencia } from "@/presentation/components/molecules/campos-de-providencia.component";
 import type { ProvidenciaNaLista } from "@/presentation/components/molecules/linha-de-providencia.component";
+import type { GrupoNoFormulario } from "@/presentation/components/organisms/formulario-de-providencias.component";
 import type { GrupoDeProvidencias } from "@/presentation/components/organisms/providencias-da-ficha.component";
 import type {
   ProvidenciaDaFichaDto,
@@ -11,7 +12,6 @@ import {
 } from "@/shared/kernel/catalogo-de-providencias";
 import { formatarDataIso, FORMATO_DATA_ISO } from "@/shared/kernel/data-iso";
 
-export type { ProvidenciaEmEdicao } from "@/presentation/components/organisms/providencias-da-ficha.component";
 export type { ValoresDaProvidencia };
 
 export type ProvidenciaParaMostrar = ProvidenciaDaFichaDto | ProvidenciaDoClienteDto;
@@ -89,24 +89,58 @@ export function providenciaNaLista(
   };
 }
 
+function agrupar<T>(
+  itens: readonly ProvidenciaParaMostrar[],
+  montar: (item: ProvidenciaParaMostrar) => T,
+) {
+  const obrigatoria = (item: ProvidenciaParaMostrar) => eDaFicha(item) && item.obrigatoria;
+  return [
+    { titulo: TITULO_DAS_QUE_TRAVAM, providencias: itens.filter(obrigatoria).map(montar) },
+    {
+      titulo: TITULO_DAS_POSTERGAVEIS,
+      providencias: itens.filter((item) => !obrigatoria(item)).map(montar),
+    },
+  ].filter((grupo) => grupo.providencias.length > 0);
+}
+
 export function gruposDeProvidencias(
   itens: readonly ProvidenciaParaMostrar[],
   rotulosDeSetor: Readonly<Record<string, string>>,
 ): GrupoDeProvidencias[] {
-  const obrigatoria = (item: ProvidenciaParaMostrar) => eDaFicha(item) && item.obrigatoria;
-  const grupos: GrupoDeProvidencias[] = [
-    {
-      titulo: TITULO_DAS_QUE_TRAVAM,
-      providencias: itens.filter(obrigatoria).map((i) => providenciaNaLista(i, rotulosDeSetor)),
-    },
-    {
-      titulo: TITULO_DAS_POSTERGAVEIS,
-      providencias: itens
-        .filter((item) => !obrigatoria(item))
-        .map((i) => providenciaNaLista(i, rotulosDeSetor)),
-    },
-  ];
-  return grupos.filter((grupo) => grupo.providencias.length > 0);
+  return agrupar(itens, (item) => providenciaNaLista(item, rotulosDeSetor));
+}
+
+type Setores = readonly { valor: string; rotulo: string }[];
+
+export function gruposDoFormulario(
+  itens: readonly ProvidenciaParaMostrar[],
+  valores: Readonly<Record<string, ValoresDaProvidencia>>,
+  setores: Setores,
+  aoMudar: (chave: string, parcial: Partial<ValoresDaProvidencia>) => void,
+): GrupoNoFormulario[] {
+  return agrupar(itens, (item) => ({
+    chave: item.chave,
+    nome: item.nome,
+    prazo: prazoParaMostrar(item),
+    valores: valores[item.chave],
+    opcoesDeEstado: OPCOES_DE_ESTADO,
+    rotuloDoValor: rotuloDoValor(item),
+    opcoesDeSetor: item.acessoAPortal ? [...setores] : undefined,
+    aoMudar: (parcial: Partial<ValoresDaProvidencia>) => aoMudar(item.chave, parcial),
+  }));
+}
+
+export function marcasAlteradas(
+  itens: readonly ProvidenciaParaMostrar[],
+  valores: Readonly<Record<string, ValoresDaProvidencia>>,
+  setores: Setores,
+) {
+  const validos = setores.map((setor) => setor.valor);
+  return itens.flatMap((item) => {
+    const marca = marcaDoFormulario(item, valores[item.chave], validos);
+    const gravada = marcaDoFormulario(item, valoresDoFormulario(item), validos);
+    return JSON.stringify(marca) === JSON.stringify(gravada) ? [] : [{ nome: item.nome, marca }];
+  });
 }
 
 export function valoresDoFormulario(item: ProvidenciaParaMostrar): ValoresDaProvidencia {

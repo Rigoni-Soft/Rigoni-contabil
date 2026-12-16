@@ -20,6 +20,7 @@ export interface FichaRepository {
   ): Promise<Result<void, AppError>>;
   enviar(fichaId: string): Promise<Result<void, AppError>>;
   confirmar(fichaId: string): Promise<Result<void, AppError>>;
+  verificar(fichaId: string): Promise<Result<void, AppError>>;
   devolver(fichaId: string, motivo: string): Promise<Result<void, AppError>>;
   delegar(fichaId: string, liderId: string): Promise<Result<void, AppError>>;
   revogarDelegacao(fichaId: string): Promise<Result<void, AppError>>;

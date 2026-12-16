@@ -15,6 +15,7 @@ export type FichaResumoDto = {
   id: string;
   tipo: string;
   estado: string;
+  verificada: boolean;
   nome: string | null;
   criadaEm: string;
   atualizadaEm: string;
@@ -44,6 +45,7 @@ export type FichaDto = {
   pendenciasParaEnviar: string[];
   delegado: { id: string; nome: string } | null;
   acoes: AcoesNaFicha;
+  verificada: boolean;
   comOProspect: boolean;
   prospect: { nome: string; contato: string } | null;
   clienteId: string | null;

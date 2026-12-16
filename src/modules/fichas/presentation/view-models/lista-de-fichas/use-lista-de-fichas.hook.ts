@@ -15,7 +15,11 @@ import { fichasKeys, type FiltroDeFichas } from "./lista-de-fichas.queries";
 const ERRO_DA_LISTA = "Não foi possível carregar os formulários. Tente novamente.";
 const ERRO_DA_BUSCA = "Não foi possível buscar os formulários. Tente novamente.";
 
-export function useListaDeFichas(iniciais: FichaResumoDto[], estadosDaFila?: string[]) {
+export function useListaDeFichas(
+  iniciais: FichaResumoDto[],
+  estadosDaFila?: string[],
+  trabalhaAsPendentes = false,
+) {
   const [tipo, aoMudarTipo] = useState("");
   const [estado, aoMudarEstado] = useState("");
   const [termo, aoMudarTermo] = useState("");
@@ -60,7 +64,7 @@ export function useListaDeFichas(iniciais: FichaResumoDto[], estadosDaFila?: str
   return {
     fichas: buscandoPorTermo
       ? fichasDaBusca((busca.data ?? []).filter((item) => naFila(item.dados ?? {})))
-      : fichasDaLista(listadas),
+      : fichasDaLista(listadas, trabalhaAsPendentes),
     tipo,
     estado,
     termo,

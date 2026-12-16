@@ -15,8 +15,8 @@ export class ListarProvidenciasDoCliente implements ListarProvidenciasDoClienteP
 
   async execute(clienteId: string): Promise<Result<ProvidenciaDoClienteDto[], AppError>> {
     const ator = await this.sessao.usuarioAtual();
-    if (!ator || !pode(ator, "ver_ficha")) {
-      return err(new ForbiddenError("Você não vê as providências."));
+    if (!ator || !pode(ator, "marcar_providencia")) {
+      return err(new ForbiddenError("Só o Societário vê as providências."));
     }
     return this.providencias.listarDoCliente(clienteId);
   }

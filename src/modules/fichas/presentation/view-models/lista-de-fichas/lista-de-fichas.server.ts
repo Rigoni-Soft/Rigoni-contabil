@@ -13,7 +13,7 @@ import { ok, type Result } from "@/shared/kernel/result";
 
 export async function carregarTelaDeFichas(filas: Fila[], filaPedida?: string | string[]) {
   const escolhida = filas.find(({ id }) => id === filaPedida);
-  const fichas = escolhida ? await carregarFila(escolhida.estados) : await carregarFichas();
+  const fichas = escolhida ? await carregarFila(escolhida) : await carregarFichas();
   return fichas.ok ? { fichas: fichas.value, escolhida } : null;
 }
 
@@ -22,7 +22,7 @@ export async function carregarFilasDaTelaInicial(sessao: Parameters<typeof filas
 }
 
 async function carregarCardsDasFilas(filas: Fila[]) {
-  const porFila = await Promise.all(filas.map(({ estados }) => carregarFila(estados)));
+  const porFila = await Promise.all(filas.map(carregarFila));
   const lidas = porFila.flatMap((resultado) => (resultado.ok ? [resultado.value] : []));
   return lidas.length === filas.length ? cardsDasFilas(filas, lidas) : null;
 }
@@ -32,9 +32,12 @@ async function carregarFichas() {
   return listar.execute({});
 }
 
-async function carregarFila(estados: string[]): Promise<Result<FichaResumoDto[], AppError>> {
+async function carregarFila({
+  estados,
+  tipo,
+}: Pick<Fila, "estados" | "tipo">): Promise<Result<FichaResumoDto[], AppError>> {
   const listar = await makeListarFichas();
-  const porEstado = await Promise.all(estados.map((estado) => listar.execute({ estado })));
+  const porEstado = await Promise.all(estados.map((estado) => listar.execute({ estado, tipo })));
   const fichas: FichaResumoDto[] = [];
   for (const resultado of porEstado) {
     if (!resultado.ok) return resultado;

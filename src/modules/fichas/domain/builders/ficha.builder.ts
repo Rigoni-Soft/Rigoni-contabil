@@ -18,6 +18,7 @@ export type FichaRestaurar = {
   preenchidaPor?: readonly string[];
   delegadoId?: string | null;
   comOProspect?: boolean;
+  verificada?: boolean;
   prospect?: IdentificacaoDoProspect | null;
   clienteId?: string | null;
   passos: Record<string, Record<string, unknown>>;
@@ -31,6 +32,7 @@ export class FichaBuilder {
   private preenchidaPor: readonly string[] = [];
   private delegadoId: string | null = null;
   private comOProspect = false;
+  private verificada = false;
   private prospect: IdentificacaoDoProspect | null = null;
   private clienteId: string | null = null;
   private passos: Record<string, Record<string, unknown>> = {};
@@ -60,6 +62,7 @@ export class FichaBuilder {
     this.preenchidaPor = dados.preenchidaPor ?? [];
     this.delegadoId = dados.delegadoId ?? null;
     this.comOProspect = dados.comOProspect ?? false;
+    this.verificada = dados.verificada ?? false;
     this.prospect = dados.prospect ?? null;
     this.clienteId = dados.clienteId ?? null;
     this.passos = dados.passos;
@@ -89,6 +92,7 @@ export class FichaBuilder {
         preenchidaPor: this.preenchidaPor,
         delegadoId: this.delegadoId,
         comOProspect: this.comOProspect,
+        verificada: this.verificada,
         prospect: this.prospect,
         clienteId: this.clienteId,
         passos: passos.value,

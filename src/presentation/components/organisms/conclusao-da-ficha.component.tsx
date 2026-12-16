@@ -16,10 +16,31 @@ export type ConclusaoDaFichaProps = {
   falha?: string;
   hrefDoCliente?: string;
   refDoResultado?: React.Ref<HTMLParagraphElement>;
-  transferencia?: boolean;
+  tipo?: keyof typeof TEXTOS;
+  acoesAoLado?: React.ReactNode;
+};
+
+const TEXTOS = {
+  abertura: {
+    titulo: "Concluir a abertura",
+    apoio: "Registre o CNPJ emitido. O Cliente nasce com os dados deste formulário.",
+    resultado: "Abertura concluída. O Cliente foi criado.",
+  },
+  transferencia: {
+    titulo: "Concluir a transferência",
+    apoio:
+      "Confira o CNPJ. O Cliente nasce com os dados deste formulário e a origem da transferência.",
+    resultado: "Transferência concluída. O Cliente foi criado.",
+  },
+  alteracao: {
+    titulo: "Concluir a alteração",
+    apoio: "Informe o CNPJ da empresa. As mudanças deste formulário são aplicadas ao Cliente.",
+    resultado: "Alteração concluída. O Cliente foi atualizado.",
+  },
 };
 
 const ATALHO = "text-sm underline underline-offset-4 pointer-coarse:py-3";
+const ID_DO_FORMULARIO = "conclusao-da-ficha-formulario";
 
 export function ConclusaoDaFicha({
   cnpj,
@@ -32,21 +53,20 @@ export function ConclusaoDaFicha({
   falha,
   hrefDoCliente,
   refDoResultado,
-  transferencia = false,
+  tipo = "abertura",
+  acoesAoLado,
 }: ConclusaoDaFichaProps) {
+  const transferencia = tipo === "transferencia";
+  const textos = TEXTOS[tipo];
   if (hrefDoCliente) {
     return (
-      <Linha espaco={3} alinhar="centro" quebra>
+      <Linha espaco={3} alinhar="centro" justificar="entre" quebra>
         <AvisoDeStatus
           ref={refDoResultado}
           tabIndex={-1}
           tipo="sucesso"
           legivel
-          texto={
-            transferencia
-              ? "Transferência concluída. O Cliente foi criado."
-              : "Abertura concluída. O Cliente foi criado."
-          }
+          texto={textos.resultado}
         />
         <LinkDeAcao href={hrefDoCliente} variant="link" className={ATALHO}>
           Abrir o Cliente
@@ -54,51 +74,54 @@ export function ConclusaoDaFicha({
       </Linha>
     );
   }
+  const alerta = falha ?? (transferencia ? erro?.texto : undefined);
   return (
-    <Pilha
-      espaco={3}
-      como="form"
-      noValidate
-      aria-labelledby="conclusao-da-ficha"
-      onSubmit={(evento: React.FormEvent) => {
-        evento.preventDefault();
-        if (!podeConcluir) aoSairDoCnpj?.();
-        else if (!concluindo) aoConcluir();
-      }}
-    >
-      <Texto como="h2" variante="subtela" id="conclusao-da-ficha">
-        {transferencia ? "Concluir a transferência" : "Concluir a abertura"}
-      </Texto>
-      <Texto variante="apoio">
-        {transferencia
-          ? "Confira o CNPJ. O Cliente nasce com os dados deste formulário e a origem da transferência."
-          : "Registre o CNPJ emitido. O Cliente nasce com os dados deste formulário."}
-      </Texto>
-      <CampoDeCnpj
-        id="conclusao-cnpj"
-        obrigatorio
-        readOnly={transferencia}
-        visualizacao={transferencia}
-        value={cnpj}
-        onChange={aoMudarCnpj}
-        onBlur={aoSairDoCnpj}
-        erro={erro?.texto}
-        className="sm:max-w-xs"
-      />
-      {falha && <AvisoDeStatus tipo="erro" legivel texto={falha} />}
-      {erro?.atalho && (
-        <LinkDeAcao href={erro.atalho.href} variant="link" className={`self-start ${ATALHO}`}>
-          {erro.atalho.rotulo}
-        </LinkDeAcao>
-      )}
-      <BotaoSalvar
-        type="submit"
-        rotulo="Concluir"
-        rotuloOcupado="Concluindo…"
-        ocupado={concluindo}
-        aria-disabled={!podeConcluir || concluindo || undefined}
-        className="self-start"
-      />
+    <Pilha espaco={3}>
+      <Pilha
+        espaco={3}
+        como="form"
+        id={ID_DO_FORMULARIO}
+        noValidate
+        aria-labelledby="conclusao-da-ficha"
+        onSubmit={(evento: React.FormEvent) => {
+          evento.preventDefault();
+          if (!podeConcluir) aoSairDoCnpj?.();
+          else if (!concluindo) aoConcluir();
+        }}
+      >
+        <Texto como="h2" variante="subtela" id="conclusao-da-ficha">
+          {textos.titulo}
+        </Texto>
+        <Texto variante="apoio">{textos.apoio}</Texto>
+        <CampoDeCnpj
+          id="conclusao-cnpj"
+          obrigatorio={!transferencia}
+          readOnly={transferencia}
+          disabled={transferencia}
+          value={cnpj}
+          onChange={aoMudarCnpj}
+          onBlur={aoSairDoCnpj}
+          erro={transferencia ? undefined : erro?.texto}
+          className="sm:max-w-xs"
+        />
+        {alerta && <AvisoDeStatus tipo="erro" legivel texto={alerta} />}
+        {erro?.atalho && (
+          <LinkDeAcao href={erro.atalho.href} variant="link" className={`self-start ${ATALHO}`}>
+            {erro.atalho.rotulo}
+          </LinkDeAcao>
+        )}
+      </Pilha>
+      <Linha espaco={3} quebra alinhar="centro">
+        <BotaoSalvar
+          type="submit"
+          form={ID_DO_FORMULARIO}
+          rotulo="Concluir"
+          rotuloOcupado="Concluindo…"
+          ocupado={concluindo}
+          aria-disabled={!podeConcluir || concluindo || undefined}
+        />
+        {acoesAoLado}
+      </Linha>
     </Pilha>
   );
 }

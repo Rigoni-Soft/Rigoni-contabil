@@ -128,9 +128,9 @@ const EVENTOS: Record<string, string> = {
   enviada_ao_adm: "Formulário enviado ao ADM",
   confirmada: "Formulário confirmado",
   devolvida: "Formulário devolvido",
+  verificada: "Formulário verificado",
   delegada: "Confirmação delegada",
   delegacao_revogada: "Delegação revogada",
-  concluida: "Abertura concluída",
   link_gerado: "Link de formulário gerado",
   link_revogado: "Link de formulário revogado",
   preenchida_pelo_prospect: "Preenchido pelo prospect",
@@ -160,9 +160,14 @@ export function quandoFormatado(iso: string): string {
   });
 }
 
-export function eventosDaFicha(eventos: EventoDaLinhaDoTempoDto[]): EventoDaFicha[] {
+function rotuloDoEvento(evento: string, tipo: string): string {
+  if (evento === "concluida") return `${rotuloDoTipo(tipo)} concluída`;
+  return EVENTOS[evento] ?? evento;
+}
+
+export function eventosDaFicha(eventos: EventoDaLinhaDoTempoDto[], tipo: string): EventoDaFicha[] {
   return eventos.map((evento) => {
-    const rotulo = EVENTOS[evento.evento] ?? evento.evento;
+    const rotulo = rotuloDoEvento(evento.evento, tipo);
     const ligacao = COM_ENVOLVIDO[evento.evento];
     return {
       id: evento.id,

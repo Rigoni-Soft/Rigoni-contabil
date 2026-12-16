@@ -1,4 +1,3 @@
-import { BotaoEditar } from "@/presentation/components/atoms/botoes-de-acao.component";
 import { Linha, Pilha } from "@/presentation/components/atoms/caixa.component";
 import { Etiqueta } from "@/presentation/components/atoms/etiqueta.component";
 import { PrazoDaProvidencia } from "@/presentation/components/atoms/prazo-da-providencia.component";
@@ -13,17 +12,7 @@ export type ProvidenciaNaLista = {
   prazo: { texto: string; vencida: boolean } | null;
 };
 
-type LinhaDeProvidenciaProps = {
-  providencia: ProvidenciaNaLista;
-  aoEditar?: () => void;
-  focarEditar?: boolean;
-};
-
-export function LinhaDeProvidencia({
-  providencia,
-  aoEditar,
-  focarEditar,
-}: LinhaDeProvidenciaProps) {
+export function LinhaDeProvidencia({ providencia }: { providencia: ProvidenciaNaLista }) {
   const { nome, estadoRotulo, detalhes, observacao, prazo } = providencia;
   return (
     <Linha alinhar="centro" justificar="entre" espaco={3} quebra className="px-3 py-2">
@@ -45,14 +34,6 @@ export function LinhaDeProvidencia({
       <Linha alinhar="centro" espaco={2} quebra>
         {prazo && <PrazoDaProvidencia texto={prazo.texto} vencida={prazo.vencida} />}
         <Etiqueta>{estadoRotulo}</Etiqueta>
-        {aoEditar && (
-          <BotaoEditar
-            modo="icone"
-            rotulo={`Editar ${nome}`}
-            autoFocus={focarEditar}
-            onClick={aoEditar}
-          />
-        )}
       </Linha>
     </Linha>
   );

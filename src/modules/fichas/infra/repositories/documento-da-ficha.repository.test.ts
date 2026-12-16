@@ -130,7 +130,10 @@ describe("anexar, versionar e remover (integração)", () => {
       categoria: "cartao_cnpj",
       arquivo: arquivo(),
     });
-    await adminDoBanco().from("fichas").update({ estado: "concluida" }).eq("id", fichaId);
+    await adminDoBanco()
+      .from("fichas")
+      .update({ estado: "concluida", verificada_em: new Date().toISOString() })
+      .eq("id", fichaId);
 
     const removido = await adm.documentos.remover(anexado.ok ? anexado.value.id : "");
 

@@ -1,11 +1,8 @@
-import { render, screen, within } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
+import { render, screen } from "@testing-library/react";
 
-import {
-  ProvidenciasDaFicha,
-  type GrupoDeProvidencias,
-  type ProvidenciaEmEdicao,
-} from "./providencias-da-ficha.component";
+import { ProvidenciasDaFicha, type GrupoDeProvidencias } from "./providencias-da-ficha.component";
+
+const href = "/admin/formularios/f1/providencias";
 
 const grupos: GrupoDeProvidencias[] = [
   {
@@ -36,26 +33,9 @@ const grupos: GrupoDeProvidencias[] = [
   },
 ];
 
-const edicao: ProvidenciaEmEdicao = {
-  chave: "bombeiros",
-  valores: {
-    estado: "feito",
-    data: "",
-    valor: "",
-    setorDoAcesso: "",
-    observacao: "",
-    responsavel: "",
-  },
-  aoMudar: jest.fn(),
-  opcoesDeEstado: [{ valor: "feito", rotulo: "Feito" }],
-  salvando: false,
-  aoSalvar: jest.fn(),
-  aoCancelar: jest.fn(),
-};
-
 describe("ProvidenciasDaFicha", () => {
   it("separa as que travam a conclusão das que podem ficar para depois", () => {
-    render(<ProvidenciasDaFicha grupos={grupos} />);
+    render(<ProvidenciasDaFicha hrefDeProvidenciar={href} grupos={grupos} />);
 
     const travam = screen.getByRole("heading", { name: "Travam a conclusão" });
     const depois = screen.getByRole("heading", { name: "Podem ficar para depois" });
@@ -66,7 +46,11 @@ describe("ProvidenciasDaFicha", () => {
 
   it("lista o que falta para concluir", () => {
     render(
-      <ProvidenciasDaFicha grupos={grupos} faltamParaConcluir={["Código do Simples Nacional"]} />,
+      <ProvidenciasDaFicha
+        hrefDeProvidenciar={href}
+        grupos={grupos}
+        faltamParaConcluir={["Código do Simples Nacional"]}
+      />,
     );
 
     expect(
@@ -74,41 +58,10 @@ describe("ProvidenciasDaFicha", () => {
     ).toBeInTheDocument();
   });
 
-  it("só lê quando não há ação de editar", () => {
-    render(<ProvidenciasDaFicha grupos={grupos} />);
+  it("leva à tela Providenciar e não edita na própria lista", () => {
+    render(<ProvidenciasDaFicha hrefDeProvidenciar={href} grupos={grupos} />);
 
+    expect(screen.getByRole("link", { name: "Providenciar" })).toHaveAttribute("href", href);
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
-  });
-
-  it("edita pela chave da providência", async () => {
-    const aoEditar = jest.fn();
-    render(<ProvidenciasDaFicha grupos={grupos} aoEditar={aoEditar} />);
-
-    await userEvent.click(screen.getByRole("button", { name: "Editar Bombeiros" }));
-
-    expect(aoEditar).toHaveBeenCalledWith("bombeiros");
-  });
-
-  it("o formulário substitui só a linha em edição", () => {
-    render(<ProvidenciasDaFicha grupos={grupos} aoEditar={jest.fn()} emEdicao={edicao} />);
-
-    const formulario = screen.getByRole("form", { name: "Editar Bombeiros" });
-    expect(within(formulario).getByLabelText("Estado")).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Editar Bombeiros" })).not.toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: "Editar Código do Simples Nacional" }),
-    ).toBeInTheDocument();
-  });
-
-  it("devolve o foco ao botão de editar da linha que fechou", () => {
-    render(<ProvidenciasDaFicha grupos={grupos} aoEditar={jest.fn()} chaveParaFocar="bombeiros" />);
-
-    expect(screen.getByRole("button", { name: "Editar Bombeiros" })).toHaveFocus();
-  });
-
-  it("avisa quando não há providência", () => {
-    render(<ProvidenciasDaFicha grupos={[]} />);
-
-    expect(screen.getByText("Nenhuma providência por aqui.")).toBeInTheDocument();
   });
 });

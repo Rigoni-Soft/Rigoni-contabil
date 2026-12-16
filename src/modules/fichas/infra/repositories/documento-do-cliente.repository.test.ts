@@ -211,6 +211,7 @@ describe("documentos do Cliente depois da conclusão", () => {
       id: fichaId,
       tipo: "alteracao",
       estado: "confirmada",
+      verificada_em: new Date().toISOString(),
       cliente_id: clienteId,
       criada_por: autor,
     });
@@ -259,6 +260,7 @@ describe("documentos do Cliente depois da conclusão", () => {
         id: fichaId,
         tipo,
         estado: "confirmada",
+        verificada_em: new Date().toISOString(),
         cliente_id: clienteId,
         criada_por: autor,
       });

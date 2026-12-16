@@ -4,28 +4,23 @@ import { act, renderHook } from "@testing-library/react";
 
 import { concluirFichaAction } from "@/modules/fichas/presentation/view-models/fichas/fichas.actions";
 
-import { FichaContext, type FichaDoContexto } from "./ficha.context";
 import { useConclusaoDaFicha } from "./use-conclusao-da-ficha.hook";
 
-const refresh = jest.fn();
-
-jest.mock("next/navigation", () => ({ useRouter: () => ({ refresh }) }));
 jest.mock("@/modules/fichas/presentation/view-models/fichas/fichas.actions", () => ({
   concluirFichaAction: jest.fn(),
 }));
 
-const salvarPendentes = jest.fn();
-
-function montar(concluir = true) {
-  const ficha = { acoes: { concluir }, salvarPendentes } as unknown as FichaDoContexto;
+function envoltorio() {
   const cliente = new QueryClient();
-  const wrapper = ({ children }: { children: ReactNode }) =>
-    createElement(
-      QueryClientProvider,
-      { client: cliente },
-      createElement(FichaContext, { value: ficha }, children),
-    );
-  const hook = renderHook(() => useConclusaoDaFicha(), { wrapper });
+  return function Envoltorio({ children }: { children: ReactNode }) {
+    return createElement(QueryClientProvider, { client: cliente }, children);
+  };
+}
+
+function montar() {
+  const hook = renderHook(() => useConclusaoDaFicha({ fichaId: "f1", tipo: "abertura" }), {
+    wrapper: envoltorio(),
+  });
   act(() => hook.result.current.aoMudarCnpj("11.222.333/0001-81"));
   return hook;
 }
@@ -37,8 +32,6 @@ const recusar = (fields?: Record<string, string[]>) =>
   });
 
 beforeEach(() => {
-  refresh.mockReset();
-  salvarPendentes.mockReset().mockResolvedValue("f1");
   jest
     .mocked(concluirFichaAction)
     .mockReset()
@@ -47,22 +40,17 @@ beforeEach(() => {
 
 describe("useConclusaoDaFicha na transferência", () => {
   it("já traz o CNPJ do formulário, mascarado, e conclui com ele", async () => {
-    const ficha = {
-      tipo: "transferencia",
-      dados: { empresa: { cnpj: "11222333000181" } },
-      acoes: { concluir: true },
-      salvarPendentes,
-    } as unknown as FichaDoContexto;
-    const cliente = new QueryClient();
-    const wrapper = ({ children }: { children: ReactNode }) =>
-      createElement(
-        QueryClientProvider,
-        { client: cliente },
-        createElement(FichaContext, { value: ficha }, children),
-      );
-    const { result } = renderHook(() => useConclusaoDaFicha(), { wrapper });
+    const { result } = renderHook(
+      () =>
+        useConclusaoDaFicha({
+          fichaId: "f1",
+          tipo: "transferencia",
+          cnpjDaFicha: "11222333000181",
+        }),
+      { wrapper: envoltorio() },
+    );
 
-    expect(result.current.transferencia).toBe(true);
+    expect(result.current.tipo).toBe("transferencia");
     expect(result.current.cnpj).toBe("11.222.333/0001-81");
     expect(result.current.podeConcluir).toBe(true);
 
@@ -73,11 +61,6 @@ describe("useConclusaoDaFicha na transferência", () => {
 });
 
 describe("useConclusaoDaFicha", () => {
-  it("só aparece para quem pode concluir", () => {
-    expect(montar(false).result.current.visivel).toBe(false);
-    expect(montar(true).result.current.visivel).toBe(true);
-  });
-
   it("avisa o CNPJ incompleto ao sair do campo", () => {
     const { result } = montar();
     act(() => result.current.aoMudarCnpj("11.222"));
@@ -111,7 +94,6 @@ describe("useConclusaoDaFicha", () => {
       cnpj: "11.222.333/0001-81",
     });
     expect(result.current.hrefDoCliente).toBe("/clientes/c1");
-    expect(refresh).toHaveBeenCalled();
   });
 
   it.each([

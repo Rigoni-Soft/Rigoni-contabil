@@ -345,6 +345,11 @@ reusado no cadastro de Líder/Funcionário).
 
 ### Indicadores de estado (sucesso/falha)
 
+**Aviso não tem cartão (16/12/2026).** Aviso de tela (resultado de uma ação, conflito, ou o texto que
+apresenta os botões de decisão da tela) fica direto no fundo da página, sem `MOLDURA_DO_CARTAO` nem
+`CartaoDaTela`, e fora do cartão vizinho: texto à esquerda, link ou botões de ação à direita, na mesma
+linha (quebra no celular). Cartão é para formulário, lista e dados.
+
 O mesmo contrato do `atoms/field-error.component.tsx` (ícone + texto + cor, nunca só cor) se
 estende a qualquer indicador de resultado, não só erro de formulário nem só
 listas. No feed de auditoria, a coluna "Resultado" combina

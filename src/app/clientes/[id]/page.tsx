@@ -5,6 +5,7 @@ import { FalhaDeCarga } from "@/presentation/components/molecules/falha-de-carga
 import { OrigemDoCliente } from "@/presentation/components/molecules/origem-do-cliente.component";
 import { CartaoDosDadosDoCliente } from "@/presentation/components/organisms/cartao-dos-dados-do-cliente.component";
 import { FaixasSemResponsavel } from "@/presentation/components/organisms/faixas-sem-responsavel.component";
+import { ProvidenciasDaFicha } from "@/presentation/components/organisms/providencias-da-ficha.component";
 import { EditarCadastroOperacionalPage } from "@/presentation/components/pages/editar-cadastro-operacional.page";
 import { CabecalhoDoShellContainer } from "@/presentation/view-models/shell/cabecalho-do-shell.container";
 import {
@@ -34,8 +35,7 @@ import { carregarDocumentosContratuais } from "@/modules/clientes/presentation/v
 import { AbrirAlteracaoContainer } from "@/modules/fichas/presentation/view-models/abrir-alteracao/abrir-alteracao.container";
 import { DocumentosDoClienteContainer } from "@/modules/fichas/presentation/view-models/documentos-do-cliente/documentos-do-cliente.container";
 import { carregarDocumentosDoCliente } from "@/modules/fichas/presentation/view-models/documentos-do-cliente/documentos-do-cliente.server";
-import { ProvidenciasContainer } from "@/modules/fichas/presentation/view-models/providencias/providencias.container";
-import { opcoesDeSetor } from "@/modules/fichas/presentation/view-models/providencias/providencias.presenter";
+import { gruposDeProvidencias } from "@/modules/fichas/presentation/view-models/providencias/providencias.presenter";
 import { carregarProvidenciasDoCliente } from "@/modules/fichas/presentation/view-models/providencias/providencias.server";
 import { SinoNotificacoesContainer } from "@/modules/notificacoes/presentation/view-models/sino/sino-notificacoes.container";
 import { AcompanhamentoDoClienteContainer } from "@/modules/rh/presentation/view-models/acompanhamento-mensal/acompanhamento-do-cliente.container";
@@ -157,16 +157,14 @@ async function origemDoCliente(clienteId: string, voltarPara?: string) {
 }
 
 async function providenciasDoCliente(clienteId: string, sessao: Sessao, voltarPara?: string) {
-  if (!pode(sessao, "ver_ficha")) return undefined;
+  if (!pode(sessao, "marcar_providencia")) return undefined;
   const lidas = await carregarProvidenciasDoCliente(clienteId);
   if (!lidas.ok) return falhaDaSecao(clienteId, "as providências", voltarPara);
   if (lidas.value.length === 0) return undefined;
   return (
-    <ProvidenciasContainer
-      alvo={{ clienteId }}
-      itens={lidas.value}
-      setores={opcoesDeSetor(await carregarRotulosDeSetor())}
-      podeMarcar={pode(sessao, "marcar_providencia")}
+    <ProvidenciasDaFicha
+      hrefDeProvidenciar={`/clientes/${encodeURIComponent(clienteId)}/providencias`}
+      grupos={gruposDeProvidencias(lidas.value, await carregarRotulosDeSetor())}
       apoio="Providências que ficaram para depois da conclusão da abertura."
     />
   );

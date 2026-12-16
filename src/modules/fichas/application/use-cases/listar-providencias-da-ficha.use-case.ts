@@ -25,8 +25,8 @@ export class ListarProvidenciasDaFicha implements ListarProvidenciasDaFichaPort 
 
   async execute(fichaId: string): Promise<Result<ProvidenciasDaFichaDto, AppError>> {
     const ator = await this.sessao.usuarioAtual();
-    if (!ator || !pode(ator, "ver_ficha")) {
-      return err(new ForbiddenError("Você não vê Formulários."));
+    if (!ator || !pode(ator, "marcar_providencia")) {
+      return err(new ForbiddenError("Só o Societário vê as providências."));
     }
     const lida = await this.fichas.buscarPorId(fichaId);
     if (!lida.ok) return lida;

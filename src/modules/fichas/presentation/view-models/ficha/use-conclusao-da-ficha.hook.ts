@@ -1,27 +1,27 @@
 import { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
 
 import { formatarCnpj } from "@/presentation/lib/cnpj-mask";
 import { mensagemDaFalha } from "@/presentation/lib/mensagem-da-falha";
 import { CARACTERES_DO_CNPJ, normalizarCnpj } from "@/shared/kernel/cnpj";
 
-import { useFichaDoContexto } from "./ficha.context";
-import { atalhoDoCnpjEmUso, hrefDoClienteCriado } from "./ficha.presenter";
+import { atalhoDoCnpjEmUso, hrefDoClienteCriado, type TipoDoAssistente } from "./ficha.presenter";
 import { useConcluirFichaMutation } from "./ficha.queries";
 
 const ERRO_DA_CONCLUSAO = "Não foi possível concluir o formulário. Tente novamente.";
 
 type ErroDaConclusao = { texto: string; atalho?: { href: string; rotulo: string } };
 
-export function useConclusaoDaFicha() {
-  const ficha = useFichaDoContexto();
-  const router = useRouter();
+export type EntradaDaConclusao = {
+  fichaId: string;
+  tipo: TipoDoAssistente;
+  cnpjDaFicha?: string;
+};
+
+export function useConclusaoDaFicha({ fichaId, tipo, cnpjDaFicha = "" }: EntradaDaConclusao) {
   const conclusao = useConcluirFichaMutation();
   const refDoResultado = useRef<HTMLParagraphElement>(null);
-  const transferencia = ficha.tipo === "transferencia";
-  const [cnpj, setCnpj] = useState(() =>
-    transferencia ? formatarCnpj(ficha.dados.empresa.cnpj) : "",
-  );
+  const transferencia = tipo === "transferencia";
+  const [cnpj, setCnpj] = useState(() => (transferencia ? formatarCnpj(cnpjDaFicha) : ""));
   const [saiuDoCnpj, setSaiuDoCnpj] = useState(false);
   const [concluindo, setConcluindo] = useState(false);
   const [erro, setErro] = useState<ErroDaConclusao | undefined>();
@@ -37,8 +37,6 @@ export function useConclusaoDaFicha() {
     setErro(undefined);
     setFalha(undefined);
     try {
-      const fichaId = await ficha.salvarPendentes();
-      if (!fichaId) return;
       const resultado = await conclusao.mutateAsync({ fichaId, cnpj });
       if (!resultado.ok) {
         const texto = resultado.error.message || ERRO_DA_CONCLUSAO;
@@ -48,7 +46,6 @@ export function useConclusaoDaFicha() {
         return;
       }
       setClienteId(resultado.data.clienteId);
-      router.refresh();
     } catch (excecao) {
       console.error("Falha ao concluir o formulário", excecao);
       setFalha(mensagemDaFalha(excecao));
@@ -64,7 +61,6 @@ export function useConclusaoDaFicha() {
       : undefined;
 
   return {
-    visivel: ficha.acoes.concluir || !!clienteId,
     cnpj,
     aoMudarCnpj: (novo: string) => {
       setCnpj(novo);
@@ -79,6 +75,6 @@ export function useConclusaoDaFicha() {
     falha,
     hrefDoCliente: clienteId ? hrefDoClienteCriado(clienteId) : undefined,
     refDoResultado,
-    transferencia,
+    tipo,
   };
 }

@@ -8,13 +8,18 @@ import {
 import { FilasDeFichas } from "./filas-de-fichas.component";
 
 const resumo = { id: "f1", tipo: "abertura", estado: "enviada", nome: "A", criadaEm: "" };
-const UMA = [{ ...resumo, atualizadaEm: "" }];
+const UMA = [{ ...resumo, verificada: false, atualizadaEm: "" }];
 
 describe("FilasDeFichas", () => {
   it.each([
     ["ADM", { papel: "funcionario", setor: "administrativo" }, "Para completar", "completar"],
     ["Admin", { papel: "admin", setor: "administrativo" }, "Aguardando confirmação", "confirmar"],
-    ["Societário", { papel: "funcionario", setor: "societario" }, "Para concluir", "concluir"],
+    [
+      "Societário",
+      { papel: "funcionario", setor: "societario" },
+      "Aberturas pendentes",
+      "aberturas",
+    ],
   ])("o card do %s leva à lista filtrada", (_, ator, titulo, fila) => {
     render(<FilasDeFichas filas={cardsDasFilas(filasDoAtor(ator), [UMA])} />);
 
@@ -32,6 +37,17 @@ describe("FilasDeFichas", () => {
       primeira,
       "Devolvidos",
       "Confirmados",
+    ]);
+  });
+
+  it("o Societário tem um card por tipo, só com os confirmados", () => {
+    const filas = filasDoAtor({ papel: "funcionario", setor: "societario" });
+
+    expect(filas.map(({ titulo, tipo, estados }) => [titulo, tipo, estados])).toEqual([
+      ["Aberturas pendentes", "abertura", ["confirmada"]],
+      ["Transferências pendentes", "transferencia", ["confirmada"]],
+      ["Alterações pendentes", "alteracao", ["confirmada"]],
+      ["Baixas pendentes", "baixa", ["confirmada"]],
     ]);
   });
 

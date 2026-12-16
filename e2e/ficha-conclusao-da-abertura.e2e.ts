@@ -22,7 +22,7 @@ async function trocarDeUsuario(page: Page, email: string, senha: string) {
 }
 
 test.describe("Formulário de abertura até o Cliente", () => {
-  test("o ADM preenche, o Admin confirma, o Societário conclui e o Cliente existe", async ({
+  test("o ADM preenche, o Admin confirma, o Societário verifica, providencia, conclui e o Cliente existe", async ({
     page,
   }) => {
     test.setTimeout(240_000);
@@ -80,14 +80,26 @@ test.describe("Formulário de abertura até o Cliente", () => {
     await expect(situacao.getByText("Confirmado", { exact: true })).toBeVisible();
 
     await trocarDeUsuario(page, societario, SENHA_DE_TESTE);
-    await page.goto(urlDaFicha);
+    await page.goto("/");
+    await page.getByRole("link", { name: /Aberturas pendentes \d+/ }).click();
+    await expect(page).toHaveURL(/fila=aberturas/);
+    const linha = page.getByRole("listitem").filter({ hasText: razaoSocial });
+    await expect(linha.getByRole("button", { name: "Providenciar" })).toHaveAttribute(
+      "aria-disabled",
+      "true",
+    );
+    await linha.getByRole("link", { name: /^Verificar/ }).click();
+    await expect(page).toHaveURL(urlDaFicha);
+    await page.getByRole("button", { name: "Está tudo certo" }).click();
+    await expect(page).toHaveURL(`${urlDaFicha}/providencias`);
     for (const nome of OBRIGATORIAS_DO_SIMPLES) {
-      await page.getByRole("button", { name: `Editar ${nome}`, exact: true }).click();
-      const formulario = page.getByRole("form", { name: `Editar ${nome}` });
-      await formulario.getByLabel("Estado").selectOption("feito");
-      await formulario.getByRole("button", { name: "Salvar", exact: true }).click();
-      await expect(formulario).toBeHidden();
+      await page
+        .getByRole("region", { name: nome, exact: true })
+        .getByLabel("Estado")
+        .selectOption("feito");
     }
+    await page.getByRole("button", { name: "Salvar", exact: true }).click();
+    await expect(page.getByText("Providências salvas.")).toBeVisible();
     await expect(page.getByText(/Faltam para concluir/)).toBeHidden();
 
     await page.getByLabel(/^CNPJ/).fill(cnpj);

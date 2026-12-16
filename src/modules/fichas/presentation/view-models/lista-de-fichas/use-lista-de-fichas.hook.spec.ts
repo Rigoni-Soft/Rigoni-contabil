@@ -20,6 +20,7 @@ const FICHA = {
   estado: "rascunho",
   nome: "Padaria Ltda",
   criadaEm: "2026-12-10T13:00:00Z",
+  verificada: false,
   atualizadaEm: "2026-12-10T13:00:00Z",
 };
 
