@@ -888,48 +888,39 @@ describe("ObrigacoesFiscaisSerproGateway — procurador CPF (AutenticaProcurador
     expect(urls.filter((u) => u.endsWith("/Apoiar"))).toHaveLength(2);
   });
 
-  it("304 no envio do termo usa o token do cabeçalho etag", async () => {
-    const { http, gw } = comProcurador(
-      token,
-      {
-        status: 304,
-        corpo: "",
-        headers: {
-          etag: '"autenticar_procurador_token:token-do-etag"',
-          expires: "Fri, 16 Jan 2026 03:00:00 GMT",
-        },
-      },
-      dasSimples,
-    );
-
-    const r = await gw.buscarDas(CLIENTE);
-
-    expect(r.ok).toBe(true);
-    expect(http.mock.calls[2][0].headers).toMatchObject({
-      autenticar_procurador_token: "token-do-etag",
-    });
+  const UUID_DO_ETAG = "ab87df0b-6d08-3d78-13d2-d474b90b05f3";
+  const respostaEmCache = (etag: string) => ({
+    status: 304,
+    corpo: "",
+    headers: { etag, expires: "Fri, 16 Jan 2026 03:00:00 GMT" },
   });
 
-  it("304 com etag fraco (W/) devolve o token limpo", async () => {
-    const { http, gw } = comProcurador(
-      token,
-      {
-        status: 304,
-        corpo: "",
-        headers: {
-          etag: 'W/"autenticar_procurador_token:token-fraco"',
-          expires: "Fri, 16 Jan 2026 03:00:00 GMT",
-        },
-      },
-      dasSimples,
-    );
+  it.each([
+    ["como na doc", `"autenticar_procurador_token:${UUID_DO_ETAG}"`],
+    ["fraco (W/)", `W/"autenticar_procurador_token:${UUID_DO_ETAG}"`],
+    ["com aspas escapadas", `"\\"autenticar_procurador_token:${UUID_DO_ETAG}\\""`],
+    ["com o token entre aspas", `autenticar_procurador_token:"${UUID_DO_ETAG}"`],
+    ["com sufixo de compressão", `"autenticar_procurador_token:${UUID_DO_ETAG}-gzip"`],
+    ["fraco e com sufixo", `W/"autenticar_procurador_token:${UUID_DO_ETAG}--gzip"`],
+  ])("304 no envio do termo extrai o token do etag %s", async (_caso, etag) => {
+    const { http, gw } = comProcurador(token, respostaEmCache(etag), dasSimples);
 
     const r = await gw.buscarDas(CLIENTE);
 
     expect(r.ok).toBe(true);
-    expect(http.mock.calls[2][0].headers).toMatchObject({
-      autenticar_procurador_token: "token-fraco",
-    });
+    expect(http.mock.calls[2][0].headers.autenticar_procurador_token).toBe(UUID_DO_ETAG);
+  });
+
+  it("304 com etag sem token não chama o serviço e loga o formato, sem o valor", async () => {
+    const { http, gw } = comProcurador(token, respostaEmCache('"segredo:Zz9"'), dasSimples);
+
+    const r = await gw.buscarDas(CLIENTE);
+
+    expect(r.ok).toBe(false);
+    expect(http.mock.calls.some(([req]) => req.url.endsWith("/Emitir"))).toBe(false);
+    const registrado = jest.mocked(console.error).mock.calls.flat().join(" ");
+    expect(registrado).toContain('"xxxxxxx:xxx"');
+    expect(registrado).not.toContain("Zz9");
   });
 
   it("consulta de autorização usa o CPF do procurador como outorgado", async () => {

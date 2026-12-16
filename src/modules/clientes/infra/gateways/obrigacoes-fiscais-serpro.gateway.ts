@@ -425,7 +425,10 @@ export class ObrigacoesFiscaisSerproGateway implements ObrigacoesFiscaisPort {
     }
     if (r.status === 304) {
       const token = tokenDoCabecalhoEtag(r.headers?.etag);
-      if (!token) throw new ErroSerpro("Serpro não devolveu o token do procurador.");
+      if (!token) {
+        const formato = r.headers?.etag?.replace(/[\p{L}\d]/gu, "x") ?? "ausente";
+        throw new ErroSerpro(`Serpro não devolveu o token do procurador (etag: ${formato}).`);
+      }
       this.tokenProcurador = {
         token,
         expiraEm: expiraEmDoCabecalho(r.headers?.expires, this.agora()),
@@ -648,12 +651,7 @@ function chavesDoProcurador(
 }
 
 function tokenDoCabecalhoEtag(etag: string | undefined): string | null {
-  const limpo = etag
-    ?.trim()
-    .replace(/^W\//i, "")
-    .replace(/^"|"$/g, "")
-    .replace(/^autenticar_procurador_token:/, "");
-  return limpo || null;
+  return etag?.match(/[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}/i)?.[0] ?? null;
 }
 
 function proximaMeiaNoiteBrasilia(agora: Date): number {
