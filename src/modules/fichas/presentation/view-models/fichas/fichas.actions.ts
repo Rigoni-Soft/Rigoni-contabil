@@ -17,7 +17,6 @@ import {
   makeListarFichas,
   makeMarcarProvidenciaDaFicha,
   makeMarcarProvidenciaDoCliente,
-  makeObterFicha,
   makeObterLinkDaFicha,
   makeObterLinkDoDocumentoDoCliente,
   makeRemoverAtividadeDaFicha,
@@ -29,7 +28,6 @@ import type {
   DelegavelDto,
   DocumentosDaFichaDto,
   EnderecoPorCepDto,
-  FichaDto,
   FichaResumoDto,
   LinkDaFichaDto,
 } from "@/modules/fichas/application/dtos/ficha.dto";
@@ -58,7 +56,6 @@ import {
   listarFichasSchema,
   marcarProvidenciaDaFichaSchema,
   marcarProvidenciaDoClienteSchema,
-  obterFichaSchema,
   obterLinkSchema,
   removerAtividadeSchema,
   removerDocumentoSchema,
@@ -164,12 +161,6 @@ export async function listarFichasAction(input: unknown): Promise<ActionResult<F
   const parsed = listarFichasSchema.safeParse(input ?? {});
   if (!parsed.success) return ENTRADA_INVALIDA;
   return toActionResult(await (await makeListarFichas()).execute(parsed.data));
-}
-
-export async function obterFichaAction(input: unknown): Promise<ActionResult<FichaDto>> {
-  const parsed = obterFichaSchema.safeParse(input);
-  if (!parsed.success) return ENTRADA_INVALIDA;
-  return toActionResult(await (await makeObterFicha()).execute(parsed.data.fichaId));
 }
 
 export async function consultarCepAction(input: unknown): Promise<ActionResult<EnderecoPorCepDto>> {

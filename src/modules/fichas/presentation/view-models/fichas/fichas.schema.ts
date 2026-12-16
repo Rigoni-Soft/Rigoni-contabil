@@ -160,8 +160,6 @@ export const marcarProvidenciaDoClienteSchema = z.object({
 
 export const listarDelegaveisSchema = z.object({ fichaId: z.guid() });
 
-export const obterFichaSchema = z.object({ fichaId: z.guid() });
-
 export const listarFichasSchema = z.object({
   tipo: z.enum(TIPOS_DE_FICHA).optional(),
   estado: z.enum(ESTADOS_DA_FICHA).optional(),
