@@ -49,7 +49,9 @@ function tokensEmUso(transcriptPath) {
   const linhas = readFileSync(transcriptPath, "utf8").trimEnd().split("\n");
   for (let i = linhas.length - 1; i >= 0; i--) {
     try {
-      const u = JSON.parse(linhas[i]).message?.usage;
+      const linha = JSON.parse(linhas[i]);
+      if (linha.subtype === "compact_boundary") return linha.compactMetadata?.postTokens ?? 0;
+      const u = linha.message?.usage;
       if (u) return (u.input_tokens ?? 0) + (u.cache_read_input_tokens ?? 0) + (u.cache_creation_input_tokens ?? 0);
     } catch {}
   }
@@ -59,8 +61,11 @@ function tokensEmUso(transcriptPath) {
 function avisosContexto(dados) {
   const tokens = tokensEmUso(dados.transcript_path);
   const faixa = FAIXAS_CTX.filter((f) => tokens >= f).length; // 0..3
-  if (!faixa) return [];
   const marca = join(tmpdir(), `claude-ctx-${String(dados.session_id ?? "x").replace(/[^\w-]/g, "")}`);
+  if (!faixa) {
+    if (existsSync(marca)) writeFileSync(marca, "0"); // depois do /compact, 300k e 350k voltam a avisar
+    return [];
+  }
   let ultima = 0;
   try {
     ultima = Number(readFileSync(marca, "utf8")) || 0;
