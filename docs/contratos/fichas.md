@@ -58,7 +58,6 @@ Em `modules/fichas/presentation/view-models/fichas/fichas.actions.ts`, cada uma 
 | `salvarPassoDaFichaAction({ fichaId, passo, dados })` | `passo` é um dos oito; `dados` segue o schema do passo (tudo opcional) | `{ pendenciasParaEnviar: string[] }` |
 | `enviarFichaAction({ fichaId })` | | `null` |
 | `listarFichasAction({ tipo?, estado? })` | | `FichaResumoDto[]` (id, tipo, estado, nome, datas) |
-| `obterFichaAction({ fichaId })` | | `FichaDto` (passos, pendências para enviar, linha do tempo) |
 | `consultarCepAction({ cep })` | `00000-000` ou `00000000` | `{ cep, logradouro, bairro, cidade, uf }` |
 
 Erros: `VALIDATION_ERROR` (entrada ou mínimos), `FORBIDDEN`, `NOT_FOUND`, `CONFLICT` (Ficha já enviada),

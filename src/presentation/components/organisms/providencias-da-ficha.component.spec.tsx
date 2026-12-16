@@ -44,20 +44,6 @@ describe("ProvidenciasDaFicha", () => {
     expect(screen.getByText("Venceu em 10/12/2026")).toHaveClass("text-destructive");
   });
 
-  it("lista o que falta para concluir", () => {
-    render(
-      <ProvidenciasDaFicha
-        hrefDeProvidenciar={href}
-        grupos={grupos}
-        faltamParaConcluir={["Código do Simples Nacional"]}
-      />,
-    );
-
-    expect(
-      screen.getByText("Faltam para concluir: Código do Simples Nacional."),
-    ).toBeInTheDocument();
-  });
-
   it("leva à tela Providenciar e não edita na própria lista", () => {
     render(<ProvidenciasDaFicha hrefDeProvidenciar={href} grupos={grupos} />);
 

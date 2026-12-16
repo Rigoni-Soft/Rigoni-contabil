@@ -8,6 +8,7 @@ import {
   exigirSessao,
 } from "@/presentation/view-models/shell/shell.server";
 import { ConclusaoDaFichaContainer } from "@/modules/fichas/presentation/view-models/ficha/conclusao-da-ficha.container";
+import type { TipoDoAssistente } from "@/modules/fichas/presentation/view-models/ficha/ficha.presenter";
 import { carregarFicha } from "@/modules/fichas/presentation/view-models/ficha/ficha.server";
 import { ProvidenciarContainer } from "@/modules/fichas/presentation/view-models/providencias/providenciar.container";
 import { opcoesDeSetor } from "@/modules/fichas/presentation/view-models/providencias/providencias.presenter";
@@ -15,8 +16,6 @@ import { carregarProvidenciasDaFicha } from "@/modules/fichas/presentation/view-
 import { SinoNotificacoesContainer } from "@/modules/notificacoes/presentation/view-models/sino/sino-notificacoes.container";
 import { pode } from "@/shared/kernel/acesso-ao-cliente";
 import { ROTA_FICHAS } from "@/shared/kernel/rotas";
-
-const TIPOS_QUE_CONCLUEM = ["abertura", "transferencia", "alteracao"] as const;
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const [sessao, { id }] = await Promise.all([exigirSessao(), params]);
@@ -34,7 +33,8 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
       tentarNovamenteHref={`${hrefDaFicha}/providencias`}
     />
   );
-  const tipo = TIPOS_QUE_CONCLUEM.find((valor) => ficha.ok && valor === ficha.value.tipo);
+  const tipo =
+    ficha.ok && ficha.value.acoes.concluir ? (ficha.value.tipo as TipoDoAssistente) : undefined;
   const cnpj = ficha.ok ? ficha.value.passos.empresa?.cnpj : undefined;
   const providencias = lidas.ok
     ? {

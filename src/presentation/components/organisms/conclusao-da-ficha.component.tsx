@@ -17,7 +17,6 @@ export type ConclusaoDaFichaProps = {
   hrefDoCliente?: string;
   refDoResultado?: React.Ref<HTMLParagraphElement>;
   tipo?: keyof typeof TEXTOS;
-  acoesAoLado?: React.ReactNode;
 };
 
 const TEXTOS = {
@@ -54,7 +53,6 @@ export function ConclusaoDaFicha({
   hrefDoCliente,
   refDoResultado,
   tipo = "abertura",
-  acoesAoLado,
 }: ConclusaoDaFichaProps) {
   const transferencia = tipo === "transferencia";
   const textos = TEXTOS[tipo];
@@ -120,7 +118,6 @@ export function ConclusaoDaFicha({
           ocupado={concluindo}
           aria-disabled={!podeConcluir || concluindo || undefined}
         />
-        {acoesAoLado}
       </Linha>
     </Pilha>
   );

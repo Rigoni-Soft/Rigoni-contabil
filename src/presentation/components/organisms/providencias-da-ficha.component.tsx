@@ -1,4 +1,3 @@
-import { AvisoDeStatus } from "@/presentation/components/atoms/aviso-de-status.component";
 import { Caixa, Linha, Pilha } from "@/presentation/components/atoms/caixa.component";
 import { LinkDeAcao } from "@/presentation/components/atoms/link-de-acao.component";
 import { ListaComDivisores } from "@/presentation/components/atoms/lista-com-divisores.component";
@@ -14,14 +13,12 @@ type ProvidenciasDaFichaProps = {
   apoio?: string;
   hrefDeProvidenciar: string;
   grupos: GrupoDeProvidencias[];
-  faltamParaConcluir?: string[];
 };
 
 export function ProvidenciasDaFicha({
   apoio,
   hrefDeProvidenciar,
   grupos,
-  faltamParaConcluir = [],
 }: ProvidenciasDaFichaProps) {
   return (
     <Pilha espaco={4} como="section" aria-labelledby="providencias-titulo">
@@ -34,13 +31,6 @@ export function ProvidenciasDaFicha({
         </Linha>
         {apoio && <Texto variante="apoio">{apoio}</Texto>}
       </Pilha>
-      {faltamParaConcluir.length > 0 && (
-        <AvisoDeStatus
-          tipo="atencao"
-          legivel
-          texto={`Faltam para concluir: ${faltamParaConcluir.join(", ")}.`}
-        />
-      )}
       {grupos.map((grupo) => (
         <Pilha espaco={2} key={grupo.titulo}>
           <Texto como="h3" variante="rotuloDeSecao">

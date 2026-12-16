@@ -9,6 +9,7 @@ import type { ItemDaBusca } from "@/shared/kernel/busca";
 import { ROTA_FICHAS } from "@/shared/kernel/rotas";
 
 export const hrefDaFicha = (id: string): string => `${ROTA_FICHAS}/${id}`;
+export const hrefDeProvidenciar = (id: string): string => `${hrefDaFicha(id)}/providencias`;
 
 export type Fila = {
   id:
@@ -78,7 +79,7 @@ export function fichasDaBusca(itens: ItemDaBusca[]) {
 function acoesDoSocietario(ficha: FichaResumoDto) {
   return {
     hrefDeVerificar: hrefDaFicha(ficha.id),
-    hrefDeProvidenciar: ficha.verificada ? `${hrefDaFicha(ficha.id)}/providencias` : undefined,
+    hrefDeProvidenciar: ficha.verificada ? hrefDeProvidenciar(ficha.id) : undefined,
   };
 }
 

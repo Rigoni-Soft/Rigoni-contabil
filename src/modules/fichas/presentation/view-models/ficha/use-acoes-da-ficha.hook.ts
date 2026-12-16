@@ -3,8 +3,8 @@ import { useRouter } from "next/navigation";
 
 import { mensagemDaFalha } from "@/presentation/lib/mensagem-da-falha";
 import { abrirModal, fecharModal } from "@/presentation/lib/modal-por-id";
+import { hrefDeProvidenciar } from "@/modules/fichas/presentation/view-models/lista-de-fichas/lista-de-fichas.presenter";
 import { TAMANHO_MAXIMO_DO_MOTIVO } from "@/shared/kernel/minimos-da-ficha";
-import { ROTA_FICHAS } from "@/shared/kernel/rotas";
 
 import { useFichaDoContexto } from "./ficha.context";
 import { rotuloDoEstado, rotuloDoLider } from "./ficha.presenter";
@@ -53,7 +53,7 @@ export function useAcoesDaFicha() {
   const lideres = useDelegaveisQuery(ficha.fichaId, delegando);
   const transicionar = useTransitarFichaMutation();
 
-  const hrefDeProvidenciar = `${ROTA_FICHAS}/${ficha.fichaId}/providencias`;
+  const paraProvidenciar = hrefDeProvidenciar(ficha.fichaId ?? "");
 
   const transitar = async (transicao: Transicao, painelId?: string) => {
     if (emCurso) return;
@@ -72,7 +72,7 @@ export function useAcoesDaFicha() {
       setMotivo("");
       setLiderId("");
       if (transicao.acao === "verificar") {
-        router.push(hrefDeProvidenciar);
+        router.push(paraProvidenciar);
         return;
       }
       router.refresh();
@@ -110,7 +110,7 @@ export function useAcoesDaFicha() {
           aoAcionar: () => void transitar({ acao: "verificar" }),
         }
       : undefined,
-    hrefDeProvidenciar: estado === "confirmada" && acoes.editar ? hrefDeProvidenciar : undefined,
+    hrefDeProvidenciar: estado === "confirmada" && acoes.editar ? paraProvidenciar : undefined,
     confirmar: acoes.confirmar
       ? {
           rotulo: estado === "rascunho" ? "Confirmar agora" : "Confirmar",
