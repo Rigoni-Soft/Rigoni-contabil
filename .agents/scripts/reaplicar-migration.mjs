@@ -1,6 +1,3 @@
-// Reaplica no Supabase local funções e triggers de uma migration editada depois de aplicada.
-// Uso: yarn db:reaplicar <migration.sql> <função ou trigger>...
-// Não cobre mudança de assinatura, coluna, policy ou grant.
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 
