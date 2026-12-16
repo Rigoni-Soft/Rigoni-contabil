@@ -88,6 +88,19 @@ describe("useDocumentosDoCliente", () => {
     expect(result.current.avulso?.rotulo).toBe("");
   });
 
+  it("falha ao anexar em Outros mantém o nome digitado", async () => {
+    jest.mocked(anexarDocumentoDoClienteAction).mockResolvedValue({
+      ok: false,
+      error: { code: "UNEXPECTED", message: "Falhou." },
+    });
+    const { result } = montar();
+    act(() => result.current.avulso?.aoMudarRotulo("Foto da fachada"));
+
+    await act(async () => result.current.avulso?.aoEscolher(pdf()));
+
+    expect(result.current.avulso?.rotulo).toBe("Foto da fachada");
+  });
+
   it("sem o direito de anexar em Outros, não há campo de Outros", () => {
     const { result } = renderHook(() =>
       useDocumentosDoCliente({ clienteId: "c1", documentos: [], socios: [], anexaveis: [] }),

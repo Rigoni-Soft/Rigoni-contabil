@@ -62,6 +62,7 @@ export function DadosDoClienteForm({
           obrigatorio
           erro={errors.empresa?.message}
           readOnly={pendente || somenteLeitura}
+          visualizacao={somenteLeitura}
           {...campos.empresa}
         />
         <Controller
@@ -76,6 +77,7 @@ export function DadosDoClienteForm({
               value={value}
               erro={errors.cnpj?.message}
               readOnly={pendente || somenteLeitura}
+              visualizacao={somenteLeitura}
               onChange={onChange}
               onBlur={onBlur}
             />
@@ -90,6 +92,7 @@ export function DadosDoClienteForm({
           maxLength={TAMANHO_MAXIMO_DE_EMAIL}
           erro={errors.email?.message}
           readOnly={pendente || somenteLeitura}
+          visualizacao={somenteLeitura}
           {...campos.email}
         />
       </Grade>

@@ -134,21 +134,33 @@ function acaoDeAlteracao(clienteId: string, sessao: Sessao) {
   ) : undefined;
 }
 
+function falhaDaSecao(clienteId: string, oQueFalhou: string) {
+  return (
+    <FalhaDeCarga
+      texto={`Não foi possível carregar ${oQueFalhou}.`}
+      tentarNovamenteHref={hrefDaPagina(clienteId)}
+    />
+  );
+}
+
 async function documentosDoCliente(clienteId: string, sessao: Sessao) {
   const carga = await carregarDocumentosDoCliente(clienteId, sessao);
-  if (!carga || (carga.documentos.length === 0 && carga.anexaveis.length === 0)) return undefined;
+  if (!carga) return falhaDaSecao(clienteId, "os documentos");
+  if (carga.documentos.length === 0 && carga.anexaveis.length === 0) return undefined;
   return <DocumentosDoClienteContainer clienteId={clienteId} {...carga} />;
 }
 
 async function origemDoCliente(clienteId: string) {
-  const linhas = await carregarOrigemDoCliente(clienteId);
+  const { falhou, linhas } = await carregarOrigemDoCliente(clienteId);
+  if (falhou) return falhaDaSecao(clienteId, "a origem do Cliente");
   return linhas ? <OrigemDoCliente linhas={linhas} /> : undefined;
 }
 
 async function providenciasDoCliente(clienteId: string, sessao: Sessao) {
   if (!pode(sessao, "ver_ficha")) return undefined;
   const lidas = await carregarProvidenciasDoCliente(clienteId);
-  if (!lidas.ok || lidas.value.length === 0) return undefined;
+  if (!lidas.ok) return falhaDaSecao(clienteId, "as providências");
+  if (lidas.value.length === 0) return undefined;
   return (
     <ProvidenciasContainer
       alvo={{ clienteId }}

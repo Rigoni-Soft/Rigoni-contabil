@@ -3,7 +3,7 @@ import {
   BotaoCancelar,
   BotaoSalvar,
 } from "@/presentation/components/atoms/botoes-de-acao.component";
-import { Linha, Pilha } from "@/presentation/components/atoms/caixa.component";
+import { Grade, Linha, Pilha } from "@/presentation/components/atoms/caixa.component";
 import { Opcao } from "@/presentation/components/atoms/opcao.component";
 import { Texto } from "@/presentation/components/atoms/texto.component";
 import { CampoDeTexto } from "@/presentation/components/molecules/campo-de-texto.component";
@@ -62,7 +62,7 @@ export function FormularioDeProvidencia({
       <Texto como="h3" variante="destaque">
         {nome}
       </Texto>
-      <Linha espaco={3} quebra className="items-end">
+      <Grade colunas="1>2" espaco={3} className="items-end">
         <CampoSelect
           id={`${id}-estado`}
           rotulo="Estado"
@@ -80,7 +80,6 @@ export function FormularioDeProvidencia({
           id={`${id}-data`}
           rotulo="Data"
           type="date"
-          className="min-w-40 flex-1"
           value={valores.data}
           onChange={(evento) => aoMudar({ data: evento.target.value })}
         />
@@ -89,7 +88,6 @@ export function FormularioDeProvidencia({
             id={`${id}-valor`}
             rotulo={rotuloDoValor}
             maxLength={100}
-            className="min-w-48 flex-1"
             value={valores.valor}
             onChange={(evento) => aoMudar({ valor: evento.target.value })}
           />
@@ -109,7 +107,7 @@ export function FormularioDeProvidencia({
             ))}
           </CampoSelect>
         )}
-      </Linha>
+      </Grade>
       <CampoTextarea
         id={`${id}-observacao`}
         rotulo="Observação"

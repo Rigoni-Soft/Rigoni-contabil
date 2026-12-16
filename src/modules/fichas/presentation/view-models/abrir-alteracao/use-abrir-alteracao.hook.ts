@@ -17,13 +17,13 @@ export function useAbrirAlteracao(clienteId: string) {
       const criada = await criarFichaDeAlteracaoAction({ clienteId });
       if (!criada.ok) {
         setErro(criada.error.message);
+        setAbrindo(false);
         return;
       }
       router.push(hrefDaFicha(criada.data.id));
     } catch (falha) {
       console.error("Falha ao abrir o formulário de alteração", falha);
       setErro(mensagemDaFalha(falha));
-    } finally {
       setAbrindo(false);
     }
   };

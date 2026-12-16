@@ -60,6 +60,9 @@ export function DocumentosDoCliente({
             id="cliente-documento-outros"
             rotulo="Anexar em Outros"
             rotuloAcessivel="Anexar documento em Outros"
+            descritoPor={
+              avulso.rotulo.trim() === "" ? "cliente-documento-outros-rotulo-ajuda" : undefined
+            }
             aceitar={aceitar}
             ocupado={ocupado || avulso.rotulo.trim() === ""}
             onEscolher={avulso.aoEscolher}

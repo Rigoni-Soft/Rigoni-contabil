@@ -49,7 +49,15 @@ async function secaoDeProvidencias(
 ) {
   if (["rascunho", "concluida", "cancelada"].includes(estado)) return undefined;
   const lidas = await carregarProvidenciasDaFicha(fichaId);
-  if (!lidas.ok || lidas.value.providencias.length === 0) return undefined;
+  if (!lidas.ok) {
+    return (
+      <FalhaDeCarga
+        texto="Não foi possível carregar as providências."
+        tentarNovamenteHref={`${ROTA_FICHAS}/${fichaId}`}
+      />
+    );
+  }
+  if (lidas.value.providencias.length === 0) return undefined;
   return (
     <ProvidenciasContainer
       alvo={{ fichaId }}

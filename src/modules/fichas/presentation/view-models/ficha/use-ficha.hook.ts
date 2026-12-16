@@ -137,6 +137,7 @@ export function useFicha({
       }
     }
     setSujos(new Set());
+    if (tipo === "alteracao") router.refresh();
     return alvo;
   };
 

@@ -78,6 +78,7 @@ export function ConclusaoDaFicha({
         id="conclusao-cnpj"
         obrigatorio
         readOnly={transferencia}
+        visualizacao={transferencia}
         value={cnpj}
         onChange={aoMudarCnpj}
         onBlur={aoSairDoCnpj}

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
+import { abrirEmNovaAba } from "@/presentation/lib/abrir-em-nova-aba";
 import type { DocumentoDoClienteDto } from "@/modules/fichas/application/dtos/ficha.dto";
 import {
   ACEITAR_DOCUMENTO,
@@ -16,6 +17,8 @@ import { documentosDoCliente } from "./documentos-do-cliente.presenter";
 
 const ERRO_AO_ANEXAR = "Não foi possível anexar o documento. Tente novamente.";
 const ERRO_AO_ABRIR = "Não foi possível abrir o documento. Tente novamente.";
+const ERRO_DE_ABA_BLOQUEADA =
+  "O navegador bloqueou a nova aba. Libere pop-ups deste site e tente de novo.";
 
 type Entrada = {
   clienteId: string;
@@ -51,7 +54,7 @@ export function useDocumentosDoCliente({ clienteId, documentos, socios, anexavei
   const anexar = (
     categoria: string,
     arquivo: File,
-    extra: { socioRef?: string; rotulo?: string } = {},
+    extra: { socioRef?: string; rotulo?: string; aoAnexar?: () => void } = {},
   ) => {
     const validacao = validarDocumentoDaFicha(arquivo.type, arquivo.size, somaDosTamanhos([]));
     if (validacao.erro) {
@@ -66,15 +69,17 @@ export function useDocumentosDoCliente({ clienteId, documentos, socios, anexavei
       if (extra.rotulo) formulario.set("rotulo", extra.rotulo);
       formulario.set("arquivo", arquivo);
       const resultado = await anexarDocumentoDoClienteAction(formulario);
-      return resultado.ok ? undefined : resultado.error.message;
+      if (!resultado.ok) return resultado.error.message;
+      extra.aoAnexar?.();
+      return undefined;
     });
   };
 
   const abrir = (documentoId: string) =>
     void executar(ERRO_AO_ABRIR, async () => {
-      const resultado = await obterLinkDoDocumentoDoClienteAction({ documentoId });
-      if (!resultado.ok) return resultado.error.message;
-      window.open(resultado.data.url, "_blank", "noopener,noreferrer");
+      const aba = await abrirEmNovaAba(() => obterLinkDoDocumentoDoClienteAction({ documentoId }));
+      if (aba.tipo === "erro") return aba.mensagem;
+      if (aba.tipo === "bloqueada") return ERRO_DE_ABA_BLOQUEADA;
       return undefined;
     });
 
@@ -90,8 +95,10 @@ export function useDocumentosDoCliente({ clienteId, documentos, socios, anexavei
           rotulo: rotuloAvulso,
           aoMudarRotulo: setRotuloAvulso,
           aoEscolher: (arquivo: File) => {
-            anexar("outros", arquivo, { rotulo: rotuloAvulso.trim() });
-            setRotuloAvulso("");
+            anexar("outros", arquivo, {
+              rotulo: rotuloAvulso.trim(),
+              aoAnexar: () => setRotuloAvulso(""),
+            });
           },
         }
       : undefined,

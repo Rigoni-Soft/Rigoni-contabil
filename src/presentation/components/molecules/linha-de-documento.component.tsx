@@ -52,7 +52,10 @@ export function LinhaDeDocumento({ linha, aceitar, ocupado }: LinhaDeDocumentoPr
               variant="outline"
               size="sm"
               aria-label={`Abrir ${nomeDoItem}`}
-              onClick={aoAbrir}
+              aria-disabled={ocupado || undefined}
+              onClick={() => {
+                if (!ocupado) aoAbrir();
+              }}
             >
               Abrir
             </Button>

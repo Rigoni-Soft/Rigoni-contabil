@@ -25,6 +25,7 @@ describe("useAbrirAlteracao", () => {
 
     expect(criarFichaDeAlteracaoAction).toHaveBeenCalledWith({ clienteId: "c-1" });
     expect(push).toHaveBeenCalledWith("/admin/formularios/f-1");
+    expect(result.current.abrindo).toBe(true);
   });
 
   it("recusa do servidor vira mensagem e não navega", async () => {
