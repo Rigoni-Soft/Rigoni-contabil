@@ -1,15 +1,14 @@
 import { z } from "zod";
 
+import { TIPOS_DE_FICHA } from "@/modules/fichas/domain/value-objects/tipo-de-ficha.vo";
 import { ESTADOS_DA_PROVIDENCIA } from "@/shared/kernel/catalogo-de-providencias";
 import { CATEGORIAS_DE_DOCUMENTO } from "@/shared/kernel/documentos-da-ficha";
 import { REGIMES } from "@/shared/kernel/regimes";
 
-const TIPOS = ["abertura", "alteracao", "baixa", "transferencia"] as const;
-
 export const modeloDoCatalogoSchema = z.object({
   chave: z.string(),
   nome: z.string(),
-  tipos: z.array(z.enum(TIPOS)),
+  tipos: z.array(z.enum(TIPOS_DE_FICHA)),
   regimes: z.array(z.enum(REGIMES)).nullable(),
   obrigatoria: z.boolean(),
   valor: z.enum(["protocolo", "codigo_no_sistema_contabil"]).nullable(),

@@ -7,7 +7,6 @@ import type {
 } from "@/modules/fichas/application/ports/in/documentos-do-cliente.provider";
 import type { ArquivoDaFichaStorage } from "@/modules/fichas/application/ports/out/arquivo-da-ficha.provider";
 import type { DocumentoDoClienteRepository } from "@/modules/fichas/application/ports/out/documento-do-cliente.repository";
-import type { LinkDeArquivoPort } from "@/modules/fichas/application/ports/out/link-de-arquivo.provider";
 import type { SessaoPort } from "@/modules/fichas/application/ports/out/sessao.provider";
 import { GravadorDeDocumentoDaFicha } from "@/modules/fichas/application/services/gravador-de-documento-da-ficha.service";
 import { identificarDocumento } from "@/modules/fichas/domain/services/identificacao-do-documento.service";
@@ -97,7 +96,7 @@ export class ObterLinkDoDocumentoDoCliente implements ObterLinkDoDocumentoDoClie
   constructor(
     private readonly sessao: SessaoPort,
     private readonly documentos: DocumentoDoClienteRepository,
-    private readonly links: LinkDeArquivoPort,
+    private readonly arquivos: ArquivoDaFichaStorage,
   ) {}
 
   async execute(documentoId: string): Promise<Result<{ url: string }, AppError>> {
@@ -107,7 +106,7 @@ export class ObterLinkDoDocumentoDoCliente implements ObterLinkDoDocumentoDoClie
     const caminho = await this.documentos.caminhoDe(documentoId);
     if (!caminho.ok) return caminho;
     if (!caminho.value) return err(new NotFoundError("Documento não encontrado."));
-    const link = await this.links.link(caminho.value, VALIDADE_DO_LINK_EM_SEGUNDOS);
+    const link = await this.arquivos.link(caminho.value, VALIDADE_DO_LINK_EM_SEGUNDOS);
     return link.ok ? ok({ url: link.value }) : link;
   }
 }

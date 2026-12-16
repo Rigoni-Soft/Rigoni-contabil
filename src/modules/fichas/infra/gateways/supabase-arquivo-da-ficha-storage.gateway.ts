@@ -19,6 +19,16 @@ export class SupabaseArquivoDaFichaStorageGateway implements ArquivoDaFichaStora
     return ok(undefined);
   }
 
+  async link(caminho: string, segundos: number): Promise<Result<string, AppError>> {
+    const { data, error } = await this.supabase.storage
+      .from(BUCKET_DAS_FICHAS)
+      .createSignedUrl(caminho, segundos);
+    if (error || !data?.signedUrl) {
+      return err(new PersistenciaError("Não foi possível abrir o arquivo."));
+    }
+    return ok(data.signedUrl);
+  }
+
   async remover(caminhos: string[]): Promise<Result<void, AppError>> {
     if (caminhos.length === 0) return ok(undefined);
     const { data, error } = await this.supabase.storage.from(BUCKET_DAS_FICHAS).remove(caminhos);

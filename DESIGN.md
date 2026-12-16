@@ -1159,7 +1159,8 @@ que não atribui, vê uma por Setor em que falta ("… no Setor Contábil", `Fai
   mostra a recusa no campo e o atalho "Abrir o Cliente" ou "Abrir o outro formulário" (Cliente inativo manda abrir a
   Ficha de alteração). No assistente, o passo Empresa vira `PassoTransferencia`: CNPJ só de leitura no topo,
   `SugestaoDaConsulta` ("Dados da consulta do CNPJ em dd/mm. Confira e corrija o que estiver diferente.", ou "A consulta
-  do CNPJ não preencheu os dados. Preencha à mão." quando a consulta falhou), os dados da consulta em campos editáveis e
+  do CNPJ não preencheu os dados. Preencha à mão." quando a consulta falhou), os dados da consulta em campos editáveis (porte, nome fantasia, telefone e e-mail vêm de `CamposComunsDaEmpresa`,
+  a mesma molécula do passo Empresa da abertura) e
   os obrigatórios "Escritório antigo" e "Início da responsabilidade" (data passada ou futura); a Revisão cobra só o
   que a transferência exige para enviar. O Societário conclui no mesmo formulário de CNPJ, que aqui só confere o CNPJ
   ("Concluir a transferência"). No cadastro do Cliente, `OrigemDoCliente` (`CartaoDaTela` acima das providências, só

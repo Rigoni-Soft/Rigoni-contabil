@@ -27,7 +27,6 @@ export type ProvidenciaEmEdicao = {
 };
 
 type ProvidenciasDaFichaProps = {
-  titulo?: string;
   apoio?: string;
   grupos: GrupoDeProvidencias[];
   faltamParaConcluir?: string[];
@@ -37,7 +36,6 @@ type ProvidenciasDaFichaProps = {
 };
 
 export function ProvidenciasDaFicha({
-  titulo = "Providências",
   apoio,
   grupos,
   faltamParaConcluir = [],
@@ -49,7 +47,7 @@ export function ProvidenciasDaFicha({
     <Pilha espaco={4} como="section" aria-labelledby="providencias-titulo">
       <Pilha espaco={1}>
         <Texto como="h2" variante="subtela" id="providencias-titulo">
-          {titulo}
+          Providências
         </Texto>
         {apoio && <Texto variante="apoio">{apoio}</Texto>}
       </Pilha>

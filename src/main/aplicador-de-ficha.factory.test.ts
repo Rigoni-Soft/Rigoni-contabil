@@ -5,7 +5,6 @@ import { SupabaseFichaRepository } from "@/modules/fichas/infra/repositories/fic
 import { ConflictError } from "@/shared/errors/conflict.error";
 import { ForbiddenError } from "@/shared/errors/forbidden.error";
 import { ValidationError } from "@/shared/errors/validation.error";
-import { CATALOGO_INICIAL_DE_PROVIDENCIAS } from "@/shared/kernel/catalogo-de-providencias";
 
 import {
   adminDoBanco,
@@ -14,6 +13,7 @@ import {
   removerAtores,
 } from "../../test-support/atores-de-acesso";
 import { CASOS_DA_FICHA, type CasoDaFicha } from "../../test-support/casos-de-acesso-da-ficha";
+import { CATALOGO_INICIAL_DE_PROVIDENCIAS } from "../../test-support/catalogo-de-providencias-inicial";
 import { criarClienteDeTeste, removerClientesDeTeste } from "../../test-support/clientes-de-teste";
 import { FICHA_CONFIRMAVEL } from "../../test-support/fichas-falsas";
 

@@ -4,6 +4,7 @@ import {
   type ModeloDeProvidencia,
   type TipoDeFichaDoCatalogo,
 } from "@/shared/kernel/catalogo-de-providencias";
+import { dataIsoValida } from "@/shared/kernel/data-iso";
 
 export type RegistroDeProvidencia = {
   chave: string;
@@ -51,8 +52,7 @@ function texto(valor: unknown): string | null {
   return typeof valor === "string" && valor.trim() !== "" ? valor.trim() : null;
 }
 
-const dataIso = (valor: string | null) =>
-  valor && /^\d{4}-\d{2}-\d{2}$/.test(valor) ? valor : null;
+const dataIso = (valor: string | null) => (valor && dataIsoValida(valor) ? valor : null);
 
 export function modelosDaFicha(
   catalogo: readonly ModeloDeProvidencia[],

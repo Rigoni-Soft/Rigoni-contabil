@@ -8,17 +8,14 @@ import type { DocumentoDaFichaRepository } from "@/modules/fichas/application/po
 import type { FichaRepository } from "@/modules/fichas/application/ports/out/ficha.repository";
 import type { ProvidenciaRepository } from "@/modules/fichas/application/ports/out/providencia.repository";
 import type { SessaoPort } from "@/modules/fichas/application/ports/out/sessao.provider";
+import { lerProvidenciasDaFicha } from "@/modules/fichas/application/services/leitor-das-providencias-da-ficha.service";
 import type { Ficha } from "@/modules/fichas/domain/entities/ficha.entity";
-import {
-  montarProvidencias,
-  pendentesParaConcluir,
-} from "@/modules/fichas/domain/services/providencias-da-ficha.service";
+import { pendentesParaConcluir } from "@/modules/fichas/domain/services/providencias-da-ficha.service";
 import type { AppError } from "@/shared/errors/app.error";
 import { ForbiddenError } from "@/shared/errors/forbidden.error";
 import { NotFoundError } from "@/shared/errors/not-found.error";
 import { ValidationError } from "@/shared/errors/validation.error";
 import { pode } from "@/shared/kernel/acesso-ao-cliente";
-import type { TipoDeFichaDoCatalogo } from "@/shared/kernel/catalogo-de-providencias";
 import { cnpjValido, normalizarCnpj } from "@/shared/kernel/cnpj";
 import { err, ok, type Result } from "@/shared/kernel/result";
 
@@ -78,18 +75,8 @@ export class ConcluirFicha implements ConcluirFichaPort {
   }
 
   private async providenciasQueTravam(ficha: Ficha): Promise<Result<string[], AppError>> {
-    const lidas = await this.providencias.lerDaFicha(ficha.id);
+    const lidas = await lerProvidenciasDaFicha(ficha, this.providencias, this.documentos);
     if (!lidas.ok) return lidas;
-    const anexados = await this.documentos.listar(ficha.id);
-    if (!anexados.ok) return anexados;
-
-    const montadas = montarProvidencias(
-      lidas.value.catalogo,
-      ficha.tipo.valor as TipoDeFichaDoCatalogo,
-      ficha.passos,
-      lidas.value.registros,
-      anexados.value.map((documento) => documento.categoria),
-    );
-    return ok(pendentesParaConcluir(montadas).map((item) => item.nome));
+    return ok(pendentesParaConcluir(lidas.value).map((item) => item.nome));
   }
 }

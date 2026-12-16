@@ -7,6 +7,10 @@ import type {
   NovoDocumentoDoCliente,
 } from "@/modules/fichas/application/ports/out/documento-do-cliente.repository";
 import {
+  COLUNAS_DO_DOCUMENTO_DA_FICHA,
+  documentoDaFichaRowSchema,
+} from "@/modules/fichas/infra/dtos/documento-da-ficha-row.dto";
+import {
   erroDoBanco,
   PG_SEM_PERMISSAO,
   PG_VIOLACAO_DE_CHECK,
@@ -20,32 +24,17 @@ import { PersistenciaError } from "@/shared/errors/persistencia.error";
 import { ValidationError } from "@/shared/errors/validation.error";
 import { err, ok, type Result } from "@/shared/kernel/result";
 
-const COLUNAS =
-  "id, categoria, socio_ref, rotulo, versao, nome_do_arquivo, tipo_mime, tamanho_em_bytes, enviado_em";
-
-const linhaSchema = z.object({
-  id: z.string(),
-  categoria: z.string(),
-  socio_ref: z.string().nullable(),
-  rotulo: z.string().nullable(),
-  versao: z.number(),
-  nome_do_arquivo: z.string(),
-  tipo_mime: z.string(),
-  tamanho_em_bytes: z.number(),
-  enviado_em: z.string(),
-});
-
 export class SupabaseDocumentoDoClienteRepository implements DocumentoDoClienteRepository {
   constructor(private readonly supabase: SupabaseClient) {}
 
   async listar(clienteId: string): Promise<Result<DocumentoDoClienteDto[], AppError>> {
     const { data, error } = await this.supabase
       .from("cliente_documentos")
-      .select(COLUNAS)
+      .select(COLUNAS_DO_DOCUMENTO_DA_FICHA)
       .eq("cliente_id", clienteId)
       .order("enviado_em", { ascending: true });
     if (error) return err(new ConsultaError("Não foi possível listar os documentos do Cliente."));
-    const lidos = z.array(linhaSchema).safeParse(data);
+    const lidos = z.array(documentoDaFichaRowSchema).safeParse(data);
     if (!lidos.success) {
       return err(new ConsultaError("Os documentos do Cliente vieram num formato inesperado."));
     }

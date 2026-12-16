@@ -41,11 +41,13 @@ function montar(ator: Parameters<typeof sessaoDe>[0]) {
       return ok(undefined);
     },
     remover: async () => ok(undefined),
+    link: async (caminho) => ok(`https://x/${caminho}`),
   };
   return {
     registrados,
     enviados,
     documentos,
+    arquivos,
     anexar: new AnexarDocumentoDoCliente(sessaoDe(ator), documentos, arquivos),
   };
 }
@@ -107,12 +109,11 @@ describe("AnexarDocumentoDoCliente", () => {
 
 describe("ListarDocumentosDoCliente e ObterLinkDoDocumentoDoCliente", () => {
   it("listam e abrem só com sessão", async () => {
-    const { documentos } = montar(ADMIN);
-    const links = { link: async (caminho: string) => ok(`https://x/${caminho}`) };
+    const { documentos, arquivos } = montar(ADMIN);
 
     const listar = new ListarDocumentosDoCliente(sessaoDe(ADMIN), documentos);
-    const abrir = new ObterLinkDoDocumentoDoCliente(sessaoDe(ADMIN), documentos, links);
-    const semSessao = new ObterLinkDoDocumentoDoCliente(sessaoDe(null), documentos, links);
+    const abrir = new ObterLinkDoDocumentoDoCliente(sessaoDe(ADMIN), documentos, arquivos);
+    const semSessao = new ObterLinkDoDocumentoDoCliente(sessaoDe(null), documentos, arquivos);
 
     expect((await listar.execute(CLIENTE)).ok).toBe(true);
     const aberto = await abrir.execute("d1");

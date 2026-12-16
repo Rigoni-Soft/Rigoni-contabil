@@ -4,10 +4,9 @@ import { cn } from "@/presentation/lib/utils";
 export type PrazoDaProvidenciaProps = {
   texto: string;
   vencida: boolean;
-  className?: string;
 };
 
-export function PrazoDaProvidencia({ texto, vencida, className }: PrazoDaProvidenciaProps) {
+export function PrazoDaProvidencia({ texto, vencida }: PrazoDaProvidenciaProps) {
   return (
     <Texto
       como="span"
@@ -15,7 +14,6 @@ export function PrazoDaProvidencia({ texto, vencida, className }: PrazoDaProvide
       className={cn(
         "tabular-nums",
         vencida && "rounded-sm bg-destructive/10 px-1.5 py-0.5 font-semibold text-destructive",
-        className,
       )}
     >
       {texto}

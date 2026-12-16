@@ -13,8 +13,6 @@ import {
   gerirLinkAction,
   listarDelegaveisAction,
   listarDocumentosAction,
-  listarProvidenciasDaFichaAction,
-  listarProvidenciasDoClienteAction,
   marcarProvidenciaDaFichaAction,
   marcarProvidenciaDoClienteAction,
   obterLinkAction,
@@ -44,9 +42,7 @@ const executar = {
   gerirLink: jest.fn(),
   obterLink: jest.fn(),
   listarDelegaveis: jest.fn(),
-  listarProvidenciasDaFicha: jest.fn(),
   marcarProvidenciaDaFicha: jest.fn(),
-  listarProvidenciasDoCliente: jest.fn(),
   marcarProvidenciaDoCliente: jest.fn(),
 };
 
@@ -70,9 +66,7 @@ jest.mock("@/main/fichas.factory", () => ({
   makeRemoverDocumentoDaFicha: async () => ({ execute: executar.removerDocumento }),
   makeAtribuirAtividadeDaFicha: async () => ({ execute: executar.atribuirAtividade }),
   makeRemoverAtividadeDaFicha: async () => ({ execute: executar.removerAtividade }),
-  makeListarProvidenciasDaFicha: async () => ({ execute: executar.listarProvidenciasDaFicha }),
   makeMarcarProvidenciaDaFicha: async () => ({ execute: executar.marcarProvidenciaDaFicha }),
-  makeListarProvidenciasDoCliente: async () => ({ execute: executar.listarProvidenciasDoCliente }),
   makeMarcarProvidenciaDoCliente: async () => ({ execute: executar.marcarProvidenciaDoCliente }),
 }));
 
@@ -325,19 +319,6 @@ describe("fichas.actions: providências (integração)", () => {
     valor: "1234",
     setorDoAcesso: null,
   };
-
-  it("lista as da Ficha e as do Cliente entregando só o id", async () => {
-    executar.listarProvidenciasDaFicha.mockResolvedValue(
-      ok({ providencias: [], pendentesParaConcluir: [] }),
-    );
-    executar.listarProvidenciasDoCliente.mockResolvedValue(ok([]));
-
-    expect((await listarProvidenciasDaFichaAction({ fichaId: FICHA })).ok).toBe(true);
-    expect((await listarProvidenciasDoClienteAction({ clienteId: FICHA })).ok).toBe(true);
-
-    expect(executar.listarProvidenciasDaFicha).toHaveBeenCalledWith(FICHA);
-    expect(executar.listarProvidenciasDoCliente).toHaveBeenCalledWith(FICHA);
-  });
 
   it("marca na Ficha e no Cliente com a entrada validada", async () => {
     executar.marcarProvidenciaDaFicha.mockResolvedValue(ok(undefined));

@@ -75,7 +75,6 @@ import { ConsultorDeCepHttpGateway } from "@/modules/fichas/infra/gateways/consu
 import { ConsultorDeCnpjHttpGateway } from "@/modules/fichas/infra/gateways/consultor-de-cnpj-http.gateway";
 import { NotificadorNuloGateway } from "@/modules/fichas/infra/gateways/notificador-nulo.gateway";
 import { SupabaseArquivoDaFichaStorageGateway } from "@/modules/fichas/infra/gateways/supabase-arquivo-da-ficha-storage.gateway";
-import { SupabaseLinkDeArquivoGateway } from "@/modules/fichas/infra/gateways/supabase-link-de-arquivo.gateway";
 import { SupabaseAtividadeRepository } from "@/modules/fichas/infra/repositories/atividade.repository";
 import { SupabaseCnpjEmUsoRepository } from "@/modules/fichas/infra/repositories/cnpj-em-uso.repository";
 import { SupabaseDocumentoDaFichaRepository } from "@/modules/fichas/infra/repositories/documento-da-ficha.repository";
@@ -169,7 +168,7 @@ export async function makeObterLinkDoDocumentoDoCliente(): Promise<ObterLinkDoDo
   return new ObterLinkDoDocumentoDoCliente(
     sessaoViaUsuarios(supabase),
     new SupabaseDocumentoDoClienteRepository(supabase),
-    new SupabaseLinkDeArquivoGateway(supabase),
+    new SupabaseArquivoDaFichaStorageGateway(supabase),
   );
 }
 

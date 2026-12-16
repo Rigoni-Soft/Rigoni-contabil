@@ -1,14 +1,8 @@
+import type { MarcaDeProvidencia } from "@/modules/fichas/domain/services/providencias-da-ficha.service";
 import type { AppError } from "@/shared/errors/app.error";
 import type { Result } from "@/shared/kernel/result";
 
-export type MarcaDaProvidenciaInput = {
-  chave: string;
-  estado: string;
-  data: string | null;
-  observacao: string | null;
-  valor: string | null;
-  setorDoAcesso: string | null;
-};
+export type MarcaDaProvidenciaInput = MarcaDeProvidencia & { chave: string };
 
 export type MarcarProvidenciaDaFichaInput = MarcaDaProvidenciaInput & { fichaId: string };
 export type MarcarProvidenciaDoClienteInput = MarcaDaProvidenciaInput & { clienteId: string };

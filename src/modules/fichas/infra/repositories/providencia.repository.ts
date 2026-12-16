@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { z } from "zod";
 
 import type { ProvidenciaDoClienteDto } from "@/modules/fichas/application/dtos/ficha.dto";
 import type {
@@ -93,28 +94,22 @@ export class SupabaseProvidenciaRepository implements ProvidenciaRepository {
       .order("chave");
     if (error) return err(new ConsultaError(`Erro ao ler as providências: ${error.message}`));
 
-    const linhas = data.map((linha) => providenciaDoClienteRowSchema.safeParse(linha));
-    if (linhas.some((linha) => !linha.success)) return err(new ConsultaError(FORMATO_INESPERADO));
+    const lidas = z.array(providenciaDoClienteRowSchema).safeParse(data);
+    if (!lidas.success) return err(new ConsultaError(FORMATO_INESPERADO));
     return ok(
-      linhas.flatMap((linha) =>
-        linha.success
-          ? [
-              {
-                chave: linha.data.chave,
-                nome: linha.data.nome,
-                estado: linha.data.estado,
-                data: linha.data.data,
-                observacao: linha.data.observacao,
-                valor: linha.data.valor,
-                tipoDeValor: linha.data.valor_tipo,
-                documento: linha.data.documento,
-                acessoAPortal: linha.data.acesso_a_portal,
-                setorDoAcesso: linha.data.setor_do_acesso,
-                marcadoEm: linha.data.marcado_em,
-              },
-            ]
-          : [],
-      ),
+      lidas.data.map((linha) => ({
+        chave: linha.chave,
+        nome: linha.nome,
+        estado: linha.estado,
+        data: linha.data,
+        observacao: linha.observacao,
+        valor: linha.valor,
+        tipoDeValor: linha.valor_tipo,
+        documento: linha.documento,
+        acessoAPortal: linha.acesso_a_portal,
+        setorDoAcesso: linha.setor_do_acesso,
+        marcadoEm: linha.marcado_em,
+      })),
     );
   }
 

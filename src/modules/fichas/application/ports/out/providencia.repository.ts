@@ -1,5 +1,8 @@
 import type { ProvidenciaDoClienteDto } from "@/modules/fichas/application/dtos/ficha.dto";
-import type { RegistroDeProvidencia } from "@/modules/fichas/domain/services/providencias-da-ficha.service";
+import type {
+  MarcaDeProvidencia,
+  RegistroDeProvidencia,
+} from "@/modules/fichas/domain/services/providencias-da-ficha.service";
 import type { AppError } from "@/shared/errors/app.error";
 import type { ModeloDeProvidencia } from "@/shared/kernel/catalogo-de-providencias";
 import type { Result } from "@/shared/kernel/result";
@@ -9,14 +12,7 @@ export type ProvidenciasLidasDaFicha = {
   registros: RegistroDeProvidencia[];
 };
 
-export type MarcaGravada = {
-  chave: string;
-  estado: string;
-  data: string | null;
-  observacao: string | null;
-  valor: string | null;
-  setorDoAcesso: string | null;
-};
+export type MarcaGravada = MarcaDeProvidencia & { chave: string };
 
 export interface ProvidenciaRepository {
   lerDaFicha(fichaId: string): Promise<Result<ProvidenciasLidasDaFicha, AppError>>;

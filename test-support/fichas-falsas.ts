@@ -39,8 +39,9 @@ import { Ficha } from "@/modules/fichas/domain/entities/ficha.entity";
 import type { AtividadeDaTabela } from "@/modules/fichas/domain/services/atividades-da-ficha.service";
 import type { LocalDoCnpj } from "@/modules/fichas/domain/services/cnpj-em-uso.service";
 import type { AppError } from "@/shared/errors/app.error";
-import { CATALOGO_INICIAL_DE_PROVIDENCIAS } from "@/shared/kernel/catalogo-de-providencias";
 import { err, ok, type Result } from "@/shared/kernel/result";
+
+import { CATALOGO_INICIAL_DE_PROVIDENCIAS } from "./catalogo-de-providencias-inicial";
 
 export const ADMIN: AtorDaSessaoDto = { id: "admin-1", papel: "admin", setor: "administrativo" };
 export const LIDER_ADM: AtorDaSessaoDto = {
@@ -375,6 +376,10 @@ export class DocumentoDaFichaRepositoryEmMemoria implements DocumentoDaFichaRepo
 }
 
 export class ArquivoDaFichaStorageEmMemoria implements ArquivoDaFichaStorage {
+  async link(caminho: string) {
+    return ok(`https://arquivos.test/${caminho}`);
+  }
+
   readonly enviados: string[] = [];
   readonly removidos: string[] = [];
 

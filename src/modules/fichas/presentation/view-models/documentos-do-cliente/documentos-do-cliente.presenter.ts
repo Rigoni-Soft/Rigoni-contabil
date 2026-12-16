@@ -23,7 +23,6 @@ export function documentosDoCliente(
   anexaveis: readonly string[],
   acoes: AcoesDosDocumentosDoCliente,
 ): { grupos: GrupoDeDocumentos[]; podeAnexarOutros: boolean } {
-  const ids = new Map(documentos.map((doc) => [doc.id, doc.id]));
   const montados = documentosDaFicha(documentos, socios, {
     anexar: acoes.anexar,
     remover: () => undefined,
@@ -36,8 +35,7 @@ export function documentosDoCliente(
     return {
       ...linha,
       semAnexar: !podeAnexar,
-      aoAbrir:
-        linha.atual && ids.has(linha.atual.id) ? () => acoes.abrir(linha.atual!.id) : undefined,
+      aoAbrir: linha.atual ? () => acoes.abrir(linha.atual!.id) : undefined,
     };
   };
   const grupo = (g: GrupoDeDocumentos): GrupoDeDocumentos => ({

@@ -5,7 +5,6 @@ import { ConflictError } from "@/shared/errors/conflict.error";
 import { ForbiddenError } from "@/shared/errors/forbidden.error";
 import { NotFoundError } from "@/shared/errors/not-found.error";
 import { ValidationError } from "@/shared/errors/validation.error";
-import { CATALOGO_INICIAL_DE_PROVIDENCIAS } from "@/shared/kernel/catalogo-de-providencias";
 
 import {
   adminDoBanco,
@@ -17,6 +16,7 @@ import {
   CASOS_DA_FICHA,
   type CasoDaFicha,
 } from "../../../../../test-support/casos-de-acesso-da-ficha";
+import { CATALOGO_INICIAL_DE_PROVIDENCIAS } from "../../../../../test-support/catalogo-de-providencias-inicial";
 import {
   criarClienteDeTeste,
   removerClientesDeTeste,

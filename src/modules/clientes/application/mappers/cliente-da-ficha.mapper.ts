@@ -1,6 +1,7 @@
 import type { DadosDoClienteDaFicha } from "@/modules/clientes/application/dtos/dados-do-cliente-da-ficha.dto";
 import type { DadosDosPassos } from "@/shared/kernel/minimos-da-ficha";
 import type { RegimeValor } from "@/shared/kernel/regimes";
+import { UUID_REGEX } from "@/shared/kernel/uuid";
 
 type Registro = Record<string, unknown>;
 
@@ -40,8 +41,6 @@ export function clienteDaFichaDeTransferencia(
   });
 }
 
-const FORMATO_DE_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
 export function clienteDaFichaDeAlteracao(
   passos: DadosDosPassos,
   cnpj: string,
@@ -55,7 +54,7 @@ export function clienteDaFichaDeAlteracao(
   return {
     ...dados,
     socios: dados.socios.map((socio) =>
-      FORMATO_DE_UUID.test(socio.ref) ? { ...socio, id: socio.ref } : socio,
+      UUID_REGEX.test(socio.ref) ? { ...socio, id: socio.ref } : socio,
     ),
   };
 }

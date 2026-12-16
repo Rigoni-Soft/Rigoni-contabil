@@ -1,5 +1,4 @@
-import { CATALOGO_INICIAL_DE_PROVIDENCIAS } from "@/shared/kernel/catalogo-de-providencias";
-
+import { CATALOGO_INICIAL_DE_PROVIDENCIAS } from "../../../../../test-support/catalogo-de-providencias-inicial";
 import {
   dataBaseDaFicha,
   diasParaVencer,

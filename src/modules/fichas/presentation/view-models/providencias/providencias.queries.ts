@@ -1,5 +1,6 @@
 import { useMutation } from "@tanstack/react-query";
 
+import type { MarcaDaProvidenciaInput } from "@/modules/fichas/application/ports/in/marcar-providencia.provider";
 import {
   marcarProvidenciaDaFichaAction,
   marcarProvidenciaDoClienteAction,
@@ -7,18 +8,9 @@ import {
 
 export type AlvoDasProvidencias = { fichaId: string } | { clienteId: string };
 
-type Marca = {
-  chave: string;
-  estado: string;
-  data: string | null;
-  observacao: string | null;
-  valor: string | null;
-  setorDoAcesso: string | null;
-};
-
 export function useMarcarProvidenciaMutation() {
   return useMutation({
-    mutationFn: ({ alvo, marca }: { alvo: AlvoDasProvidencias; marca: Marca }) =>
+    mutationFn: ({ alvo, marca }: { alvo: AlvoDasProvidencias; marca: MarcaDaProvidenciaInput }) =>
       "fichaId" in alvo
         ? marcarProvidenciaDaFichaAction({ ...marca, fichaId: alvo.fichaId })
         : marcarProvidenciaDoClienteAction({ ...marca, clienteId: alvo.clienteId }),

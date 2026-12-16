@@ -5,7 +5,6 @@ import { Ficha } from "@/modules/fichas/domain/entities/ficha.entity";
 import { SupabaseArquivoDaFichaStorageGateway } from "@/modules/fichas/infra/gateways/supabase-arquivo-da-ficha-storage.gateway";
 import { SupabaseDocumentoDaFichaRepository } from "@/modules/fichas/infra/repositories/documento-da-ficha.repository";
 import { SupabaseFichaRepository } from "@/modules/fichas/infra/repositories/ficha.repository";
-import { CATALOGO_INICIAL_DE_PROVIDENCIAS } from "@/shared/kernel/catalogo-de-providencias";
 
 import {
   adminDoBanco,
@@ -14,6 +13,7 @@ import {
   removerAtores,
 } from "../../test-support/atores-de-acesso";
 import { CASOS_DA_FICHA, type CasoDaFicha } from "../../test-support/casos-de-acesso-da-ficha";
+import { CATALOGO_INICIAL_DE_PROVIDENCIAS } from "../../test-support/catalogo-de-providencias-inicial";
 import { removerClientesDeTeste } from "../../test-support/clientes-de-teste";
 import { arquivoDeTeste, FICHA_CONFIRMAVEL } from "../../test-support/fichas-falsas";
 

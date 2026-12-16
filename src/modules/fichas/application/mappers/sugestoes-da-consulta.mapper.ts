@@ -31,19 +31,3 @@ export function passosSugeridosPelaConsulta(consulta: ConsultaDeCnpjDto): Passos
     }),
   };
 }
-
-export function mesclarSugestoes(
-  atual: Record<string, unknown> | undefined,
-  sugerido: Record<string, unknown>,
-): Record<string, unknown> {
-  const vazio = (valor: unknown) =>
-    valor === undefined ||
-    valor === null ||
-    (typeof valor === "string" && valor.trim() === "") ||
-    (Array.isArray(valor) && valor.length === 0);
-  const base = atual ?? {};
-  const novos = Object.fromEntries(
-    Object.entries(sugerido).filter(([chave]) => vazio(base[chave])),
-  );
-  return { ...base, ...novos };
-}

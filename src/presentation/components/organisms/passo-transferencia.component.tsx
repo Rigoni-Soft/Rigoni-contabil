@@ -1,5 +1,6 @@
 import { CampoDeOpcoes } from "@/presentation/components/molecules/campo-de-opcoes.component";
 import { CampoDeTexto } from "@/presentation/components/molecules/campo-de-texto.component";
+import { CamposComunsDaEmpresa } from "@/presentation/components/molecules/campos-comuns-da-empresa.component";
 import { CartaoDoPasso } from "@/presentation/components/molecules/cartao-do-passo.component";
 import { SugestaoDaConsulta } from "@/presentation/components/molecules/sugestao-da-consulta.component";
 import type { ValoresDoPassoEmpresa } from "@/presentation/components/organisms/passo-empresa.component";
@@ -54,21 +55,6 @@ export function PassoTransferencia({
         onChange={(evento) => aoMudar({ razaoSocial: [evento.target.value] })}
         className="sm:col-span-2"
       />
-      <CampoDeTexto
-        id="ficha-nome-fantasia"
-        rotulo="Nome fantasia"
-        maxLength={200}
-        value={valores.nomeFantasia}
-        onChange={(evento) => aoMudar({ nomeFantasia: evento.target.value })}
-      />
-      <CampoDeOpcoes
-        id="ficha-porte"
-        rotulo="Porte"
-        value={valores.porte}
-        onChange={(evento) => aoMudar({ porte: evento.target.value })}
-        placeholder="Escolha"
-        opcoes={portes.map(([valor, rotulo]) => ({ valor, rotulo }))}
-      />
       <CampoDeOpcoes
         id="ficha-regime"
         rotulo="Regime"
@@ -77,24 +63,7 @@ export function PassoTransferencia({
         placeholder="Escolha"
         opcoes={regimes.map(([valor, rotulo]) => ({ valor, rotulo }))}
       />
-      <CampoDeTexto
-        id="ficha-telefone"
-        rotulo="Telefone"
-        type="tel"
-        inputMode="tel"
-        maxLength={20}
-        value={valores.telefone}
-        onChange={(evento) => aoMudar({ telefone: evento.target.value })}
-      />
-      <CampoDeTexto
-        id="ficha-email"
-        rotulo="E-mail"
-        type="email"
-        maxLength={254}
-        value={valores.email}
-        onChange={(evento) => aoMudar({ email: evento.target.value })}
-        className="sm:col-span-2"
-      />
+      <CamposComunsDaEmpresa valores={valores} portes={portes} aoMudar={aoMudar} />
       <CampoDeTexto
         id="ficha-escritorio-antigo"
         rotulo="Escritório antigo"

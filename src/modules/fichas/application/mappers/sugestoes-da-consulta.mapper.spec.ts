@@ -1,6 +1,6 @@
 import type { ConsultaDeCnpjDto } from "@/modules/fichas/application/dtos/ficha.dto";
 
-import { mesclarSugestoes, passosSugeridosPelaConsulta } from "./sugestoes-da-consulta.mapper";
+import { passosSugeridosPelaConsulta } from "./sugestoes-da-consulta.mapper";
 
 const CONSULTA: ConsultaDeCnpjDto = {
   cnpj: "11222333000181",
@@ -45,24 +45,5 @@ describe("passosSugeridosPelaConsulta", () => {
       cidade: "Cascavel",
       uf: "PR",
     });
-  });
-});
-
-describe("mesclarSugestoes", () => {
-  it("preenche o que falta e mantém o que a pessoa já informou", () => {
-    const atual = { cnpj: "11222333000181", nomeFantasia: "Meu nome", porte: " ", razaoSocial: [] };
-
-    const mesclado = mesclarSugestoes(atual, passosSugeridosPelaConsulta(CONSULTA).empresa);
-
-    expect(mesclado).toMatchObject({
-      cnpj: "11222333000181",
-      nomeFantasia: "Meu nome",
-      porte: "ME",
-      razaoSocial: ["Padaria Boa LTDA"],
-    });
-  });
-
-  it("sem passo anterior devolve só a sugestão", () => {
-    expect(mesclarSugestoes(undefined, { uf: "PR" })).toEqual({ uf: "PR" });
   });
 });

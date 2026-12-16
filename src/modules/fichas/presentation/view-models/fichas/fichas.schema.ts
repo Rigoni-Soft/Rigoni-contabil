@@ -146,10 +146,6 @@ const marcaDaProvidencia = {
   setorDoAcesso: texto(60).nullable(),
 };
 
-export const listarProvidenciasDaFichaSchema = z.object({ fichaId: z.guid() });
-
-export const listarProvidenciasDoClienteSchema = z.object({ clienteId: z.guid() });
-
 export const marcarProvidenciaDaFichaSchema = z.object({
   fichaId: z.guid(),
   ...marcaDaProvidencia,

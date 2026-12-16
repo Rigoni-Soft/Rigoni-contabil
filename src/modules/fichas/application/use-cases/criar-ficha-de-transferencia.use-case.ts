@@ -1,7 +1,4 @@
-import {
-  mesclarSugestoes,
-  passosSugeridosPelaConsulta,
-} from "@/modules/fichas/application/mappers/sugestoes-da-consulta.mapper";
+import { passosSugeridosPelaConsulta } from "@/modules/fichas/application/mappers/sugestoes-da-consulta.mapper";
 import type {
   CriarFichaDeTransferenciaInput,
   CriarFichaDeTransferenciaOutput,
@@ -61,10 +58,7 @@ export class CriarFichaDeTransferencia implements CriarFichaDeTransferenciaPort 
     const consulta = await this.consultor.consultar(cnpj);
     if (!consulta.ok) return;
     const sugeridos = passosSugeridosPelaConsulta(consulta.value);
-    const empresa = mesclarSugestoes(
-      { cnpj },
-      { ...sugeridos.empresa, consultaEm: consulta.value.consultadoEm },
-    );
+    const empresa = { cnpj, ...sugeridos.empresa, consultaEm: consulta.value.consultadoEm };
     await this.fichas.salvarPasso(fichaId, "empresa", empresa);
     if (Object.keys(sugeridos.endereco).length > 0) {
       await this.fichas.salvarPasso(fichaId, "endereco", sugeridos.endereco);

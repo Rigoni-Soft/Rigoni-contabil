@@ -11,7 +11,7 @@ import {
   anexarDocumentoDoClienteAction,
   obterLinkDoDocumentoDoClienteAction,
 } from "@/modules/fichas/presentation/view-models/fichas/fichas.actions";
-import { somaDosTamanhos, validarDocumentoDaFicha } from "@/shared/kernel/documentos-da-ficha";
+import { validarDocumentoDaFicha } from "@/shared/kernel/documentos-da-ficha";
 
 import { documentosDoCliente } from "./documentos-do-cliente.presenter";
 
@@ -56,7 +56,7 @@ export function useDocumentosDoCliente({ clienteId, documentos, socios, anexavei
     arquivo: File,
     extra: { socioRef?: string; rotulo?: string; aoAnexar?: () => void } = {},
   ) => {
-    const validacao = validarDocumentoDaFicha(arquivo.type, arquivo.size, somaDosTamanhos([]));
+    const validacao = validarDocumentoDaFicha(arquivo.type, arquivo.size, 0);
     if (validacao.erro) {
       setErro(validacao.erro);
       return;

@@ -1,15 +1,13 @@
-import {
-  MENSAGEM_DO_CNPJ_INVALIDO,
-  recusaDoCnpjDigitado,
-  recusaDoServidor,
-} from "./nova-transferencia.presenter";
+import { MENSAGEM_CNPJ_DA_TRANSFERENCIA } from "@/shared/kernel/minimos-da-ficha";
+
+import { recusaDoCnpjDigitado, recusaDoServidor } from "./nova-transferencia.presenter";
 
 describe("nova-transferencia.presenter", () => {
   it("CNPJ digitado inválido é recusado antes de ir ao servidor", () => {
     expect(recusaDoCnpjDigitado("11.111.111/1111-11")).toEqual({
-      mensagem: MENSAGEM_DO_CNPJ_INVALIDO,
+      mensagem: MENSAGEM_CNPJ_DA_TRANSFERENCIA,
     });
-    expect(recusaDoCnpjDigitado("")).toEqual({ mensagem: MENSAGEM_DO_CNPJ_INVALIDO });
+    expect(recusaDoCnpjDigitado("")).toEqual({ mensagem: MENSAGEM_CNPJ_DA_TRANSFERENCIA });
   });
 
   it("CNPJ válido, mascarado ou não, passa", () => {
