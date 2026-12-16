@@ -134,32 +134,32 @@ function acaoDeAlteracao(clienteId: string, sessao: Sessao) {
   ) : undefined;
 }
 
-function falhaDaSecao(clienteId: string, oQueFalhou: string) {
+function falhaDaSecao(clienteId: string, oQueFalhou: string, voltarPara?: string) {
   return (
     <FalhaDeCarga
       texto={`Não foi possível carregar ${oQueFalhou}.`}
-      tentarNovamenteHref={hrefDaPagina(clienteId)}
+      tentarNovamenteHref={hrefDaPagina(clienteId, voltarPara)}
     />
   );
 }
 
-async function documentosDoCliente(clienteId: string, sessao: Sessao) {
+async function documentosDoCliente(clienteId: string, sessao: Sessao, voltarPara?: string) {
   const carga = await carregarDocumentosDoCliente(clienteId, sessao);
-  if (!carga) return falhaDaSecao(clienteId, "os documentos");
+  if (!carga) return falhaDaSecao(clienteId, "os documentos", voltarPara);
   if (carga.documentos.length === 0 && carga.anexaveis.length === 0) return undefined;
   return <DocumentosDoClienteContainer clienteId={clienteId} {...carga} />;
 }
 
-async function origemDoCliente(clienteId: string) {
+async function origemDoCliente(clienteId: string, voltarPara?: string) {
   const { falhou, linhas } = await carregarOrigemDoCliente(clienteId);
-  if (falhou) return falhaDaSecao(clienteId, "a origem do Cliente");
+  if (falhou) return falhaDaSecao(clienteId, "a origem do Cliente", voltarPara);
   return linhas ? <OrigemDoCliente linhas={linhas} /> : undefined;
 }
 
-async function providenciasDoCliente(clienteId: string, sessao: Sessao) {
+async function providenciasDoCliente(clienteId: string, sessao: Sessao, voltarPara?: string) {
   if (!pode(sessao, "ver_ficha")) return undefined;
   const lidas = await carregarProvidenciasDoCliente(clienteId);
-  if (!lidas.ok) return falhaDaSecao(clienteId, "as providências");
+  if (!lidas.ok) return falhaDaSecao(clienteId, "as providências", voltarPara);
   if (lidas.value.length === 0) return undefined;
   return (
     <ProvidenciasContainer
@@ -222,10 +222,10 @@ async function cadastroDoAdm(
           <AnexarAlteracaoContratualContainer clienteId={id} documentosIniciais={iniciais} />
         ) : undefined
       }
-      origem={await origemDoCliente(id)}
+      origem={await origemDoCliente(id, voltarPara)}
       acaoDeAlteracao={acaoDeAlteracao(id, sessao)}
-      documentos={await documentosDoCliente(id, sessao)}
-      providencias={await providenciasDoCliente(id, sessao)}
+      documentos={await documentosDoCliente(id, sessao, voltarPara)}
+      providencias={await providenciasDoCliente(id, sessao, voltarPara)}
       formulario={
         <CartaoDosDadosDoCliente>
           {secaoDosDadosDoCliente(
@@ -371,10 +371,10 @@ export default async function Page({ params, searchParams }: Props) {
           />
         ) : undefined
       }
-      origem={await origemDoCliente(id)}
+      origem={await origemDoCliente(id, voltarPara)}
       acaoDeAlteracao={acaoDeAlteracao(id, sessao)}
-      documentos={await documentosDoCliente(id, sessao)}
-      providencias={await providenciasDoCliente(id, sessao)}
+      documentos={await documentosDoCliente(id, sessao, voltarPara)}
+      providencias={await providenciasDoCliente(id, sessao, voltarPara)}
       formulario={formulario}
     />
   );
