@@ -333,7 +333,7 @@ REVOKE ALL ON FUNCTION public.levar_documentos_da_alteracao_ao_cliente() FROM PU
 CREATE TRIGGER fichas_levar_documentos_da_alteracao
     AFTER UPDATE OF estado ON public.fichas
     FOR EACH ROW
-    WHEN (new.tipo = 'alteracao' AND new.estado = 'concluida' AND old.estado <> 'concluida'
+    WHEN (new.tipo IN ('alteracao', 'transferencia') AND new.estado = 'concluida' AND old.estado <> 'concluida'
           AND new.cliente_id IS NOT NULL)
     EXECUTE FUNCTION public.levar_documentos_da_alteracao_ao_cliente();
 

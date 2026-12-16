@@ -246,51 +246,100 @@ describe("documentos do Cliente depois da conclusão", () => {
     await admin.from("fichas").delete().eq("id", fichaId);
   });
 
-  it("a alteração contratual e o contrato social da Ficha entram no cadastro com a referência dela", async () => {
-    const admin = adminDoBanco();
-    const fichaId = crypto.randomUUID();
-    const [{ enviado_por: autor }] = await linhas("cliente_documentos", {
-      cliente_id: clienteId,
-      categoria: "e_bef",
-    });
-    const criada = await admin.from("fichas").insert({
-      id: fichaId,
-      tipo: "alteracao",
-      estado: "confirmada",
-      cliente_id: clienteId,
-      criada_por: autor,
-    });
-    if (criada.error) throw new Error(criada.error.message);
-    const [alteracao, contrato] = ["alteracoes_contratuais", "contrato_social"].map(
-      (categoria) => ({
+  it.each(["alteracao", "transferencia"])(
+    "a alteração contratual e o contrato social da Ficha de %s entram no cadastro com a referência dela",
+    async (tipo) => {
+      const admin = adminDoBanco();
+      const fichaId = crypto.randomUUID();
+      const { data: sessao } = await (
+        await clienteDoCaso("Funcionário do Societário")
+      ).auth.getUser();
+      const autor = sessao.user?.id;
+      const criada = await admin.from("fichas").insert({
+        id: fichaId,
+        tipo,
+        estado: "confirmada",
+        cliente_id: clienteId,
+        criada_por: autor,
+      });
+      if (criada.error) throw new Error(criada.error.message);
+      const anteriores = await linhas("cliente_alteracoes_contratuais", { cliente_id: clienteId });
+      const seguinte = Math.max(0, ...anteriores.map((linha) => Number(linha.numero))) + 1;
+      const [alteracao, contrato] = ["alteracoes_contratuais", "contrato_social"].map(
+        (categoria) => ({
+          id: crypto.randomUUID(),
+          ficha_id: fichaId,
+          categoria,
+          versao: 1,
+          caminho: `${fichaId}/${crypto.randomUUID()}.pdf`,
+          nome_do_arquivo: `${categoria}.pdf`,
+          tipo_mime: "application/pdf",
+          tamanho_em_bytes: 10,
+          enviado_por: autor,
+        }),
+      );
+      const anexada = await admin.from("ficha_documentos").insert([alteracao, contrato]);
+      if (anexada.error) throw new Error(anexada.error.message);
+
+      const concluida = await admin
+        .from("fichas")
+        .update({ estado: "concluida" })
+        .eq("id", fichaId);
+      if (concluida.error) throw new Error(concluida.error.message);
+
+      expect(
+        await linhas("cliente_alteracoes_contratuais", {
+          cliente_id: clienteId,
+          arquivo_caminho: alteracao.caminho,
+        }),
+      ).toEqual([expect.objectContaining({ numero: seguinte })]);
+      expect(await linhas("mudancas_de_cadastro", { ficha_id: fichaId })).toEqual(
+        expect.arrayContaining([expect.objectContaining({ cliente_id: clienteId })]),
+      );
+      await admin.from("cliente_documentos").delete().eq("caminho", contrato.caminho);
+      await admin.from("fichas").delete().eq("id", fichaId);
+    },
+  );
+
+  describe("caminho da alteração contratual fora da pasta do Cliente", () => {
+    const registrarDocumento = async (categoria: string) => {
+      const caminho = `${crypto.randomUUID()}/${crypto.randomUUID()}.pdf`;
+      const { error } = await adminDoBanco().from("cliente_documentos").insert({
         id: crypto.randomUUID(),
-        ficha_id: fichaId,
+        cliente_id: clienteId,
         categoria,
+        rotulo: caminho,
         versao: 1,
-        caminho: `${fichaId}/${crypto.randomUUID()}.pdf`,
-        nome_do_arquivo: `${categoria}.pdf`,
+        caminho,
+        nome_do_arquivo: "x.pdf",
         tipo_mime: "application/pdf",
         tamanho_em_bytes: 10,
-        enviado_por: autor,
-      }),
-    );
-    const anexada = await admin.from("ficha_documentos").insert([alteracao, contrato]);
-    if (anexada.error) throw new Error(anexada.error.message);
+        enviado_por: "00000000-0000-0000-0000-000000000000",
+        enviado_em: new Date().toISOString(),
+      });
+      if (error) throw new Error(error.message);
+      return caminho;
+    };
+    const tentar = async (dono: string, caminho: string) => {
+      const { error } = await adminDoBanco().from("cliente_alteracoes_contratuais").insert({
+        id: crypto.randomUUID(),
+        cliente_id: dono,
+        numero: 999,
+        data: "2026-11-30",
+        arquivo_caminho: caminho,
+      });
+      return error?.code;
+    };
 
-    const concluida = await admin.from("fichas").update({ estado: "concluida" }).eq("id", fichaId);
-    if (concluida.error) throw new Error(concluida.error.message);
+    it("é recusado quando o documento registrado é de outra categoria", async () => {
+      expect(await tentar(clienteId, await registrarDocumento("outros"))).toBe("23514");
+    });
 
-    expect(
-      await linhas("cliente_alteracoes_contratuais", {
-        cliente_id: clienteId,
-        arquivo_caminho: alteracao.caminho,
-      }),
-    ).toEqual([expect.objectContaining({ numero: 6 })]);
-    expect(await linhas("mudancas_de_cadastro", { ficha_id: fichaId })).toEqual(
-      expect.arrayContaining([expect.objectContaining({ cliente_id: clienteId })]),
-    );
-    await admin.from("cliente_documentos").delete().eq("caminho", contrato.caminho);
-    await admin.from("fichas").delete().eq("id", fichaId);
+    it("é recusado quando o documento está registrado para outro Cliente", async () => {
+      expect(
+        await tentar(crypto.randomUUID(), await registrarDocumento("alteracoes_contratuais")),
+      ).toBe("23514");
+    });
   });
 
   describe("matriz de leitura por categoria", () => {

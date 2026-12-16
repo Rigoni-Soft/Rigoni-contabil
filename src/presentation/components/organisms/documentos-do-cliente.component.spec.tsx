@@ -64,6 +64,7 @@ describe("DocumentosDoCliente", () => {
       />,
     );
 
+    expect(screen.getByRole("heading", { name: "Outro documento" })).toBeInTheDocument();
     expect(screen.getByLabelText(/Nome do novo documento/)).toBeInTheDocument();
     expect(screen.getByText("Preencha o nome para anexar em Outros.")).toBeInTheDocument();
   });
