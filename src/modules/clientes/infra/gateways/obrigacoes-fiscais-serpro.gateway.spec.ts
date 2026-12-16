@@ -539,6 +539,20 @@ describe("ObrigacoesFiscaisSerproGateway — DAS de um período", () => {
     expect(r.ok && r.value.vencimento).toBe("2025-10-20");
   });
 
+  it("403 do Emitir loga o sistema e o serviço", async () => {
+    const { gw } = gateway(
+      token,
+      { status: 403, corpo: "" },
+      envelope([{ dtexpiracao: "20991231" }]),
+    );
+
+    const r = await gw.buscarDas(CLIENTE, SIMPLES);
+
+    expect(!r.ok && r.error.code).toBe("EXTERNAL_SERVICE_ERROR");
+    const registrado = jest.mocked(console.error).mock.calls.flat().join(" ");
+    expect(registrado).toContain("403 em PGDASD/GERARDAS12");
+  });
+
   it("lista vazia como objeto ([]) com código mapeado é recusa", async () => {
     const { gw } = gateway(token, {
       status: 200,
