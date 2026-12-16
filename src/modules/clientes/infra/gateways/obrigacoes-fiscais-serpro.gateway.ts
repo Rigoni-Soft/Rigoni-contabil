@@ -174,13 +174,11 @@ const dasObjeto = z.preprocess(
   (valor) => {
     if (!valor || typeof valor !== "object" || Array.isArray(valor)) return valor;
     const dados = valor as Record<string, unknown>;
-    let detalhamento: unknown = dados.detalhamento;
+    let detalhamento: unknown = dados.detalhamento ?? dados.detalhamentoDas;
     if (typeof detalhamento === "string") {
       try {
         detalhamento = JSON.parse(detalhamento);
-      } catch {
-        detalhamento = dados.detalhamento;
-      }
+      } catch {}
     }
     return { ...dados, pdf: dados.pdf ?? dados.pdfBase64, detalhamento };
   },

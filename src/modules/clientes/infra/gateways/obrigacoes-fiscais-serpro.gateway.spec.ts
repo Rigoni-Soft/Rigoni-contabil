@@ -618,6 +618,49 @@ describe("ObrigacoesFiscaisSerproGateway — DAS de um período", () => {
     expect(r.ok && r.value.valorCentavos).toBe(123456);
   });
 
+  it.each([
+    ["texto", envelope],
+    ["objeto", envelopeObjeto],
+  ])("lê o GERARDAS12 com detalhamentoDas, dados em %s", async (_formato, emEnvelope) => {
+    const { gw } = gateway(
+      token,
+      emEnvelope([
+        {
+          pdf: "JVBERg==",
+          cnpjCompleto: "00000000000100",
+          detalhamentoDas: {
+            periodoApuracao: "201801",
+            numeroDocumento: "00000000000000000",
+            dataVencimento: "20180220",
+            dataLimiteAcolhimento: "20220831",
+            valores: { principal: 40.0, multa: 8.0, juros: 10.15, total: 58.15 },
+            observacao1: "",
+            observacao2: "",
+            observacao3: "",
+            composicao: [
+              {
+                periodoApuracao: "201801",
+                codigo: "1001",
+                denominacao: "01/2018",
+                valores: { principal: 2.2, multa: 0.44, juros: 0.56, total: 3.2 },
+              },
+            ],
+          },
+        },
+      ]),
+    );
+
+    const r = await gw.buscarDas(CLIENTE, SIMPLES);
+
+    expect(r.ok && r.value).toMatchObject({
+      pdfBase64: "JVBERg==",
+      valorCentavos: 5815,
+      multaCentavos: 800,
+      jurosCentavos: 1015,
+      vencimento: "2018-02-20",
+    });
+  });
+
   it("403 do Emitir loga o sistema e o serviço", async () => {
     const { gw } = gateway(
       token,
