@@ -13,6 +13,7 @@ export type RegistroDeProvidencia = {
   observacao: string | null;
   valor: string | null;
   setorDoAcesso: string | null;
+  responsavel: string | null;
   marcadoEm: string | null;
 };
 
@@ -23,6 +24,7 @@ export type ProvidenciaDaFicha = Omit<ModeloDeProvidencia, "valor"> & {
   observacao: string | null;
   valor: string | null;
   setorDoAcesso: string | null;
+  responsavel: string | null;
   marcadoEm: string | null;
   prazo: string | null;
   documentoAnexado: boolean;
@@ -35,6 +37,7 @@ export type MarcaDeProvidencia = {
   observacao: string | null;
   valor: string | null;
   setorDoAcesso: string | null;
+  responsavel: string | null;
 };
 
 export type MarcaComChave = MarcaDeProvidencia & { chave: string };
@@ -44,6 +47,7 @@ type Passos = Record<string, Record<string, unknown> | undefined>;
 const DIA_EM_MS = 86_400_000;
 export const TAMANHO_MAXIMO_DA_OBSERVACAO = 500;
 export const TAMANHO_MAXIMO_DO_VALOR = 100;
+export const TAMANHO_MAXIMO_DO_RESPONSAVEL = 120;
 
 const CHAVE_DA_DATA_BASE: Partial<Record<TipoDeFichaDoCatalogo, string>> = {
   abertura: "data",
@@ -108,6 +112,7 @@ export function montarProvidencias(
       observacao: registro?.observacao ?? null,
       valor: registro?.valor ?? null,
       setorDoAcesso: registro?.setorDoAcesso ?? null,
+      responsavel: registro?.responsavel ?? null,
       marcadoEm: registro?.marcadoEm ?? null,
       prazo: dataBase && modelo.prazoDias ? somarDias(dataBase, modelo.prazoDias) : null,
       documentoAnexado,
@@ -134,6 +139,9 @@ export function validarMarca(
   if (marca.data !== null && dataIso(marca.data) === null) return "Informe uma data válida.";
   if ((marca.observacao?.length ?? 0) > TAMANHO_MAXIMO_DA_OBSERVACAO) {
     return `A observação aceita até ${TAMANHO_MAXIMO_DA_OBSERVACAO} caracteres.`;
+  }
+  if ((marca.responsavel?.length ?? 0) > TAMANHO_MAXIMO_DO_RESPONSAVEL) {
+    return `O responsável aceita até ${TAMANHO_MAXIMO_DO_RESPONSAVEL} caracteres.`;
   }
   if (marca.valor !== null && modelo.valor === null) return "Esta providência não guarda valor.";
   if ((marca.valor?.length ?? 0) > TAMANHO_MAXIMO_DO_VALOR) {

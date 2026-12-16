@@ -15,6 +15,7 @@ export type ValoresDaProvidencia = {
   data: string;
   valor: string;
   setorDoAcesso: string;
+  responsavel: string;
   observacao: string;
 };
 
@@ -82,6 +83,13 @@ export function FormularioDeProvidencia({
           type="date"
           value={valores.data}
           onChange={(evento) => aoMudar({ data: evento.target.value })}
+        />
+        <CampoDeTexto
+          id={`${id}-responsavel`}
+          rotulo="Responsável"
+          maxLength={120}
+          value={valores.responsavel}
+          onChange={(evento) => aoMudar({ responsavel: evento.target.value })}
         />
         {rotuloDoValor && (
           <CampoDeTexto

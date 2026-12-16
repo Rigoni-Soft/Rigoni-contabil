@@ -144,6 +144,7 @@ const marcaDaProvidencia = {
   observacao: texto(500).nullable(),
   valor: texto(100).nullable(),
   setorDoAcesso: texto(60).nullable(),
+  responsavel: texto(120).nullable(),
 };
 
 export const marcarProvidenciaDaFichaSchema = z.object({

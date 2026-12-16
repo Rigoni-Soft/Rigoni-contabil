@@ -21,6 +21,7 @@ const feito = (chave: string): RegistroDeProvidencia => ({
   observacao: null,
   valor: null,
   setorDoAcesso: null,
+  responsavel: null,
   marcadoEm: null,
 });
 
@@ -229,7 +230,14 @@ describe("validarMarca", () => {
     if (!achado) throw new Error(chave);
     return achado;
   };
-  const marca = { estado: "feito", data: null, observacao: null, valor: null, setorDoAcesso: null };
+  const marca = {
+    estado: "feito",
+    data: null,
+    observacao: null,
+    valor: null,
+    setorDoAcesso: null,
+    responsavel: null,
+  };
 
   it("aceita estado, data, observação e valor do modelo", () => {
     expect(

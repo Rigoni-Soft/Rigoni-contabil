@@ -12,6 +12,7 @@ import { ForbiddenError } from "@/shared/errors/forbidden.error";
 import { NotFoundError } from "@/shared/errors/not-found.error";
 import { ValidationError } from "@/shared/errors/validation.error";
 import { pode } from "@/shared/kernel/acesso-ao-cliente";
+import type { ValorDaProvidencia } from "@/shared/kernel/catalogo-de-providencias";
 import { err, type Result } from "@/shared/kernel/result";
 
 const SO_O_SOCIETARIO = "Só o Societário marca providências.";
@@ -28,6 +29,7 @@ function marcaLimpa<T extends MarcarProvidenciaDaFichaInput | MarcarProvidenciaD
     observacao: vazioParaNulo(input.observacao),
     valor: vazioParaNulo(input.valor),
     setorDoAcesso: vazioParaNulo(input.setorDoAcesso),
+    responsavel: vazioParaNulo(input.responsavel),
   };
 }
 
@@ -73,7 +75,7 @@ export class MarcarProvidenciaDoCliente implements MarcarProvidenciaDoClientePor
     const marca = marcaLimpa(input);
     const problema = validarMarca(
       {
-        valor: existente.tipoDeValor as "protocolo" | null,
+        valor: existente.tipoDeValor as ValorDaProvidencia | null,
         acessoAPortal: existente.acessoAPortal,
       },
       marca,

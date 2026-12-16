@@ -63,5 +63,8 @@ export class CriarFichaDeTransferencia implements CriarFichaDeTransferenciaPort 
     if (Object.keys(sugeridos.endereco).length > 0) {
       await this.fichas.salvarPasso(fichaId, "endereco", sugeridos.endereco);
     }
+    if (sugeridos.socios.length > 0) {
+      await this.fichas.salvarPasso(fichaId, "socios", { socios: sugeridos.socios });
+    }
   }
 }

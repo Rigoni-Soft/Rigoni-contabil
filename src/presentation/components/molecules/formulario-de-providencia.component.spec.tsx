@@ -12,6 +12,7 @@ const valores: ValoresDaProvidencia = {
   valor: "",
   setorDoAcesso: "",
   observacao: "",
+  responsavel: "",
 };
 
 const opcoesDeEstado = [

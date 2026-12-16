@@ -19,6 +19,7 @@ export function providenciaParaDto(item: ProvidenciaDaFicha, hoje: string): Prov
     documentoAnexado: item.documentoAnexado,
     acessoAPortal: item.acessoAPortal,
     setorDoAcesso: item.setorDoAcesso,
+    responsavel: item.responsavel,
     prazo: item.prazo,
     diasParaVencer: item.prazo && !item.cumprida ? diasParaVencer(item.prazo, hoje) : null,
     vencida: vencida(item, hoje),

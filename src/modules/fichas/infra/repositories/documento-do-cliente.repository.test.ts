@@ -147,6 +147,105 @@ describe("documentos do Cliente depois da conclusão", () => {
     expect(numeros).toEqual([4, 5]);
   });
 
+  it("contrato social novo passa a ser o contrato social do Cliente", async () => {
+    const { anexar } = await servicosComo("Funcionário do Societário");
+
+    const anexado = await anexar.execute({
+      clienteId,
+      categoria: "contrato_social",
+      arquivo: arquivoDeIntegracao("contrato-novo.pdf"),
+    });
+
+    expect(anexado.ok).toBe(true);
+    const documentos = await linhas("cliente_documentos", {
+      cliente_id: clienteId,
+      categoria: "contrato_social",
+    });
+    const [cliente] = await linhas("clientes", { id: clienteId });
+    expect(cliente.contrato_social_caminho).toBe(documentos.at(-1)?.caminho);
+    await adminDoBanco()
+      .from("cliente_documentos")
+      .delete()
+      .eq("cliente_id", clienteId)
+      .eq("categoria", "contrato_social");
+  });
+
+  it("o documento cumpre a providência postergável, anexado antes ou depois dela", async () => {
+    const providencia = (chave: string, documento: string) => ({
+      cliente_id: clienteId,
+      chave,
+      nome: chave,
+      estado: "a_fazer",
+      documento,
+    });
+    const admin = adminDoBanco();
+    await admin.from("cliente_providencias").insert(providencia("antes", "alvara"));
+    await admin.from("cliente_providencias").insert(providencia("depois", "e_bef"));
+
+    const { anexar } = await servicosComo("Funcionário do Societário");
+    await anexar.execute({ clienteId, categoria: "e_bef", arquivo: arquivoDeIntegracao() });
+
+    const estados = Object.fromEntries(
+      (await linhas("cliente_providencias", { cliente_id: clienteId })).map((linha) => [
+        linha.chave,
+        linha.estado,
+      ]),
+    );
+    expect(estados).toMatchObject({ antes: "feito", depois: "feito" });
+  });
+
+  it("o próximo número de alteração contratual é o seguinte ao último", async () => {
+    const { documentos } = await servicosComo("Funcionário do Societário");
+
+    expect(await documentos.proximoNumeroDeAlteracao(clienteId)).toEqual({ ok: true, value: 6 });
+  });
+
+  it("os documentos da Ficha de alteração chegam ao Cliente quando ela é concluída", async () => {
+    const admin = adminDoBanco();
+    const fichaId = crypto.randomUUID();
+    const [{ enviado_por: autor }] = await linhas("cliente_documentos", {
+      cliente_id: clienteId,
+      categoria: "e_bef",
+    });
+    const criada = await admin.from("fichas").insert({
+      id: fichaId,
+      tipo: "alteracao",
+      estado: "confirmada",
+      cliente_id: clienteId,
+      criada_por: autor,
+    });
+    if (criada.error) throw new Error(criada.error.message);
+    const anexada = await admin.from("ficha_documentos").insert(
+      [1, 2].map((versao) => ({
+        id: crypto.randomUUID(),
+        ficha_id: fichaId,
+        categoria: "alvara",
+        versao,
+        caminho: `${fichaId}/${crypto.randomUUID()}.pdf`,
+        nome_do_arquivo: `da-ficha-${versao}.pdf`,
+        tipo_mime: "application/pdf",
+        tamanho_em_bytes: 10,
+        enviado_por: autor,
+      })),
+    );
+    if (anexada.error) throw new Error(anexada.error.message);
+
+    const antes = await linhas("cliente_documentos", {
+      cliente_id: clienteId,
+      categoria: "alvara",
+    });
+    const concluida = await admin.from("fichas").update({ estado: "concluida" }).eq("id", fichaId);
+    if (concluida.error) throw new Error(concluida.error.message);
+
+    const depois = await linhas("cliente_documentos", {
+      cliente_id: clienteId,
+      categoria: "alvara",
+    });
+    expect(depois.map((linha) => linha.versao).sort()).toEqual([1, 2, 3, 4]);
+    expect(antes).toHaveLength(2);
+    await admin.from("fichas").delete().eq("id", fichaId);
+  });
+
   describe("matriz de leitura por categoria", () => {
     beforeAll(async () => {
       const { error } = await adminDoBanco()
@@ -198,6 +297,22 @@ describe("documentos do Cliente depois da conclusão", () => {
       const categorias = await categoriasLidasPor("Líder do RH");
 
       expect(categorias).toEqual(["alteracoes_contratuais", "contrato_social"]);
+    });
+
+    it("o Responsável de um Setor fora do SN e do RH lê os contratuais", async () => {
+      const responsavel = await clienteDoCaso("Funcionário do Tributário Responsável");
+      const { data } = await responsavel.auth.getUser();
+      const { error } = await adminDoBanco().from("cliente_responsaveis").insert({
+        cliente_id: clienteId,
+        setor: "tributario",
+        responsavel_id: data.user?.id,
+      });
+      if (error) throw new Error(error.message);
+
+      expect(await categoriasLidasPor("Funcionário do Tributário Responsável")).toEqual([
+        "alteracoes_contratuais",
+        "contrato_social",
+      ]);
     });
 
     it("quem não é Líder nem Responsável não lê nada", async () => {

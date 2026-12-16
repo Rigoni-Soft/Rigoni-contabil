@@ -44,6 +44,7 @@ function montar(ator = FUNCIONARIO_SOCIETARIO, estado = "confirmada") {
       observacao: null,
       valor: null,
       setorDoAcesso: null,
+      responsavel: null,
       marcadoEm: null,
     })),
   };

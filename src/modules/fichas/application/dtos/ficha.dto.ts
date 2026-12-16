@@ -125,6 +125,7 @@ export type ProvidenciaDaFichaDto = {
   documentoAnexado: boolean;
   acessoAPortal: boolean;
   setorDoAcesso: string | null;
+  responsavel: string | null;
   prazo: string | null;
   diasParaVencer: number | null;
   vencida: boolean;

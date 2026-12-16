@@ -38,7 +38,14 @@ const grupos: GrupoDeProvidencias[] = [
 
 const edicao: ProvidenciaEmEdicao = {
   chave: "bombeiros",
-  valores: { estado: "feito", data: "", valor: "", setorDoAcesso: "", observacao: "" },
+  valores: {
+    estado: "feito",
+    data: "",
+    valor: "",
+    setorDoAcesso: "",
+    observacao: "",
+    responsavel: "",
+  },
   aoMudar: jest.fn(),
   opcoesDeEstado: [{ valor: "feito", rotulo: "Feito" }],
   salvando: false,

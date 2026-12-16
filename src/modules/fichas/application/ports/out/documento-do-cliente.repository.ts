@@ -19,5 +19,6 @@ export type NovoDocumentoDoCliente = {
 export interface DocumentoDoClienteRepository {
   listar(clienteId: string): Promise<Result<DocumentoDoClienteDto[], AppError>>;
   registrar(documento: NovoDocumentoDoCliente): Promise<Result<{ versao: number }, AppError>>;
+  proximoNumeroDeAlteracao(clienteId: string): Promise<Result<number, AppError>>;
   caminhoDe(documentoId: string): Promise<Result<string | null, AppError>>;
 }

@@ -48,7 +48,7 @@ export class SupabaseProvidenciaRepository implements ProvidenciaRepository {
     const { data, error } = await this.supabase
       .from("fichas")
       .select(
-        "catalogo_de_providencias, ficha_providencias(chave, estado, data, observacao, valor, setor_do_acesso, marcado_em)",
+        "catalogo_de_providencias, ficha_providencias(chave, estado, data, observacao, valor, setor_do_acesso, responsavel, marcado_em)",
       )
       .eq("id", fichaId)
       .maybeSingle();
@@ -66,6 +66,7 @@ export class SupabaseProvidenciaRepository implements ProvidenciaRepository {
         observacao: linha.observacao,
         valor: linha.valor,
         setorDoAcesso: linha.setor_do_acesso,
+        responsavel: linha.responsavel,
         marcadoEm: linha.marcado_em,
       })),
     });
@@ -80,6 +81,7 @@ export class SupabaseProvidenciaRepository implements ProvidenciaRepository {
       p_observacao: marca.observacao,
       p_valor: marca.valor,
       p_setor_do_acesso: marca.setorDoAcesso,
+      p_responsavel: marca.responsavel,
     });
     return error ? err(erroDaMarcacao(error.code)) : ok(undefined);
   }
@@ -88,7 +90,7 @@ export class SupabaseProvidenciaRepository implements ProvidenciaRepository {
     const { data, error } = await this.supabase
       .from("cliente_providencias")
       .select(
-        "chave, nome, estado, data, observacao, valor, valor_tipo, documento, acesso_a_portal, setor_do_acesso, marcado_em",
+        "chave, nome, estado, data, observacao, valor, valor_tipo, documento, acesso_a_portal, setor_do_acesso, responsavel, marcado_em",
       )
       .eq("cliente_id", clienteId)
       .order("chave");
@@ -108,6 +110,7 @@ export class SupabaseProvidenciaRepository implements ProvidenciaRepository {
         documento: linha.documento,
         acessoAPortal: linha.acesso_a_portal,
         setorDoAcesso: linha.setor_do_acesso,
+        responsavel: linha.responsavel,
         marcadoEm: linha.marcado_em,
       })),
     );
@@ -122,6 +125,7 @@ export class SupabaseProvidenciaRepository implements ProvidenciaRepository {
       p_observacao: marca.observacao,
       p_valor: marca.valor,
       p_setor_do_acesso: marca.setorDoAcesso,
+      p_responsavel: marca.responsavel,
     });
     return error ? err(erroDaMarcacao(error.code)) : ok(undefined);
   }

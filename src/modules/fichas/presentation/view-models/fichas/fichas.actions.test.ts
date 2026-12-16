@@ -318,6 +318,7 @@ describe("fichas.actions: providências (integração)", () => {
     observacao: null,
     valor: "1234",
     setorDoAcesso: null,
+    responsavel: null,
   };
 
   it("marca na Ficha e no Cliente com a entrada validada", async () => {

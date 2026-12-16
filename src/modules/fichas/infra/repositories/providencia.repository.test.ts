@@ -43,6 +43,7 @@ const marca = {
   observacao: "lançado",
   valor: "9876",
   setorDoAcesso: null,
+  responsavel: null,
 };
 
 async function novaFicha() {
@@ -71,6 +72,14 @@ beforeAll(async () => {
         estado: "a_fazer",
         valor_tipo: "protocolo",
         acesso_a_portal: true,
+      },
+      {
+        cliente_id: clienteId,
+        chave: "protocolo_da_abertura",
+        nome: "Protocolo da abertura",
+        estado: "a_fazer",
+        valor_tipo: "protocolo",
+        acesso_a_portal: false,
       },
       {
         cliente_id: clienteId,
@@ -232,6 +241,7 @@ describe("marcar na Ficha", () => {
       observacao: null,
       valor: "PROT-77",
       setorDoAcesso: "simples_nacional",
+      responsavel: null,
     });
     const lida = await societario.lerDaFicha(id);
 
@@ -239,6 +249,7 @@ describe("marcar na Ficha", () => {
     expect(lida.ok && lida.value.registros[0]).toMatchObject({
       valor: "PROT-77",
       setorDoAcesso: "simples_nacional",
+      responsavel: null,
     });
   });
 
@@ -266,25 +277,55 @@ describe("marcar na Ficha", () => {
 });
 
 describe("providências do Cliente", () => {
-  it("o Societário marca e o protocolo vai para o Cliente", async () => {
+  it("só o protocolo da abertura vai para o Cliente; o da prefeitura fica na providência", async () => {
+    const societario = await providenciasDe("Funcionário do Societário");
+    const protocoloDoCliente = async () => {
+      const { data } = await adminDoBanco()
+        .from("clientes")
+        .select("protocolo")
+        .eq("id", clienteId)
+        .single();
+      return data?.protocolo;
+    };
+    const comum = { estado: "feito", data: "2026-12-15", observacao: null, responsavel: null };
+
+    const daAbertura = await societario.marcarNoCliente(clienteId, {
+      ...comum,
+      chave: "protocolo_da_abertura",
+      valor: "PROT-CLI-1",
+      setorDoAcesso: null,
+    });
+    expect(daAbertura.ok).toBe(true);
+    expect(await protocoloDoCliente()).toBe("PROT-CLI-1");
+
+    const daPrefeitura = await societario.marcarNoCliente(clienteId, {
+      ...comum,
+      chave: "vinculo_com_a_prefeitura",
+      valor: "PREF-9",
+      setorDoAcesso: "simples_nacional",
+    });
+    expect(daPrefeitura.ok).toBe(true);
+    expect(await protocoloDoCliente()).toBe("PROT-CLI-1");
+  });
+
+  it("guarda o responsável informado", async () => {
     const societario = await providenciasDe("Funcionário do Societário");
 
     const marcada = await societario.marcarNoCliente(clienteId, {
-      chave: "vinculo_com_a_prefeitura",
-      estado: "feito",
-      data: "2026-12-15",
+      chave: "bombeiros",
+      estado: "a_fazer",
+      data: null,
       observacao: null,
-      valor: "PROT-CLI-1",
-      setorDoAcesso: "simples_nacional",
+      valor: null,
+      setorDoAcesso: null,
+      responsavel: "Marina",
     });
 
     expect(marcada.ok).toBe(true);
-    const { data } = await adminDoBanco()
-      .from("clientes")
-      .select("protocolo")
-      .eq("id", clienteId)
-      .single();
-    expect(data?.protocolo).toBe("PROT-CLI-1");
+    const lida = await societario.listarDoCliente(clienteId);
+    expect(lida.ok && lida.value.find((item) => item.chave === "bombeiros")?.responsavel).toBe(
+      "Marina",
+    );
   });
 
   it.each(["Admin", "Líder do ADM", "Funcionário do Societário"])(

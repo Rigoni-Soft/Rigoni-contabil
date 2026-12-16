@@ -79,6 +79,16 @@ export class SupabaseDocumentoDoClienteRepository implements DocumentoDoClienteR
       : err(new PersistenciaError("O banco não devolveu a versão do documento."));
   }
 
+  async proximoNumeroDeAlteracao(clienteId: string): Promise<Result<number, AppError>> {
+    const { data, error } = await this.supabase.rpc("proximo_numero_de_alteracao_contratual", {
+      p_cliente_id: clienteId,
+    });
+    const numero = z.number().int().safeParse(data);
+    return error || !numero.success
+      ? err(new ConsultaError("Não foi possível sugerir o número da alteração contratual."))
+      : ok(numero.data);
+  }
+
   async caminhoDe(documentoId: string): Promise<Result<string | null, AppError>> {
     const { data, error } = await this.supabase
       .from("cliente_documentos")
@@ -86,6 +96,10 @@ export class SupabaseDocumentoDoClienteRepository implements DocumentoDoClienteR
       .eq("id", documentoId)
       .maybeSingle();
     if (error) return err(new ConsultaError("Não foi possível ler o documento do Cliente."));
-    return ok(typeof data?.caminho === "string" ? data.caminho : null);
+    if (data === null) return ok(null);
+    const linha = z.object({ caminho: z.string() }).safeParse(data);
+    return linha.success
+      ? ok(linha.data.caminho)
+      : err(new ConsultaError("O documento do Cliente veio num formato inesperado."));
   }
 }

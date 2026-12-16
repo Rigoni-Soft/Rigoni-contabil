@@ -28,6 +28,7 @@ const marca = {
   observacao: null,
   valor: "  4321 ",
   setorDoAcesso: null,
+  responsavel: null,
 };
 
 function montar(ator = FUNCIONARIO_SOCIETARIO) {
@@ -159,6 +160,7 @@ describe("MarcarProvidenciaDaFicha", () => {
       observacao: "feito pelo portal",
       valor: "PROT-9",
       setorDoAcesso: "simples_nacional",
+      responsavel: null,
     });
 
     expect(Object.keys(providencias.marcas[0].marca).sort()).toEqual([
@@ -166,6 +168,7 @@ describe("MarcarProvidenciaDaFicha", () => {
       "data",
       "estado",
       "observacao",
+      "responsavel",
       "setorDoAcesso",
       "valor",
     ]);
@@ -184,6 +187,7 @@ describe("providências do Cliente", () => {
     documento: null,
     acessoAPortal: true,
     setorDoAcesso: null,
+    responsavel: null,
     marcadoEm: null,
   };
 
@@ -198,6 +202,7 @@ describe("providências do Cliente", () => {
       chave: postergada.chave,
       valor: "PROT-1",
       setorDoAcesso: "simples_nacional",
+      responsavel: null,
     });
     expect(marcada.ok).toBe(true);
 

@@ -3,6 +3,7 @@ import type { ConsultaDeCnpjDto } from "@/modules/fichas/application/dtos/ficha.
 export type PassosSugeridos = {
   empresa: Record<string, unknown>;
   endereco: Record<string, unknown>;
+  socios: Record<string, unknown>[];
 };
 
 const SO_DIGITOS = /\D/g;
@@ -29,5 +30,13 @@ export function passosSugeridosPelaConsulta(consulta: ConsultaDeCnpjDto): Passos
       ...consulta.endereco,
       cep: consulta.endereco.cep.replace(SO_DIGITOS, ""),
     }),
+    socios: consulta.nomesDosSocios.map((nome) => ({
+      id: crypto.randomUUID(),
+      tipo: "pf",
+      nome,
+      identificacao: "",
+      participacao: null,
+      administrador: false,
+    })),
   };
 }

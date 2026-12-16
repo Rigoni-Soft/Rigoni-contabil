@@ -47,3 +47,12 @@ describe("passosSugeridosPelaConsulta", () => {
     });
   });
 });
+
+it("os sócios da consulta entram só com o nome", () => {
+  const { socios } = passosSugeridosPelaConsulta({ ...CONSULTA, nomesDosSocios: ["Ana", "Beto"] });
+
+  expect(socios).toEqual([
+    expect.objectContaining({ nome: "Ana", identificacao: "", participacao: null }),
+    expect.objectContaining({ nome: "Beto", identificacao: "", participacao: null }),
+  ]);
+});

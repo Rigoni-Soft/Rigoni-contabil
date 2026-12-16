@@ -33,6 +33,7 @@ function montar(ator: Parameters<typeof sessaoDe>[0]) {
       registrados.push(documento);
       return ok({ versao: 2 });
     },
+    proximoNumeroDeAlteracao: async () => ok(1),
     caminhoDe: async (id) => ok(id === "d1" ? `${CLIENTE}/d1.pdf` : null),
   };
   const arquivos: ArquivoDaFichaStorage = {

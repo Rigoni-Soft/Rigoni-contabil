@@ -9,6 +9,7 @@ import {
   ESTADOS_DA_PROVIDENCIA,
   type EstadoDaProvidencia,
 } from "@/shared/kernel/catalogo-de-providencias";
+import { formatarDataIso, FORMATO_DATA_ISO } from "@/shared/kernel/data-iso";
 
 export type { ProvidenciaEmEdicao } from "@/presentation/components/organisms/providencias-da-ficha.component";
 export type { ValoresDaProvidencia };
@@ -42,8 +43,8 @@ export function opcoesDeSetor(rotulos: Readonly<Record<string, string>>) {
 }
 
 export function dataCurta(iso: string | null): string | null {
-  const partes = iso?.slice(0, 10).split("-");
-  return partes?.length === 3 ? `${partes[2]}/${partes[1]}/${partes[0]}` : null;
+  const dia = iso?.slice(0, 10);
+  return dia && FORMATO_DATA_ISO.test(dia) ? formatarDataIso(dia) : null;
 }
 
 function rotuloDoEstado(estado: string): string {
@@ -74,6 +75,7 @@ export function providenciaNaLista(
   const detalhes = [
     dataCurta(item.data) && `Data ${dataCurta(item.data)}`,
     item.valor && `${rotuloDoValor(item) ?? "Valor"} ${item.valor}`,
+    item.responsavel && `Responsável ${item.responsavel}`,
     item.setorDoAcesso && `Acesso com ${rotulosDeSetor[item.setorDoAcesso] ?? item.setorDoAcesso}`,
     eDaFicha(item) && item.documentoAnexado && "Documento anexado",
   ].filter((detalhe): detalhe is string => Boolean(detalhe));
@@ -113,6 +115,7 @@ export function valoresDoFormulario(item: ProvidenciaParaMostrar): ValoresDaProv
     data: item.data?.slice(0, 10) ?? "",
     valor: item.valor ?? "",
     setorDoAcesso: item.setorDoAcesso ?? "",
+    responsavel: item.responsavel ?? "",
     observacao: item.observacao ?? "",
   };
 }
@@ -130,6 +133,7 @@ export function marcaDoFormulario(
     estado: valores.estado,
     data: vazioParaNulo(valores.data),
     observacao: vazioParaNulo(valores.observacao),
+    responsavel: vazioParaNulo(valores.responsavel),
     valor: guardaValor ? vazioParaNulo(valores.valor) : null,
     setorDoAcesso:
       guardaSetor && setoresValidos.includes(valores.setorDoAcesso) ? valores.setorDoAcesso : null,

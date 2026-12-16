@@ -28,6 +28,7 @@ const doSimples: ProvidenciaDaFichaDto = {
   documentoAnexado: false,
   acessoAPortal: false,
   setorDoAcesso: null,
+  responsavel: null,
   prazo: "2026-12-31",
   diasParaVencer: 11,
   vencida: false,
@@ -63,6 +64,7 @@ const doCliente: ProvidenciaDoClienteDto = {
   documento: null,
   acessoAPortal: false,
   setorDoAcesso: null,
+  responsavel: null,
   marcadoEm: null,
 };
 
@@ -143,10 +145,13 @@ describe("providencias.presenter", () => {
       valor: "PROT-9",
       setorDoAcesso: "simples_nacional",
       observacao: "",
+      responsavel: "",
     });
 
     expect(
-      marcaDoFormulario(prefeitura, { ...valores, observacao: "  ok  " }, ["simples_nacional"]),
+      marcaDoFormulario(prefeitura, { ...valores, observacao: "  ok  ", responsavel: "" }, [
+        "simples_nacional",
+      ]),
     ).toEqual({
       chave: "vinculo_com_a_prefeitura",
       estado: "feito",
@@ -154,16 +159,25 @@ describe("providencias.presenter", () => {
       observacao: "ok",
       valor: "PROT-9",
       setorDoAcesso: "simples_nacional",
+      responsavel: null,
     });
   });
 
   it("não manda valor nem Setor para a providência que não os guarda, nem Setor desconhecido", () => {
-    const sujo = { estado: "feito", data: "", valor: "x", setorDoAcesso: "rh", observacao: "" };
+    const sujo = {
+      estado: "feito",
+      data: "",
+      valor: "x",
+      setorDoAcesso: "rh",
+      observacao: "",
+      responsavel: "",
+    };
 
     expect(marcaDoFormulario(doSimples, sujo, ["rh"])).toMatchObject({
       data: null,
       valor: null,
       setorDoAcesso: null,
+      responsavel: null,
     });
     expect(marcaDoFormulario(prefeitura, sujo, ["simples_nacional"]).setorDoAcesso).toBeNull();
   });

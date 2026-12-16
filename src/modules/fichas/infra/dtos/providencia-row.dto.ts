@@ -29,6 +29,7 @@ export const providenciasDaFichaRowSchema = z.object({
       observacao: z.string().nullable(),
       valor: z.string().nullable(),
       setor_do_acesso: z.string().nullable(),
+      responsavel: z.string().nullable(),
       marcado_em: z.string().nullable(),
     }),
   ),
@@ -45,5 +46,6 @@ export const providenciaDoClienteRowSchema = z.object({
   documento: z.string().nullable(),
   acesso_a_portal: z.boolean(),
   setor_do_acesso: z.string().nullable(),
+  responsavel: z.string().nullable(),
   marcado_em: z.string().nullable(),
 });
