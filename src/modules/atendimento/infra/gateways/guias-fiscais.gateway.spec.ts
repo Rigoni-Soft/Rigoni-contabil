@@ -127,6 +127,13 @@ describe("GuiasFiscaisGateway", () => {
     expect(consultados).toEqual(["autorizacao"]);
   });
 
+  it("falha da consulta não bloqueia o DAS: a emissão decide", async () => {
+    const { guias, consultados } = montar("falha");
+    const r = await guias.buscar("c1", "das");
+    expect(r).toEqual({ ok: true, value: PDF });
+    expect(consultados).toEqual(["autorizacao", "das:11222333000181:simples_nacional"]);
+  });
+
   it("propaga a falha da consulta de autorização e a do cadastro", async () => {
     expect((await montar("falha").guias.buscar("c1", "cnd")).ok).toBe(false);
     expect((await montar().guias.buscar("outro", "cnd")).ok).toBe(false);
