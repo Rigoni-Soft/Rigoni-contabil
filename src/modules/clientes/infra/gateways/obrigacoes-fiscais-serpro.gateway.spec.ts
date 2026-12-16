@@ -596,6 +596,28 @@ describe("ObrigacoesFiscaisSerproGateway — DAS de um período", () => {
     expect(r.ok && r.value.vencimento).toBe("2025-10-20");
   });
 
+  it("DAS em objeto com detalhamento como texto escapado", async () => {
+    const { gw } = gateway(
+      token,
+      envelopeObjeto([
+        {
+          pdf: "JVBERg==",
+          detalhamento: JSON.stringify({
+            periodoApuracao: "202509",
+            numeroDocumento: "1",
+            dataVencimento: "20251020",
+            valores: { total: 1234.56 },
+          }),
+        },
+      ]),
+    );
+
+    const r = await gw.buscarDas(CLIENTE, SIMPLES);
+
+    expect(r.ok && r.value.vencimento).toBe("2025-10-20");
+    expect(r.ok && r.value.valorCentavos).toBe(123456);
+  });
+
   it("403 do Emitir loga o sistema e o serviço", async () => {
     const { gw } = gateway(
       token,
