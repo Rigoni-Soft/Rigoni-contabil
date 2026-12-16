@@ -46,13 +46,15 @@ export function useProvidenciar({
     const salvas: string[] = [];
     const falhou = (texto: string) => {
       setErro(salvas.length > 0 ? `Já salvas: ${salvas.join(", ")}. ${texto}` : texto);
-      if (salvas.length > 0) router.refresh();
       return false;
     };
     try {
       for (const { nome, marca } of marcasAlteradas(itens, valores, setores, gravados)) {
         const resultado = await marcacao.mutateAsync({ alvo, marca });
-        if (!resultado.ok) return falhou(`${nome}: ${resultado.error.message || ERRO_AO_SALVAR}`);
+        if (!resultado.ok) {
+          if (salvas.length > 0) router.refresh();
+          return falhou(`${nome}: ${resultado.error.message || ERRO_AO_SALVAR}`);
+        }
         salvas.push(nome);
         setGravados((atuais) => ({ ...atuais, [marca.chave]: valores[marca.chave] }));
       }

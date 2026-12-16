@@ -65,7 +65,6 @@ export function useConclusaoDaFicha({
     } catch (excecao) {
       console.error("Falha ao concluir o formulário", excecao);
       setFalha(mensagemDaFalha(excecao));
-      aoFalhar?.();
     } finally {
       setConcluindo(false);
     }

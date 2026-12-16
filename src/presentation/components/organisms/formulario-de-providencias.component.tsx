@@ -3,7 +3,7 @@ import {
   BotaoCancelar,
   BotaoSalvar,
 } from "@/presentation/components/atoms/botoes-de-acao.component";
-import { Caixa, Linha, Pilha } from "@/presentation/components/atoms/caixa.component";
+import { Linha, Pilha } from "@/presentation/components/atoms/caixa.component";
 import { Texto } from "@/presentation/components/atoms/texto.component";
 import {
   CamposDeProvidencia,
@@ -23,6 +23,8 @@ type FormularioDeProvidenciasProps = {
   aoSalvar: () => void;
   aoCancelar: () => void;
 };
+
+const ignorar = () => {};
 
 export function FormularioDeProvidencias({
   grupos,
@@ -54,22 +56,22 @@ export function FormularioDeProvidencias({
       )}
       <CartaoDaTela>
         <Texto variante="nota">Não coloque senha nem dados de acesso nas observações.</Texto>
-        <Caixa como="fieldset" disabled={salvando && !travado} className="min-w-0 space-y-6">
-          {grupos.map((grupo) => (
-            <Pilha espaco={6} key={grupo.titulo}>
-              <Texto como="h2" variante="rotuloDeSecao">
-                {grupo.titulo}
-              </Texto>
-              {grupo.providencias.map((providencia) => (
-                <CamposDeProvidencia
-                  key={providencia.chave}
-                  {...providencia}
-                  somenteLeitura={travado}
-                />
-              ))}
-            </Pilha>
-          ))}
-        </Caixa>
+
+        {grupos.map((grupo) => (
+          <Pilha espaco={6} key={grupo.titulo}>
+            <Texto como="h2" variante="rotuloDeSecao">
+              {grupo.titulo}
+            </Texto>
+            {grupo.providencias.map((providencia) => (
+              <CamposDeProvidencia
+                key={providencia.chave}
+                {...providencia}
+                aoMudar={salvando ? ignorar : providencia.aoMudar}
+                somenteLeitura={travado}
+              />
+            ))}
+          </Pilha>
+        ))}
         {erro && <AvisoDeStatus tipo="erro" legivel texto={erro} />}
         {sucesso && <AvisoDeStatus tipo="sucesso" legivel texto={sucesso} />}
         {!travado && (

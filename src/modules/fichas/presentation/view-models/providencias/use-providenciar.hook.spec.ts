@@ -84,6 +84,18 @@ describe("useProvidenciar", () => {
     expect(refresh).not.toHaveBeenCalled();
   });
 
+  it("falha de rede no meio diz o que já foi salvo e não recarrega", async () => {
+    jest.spyOn(console, "error").mockImplementation(() => {});
+    mutateAsync.mockResolvedValueOnce({ ok: true }).mockRejectedValueOnce(new Error("rede"));
+    const result = marcarComoFeito();
+    act(() => result.current.formulario.grupos[0].providencias[0].aoMudar({ estado: "feito" }));
+
+    await act(async () => result.current.formulario.aoSalvar());
+
+    expect(result.current.formulario.erro).toMatch(/^Já salvas: Alvará\. /);
+    expect(refresh).not.toHaveBeenCalled();
+  });
+
   it("falha no meio diz o que já foi salvo e recarrega", async () => {
     mutateAsync
       .mockResolvedValueOnce({ ok: true })

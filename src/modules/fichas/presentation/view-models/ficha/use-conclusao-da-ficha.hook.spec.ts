@@ -122,6 +122,21 @@ describe("useConclusaoDaFicha", () => {
     expect(aoFalhar).toHaveBeenCalledTimes(1);
   });
 
+  it("falha de rede não recarrega a página, para não perder o que está na tela", async () => {
+    jest.spyOn(console, "error").mockImplementation(() => {});
+    jest.mocked(concluirFichaAction).mockRejectedValue(new Error("rede"));
+    const aoFalhar = jest.fn();
+    const { result } = renderHook(
+      () => useConclusaoDaFicha({ fichaId: "f1", tipo: "abertura", aoFalhar }),
+      { wrapper: envoltorio() },
+    );
+
+    await act(async () => result.current.aoConcluir());
+
+    expect(result.current.falha).toBeDefined();
+    expect(aoFalhar).not.toHaveBeenCalled();
+  });
+
   it.each([
     [{ clienteId: ["c9"] }, { href: "/clientes/c9", rotulo: "Abrir o Cliente" }],
     [{ fichaId: ["f9"] }, { href: "/admin/formularios/f9", rotulo: "Abrir o outro formulário" }],

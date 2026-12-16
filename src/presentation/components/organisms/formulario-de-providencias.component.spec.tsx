@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import {
@@ -43,6 +43,25 @@ describe("FormularioDeProvidencias", () => {
     expect(screen.getAllByLabelText("Estado")).toHaveLength(2);
     expect(screen.getAllByLabelText("Código")).toHaveLength(1);
     expect(screen.queryByLabelText("Setor que tem o acesso")).not.toBeInTheDocument();
+  });
+
+  it("enquanto salva, o campo mantém o foco e não aceita edição", () => {
+    providencia.aoMudar.mockClear();
+    render(
+      <FormularioDeProvidencias
+        grupos={grupos}
+        salvando
+        aoSalvar={jest.fn()}
+        aoCancelar={jest.fn()}
+      />,
+    );
+
+    const [estado] = screen.getAllByLabelText("Estado");
+    expect(estado).toBeEnabled();
+    fireEvent.change(estado, { target: { value: "a_fazer" } });
+    fireEvent.change(screen.getByLabelText("Código"), { target: { value: "123" } });
+
+    expect(providencia.aoMudar).not.toHaveBeenCalled();
   });
 
   it("salva e cancela o formulário inteiro", async () => {
