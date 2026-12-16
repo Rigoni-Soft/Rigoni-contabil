@@ -4,14 +4,6 @@ import { FormularioDeProvidencias } from "@/presentation/components/organisms/fo
 
 import { useProvidenciar, type EntradaDoProvidenciar } from "./use-providenciar.hook";
 
-export function ProvidenciarContainer({
-  faltamParaConcluir,
-  ...entrada
-}: EntradaDoProvidenciar & { faltamParaConcluir?: string[] }) {
-  return (
-    <FormularioDeProvidencias
-      faltamParaConcluir={faltamParaConcluir}
-      {...useProvidenciar(entrada)}
-    />
-  );
+export function ProvidenciarContainer(entrada: EntradaDoProvidenciar) {
+  return <FormularioDeProvidencias {...useProvidenciar(entrada).formulario} />;
 }

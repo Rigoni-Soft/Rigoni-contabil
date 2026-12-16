@@ -126,9 +126,14 @@ export function AcoesDaFicha({
       espaco={3}
       como="section"
       aria-label="Situação do formulário"
-      className={temAcao || temAviso ? undefined : "sr-only"}
+      className={temAcao || temAviso ? undefined : "sr-only focus-within:not-sr-only"}
     >
-      <Texto variante="somenteLeitor" ref={refDaSituacao} tabIndex={-1}>
+      <Texto
+        variante="somenteLeitor"
+        ref={refDaSituacao}
+        tabIndex={-1}
+        className="rounded-sm text-sm text-muted-foreground focus:not-sr-only focus:ring-2 focus:ring-ring focus:outline-none"
+      >
         {situacao}
       </Texto>
       {motivoDaDevolucao && (

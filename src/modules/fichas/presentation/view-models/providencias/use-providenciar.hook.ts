@@ -38,41 +38,49 @@ export function useProvidenciar({
   const [erro, setErro] = useState<string | undefined>();
   const [sucesso, setSucesso] = useState<string | undefined>();
 
-  const salvar = async () => {
+  const gravar = async (): Promise<boolean> => {
     setSalvando(true);
     setErro(undefined);
     setSucesso(undefined);
+    const salvas: string[] = [];
+    const falhou = (texto: string) => {
+      setErro(salvas.length > 0 ? `Já salvas: ${salvas.join(", ")}. ${texto}` : texto);
+      if (salvas.length > 0) router.refresh();
+      return false;
+    };
     try {
       for (const { nome, marca } of marcasAlteradas(itens, valores, setores)) {
         const resultado = await marcacao.mutateAsync({ alvo, marca });
-        if (!resultado.ok) {
-          setErro(`${nome}: ${resultado.error.message || ERRO_AO_SALVAR}`);
-          setSalvando(false);
-          return;
-        }
+        if (!resultado.ok) return falhou(`${nome}: ${resultado.error.message || ERRO_AO_SALVAR}`);
+        salvas.push(nome);
       }
-      if (permanece) {
-        setSucesso("Providências salvas.");
-        setSalvando(false);
-      } else {
-        router.push(voltarHref);
-      }
-      router.refresh();
+      return true;
     } catch (excecao) {
       console.error("Falha ao salvar as providências", excecao);
-      setErro(mensagemDaFalha(excecao));
+      return falhou(mensagemDaFalha(excecao));
+    } finally {
       setSalvando(false);
     }
   };
 
+  const salvar = async () => {
+    if (!(await gravar())) return;
+    if (permanece) setSucesso("Providências salvas.");
+    else router.push(voltarHref);
+    router.refresh();
+  };
+
   return {
-    grupos: gruposDoFormulario(itens, valores, setores, (chave, parcial) =>
-      setValores((atuais) => ({ ...atuais, [chave]: { ...atuais[chave], ...parcial } })),
-    ),
-    salvando,
-    erro,
-    sucesso,
-    aoSalvar: () => void salvar(),
-    aoCancelar: () => router.push(voltarHref),
+    gravar,
+    formulario: {
+      grupos: gruposDoFormulario(itens, valores, setores, (chave, parcial) =>
+        setValores((atuais) => ({ ...atuais, [chave]: { ...atuais[chave], ...parcial } })),
+      ),
+      salvando,
+      erro,
+      sucesso,
+      aoSalvar: () => void salvar(),
+      aoCancelar: () => router.push(voltarHref),
+    },
   };
 }

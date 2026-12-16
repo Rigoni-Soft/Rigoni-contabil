@@ -18,6 +18,7 @@ export type LinhaDeFichaProps = {
 };
 
 export function LinhaDeFicha({ href, nome, tipo, estado, atualizadaEm, acoes }: LinhaDeFichaProps) {
+  const idDoMotivo = `motivo-de-${href}`;
   if (acoes) {
     const verificada = !!acoes.hrefDeProvidenciar;
     return (
@@ -30,7 +31,11 @@ export function LinhaDeFicha({ href, nome, tipo, estado, atualizadaEm, acoes }: 
             <Texto variante="apoio" className="[overflow-wrap:anywhere]">
               {atualizadaEm ? `${tipo} · atualizada em ${atualizadaEm}` : tipo}
             </Texto>
-            {!verificada && <Texto variante="nota">Verifique o formulário primeiro.</Texto>}
+            {!verificada && (
+              <Texto variante="nota" id={idDoMotivo}>
+                Verifique o formulário primeiro.
+              </Texto>
+            )}
           </Caixa>
           <Linha espaco={2} alinhar="centro" quebra>
             <Texto
@@ -56,7 +61,13 @@ export function LinhaDeFicha({ href, nome, tipo, estado, atualizadaEm, acoes }: 
                 Providenciar
               </LinkDeAcao>
             ) : (
-              <BotaoNeutro rotulo="Providenciar" bloqueado className="opacity-50" />
+              <BotaoNeutro
+                rotulo="Providenciar"
+                bloqueado
+                className="opacity-50"
+                aria-label={`Providenciar ${nome}`}
+                aria-describedby={idDoMotivo}
+              />
             )}
           </Linha>
         </Linha>

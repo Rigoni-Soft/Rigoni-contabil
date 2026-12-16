@@ -3,7 +3,7 @@ import {
   BotaoCancelar,
   BotaoSalvar,
 } from "@/presentation/components/atoms/botoes-de-acao.component";
-import { Linha, Pilha } from "@/presentation/components/atoms/caixa.component";
+import { Caixa, Linha, Pilha } from "@/presentation/components/atoms/caixa.component";
 import { Texto } from "@/presentation/components/atoms/texto.component";
 import {
   CamposDeProvidencia,
@@ -17,6 +17,7 @@ type FormularioDeProvidenciasProps = {
   grupos: GrupoNoFormulario[];
   faltamParaConcluir?: string[];
   salvando: boolean;
+  travado?: boolean;
   erro?: string;
   sucesso?: string;
   aoSalvar: () => void;
@@ -27,6 +28,7 @@ export function FormularioDeProvidencias({
   grupos,
   faltamParaConcluir = [],
   salvando,
+  travado = false,
   erro,
   sucesso,
   aoSalvar,
@@ -40,10 +42,10 @@ export function FormularioDeProvidencias({
       aria-label="Providências"
       onSubmit={(evento: React.FormEvent) => {
         evento.preventDefault();
-        if (!salvando) aoSalvar();
+        if (!salvando && !travado) aoSalvar();
       }}
     >
-      {faltamParaConcluir.length > 0 && (
+      {!travado && faltamParaConcluir.length > 0 && (
         <AvisoDeStatus
           tipo="atencao"
           legivel
@@ -52,24 +54,28 @@ export function FormularioDeProvidencias({
       )}
       <CartaoDaTela>
         <Texto variante="nota">Não coloque senha nem dados de acesso nas observações.</Texto>
-        {grupos.map((grupo) => (
-          <Pilha espaco={6} key={grupo.titulo}>
-            <Texto como="h2" variante="rotuloDeSecao">
-              {grupo.titulo}
-            </Texto>
-            {grupo.providencias.map((providencia) => (
-              <CamposDeProvidencia key={providencia.chave} {...providencia} />
-            ))}
-          </Pilha>
-        ))}
+        <Caixa como="fieldset" disabled={travado} className="min-w-0 space-y-6">
+          {grupos.map((grupo) => (
+            <Pilha espaco={6} key={grupo.titulo}>
+              <Texto como="h2" variante="rotuloDeSecao">
+                {grupo.titulo}
+              </Texto>
+              {grupo.providencias.map((providencia) => (
+                <CamposDeProvidencia key={providencia.chave} {...providencia} />
+              ))}
+            </Pilha>
+          ))}
+        </Caixa>
         {erro && <AvisoDeStatus tipo="erro" legivel texto={erro} />}
         {sucesso && <AvisoDeStatus tipo="sucesso" legivel texto={sucesso} />}
-        <Linha espaco={2} quebra>
-          <BotaoSalvar type="submit" ocupado={salvando}>
-            {salvando ? "Salvando…" : "Salvar"}
-          </BotaoSalvar>
-          <BotaoCancelar onClick={aoCancelar} bloqueado={salvando} />
-        </Linha>
+        {!travado && (
+          <Linha espaco={2} quebra>
+            <BotaoSalvar type="submit" ocupado={salvando}>
+              {salvando ? "Salvando…" : "Salvar"}
+            </BotaoSalvar>
+            <BotaoCancelar onClick={aoCancelar} bloqueado={salvando} />
+          </Linha>
+        )}
       </CartaoDaTela>
     </Pilha>
   );

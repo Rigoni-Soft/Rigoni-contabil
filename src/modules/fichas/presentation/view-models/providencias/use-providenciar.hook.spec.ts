@@ -3,7 +3,8 @@ import { act, renderHook } from "@testing-library/react";
 import { useProvidenciar, type EntradaDoProvidenciar } from "./use-providenciar.hook";
 
 const push = jest.fn();
-jest.mock("next/navigation", () => ({ useRouter: () => ({ push, refresh: jest.fn() }) }));
+const refresh = jest.fn();
+jest.mock("next/navigation", () => ({ useRouter: () => ({ push, refresh }) }));
 const mutateAsync = jest.fn();
 jest.mock("./providencias.queries", () => ({
   useMarcarProvidenciaMutation: () => ({ mutateAsync }),
@@ -32,7 +33,7 @@ const entrada: EntradaDoProvidenciar = {
 
 function marcarComoFeito() {
   const { result } = renderHook(() => useProvidenciar(entrada));
-  act(() => result.current.grupos[0].providencias[1].aoMudar({ estado: "feito" }));
+  act(() => result.current.formulario.grupos[0].providencias[1].aoMudar({ estado: "feito" }));
   return result;
 }
 
@@ -43,7 +44,7 @@ describe("useProvidenciar", () => {
     mutateAsync.mockResolvedValue({ ok: true });
     const result = marcarComoFeito();
 
-    await act(async () => result.current.aoSalvar());
+    await act(async () => result.current.formulario.aoSalvar());
 
     expect(mutateAsync).toHaveBeenCalledTimes(1);
     expect(mutateAsync.mock.calls[0][0].marca).toMatchObject({
@@ -57,9 +58,24 @@ describe("useProvidenciar", () => {
     mutateAsync.mockResolvedValue({ ok: false, error: { message: "Data inválida." } });
     const result = marcarComoFeito();
 
-    await act(async () => result.current.aoSalvar());
+    await act(async () => result.current.formulario.aoSalvar());
 
-    expect(result.current.erro).toBe("Bombeiros: Data inválida.");
+    expect(result.current.formulario.erro).toBe("Bombeiros: Data inválida.");
+    expect(push).not.toHaveBeenCalled();
+    expect(refresh).not.toHaveBeenCalled();
+  });
+
+  it("falha no meio diz o que já foi salvo e recarrega", async () => {
+    mutateAsync
+      .mockResolvedValueOnce({ ok: true })
+      .mockResolvedValueOnce({ ok: false, error: { message: "Data inválida." } });
+    const result = marcarComoFeito();
+    act(() => result.current.formulario.grupos[0].providencias[0].aoMudar({ estado: "feito" }));
+
+    await act(async () => result.current.formulario.aoSalvar());
+
+    expect(result.current.formulario.erro).toBe("Já salvas: Alvará. Bombeiros: Data inválida.");
+    expect(refresh).toHaveBeenCalledTimes(1);
     expect(push).not.toHaveBeenCalled();
   });
 });

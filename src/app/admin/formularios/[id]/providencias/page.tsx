@@ -1,6 +1,5 @@
 import { redirect } from "next/navigation";
 
-import { Pilha } from "@/presentation/components/atoms/caixa.component";
 import { FalhaDeCarga } from "@/presentation/components/molecules/falha-de-carga.component";
 import { ProvidenciarPage } from "@/presentation/components/pages/providenciar.page";
 import { CabecalhoDoShellContainer } from "@/presentation/view-models/shell/cabecalho-do-shell.container";
@@ -37,6 +36,15 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   );
   const tipo = TIPOS_QUE_CONCLUEM.find((valor) => ficha.ok && valor === ficha.value.tipo);
   const cnpj = ficha.ok ? ficha.value.passos.empresa?.cnpj : undefined;
+  const providencias = lidas.ok
+    ? {
+        alvo: { fichaId: id },
+        itens: lidas.value.providencias,
+        setores: opcoesDeSetor(await carregarRotulosDeSetor()),
+        voltarHref: ROTA_FICHAS,
+        permanece: true,
+      }
+    : null;
 
   return (
     <ProvidenciarPage
@@ -49,26 +57,20 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
       voltarHref={ROTA_FICHAS}
       hrefDaFicha={hrefDaFicha}
       conteudo={
-        ficha.ok && lidas.ok ? (
-          <Pilha espaco={6}>
-            {lidas.value.providencias.length > 0 && (
-              <ProvidenciarContainer
-                alvo={{ fichaId: id }}
-                itens={lidas.value.providencias}
-                setores={opcoesDeSetor(await carregarRotulosDeSetor())}
-                voltarHref={ROTA_FICHAS}
-                permanece
-                faltamParaConcluir={lidas.value.pendentesParaConcluir}
-              />
-            )}
-            {tipo && (
-              <ConclusaoDaFichaContainer
-                fichaId={id}
-                tipo={tipo}
-                cnpjDaFicha={typeof cnpj === "string" ? cnpj : undefined}
-              />
-            )}
-          </Pilha>
+        ficha.ok && lidas.ok && providencias ? (
+          tipo ? (
+            <ConclusaoDaFichaContainer
+              conclusao={{
+                fichaId: id,
+                tipo,
+                cnpjDaFicha: typeof cnpj === "string" ? cnpj : undefined,
+              }}
+              providencias={providencias}
+              faltamParaConcluir={lidas.value.pendentesParaConcluir}
+            />
+          ) : (
+            <ProvidenciarContainer {...providencias} />
+          )
         ) : (
           falha
         )

@@ -9,15 +9,24 @@ import { useConcluirFichaMutation } from "./ficha.queries";
 
 const ERRO_DA_CONCLUSAO = "Não foi possível concluir o formulário. Tente novamente.";
 
+const ERRO_DAS_PROVIDENCIAS =
+  "O formulário não foi concluído porque as providências não foram salvas. Corrija o erro acima e tente de novo.";
+
 type ErroDaConclusao = { texto: string; atalho?: { href: string; rotulo: string } };
 
 export type EntradaDaConclusao = {
   fichaId: string;
   tipo: TipoDoAssistente;
   cnpjDaFicha?: string;
+  antesDeConcluir?: () => Promise<boolean>;
 };
 
-export function useConclusaoDaFicha({ fichaId, tipo, cnpjDaFicha = "" }: EntradaDaConclusao) {
+export function useConclusaoDaFicha({
+  fichaId,
+  tipo,
+  cnpjDaFicha = "",
+  antesDeConcluir,
+}: EntradaDaConclusao) {
   const conclusao = useConcluirFichaMutation();
   const refDoResultado = useRef<HTMLParagraphElement>(null);
   const transferencia = tipo === "transferencia";
@@ -37,6 +46,10 @@ export function useConclusaoDaFicha({ fichaId, tipo, cnpjDaFicha = "" }: Entrada
     setErro(undefined);
     setFalha(undefined);
     try {
+      if (antesDeConcluir && !(await antesDeConcluir())) {
+        setFalha(ERRO_DAS_PROVIDENCIAS);
+        return;
+      }
       const resultado = await conclusao.mutateAsync({ fichaId, cnpj });
       if (!resultado.ok) {
         const texto = resultado.error.message || ERRO_DA_CONCLUSAO;

@@ -96,6 +96,19 @@ describe("useConclusaoDaFicha", () => {
     expect(result.current.hrefDoCliente).toBe("/clientes/c1");
   });
 
+  it("não conclui quando as providências editadas não foram salvas", async () => {
+    const antesDeConcluir = jest.fn().mockResolvedValue(false);
+    const { result } = renderHook(
+      () => useConclusaoDaFicha({ fichaId: "f1", tipo: "abertura", antesDeConcluir }),
+      { wrapper: envoltorio() },
+    );
+
+    await act(async () => result.current.aoConcluir());
+
+    expect(concluirFichaAction).not.toHaveBeenCalled();
+    expect(result.current.falha).toMatch(/as providências não foram salvas/);
+  });
+
   it.each([
     [{ clienteId: ["c9"] }, { href: "/clientes/c9", rotulo: "Abrir o Cliente" }],
     [{ fichaId: ["f9"] }, { href: "/admin/formularios/f9", rotulo: "Abrir o outro formulário" }],

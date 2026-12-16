@@ -39,7 +39,7 @@ export function CamposDeProvidencia({
 }: ProvidenciaNoFormulario) {
   const id = `providencia-${chave}`;
   return (
-    <Pilha espaco={3} como="section" aria-labelledby={`${id}-nome`}>
+    <Pilha espaco={3} como="section" role="group" aria-labelledby={`${id}-nome`}>
       <Linha espaco={2} alinhar="centro" quebra>
         <Texto como="h3" variante="destaque" id={`${id}-nome`}>
           {nome}
