@@ -1,6 +1,6 @@
 import type { ProvidenciaDoClienteDto } from "@/modules/fichas/application/dtos/ficha.dto";
 import type {
-  MarcaDeProvidencia,
+  MarcaComChave,
   RegistroDeProvidencia,
 } from "@/modules/fichas/domain/services/providencias-da-ficha.service";
 import type { AppError } from "@/shared/errors/app.error";
@@ -12,11 +12,9 @@ export type ProvidenciasLidasDaFicha = {
   registros: RegistroDeProvidencia[];
 };
 
-export type MarcaGravada = MarcaDeProvidencia & { chave: string };
-
 export interface ProvidenciaRepository {
   lerDaFicha(fichaId: string): Promise<Result<ProvidenciasLidasDaFicha, AppError>>;
-  marcarNaFicha(fichaId: string, marca: MarcaGravada): Promise<Result<void, AppError>>;
+  marcarNaFicha(fichaId: string, marca: MarcaComChave): Promise<Result<void, AppError>>;
   listarDoCliente(clienteId: string): Promise<Result<ProvidenciaDoClienteDto[], AppError>>;
-  marcarNoCliente(clienteId: string, marca: MarcaGravada): Promise<Result<void, AppError>>;
+  marcarNoCliente(clienteId: string, marca: MarcaComChave): Promise<Result<void, AppError>>;
 }

@@ -66,7 +66,7 @@ Erros: `VALIDATION_ERROR` (entrada ou mínimos), `FORBIDDEN`, `NOT_FOUND`, `CONF
 
 ## Providências (#464)
 
-Catálogo inicial em `shared/kernel/catalogo-de-providencias.ts`, espelho da tabela `catalogo_de_providencias`
+Catálogo inicial em `test-support/catalogo-de-providencias-inicial.ts`, espelho da tabela `catalogo_de_providencias`
 (seed da migration; a integração confere a paridade). Os itens vêm da planilha de providências do escritório
 (procuração do escritório e da Receita, contrato de prestação, código do Simples, código no sistema contábil,
 Receita Estadual, protocolo, prefeitura, alvará); a classificação em obrigatória ou postergável por tipo e Regime
@@ -87,9 +87,8 @@ Tabelas só com `SELECT` para `authenticated`; a escrita é pelas RPCs, que audi
 `cliente.providencia_marcada`). A providência de acesso a portal guarda estado, data, quem marcou, protocolo e o
 Setor que tem o acesso; nenhuma tabela tem coluna de credencial.
 
-Actions: `listarProvidenciasDaFichaAction({ fichaId })`, `marcarProvidenciaDaFichaAction({ fichaId, chave, estado,
-data, observacao, valor, setorDoAcesso })`, `listarProvidenciasDoClienteAction({ clienteId })` e
-`marcarProvidenciaDoClienteAction({ clienteId, ... })`. Os avisos de prazo ficam no #493 e a manutenção do catálogo
+A leitura é no servidor (`providencias.server.ts`). Actions: `marcarProvidenciaDaFichaAction({ fichaId, chave, estado,
+data, observacao, valor, setorDoAcesso })` e `marcarProvidenciaDoClienteAction({ clienteId, ... })`. Os avisos de prazo ficam no #493 e a manutenção do catálogo
 no #468.
 
 

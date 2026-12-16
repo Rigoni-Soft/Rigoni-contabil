@@ -37,6 +37,8 @@ export type MarcaDeProvidencia = {
   setorDoAcesso: string | null;
 };
 
+export type MarcaComChave = MarcaDeProvidencia & { chave: string };
+
 type Passos = Record<string, Record<string, unknown> | undefined>;
 
 const DIA_EM_MS = 86_400_000;

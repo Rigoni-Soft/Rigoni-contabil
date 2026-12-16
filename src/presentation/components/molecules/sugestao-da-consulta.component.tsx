@@ -1,14 +1,13 @@
 import { AvisoDeStatus } from "@/presentation/components/atoms/aviso-de-status.component";
+import { formatarDataIso, FORMATO_DATA_ISO } from "@/shared/kernel/data-iso";
 
 type SugestaoDaConsultaProps = {
   consultaEm?: string;
 };
 
-const FORMATO_ISO = /^(\d{4})-(\d{2})-(\d{2})/;
-
 function diaEMes(iso: string): string | null {
-  const achado = FORMATO_ISO.exec(iso);
-  return achado ? `${achado[3]}/${achado[2]}` : null;
+  const dia = iso.slice(0, 10);
+  return FORMATO_DATA_ISO.test(dia) ? formatarDataIso(dia).slice(0, 5) : null;
 }
 
 export function SugestaoDaConsulta({ consultaEm }: SugestaoDaConsultaProps) {

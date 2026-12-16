@@ -8,6 +8,7 @@ import type {
 } from "@/modules/fichas/application/ports/out/documento-do-cliente.repository";
 import {
   COLUNAS_DO_DOCUMENTO_DA_FICHA,
+  documentoDaFichaDeRow,
   documentoDaFichaRowSchema,
 } from "@/modules/fichas/infra/dtos/documento-da-ficha-row.dto";
 import {
@@ -38,19 +39,7 @@ export class SupabaseDocumentoDoClienteRepository implements DocumentoDoClienteR
     if (!lidos.success) {
       return err(new ConsultaError("Os documentos do Cliente vieram num formato inesperado."));
     }
-    return ok(
-      lidos.data.map((linha) => ({
-        id: linha.id,
-        categoria: linha.categoria,
-        socioRef: linha.socio_ref,
-        rotulo: linha.rotulo,
-        versao: linha.versao,
-        nomeDoArquivo: linha.nome_do_arquivo,
-        tipoMime: linha.tipo_mime,
-        tamanhoEmBytes: linha.tamanho_em_bytes,
-        enviadoEm: linha.enviado_em,
-      })),
-    );
+    return ok(lidos.data.map(documentoDaFichaDeRow));
   }
 
   async registrar(

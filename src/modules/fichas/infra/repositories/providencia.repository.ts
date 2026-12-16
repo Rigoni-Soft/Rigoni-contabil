@@ -3,10 +3,10 @@ import { z } from "zod";
 
 import type { ProvidenciaDoClienteDto } from "@/modules/fichas/application/dtos/ficha.dto";
 import type {
-  MarcaGravada,
   ProvidenciaRepository,
   ProvidenciasLidasDaFicha,
 } from "@/modules/fichas/application/ports/out/providencia.repository";
+import type { MarcaComChave } from "@/modules/fichas/domain/services/providencias-da-ficha.service";
 import {
   providenciaDoClienteRowSchema,
   providenciasDaFichaRowSchema,
@@ -71,7 +71,7 @@ export class SupabaseProvidenciaRepository implements ProvidenciaRepository {
     });
   }
 
-  async marcarNaFicha(fichaId: string, marca: MarcaGravada): Promise<Result<void, AppError>> {
+  async marcarNaFicha(fichaId: string, marca: MarcaComChave): Promise<Result<void, AppError>> {
     const { error } = await this.supabase.rpc("marcar_providencia_da_ficha", {
       p_ficha_id: fichaId,
       p_chave: marca.chave,
@@ -113,7 +113,7 @@ export class SupabaseProvidenciaRepository implements ProvidenciaRepository {
     );
   }
 
-  async marcarNoCliente(clienteId: string, marca: MarcaGravada): Promise<Result<void, AppError>> {
+  async marcarNoCliente(clienteId: string, marca: MarcaComChave): Promise<Result<void, AppError>> {
     const { error } = await this.supabase.rpc("marcar_providencia_do_cliente", {
       p_cliente_id: clienteId,
       p_chave: marca.chave,

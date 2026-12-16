@@ -26,7 +26,6 @@ import type {
   ProspectRepository,
 } from "@/modules/fichas/application/ports/out/prospect.repository";
 import type {
-  MarcaGravada,
   ProvidenciaRepository,
   ProvidenciasLidasDaFicha,
 } from "@/modules/fichas/application/ports/out/providencia.repository";
@@ -38,6 +37,7 @@ import type { FichaRestaurar } from "@/modules/fichas/domain/builders/ficha.buil
 import { Ficha } from "@/modules/fichas/domain/entities/ficha.entity";
 import type { AtividadeDaTabela } from "@/modules/fichas/domain/services/atividades-da-ficha.service";
 import type { LocalDoCnpj } from "@/modules/fichas/domain/services/cnpj-em-uso.service";
+import type { MarcaComChave } from "@/modules/fichas/domain/services/providencias-da-ficha.service";
 import type { AppError } from "@/shared/errors/app.error";
 import { err, ok, type Result } from "@/shared/kernel/result";
 
@@ -395,7 +395,7 @@ export class ArquivoDaFichaStorageEmMemoria implements ArquivoDaFichaStorage {
 }
 
 export class ProvidenciaRepositoryEmMemoria implements ProvidenciaRepository {
-  readonly marcas: { alvo: string; marca: MarcaGravada }[] = [];
+  readonly marcas: { alvo: string; marca: MarcaComChave }[] = [];
   readonly doCliente: ProvidenciaDoClienteDto[] = [];
   falhaAoLer: AppError | null = null;
   falhaAoMarcar: AppError | null = null;
@@ -408,7 +408,7 @@ export class ProvidenciaRepositoryEmMemoria implements ProvidenciaRepository {
     return this.falhaAoLer ? err(this.falhaAoLer) : ok(this.lidas);
   }
 
-  async marcarNaFicha(fichaId: string, marca: MarcaGravada): Promise<Result<void, AppError>> {
+  async marcarNaFicha(fichaId: string, marca: MarcaComChave): Promise<Result<void, AppError>> {
     if (this.falhaAoMarcar) return err(this.falhaAoMarcar);
     this.marcas.push({ alvo: fichaId, marca });
     return ok(undefined);
@@ -418,7 +418,7 @@ export class ProvidenciaRepositoryEmMemoria implements ProvidenciaRepository {
     return ok(this.doCliente);
   }
 
-  async marcarNoCliente(clienteId: string, marca: MarcaGravada): Promise<Result<void, AppError>> {
+  async marcarNoCliente(clienteId: string, marca: MarcaComChave): Promise<Result<void, AppError>> {
     if (this.falhaAoMarcar) return err(this.falhaAoMarcar);
     this.marcas.push({ alvo: clienteId, marca });
     return ok(undefined);
