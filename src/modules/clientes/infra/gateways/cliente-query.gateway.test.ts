@@ -68,6 +68,7 @@ async function criarClienteComContratoSocial(
   return construido.value;
 }
 
+const marca = crypto.randomUUID().slice(0, 8);
 const CNPJS_DA_SUITE = ["11444777000676"] as const;
 beforeAll(() => removerClientesDeTeste(CNPJS_DA_SUITE));
 afterAll(() => removerClientesDeTeste(CNPJS_DA_SUITE));
@@ -147,12 +148,12 @@ describe("SupabaseClienteQueryGateway.buscarPorTermo (#35, integração)", () =>
     const admin = await comoAdmin();
     const cliente = await criarClienteComContratoSocial(
       admin,
-      "Pão, Quente e Companhia Ltda",
+      `Pão, Quente ${marca} e Companhia Ltda`,
       cnpjUnico(),
     );
     const gateway = new SupabaseClienteQueryGateway(admin);
 
-    const resultado = await gateway.buscarPorTermo("Pão, Quente", true);
+    const resultado = await gateway.buscarPorTermo(`Pão, Quente ${marca}`, true);
 
     expect(resultado.ok).toBe(true);
     if (resultado.ok) expect(resultado.value.some((s) => s.id === cliente.id)).toBe(true);
@@ -184,7 +185,7 @@ describe("SupabaseClienteQueryGateway.buscarPorTermo (#35, integração)", () =>
 
   it("com apenasSnMei=false, encontra Cliente de Lucro Presumido/Real também", async () => {
     const admin = await comoAdmin();
-    const empresa = "Padaria Busca Geral Presumido Ltda";
+    const empresa = `Padaria Busca Geral Presumido ${marca} Ltda`;
     const cliente = await criarClienteComContratoSocial(
       admin,
       empresa,
@@ -193,7 +194,7 @@ describe("SupabaseClienteQueryGateway.buscarPorTermo (#35, integração)", () =>
     );
     const gateway = new SupabaseClienteQueryGateway(admin);
 
-    const resultado = await gateway.buscarPorTermo("Busca Geral Presumido", false);
+    const resultado = await gateway.buscarPorTermo(`Busca Geral Presumido ${marca}`, false);
 
     expect(resultado.ok).toBe(true);
     if (resultado.ok) expect(resultado.value.some((s) => s.id === cliente.id)).toBe(true);

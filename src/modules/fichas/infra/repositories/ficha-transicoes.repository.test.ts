@@ -299,11 +299,13 @@ describe("devolver", () => {
     const id = await fichaPronta();
     await (await repositorioDe("Admin")).confirmar(id);
 
+    const societario = await repositorioDe("Funcionário do Societário");
     const doAdm = await (await repositorioDe("Líder do ADM")).salvarPasso(id, "endereco", {});
-    const doSocietario = await (
-      await repositorioDe("Funcionário do Societário")
-    ).salvarPasso(id, "endereco", { cidade: "Santos" });
+    const antesDeVerificar = await societario.salvarPasso(id, "endereco", { cidade: "Santos" });
+    expect((await societario.verificar(id)).ok).toBe(true);
+    const doSocietario = await societario.salvarPasso(id, "endereco", { cidade: "Santos" });
 
+    expect(!antesDeVerificar.ok && antesDeVerificar.error).toBeInstanceOf(ConflictError);
     expect(!doAdm.ok && doAdm.error).toBeInstanceOf(ConflictError);
     expect(doSocietario.ok).toBe(true);
   });
