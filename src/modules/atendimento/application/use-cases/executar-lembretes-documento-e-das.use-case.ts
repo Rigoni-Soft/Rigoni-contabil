@@ -35,13 +35,12 @@ import type {
 import type { RelogioPort } from "@/modules/atendimento/application/ports/out/relogio.provider";
 import type { AppError } from "@/shared/errors/app.error";
 import { ServicoExternoError } from "@/shared/errors/servico-externo.error";
-import { hojeIso, mesAtual } from "@/shared/kernel/mes-atual";
+import { diaDoMes, hojeIso, mesAtual } from "@/shared/kernel/mes-atual";
 import { err, ok, type Result } from "@/shared/kernel/result";
 import { SETOR_SN } from "@/shared/kernel/setores";
 import type { TipoDeEnvio } from "@/shared/kernel/tipo-de-envio";
 
-const DIA_DO_ENVIO_AVULSO = "2026-12-16";
-const CLIENTES_DO_ENVIO_AVULSO = ["5cd11214", "7cd17544", "f0889759"];
+const DIAS_DO_JOB = [1, 5, 10, 15];
 // A função morre aos 300 s (`maxDuration` da rota): a folga cobre o Cliente em andamento.
 const ORCAMENTO_DA_EXECUCAO_MS = 240_000;
 
@@ -64,7 +63,7 @@ export class ExecutarLembretesDocumentoEDas implements ExecutarLembretesDocument
   async execute(): Promise<Result<LembretesExecutados, AppError>> {
     const agora = this.relogio.agora();
     const resumo: LembretesExecutados = {
-      executado: hojeIso(agora) === DIA_DO_ENVIO_AVULSO,
+      executado: DIAS_DO_JOB.includes(diaDoMes(agora)),
       lembretes: 0,
       dasEnviados: 0,
       alertas: 0,
@@ -82,11 +81,8 @@ export class ExecutarLembretesDocumentoEDas implements ExecutarLembretesDocument
     const comDas = await this.registro.atendidos(dia, "das");
     if (!comDas.ok) return comDas;
     const faltam = (cliente: ClienteParaLembrete): Reivindicadas => ({
-      rodada: false,
-      das:
-        CLIENTES_DO_ENVIO_AVULSO.some((id) => cliente.clienteId.startsWith(id)) &&
-        cliente.dasStatus === "pronto" &&
-        !comDas.value.has(cliente.clienteId),
+      rodada: !avaliados.value.has(cliente.clienteId),
+      das: cliente.dasStatus === "pronto" && !comDas.value.has(cliente.clienteId),
     });
     const pendentes = clientes.value
       .filter((cliente) => faltam(cliente).rodada || faltam(cliente).das)
