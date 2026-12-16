@@ -632,6 +632,26 @@ describe("ObrigacoesFiscaisSerproGateway — DAS de um período", () => {
     expect(registrado).toContain("403 em PGDASD/GERARDAS12");
   });
 
+  it("403 loga a mensagem do Serpro, sem os documentos que ela cita", async () => {
+    const corpo = JSON.stringify({
+      mensagens: [
+        {
+          codigo: "[AcessoNegado-ICGERENCIADOR-022]",
+          texto: "O autor de número 12345678901 não tem procuração de 12.345.678/0001-95.",
+        },
+      ],
+    });
+    const { gw } = gateway(token, { status: 403, corpo }, envelope([{ dtexpiracao: "20991231" }]));
+
+    await gw.buscarDas(CLIENTE, SIMPLES);
+
+    const registrado = jest.mocked(console.error).mock.calls.flat().join(" ");
+    expect(registrado).toContain("AcessoNegado-ICGERENCIADOR-022");
+    expect(registrado).toContain("não tem procuração");
+    expect(registrado).not.toContain("12345678901");
+    expect(registrado).not.toContain("12.345.678/0001-95");
+  });
+
   it("lista vazia como objeto ([]) com código mapeado é recusa", async () => {
     const { gw } = gateway(token, {
       status: 200,
@@ -930,7 +950,7 @@ describe("ObrigacoesFiscaisSerproGateway — procurador CPF (AutenticaProcurador
     });
   });
 
-  it("consulta de autorização usa o procurador como autor, com jwt, token e x-api-key", async () => {
+  it("consulta de autorização usa o procurador como autor, com jwt e token, sem x-api-key", async () => {
     const { http, gw } = comProcurador(
       token,
       tokenProcurador("2026-01-16T00:00:00"),
@@ -945,8 +965,10 @@ describe("ObrigacoesFiscaisSerproGateway — procurador CPF (AutenticaProcurador
     expect(http.mock.calls[2][0].headers).toMatchObject({
       jwt_token: "j",
       autenticar_procurador_token: "token-procurador",
-      "x-api-key": "k",
     });
+    for (const [requisicao] of http.mock.calls) {
+      expect(requisicao.headers).not.toHaveProperty("x-api-key");
+    }
     expect(corpoDe(http, 2).autorPedidoDados).toEqual({ numero: "12345678901", tipo: 1 });
     expect(JSON.parse(corpoDe(http, 2).pedidoDados.dados)).toMatchObject({
       outorgado: "12345678901",

@@ -403,9 +403,6 @@ export class ObrigacoesFiscaisSerproGateway implements ObrigacoesFiscaisPort {
       headers: {
         Authorization: `Bearer ${access}`,
         ...(jwt && { jwt_token: jwt }),
-        ...(this.cred.acesso.tipo === "producao" && {
-          "x-api-key": this.cred.acesso.consumerKey,
-        }),
         "Content-Type": "application/json",
       },
       corpo: JSON.stringify({
@@ -436,6 +433,7 @@ export class ObrigacoesFiscaisSerproGateway implements ObrigacoesFiscaisPort {
       return token;
     }
     if (r.status !== 200) {
+      registrarResposta(r);
       throw new ErroSerpro(
         `Serviço fiscal respondeu ${r.status} em AUTENTICAPROCURADOR/ENVIOXMLASSINADO81.`,
       );
@@ -505,9 +503,6 @@ export class ObrigacoesFiscaisSerproGateway implements ObrigacoesFiscaisPort {
       headers: {
         Authorization: `Bearer ${access}`,
         ...(jwt && { jwt_token: jwt }),
-        ...(this.cred.acesso.tipo === "producao" && {
-          "x-api-key": this.cred.acesso.consumerKey,
-        }),
         ...(tokenProcurador && { autenticar_procurador_token: tokenProcurador }),
         "Content-Type": "application/json",
       },
@@ -534,6 +529,7 @@ export class ObrigacoesFiscaisSerproGateway implements ObrigacoesFiscaisPort {
     }
     if (STATUS_SEM_DADOS.includes(r.status)) return null;
     if (r.status !== 200) {
+      registrarResposta(r);
       throw new ErroSerpro(
         `Serviço fiscal respondeu ${r.status} em ${idSistema}/${idServico}.`,
         recusaDaResposta(r.corpo),
@@ -695,6 +691,15 @@ function vigenciaUmAnoDepois(hoje: string): string {
   return `${data.getUTCFullYear()}${doisDigitos(data.getUTCMonth() + 1)}${doisDigitos(
     data.getUTCDate(),
   )}`;
+}
+
+const DOCUMENTO_CITADO = /\d[\d./-]{9,}\d/g;
+
+function registrarResposta({ status, corpo }: RespostaHttp): void {
+  console.error(
+    `[serpro] resposta ${status}:`,
+    corpo.replace(DOCUMENTO_CITADO, "***").slice(0, 600),
+  );
 }
 
 function recusaDaResposta(corpo: string): Recusa | undefined {
