@@ -33,6 +33,7 @@
     "test:int": "jest --selectProjects integration --runInBand",
     "test:all": "yarn test && yarn test:int",
     "check:int-local": "node .claude/scripts/checar-int-local.mjs",
+    "db:reaplicar": "node .claude/scripts/reaplicar-migration.mjs",
     "test:e2e": "playwright test",
     "test:e2e:diff": "playwright test --only-changed=develop",
     "check:e2e-local": "node .claude/scripts/checar-e2e-local.mjs",
