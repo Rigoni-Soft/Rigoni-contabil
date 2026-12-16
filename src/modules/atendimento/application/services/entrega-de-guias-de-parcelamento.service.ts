@@ -1,4 +1,3 @@
-import { SETOR_LABEL } from "@/shared/kernel/setores";
 import {
   falha,
   noSetor,
@@ -15,6 +14,7 @@ import type { CadastroFiscalCliente } from "@/modules/atendimento/application/po
 import type { ClienteParaParcelamento } from "@/modules/atendimento/application/ports/out/clientes-para-parcelamento.provider";
 import type { GuiaPublicadaPort } from "@/modules/atendimento/application/ports/out/guia-publicada.provider";
 import type { ParcelamentosDoClientePort } from "@/modules/atendimento/application/ports/out/parcelamentos-do-cliente.provider";
+import type { SetoresProvider } from "@/modules/atendimento/application/ports/out/setores.provider";
 import {
   IDIOMA_DO_TEMPLATE,
   TEMPLATE_GUIA_INTERNA,
@@ -28,6 +28,7 @@ import type { AppError } from "@/shared/errors/app.error";
 import { comTentativas, ESPERA_MS, TENTATIVAS } from "@/shared/kernel/com-tentativas";
 import { formatarParcela } from "@/shared/kernel/data-iso";
 import { type Result } from "@/shared/kernel/result";
+import { rotuloDoSetor, type SetorSlug } from "@/shared/kernel/setores";
 
 export class EntregaDeGuiasDeParcelamento {
   constructor(
@@ -35,8 +36,14 @@ export class EntregaDeGuiasDeParcelamento {
     private readonly publicadas: GuiaPublicadaPort,
     private readonly entrega: EntregarComunicacaoPorCanaisPort,
     private readonly financeiro: FinanceiroDoEscritorio,
+    private readonly setores: SetoresProvider,
     private readonly esperaEntreTentativasMs: number = ESPERA_MS,
   ) {}
+
+  private async nomeDoSetor(setor: SetorSlug): Promise<string> {
+    const listados = await this.setores.listar();
+    return rotuloDoSetor(listados.ok ? listados.value.rotulos : {}, setor);
+  }
 
   repetir<T>(operacao: () => Promise<Result<T, AppError>>) {
     return comTentativas(operacao, TENTATIVAS, this.esperaEntreTentativasMs);
@@ -172,7 +179,7 @@ export class EntregaDeGuiasDeParcelamento {
         destinos: doSetor.value,
         comunicacao: {
           tipo: "envio_guia_parcelamento",
-          setor: parcelamento.setor,
+          setor: await this.nomeDoSetor(parcelamento.setor),
           empresa: cliente.empresa,
           parcela: formatarParcela(parcela),
           guia: documento,
@@ -205,7 +212,7 @@ export class EntregaDeGuiasDeParcelamento {
         parcelamento.codigo,
         formatarParcela(parcela),
         String(restantesDepois),
-        SETOR_LABEL[parcelamento.setor],
+        await this.nomeDoSetor(parcelamento.setor),
       ],
       documento,
     };

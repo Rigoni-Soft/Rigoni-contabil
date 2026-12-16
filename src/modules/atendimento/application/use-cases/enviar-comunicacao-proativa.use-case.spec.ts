@@ -12,13 +12,13 @@ const guia = { url: "https://storage.test/guia.pdf", nomeArquivo: "guia.pdf" };
 
 const lembrete: ComunicacaoProativa = {
   tipo: "lembrete_documento_obrigatorio",
-  setor: "simples_nacional",
+  setor: "Simples Nacional",
   contato: "Ângela",
   empresa: "3A Construções e Reformas LTDA",
 };
 const das: ComunicacaoProativa = {
   tipo: "envio_guia_das",
-  setor: "simples_nacional",
+  setor: "Simples Nacional",
   contato: "Ângela",
   empresa: "3A",
   competencia: "09/2026",
@@ -27,7 +27,7 @@ const das: ComunicacaoProativa = {
 };
 const parcelamento: ComunicacaoProativa = {
   tipo: "envio_guia_parcelamento",
-  setor: "tributario",
+  setor: "Tributário",
   contato: "Ângela",
   empresa: "3A",
   parcela: "parcela 4/12 — 09/2026",

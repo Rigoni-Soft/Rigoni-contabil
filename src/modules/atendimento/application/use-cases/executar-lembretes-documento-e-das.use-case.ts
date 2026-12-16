@@ -168,7 +168,7 @@ export class ExecutarLembretesDocumentoEDas implements ExecutarLembretesDocument
 
   private enviarDas(cliente: ClienteParaLembrete, agora: Date, nomeSn: string): Promise<Andamento> {
     return this.comDestinos(cliente, "das", nomeSn, (destinos) =>
-      this.reservarEEntregarDas(cliente, destinos, agora),
+      this.reservarEEntregarDas(cliente, destinos, agora, nomeSn),
     );
   }
 
@@ -176,12 +176,13 @@ export class ExecutarLembretesDocumentoEDas implements ExecutarLembretesDocument
     cliente: ClienteParaLembrete,
     destinos: DestinoDeEnvio[],
     agora: Date,
+    nomeSn: string,
   ): Promise<Andamento> {
     const publicado: { caminho?: string } = {};
     return entregarComReserva({
       descricao: `DAS de ${cliente.empresa}`,
       reservar: () => this.clientes.reservarDas(cliente.clienteId),
-      entregar: () => this.entregarGuia(cliente, destinos, agora, publicado),
+      entregar: () => this.entregarGuia(cliente, destinos, agora, nomeSn, publicado),
       concluir: async (token) =>
         publicado.caminho
           ? this.clientes.concluirDas(cliente.clienteId, token, hojeIso(agora), publicado.caminho)
@@ -194,6 +195,7 @@ export class ExecutarLembretesDocumentoEDas implements ExecutarLembretesDocument
     cliente: ClienteParaLembrete,
     destinos: DestinoDeEnvio[],
     agora: Date,
+    nomeSn: string,
     publicado: { caminho?: string },
   ): Promise<Andamento> {
     const guia = await this.guiaDas.execute(cliente.clienteId, mesAtual(agora));
@@ -202,7 +204,7 @@ export class ExecutarLembretesDocumentoEDas implements ExecutarLembretesDocument
     publicado.caminho = caminho;
     const comunicacao: ComunicacaoSemContato = {
       tipo: "envio_guia_das",
-      setor: SETOR_SN,
+      setor: nomeSn,
       empresa: cliente.empresa,
       ...conteudo,
     };

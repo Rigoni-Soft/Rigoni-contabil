@@ -57,6 +57,7 @@ export class EnviarGuiasParcelamento implements EnviarGuiasParcelamentoPort {
       publicadas,
       entrega,
       financeiro,
+      setores,
       esperaEntreTentativasMs,
     );
   }

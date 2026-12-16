@@ -13,13 +13,13 @@ const cliente = { empresa: "Cliente Exemplo Ltda" };
 
 const lembrete: ComunicacaoProativa = {
   tipo: "lembrete_documento_obrigatorio",
-  setor: "simples_nacional",
+  setor: "Simples Nacional",
   contato: "Cliente Exemplo Ltda",
   empresa: "Cliente Exemplo Ltda",
 };
 const guia: ComunicacaoProativa = {
   tipo: "envio_guia_parcelamento",
-  setor: "simples_nacional",
+  setor: "Simples Nacional",
   contato: "Cliente Exemplo Ltda",
   empresa: "Cliente Exemplo Ltda",
   parcela: "10/2026",
