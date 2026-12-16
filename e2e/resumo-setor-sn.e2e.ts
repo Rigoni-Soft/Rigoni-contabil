@@ -53,7 +53,7 @@ test.describe("Resumo do setor (#36)", () => {
     await page.getByRole("link", { name: /DAS pendente/ }).click();
     await page.getByRole("link").filter({ hasText: empresa }).click();
 
-    await page.getByLabel("DAS", { exact: true }).selectOption("sem_movimento");
+    await page.getByRole("combobox", { name: "DAS", exact: true }).selectOption("sem_movimento");
     await page.getByRole("button", { name: "Salvar", exact: true }).click();
 
     await expect(page).toHaveURL(/\/clientes\/resumo\/das_pendente$/);
