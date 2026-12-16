@@ -193,7 +193,7 @@ const parcelasSchema = z.object({
     z.object({ parcela: z.coerce.string().regex(/^\d{6}$/), valor: valorMonetario }),
   ),
 });
-const procuracoesSchema = z.array(z.object({ dtexpiracao: z.string().regex(/^\d{8}$/) }));
+const procuracoesSchema = z.array(z.object({ dtexpiracao: dataVencimento }));
 
 const dataIso = (aaaammdd: string) =>
   `${aaaammdd.slice(0, 4)}-${aaaammdd.slice(4, 6)}-${aaaammdd.slice(6)}`;
@@ -483,15 +483,16 @@ export class ObrigacoesFiscaisSerproGateway implements ObrigacoesFiscaisPort {
   ): Promise<unknown> {
     const { access, jwt } = await this.autenticar();
     const procuradorEfetivo = dispensaProcurador ? undefined : this.cred.procurador;
-    const tokenProcurador = procuradorEfetivo
-      ? await this.tokenProcuradorDe(procuradorEfetivo)
-      : null;
+    const tokenProcurador =
+      procuradorEfetivo && idSistema !== "PROCURACOES"
+        ? await this.tokenProcuradorDe(procuradorEfetivo)
+        : null;
     const { contratante, autorPedidoDados } = this.identidades(procuradorEfetivo);
     const r = await this.http({
       url: `${this.cred.urlBase}/${operacao}`,
       headers: {
         Authorization: `Bearer ${access}`,
-        ...(jwt && { jwt_token: jwt }),
+        ...(jwt && idSistema !== "PROCURACOES" && { jwt_token: jwt }),
         ...(tokenProcurador && { autenticar_procurador_token: tokenProcurador }),
         "Content-Type": "application/json",
       },
