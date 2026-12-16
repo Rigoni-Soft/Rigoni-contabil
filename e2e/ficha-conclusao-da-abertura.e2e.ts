@@ -7,6 +7,13 @@ import { criarUsuario, SENHA_DE_TESTE } from "./support/criar-usuario";
 
 const ADM = ["funcionario.adm@rigonicontabil.local", "func123"] as const;
 const ADMIN = ["admin@rigonicontabil.local", "admin123"] as const;
+const OBRIGATORIAS_DO_SIMPLES = [
+  "Procuração do escritório",
+  "Contrato de prestação de serviços",
+  "Código do Cliente no sistema contábil",
+  "Código do Simples Nacional",
+  "Receita Estadual",
+];
 
 async function trocarDeUsuario(page: Page, email: string, senha: string) {
   await page.context().clearCookies();
@@ -74,6 +81,15 @@ test.describe("Formulário de abertura até o Cliente", () => {
 
     await trocarDeUsuario(page, societario, SENHA_DE_TESTE);
     await page.goto(urlDaFicha);
+    for (const nome of OBRIGATORIAS_DO_SIMPLES) {
+      await page.getByRole("button", { name: `Editar ${nome}`, exact: true }).click();
+      const formulario = page.getByRole("form", { name: `Editar ${nome}` });
+      await formulario.getByLabel("Estado").selectOption("feito");
+      await formulario.getByRole("button", { name: "Salvar", exact: true }).click();
+      await expect(formulario).toBeHidden();
+    }
+    await expect(page.getByText(/Faltam para concluir/)).toBeHidden();
+
     await page.getByLabel(/^CNPJ/).fill(cnpj);
     await page.getByRole("button", { name: "Concluir", exact: true }).click();
     await expect(page.getByText("Abertura concluída. O Cliente foi criado.")).toBeVisible();
