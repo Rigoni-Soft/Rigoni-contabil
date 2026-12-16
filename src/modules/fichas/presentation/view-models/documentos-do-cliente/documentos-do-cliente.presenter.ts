@@ -17,6 +17,13 @@ export type AcoesDosDocumentosDoCliente = {
 
 const categoriaDaLinha = (chave: string): string => chave.split("-")[0];
 
+export function alteracaoInformada(numero: string, data: string) {
+  const numeroDaAlteracao = Number(numero);
+  return Number.isInteger(numeroDaAlteracao) && numeroDaAlteracao > 0 && data !== ""
+    ? { numeroDaAlteracao, dataDaAlteracao: data }
+    : null;
+}
+
 export function documentosDoCliente(
   documentos: DocumentoDoClienteDto[],
   socios: SocioParaDocumento[],
@@ -34,13 +41,13 @@ export function documentosDoCliente(
     if (!linha.atual && !podeAnexar) return null;
     return {
       ...linha,
-      semAnexar: !podeAnexar,
+      semAnexar: !podeAnexar || categoriaDaLinha(linha.chave) === "alteracoes_contratuais",
       aoAbrir: linha.atual ? () => acoes.abrir(linha.atual!.id) : undefined,
     };
   };
-  const grupo = (g: GrupoDeDocumentos): GrupoDeDocumentos => ({
-    ...g,
-    linhas: g.linhas.flatMap((linha) => ajustar(linha) ?? []),
+  const grupo = (bruto: GrupoDeDocumentos): GrupoDeDocumentos => ({
+    ...bruto,
+    linhas: bruto.linhas.flatMap((linha) => ajustar(linha) ?? []),
   });
 
   const avulsos = montados.avulsos.flatMap((linha) => ajustar({ ...linha, chave: "outros" }) ?? []);
@@ -48,6 +55,6 @@ export function documentosDoCliente(
     ...montados.grupos.map(grupo),
     ...montados.socios.map(grupo),
     ...(avulsos.length > 0 ? [{ titulo: "Outros", linhas: avulsos }] : []),
-  ].filter((g) => g.linhas.length > 0);
+  ].filter((montado) => montado.linhas.length > 0);
   return { grupos, podeAnexarOutros: anexaveis.includes("outros") };
 }

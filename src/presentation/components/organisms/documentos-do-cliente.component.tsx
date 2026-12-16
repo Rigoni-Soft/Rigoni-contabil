@@ -2,6 +2,10 @@ import { AvisoDeStatus } from "@/presentation/components/atoms/aviso-de-status.c
 import { BotaoDeArquivo } from "@/presentation/components/atoms/botao-de-arquivo.component";
 import { Pilha } from "@/presentation/components/atoms/caixa.component";
 import { Texto } from "@/presentation/components/atoms/texto.component";
+import {
+  AnexarAlteracaoContratualDoCliente,
+  type AlteracaoContratualParaAnexar,
+} from "@/presentation/components/molecules/anexar-alteracao-contratual-do-cliente.component";
 import { CampoDeTexto } from "@/presentation/components/molecules/campo-de-texto.component";
 import { GrupoDeDocumentos } from "@/presentation/components/molecules/grupo-de-documentos.component";
 
@@ -14,6 +18,7 @@ type NovoDocumentoAvulso = {
 type DocumentosDoClienteProps = {
   grupos: GrupoDeDocumentos[];
   avulso?: NovoDocumentoAvulso;
+  alteracao?: AlteracaoContratualParaAnexar;
   aceitar: string;
   ocupado: boolean;
   erro?: string;
@@ -22,6 +27,7 @@ type DocumentosDoClienteProps = {
 export function DocumentosDoCliente({
   grupos,
   avulso,
+  alteracao,
   aceitar,
   ocupado,
   erro,
@@ -38,17 +44,21 @@ export function DocumentosDoCliente({
         </Texto>
       </Pilha>
       {erro && <AvisoDeStatus tipo="erro" legivel texto={erro} />}
-      {grupos.length === 0 && !avulso && (
+      {grupos.length === 0 && !avulso && !alteracao && (
         <Texto variante="apoio">Nenhum documento disponível.</Texto>
       )}
       {grupos.map((grupo) => (
         <GrupoDeDocumentos key={grupo.titulo} {...grupo} aceitar={aceitar} ocupado={ocupado} />
       ))}
+      {alteracao && (
+        <AnexarAlteracaoContratualDoCliente {...alteracao} aceitar={aceitar} ocupado={ocupado} />
+      )}
       {avulso && (
         <Pilha espaco={2}>
           <CampoDeTexto
             id="cliente-documento-outros-rotulo"
             rotulo="Nome do novo documento"
+            obrigatorio
             maxLength={80}
             ajuda={
               avulso.rotulo.trim() === "" ? "Preencha o nome para anexar em Outros." : undefined

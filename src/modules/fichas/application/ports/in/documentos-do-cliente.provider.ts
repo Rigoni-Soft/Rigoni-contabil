@@ -20,6 +20,7 @@ export interface AnexarDocumentoDoClientePort {
 
 export interface ListarDocumentosDoClientePort {
   execute(clienteId: string): Promise<Result<DocumentoDoClienteDto[], AppError>>;
+  proximoNumeroDeAlteracao(clienteId: string): Promise<Result<number, AppError>>;
 }
 
 export interface ObterLinkDoDocumentoDoClientePort {

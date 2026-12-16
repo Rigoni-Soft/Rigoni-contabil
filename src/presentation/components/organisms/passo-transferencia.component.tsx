@@ -1,10 +1,9 @@
+import { SugestaoDaConsulta } from "@/presentation/components/atoms/sugestao-da-consulta.component";
 import { CampoDeOpcoes } from "@/presentation/components/molecules/campo-de-opcoes.component";
 import { CampoDeTexto } from "@/presentation/components/molecules/campo-de-texto.component";
 import { CamposComunsDaEmpresa } from "@/presentation/components/molecules/campos-comuns-da-empresa.component";
 import { CartaoDoPasso } from "@/presentation/components/molecules/cartao-do-passo.component";
-import { SugestaoDaConsulta } from "@/presentation/components/molecules/sugestao-da-consulta.component";
 import type { ValoresDoPassoEmpresa } from "@/presentation/components/organisms/passo-empresa.component";
-import { formatarCnpj } from "@/presentation/lib/cnpj-mask";
 
 export type ValoresDoPassoTransferencia = ValoresDoPassoEmpresa & {
   cnpj: string;
@@ -17,6 +16,7 @@ type CampoObrigatorio = "escritorioAntigo" | "dataDeInicio";
 
 type PassoTransferenciaProps = {
   valores: ValoresDoPassoTransferencia;
+  exibicao: { cnpj: string; consultadaEm: string | null };
   regimes: Array<[valor: string, rotulo: string]>;
   portes: Array<[valor: string, rotulo: string]>;
   aoMudar: (parcial: Partial<ValoresDoPassoTransferencia>) => void;
@@ -26,6 +26,7 @@ type PassoTransferenciaProps = {
 
 export function PassoTransferencia({
   valores,
+  exibicao,
   regimes,
   portes,
   aoMudar,
@@ -42,11 +43,11 @@ export function PassoTransferencia({
         rotulo="CNPJ"
         readOnly
         visualizacao
-        value={formatarCnpj(valores.cnpj)}
+        value={exibicao.cnpj}
         ajuda="O CNPJ não muda depois que o formulário é aberto."
         className="sm:col-span-2"
       />
-      <SugestaoDaConsulta consultaEm={valores.consultaEm} />
+      <SugestaoDaConsulta consultadaEm={exibicao.consultadaEm} />
       <CampoDeTexto
         id="ficha-razao-social-1"
         rotulo="Razão social"

@@ -1,6 +1,5 @@
-import "server-only";
-
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { z } from "zod";
 
 import { dadosDoClienteComoPassos } from "@/modules/fichas/application/mappers/dados-do-cliente-como-passos.mapper";
 import type {
@@ -14,7 +13,16 @@ import { err, ok, type Result } from "@/shared/kernel/result";
 
 const SEM_PERMISSAO = "42501";
 
-export class SupabaseLeitorDoClienteAdapter implements LeitorDoClientePort {
+const registroSchema = z.record(z.string(), z.unknown());
+const retratoSchema = z.looseObject({
+  empresa: registroSchema,
+  endereco: registroSchema.nullish(),
+  atividades: z.array(registroSchema).nullish(),
+  socios: z.array(registroSchema).nullish(),
+  valores: registroSchema.nullish(),
+});
+
+export class SupabaseLeitorDoClienteGateway implements LeitorDoClientePort {
   constructor(private readonly supabase: SupabaseClient) {}
 
   async ler(clienteId: string): Promise<Result<DadosAtuaisDoClienteDto | null, AppError>> {
@@ -25,6 +33,11 @@ export class SupabaseLeitorDoClienteAdapter implements LeitorDoClientePort {
       return err(new ForbiddenError("Você não lê os dados deste Cliente."));
     }
     if (error) return err(new ConsultaError("Não foi possível ler os dados do Cliente."));
-    return ok(data ? dadosDoClienteComoPassos(clienteId, data) : null);
+    if (!data) return ok(null);
+    const retrato = retratoSchema.safeParse(data);
+    if (!retrato.success) {
+      return err(new ConsultaError("Os dados do Cliente vieram num formato inesperado."));
+    }
+    return ok(dadosDoClienteComoPassos(clienteId, retrato.data));
   }
 }

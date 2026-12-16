@@ -2,7 +2,6 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 
 import { mensagemDaFalha } from "@/presentation/lib/mensagem-da-falha";
-import { criarFichaDeTransferenciaAction } from "@/modules/fichas/presentation/view-models/fichas/fichas.actions";
 import { hrefDaFicha } from "@/modules/fichas/presentation/view-models/lista-de-fichas/lista-de-fichas.presenter";
 
 import {
@@ -10,9 +9,11 @@ import {
   recusaDoServidor,
   type RecusaDaAbertura,
 } from "./nova-transferencia.presenter";
+import { useCriarFichaDeTransferenciaMutation } from "./nova-transferencia.queries";
 
 export function useNovaTransferencia() {
   const router = useRouter();
+  const { mutateAsync: criar } = useCriarFichaDeTransferenciaMutation();
   const [cnpj, setCnpj] = useState("");
   const [abrindo, setAbrindo] = useState(false);
   const [recusa, setRecusa] = useState<RecusaDaAbertura | null>(null);
@@ -31,7 +32,7 @@ export function useNovaTransferencia() {
     setAbrindo(true);
     setRecusa(null);
     try {
-      const criada = await criarFichaDeTransferenciaAction({ cnpj });
+      const criada = await criar(cnpj);
       if (!criada.ok) {
         setRecusa(recusaDoServidor(criada.error));
         return;

@@ -8,11 +8,13 @@ import type { ValoresDoPassoTransferencia } from "@/presentation/components/orga
 import type { ValoresDoPassoValores } from "@/presentation/components/organisms/passo-valores.component";
 import type { PendenciaDoPasso } from "@/presentation/components/organisms/pendencias-da-ficha.component";
 import type { PassoDaTrilhaItem } from "@/presentation/components/organisms/trilha-de-passos.component";
+import { formatarCnpj } from "@/presentation/lib/cnpj-mask";
 import type {
   EventoDaLinhaDoTempoDto,
   FichaDto,
 } from "@/modules/fichas/application/dtos/ficha.dto";
 import { pode } from "@/shared/kernel/acesso-ao-cliente";
+import { formatarDataIso, FORMATO_DATA_ISO } from "@/shared/kernel/data-iso";
 import {
   MENSAGEM_DATA,
   MENSAGEM_DATA_DE_INICIO,
@@ -435,4 +437,12 @@ export function trilhaDoAssistente(
     atual: id === atual,
     pendente: id === PASSO_DA_REVISAO ? !enviada && pendencias.length > 0 : comPendencia.has(id),
   }));
+}
+
+export function exibicaoDaTransferencia(empresa: { cnpj: string; consultaEm: string }) {
+  const dia = empresa.consultaEm.slice(0, 10);
+  return {
+    cnpj: formatarCnpj(empresa.cnpj),
+    consultadaEm: FORMATO_DATA_ISO.test(dia) ? formatarDataIso(dia).slice(0, 5) : null,
+  };
 }

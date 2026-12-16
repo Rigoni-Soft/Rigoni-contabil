@@ -49,9 +49,9 @@ function atividades(passo: Registro | undefined): string {
 
 function socios(passo: Registro | undefined): string {
   return lista(passo?.socios)
-    .map((s) => {
-      const parte = typeof s.participacao === "number" ? ` ${s.participacao}%` : "";
-      return `${texto(s.nome)}${parte}${s.administrador === true ? " (administrador)" : ""}`;
+    .map((socio) => {
+      const parte = typeof socio.participacao === "number" ? ` ${socio.participacao}%` : "";
+      return `${texto(socio.nome)}${parte}${socio.administrador === true ? " (administrador)" : ""}`;
     })
     .sort()
     .join("; ");

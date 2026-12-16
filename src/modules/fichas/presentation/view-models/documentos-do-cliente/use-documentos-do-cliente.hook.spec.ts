@@ -1,3 +1,5 @@
+import { createElement, type ReactNode } from "react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, renderHook } from "@testing-library/react";
 
 import {
@@ -7,6 +9,8 @@ import {
 
 import { useDocumentosDoCliente } from "./use-documentos-do-cliente.hook";
 
+const wrapper = ({ children }: { children: ReactNode }) =>
+  createElement(QueryClientProvider, { client: new QueryClient() }, children);
 const refresh = jest.fn();
 
 jest.mock("next/navigation", () => ({ useRouter: () => ({ refresh }) }));
@@ -16,13 +20,17 @@ jest.mock("@/modules/fichas/presentation/view-models/fichas/fichas.actions", () 
 }));
 
 const montar = () =>
-  renderHook(() =>
-    useDocumentosDoCliente({
-      clienteId: "c1",
-      documentos: [],
-      socios: [],
-      anexaveis: ["alvara", "outros"],
-    }),
+  renderHook(
+    () =>
+      useDocumentosDoCliente({
+        clienteId: "c1",
+        documentos: [],
+        socios: [],
+        anexaveis: ["alvara", "outros", "alteracoes_contratuais"],
+        proximoNumeroDeAlteracao: 4,
+        hoje: "2026-12-16",
+      }),
+    { wrapper },
   );
 const pdf = () => new File(["x"], "a.pdf", { type: "application/pdf" });
 
@@ -101,9 +109,54 @@ describe("useDocumentosDoCliente", () => {
     expect(result.current.avulso?.rotulo).toBe("Foto da fachada");
   });
 
+  it("a alteração contratual vai com o número sugerido e a data informada", async () => {
+    jest
+      .mocked(anexarDocumentoDoClienteAction)
+      .mockResolvedValue({ ok: true, data: { id: "d", versao: 1 } });
+    const { result } = montar();
+    expect(result.current.alteracao?.numero).toBe("4");
+    act(() => result.current.alteracao?.aoMudar({ data: "2026-11-30" }));
+
+    await act(async () => result.current.alteracao?.aoEscolher(pdf()));
+
+    const formulario = jest.mocked(anexarDocumentoDoClienteAction).mock.calls[0][0];
+    expect(formulario.get("categoria")).toBe("alteracoes_contratuais");
+    expect(formulario.get("numeroDaAlteracao")).toBe("4");
+    expect(formulario.get("dataDaAlteracao")).toBe("2026-11-30");
+    expect(result.current.alteracao?.numero).toBe("5");
+  });
+
+  it("alteração contratual sem data não vai ao servidor", async () => {
+    const { result } = montar();
+    act(() => result.current.alteracao?.aoMudar({ data: "" }));
+
+    await act(async () => result.current.alteracao?.aoEscolher(pdf()));
+
+    expect(anexarDocumentoDoClienteAction).not.toHaveBeenCalled();
+    expect(result.current.erro).toBe("Informe o número e a data da alteração contratual.");
+  });
+
+  it("Outros sem nome não vai ao servidor, nem pelo teclado", async () => {
+    const { result } = montar();
+
+    await act(async () => result.current.avulso?.aoEscolher(pdf()));
+
+    expect(anexarDocumentoDoClienteAction).not.toHaveBeenCalled();
+    expect(result.current.erro).toBe("Preencha o nome do documento antes de anexar.");
+  });
+
   it("sem o direito de anexar em Outros, não há campo de Outros", () => {
-    const { result } = renderHook(() =>
-      useDocumentosDoCliente({ clienteId: "c1", documentos: [], socios: [], anexaveis: [] }),
+    const { result } = renderHook(
+      () =>
+        useDocumentosDoCliente({
+          clienteId: "c1",
+          documentos: [],
+          socios: [],
+          anexaveis: [],
+          proximoNumeroDeAlteracao: null,
+          hoje: "2026-12-16",
+        }),
+      { wrapper },
     );
 
     expect(result.current.avulso).toBeUndefined();

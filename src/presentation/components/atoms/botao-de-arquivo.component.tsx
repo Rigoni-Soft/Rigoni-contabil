@@ -43,7 +43,7 @@ export function BotaoDeArquivo({
         onChange={(evento) => {
           const arquivo = evento.target.files?.[0];
           evento.target.value = "";
-          if (arquivo && !ocupado) onEscolher(arquivo);
+          if (arquivo) onEscolher(arquivo);
         }}
       />
     </label>

@@ -11,6 +11,8 @@ type Props = {
   documentos: DocumentoDoClienteDto[];
   socios: SocioParaDocumento[];
   anexaveis: string[];
+  proximoNumeroDeAlteracao: number | null;
+  hoje: string;
 };
 
 export function DocumentosDoClienteContainer(props: Props) {

@@ -4,7 +4,6 @@ import { emProductionDaVercel, FICHA_LINK_SEGREDO } from "@/env";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { makeAplicadorDeFichaNoCliente } from "@/main/aplicador-de-ficha.factory";
-import { SupabaseLeitorDoClienteAdapter } from "@/main/leitor-do-cliente.factory";
 import { exigirSegredoDoLink } from "@/main/segredo-do-link.factory";
 import { createSupabaseServer } from "@/main/supabase-server.factory";
 import type { AnexarDocumentoDaFichaPort } from "@/modules/fichas/application/ports/in/anexar-documento-da-ficha.provider";
@@ -75,6 +74,7 @@ import { ConsultorDeCepHttpGateway } from "@/modules/fichas/infra/gateways/consu
 import { ConsultorDeCnpjHttpGateway } from "@/modules/fichas/infra/gateways/consultor-de-cnpj-http.gateway";
 import { NotificadorNuloGateway } from "@/modules/fichas/infra/gateways/notificador-nulo.gateway";
 import { SupabaseArquivoDaFichaStorageGateway } from "@/modules/fichas/infra/gateways/supabase-arquivo-da-ficha-storage.gateway";
+import { SupabaseLeitorDoClienteGateway } from "@/modules/fichas/infra/gateways/supabase-leitor-do-cliente.gateway";
 import { SupabaseAtividadeRepository } from "@/modules/fichas/infra/repositories/atividade.repository";
 import { SupabaseCnpjEmUsoRepository } from "@/modules/fichas/infra/repositories/cnpj-em-uso.repository";
 import { SupabaseDocumentoDaFichaRepository } from "@/modules/fichas/infra/repositories/documento-da-ficha.repository";
@@ -125,7 +125,7 @@ export async function makeCriarFichaDeTransferencia(): Promise<CriarFichaDeTrans
 }
 
 export async function makeLeitorDoCliente(): Promise<LeitorDoClientePort> {
-  return new SupabaseLeitorDoClienteAdapter(await createSupabaseServer());
+  return new SupabaseLeitorDoClienteGateway(await createSupabaseServer());
 }
 
 export async function makeCriarFichaDeAlteracao(): Promise<CriarFichaDeAlteracaoPort> {
@@ -133,7 +133,7 @@ export async function makeCriarFichaDeAlteracao(): Promise<CriarFichaDeAlteracao
   return new CriarFichaDeAlteracao(
     sessaoViaUsuarios(supabase),
     new SupabaseFichaRepository(supabase),
-    new SupabaseLeitorDoClienteAdapter(supabase),
+    new SupabaseLeitorDoClienteGateway(supabase),
   );
 }
 
@@ -142,7 +142,7 @@ export async function makeObterDiferencaDaAlteracao(): Promise<ObterDiferencaDaA
   return new ObterDiferencaDaAlteracao(
     sessaoViaUsuarios(supabase),
     new SupabaseFichaRepository(supabase),
-    new SupabaseLeitorDoClienteAdapter(supabase),
+    new SupabaseLeitorDoClienteGateway(supabase),
   );
 }
 

@@ -1,9 +1,13 @@
+import { createElement, type ReactNode } from "react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, renderHook } from "@testing-library/react";
 
 import { criarFichaDeTransferenciaAction } from "@/modules/fichas/presentation/view-models/fichas/fichas.actions";
 
 import { useNovaTransferencia } from "./use-nova-transferencia.hook";
 
+const wrapper = ({ children }: { children: ReactNode }) =>
+  createElement(QueryClientProvider, { client: new QueryClient() }, children);
 const push = jest.fn();
 
 jest.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
@@ -19,7 +23,7 @@ beforeEach(() => {
 });
 
 async function abrirCom(cnpj: string) {
-  const { result } = renderHook(() => useNovaTransferencia());
+  const { result } = renderHook(() => useNovaTransferencia(), { wrapper });
   act(() => result.current.aoMudarCnpj(cnpj));
   await act(async () => result.current.aoAbrir());
   return result;

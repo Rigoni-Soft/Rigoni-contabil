@@ -24,6 +24,7 @@ const montar = (valores = DA_CONSULTA, aoMudar = jest.fn(), erros = {}) =>
   render(
     <PassoTransferencia
       valores={valores}
+      exibicao={{ cnpj: "11.222.333/0001-81", consultadaEm: valores.consultaEm ? "15/12" : null }}
       regimes={[["simples_nacional", "Simples Nacional"]]}
       portes={[["me", "Microempresa"]]}
       aoMudar={aoMudar}

@@ -7,13 +7,11 @@ import {
   ACEITAR_DOCUMENTO,
   type SocioParaDocumento,
 } from "@/modules/fichas/presentation/view-models/ficha/documentos.presenter";
-import {
-  anexarDocumentoDoClienteAction,
-  obterLinkDoDocumentoDoClienteAction,
-} from "@/modules/fichas/presentation/view-models/fichas/fichas.actions";
+import { obterLinkDoDocumentoDoClienteAction } from "@/modules/fichas/presentation/view-models/fichas/fichas.actions";
 import { validarDocumentoDaFicha } from "@/shared/kernel/documentos-da-ficha";
 
-import { documentosDoCliente } from "./documentos-do-cliente.presenter";
+import { alteracaoInformada, documentosDoCliente } from "./documentos-do-cliente.presenter";
+import { useAnexarDocumentoDoClienteMutation } from "./documentos-do-cliente.queries";
 
 const ERRO_AO_ANEXAR = "Não foi possível anexar o documento. Tente novamente.";
 const ERRO_AO_ABRIR = "Não foi possível abrir o documento. Tente novamente.";
@@ -25,10 +23,24 @@ type Entrada = {
   documentos: DocumentoDoClienteDto[];
   socios: SocioParaDocumento[];
   anexaveis: readonly string[];
+  proximoNumeroDeAlteracao: number | null;
+  hoje: string;
 };
 
-export function useDocumentosDoCliente({ clienteId, documentos, socios, anexaveis }: Entrada) {
+export function useDocumentosDoCliente({
+  clienteId,
+  documentos,
+  socios,
+  anexaveis,
+  proximoNumeroDeAlteracao,
+  hoje,
+}: Entrada) {
   const router = useRouter();
+  const { mutateAsync: enviar } = useAnexarDocumentoDoClienteMutation();
+  const [alteracao, setAlteracao] = useState({
+    numero: proximoNumeroDeAlteracao === null ? "" : String(proximoNumeroDeAlteracao),
+    data: hoje,
+  });
   const [ocupado, setOcupado] = useState(false);
   const [erro, setErro] = useState<string | undefined>();
   const [rotuloAvulso, setRotuloAvulso] = useState("");
@@ -54,8 +66,15 @@ export function useDocumentosDoCliente({ clienteId, documentos, socios, anexavei
   const anexar = (
     categoria: string,
     arquivo: File,
-    extra: { socioRef?: string; rotulo?: string; aoAnexar?: () => void } = {},
+    extra: {
+      socioRef?: string;
+      rotulo?: string;
+      numeroDaAlteracao?: number;
+      dataDaAlteracao?: string;
+      aoAnexar?: () => void;
+    } = {},
   ) => {
+    if (ocupado) return;
     const validacao = validarDocumentoDaFicha(arquivo.type, arquivo.size, 0);
     if (validacao.erro) {
       setErro(validacao.erro);
@@ -67,8 +86,11 @@ export function useDocumentosDoCliente({ clienteId, documentos, socios, anexavei
       formulario.set("categoria", categoria);
       if (extra.socioRef) formulario.set("socioRef", extra.socioRef);
       if (extra.rotulo) formulario.set("rotulo", extra.rotulo);
+      if (extra.numeroDaAlteracao)
+        formulario.set("numeroDaAlteracao", String(extra.numeroDaAlteracao));
+      if (extra.dataDaAlteracao) formulario.set("dataDaAlteracao", extra.dataDaAlteracao);
       formulario.set("arquivo", arquivo);
-      const resultado = await anexarDocumentoDoClienteAction(formulario);
+      const resultado = await enviar(formulario);
       if (!resultado.ok) return resultado.error.message;
       extra.aoAnexar?.();
       return undefined;
@@ -88,13 +110,38 @@ export function useDocumentosDoCliente({ clienteId, documentos, socios, anexavei
     abrir,
   });
 
+  const anexarAlteracao = (arquivo: File) => {
+    const informada = alteracaoInformada(alteracao.numero, alteracao.data);
+    if (!informada) {
+      setErro("Informe o número e a data da alteração contratual.");
+      return;
+    }
+    anexar("alteracoes_contratuais", arquivo, {
+      ...informada,
+      aoAnexar: () => setAlteracao({ numero: String(informada.numeroDaAlteracao + 1), data: hoje }),
+    });
+  };
+
   return {
     grupos,
+    alteracao: anexaveis.includes("alteracoes_contratuais")
+      ? {
+          ...alteracao,
+          hoje,
+          aoMudar: (parcial: Partial<typeof alteracao>) =>
+            setAlteracao((atual) => ({ ...atual, ...parcial })),
+          aoEscolher: anexarAlteracao,
+        }
+      : undefined,
     avulso: podeAnexarOutros
       ? {
           rotulo: rotuloAvulso,
           aoMudarRotulo: setRotuloAvulso,
           aoEscolher: (arquivo: File) => {
+            if (rotuloAvulso.trim() === "") {
+              setErro("Preencha o nome do documento antes de anexar.");
+              return;
+            }
             anexar("outros", arquivo, {
               rotulo: rotuloAvulso.trim(),
               aoAnexar: () => setRotuloAvulso(""),

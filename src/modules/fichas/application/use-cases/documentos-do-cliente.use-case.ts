@@ -85,10 +85,19 @@ export class ListarDocumentosDoCliente implements ListarDocumentosDoClientePort 
   ) {}
 
   async execute(clienteId: string): Promise<Result<DocumentoDoClienteDto[], AppError>> {
-    if (!(await this.sessao.usuarioAtual())) {
-      return err(new ForbiddenError("Entre para ver os documentos do Cliente."));
+    const ator = await this.sessao.usuarioAtual();
+    if (!ator || !(pode(ator, "ver") || pode(ator, "ver_ficha"))) {
+      return err(new ForbiddenError("Você não vê os documentos do Cliente."));
     }
     return this.documentos.listar(clienteId);
+  }
+
+  async proximoNumeroDeAlteracao(clienteId: string): Promise<Result<number, AppError>> {
+    const ator = await this.sessao.usuarioAtual();
+    if (!ator || !pode(ator, "ver_ficha")) {
+      return err(new ForbiddenError("Você não anexa alteração contratual no Cliente."));
+    }
+    return this.documentos.proximoNumeroDeAlteracao(clienteId);
   }
 }
 
@@ -100,8 +109,9 @@ export class ObterLinkDoDocumentoDoCliente implements ObterLinkDoDocumentoDoClie
   ) {}
 
   async execute(documentoId: string): Promise<Result<{ url: string }, AppError>> {
-    if (!(await this.sessao.usuarioAtual())) {
-      return err(new ForbiddenError("Entre para abrir o documento."));
+    const ator = await this.sessao.usuarioAtual();
+    if (!ator || !(pode(ator, "ver") || pode(ator, "ver_ficha"))) {
+      return err(new ForbiddenError("Você não abre os documentos do Cliente."));
     }
     const caminho = await this.documentos.caminhoDe(documentoId);
     if (!caminho.ok) return caminho;

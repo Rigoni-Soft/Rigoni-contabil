@@ -1163,7 +1163,7 @@ que não atribui, vê uma por Setor em que falta ("… no Setor Contábil", `Fai
   a mesma molécula do passo Empresa da abertura) e
   os obrigatórios "Escritório antigo" e "Início da responsabilidade" (data passada ou futura); a Revisão cobra só o
   que a transferência exige para enviar. O Societário conclui no mesmo formulário de CNPJ, que aqui só confere o CNPJ
-  ("Concluir a transferência"). No cadastro do Cliente, `OrigemDoCliente` (`CartaoDaTela` acima das providências, só
+  ("Concluir a transferência"). Na seção Documentos do cadastro do Cliente, a alteração contratual se anexa por `AnexarAlteracaoContratualDoCliente` (número sugerido e editável, data obrigatória e não futura, e o botão de arquivo). No cadastro do Cliente, `OrigemDoCliente` (`CartaoDaTela` acima das providências, só
   quando há origem gravada) lista a origem, o escritório antigo e o início da responsabilidade.
 - **Nova ficha** (`/admin/formularios/nova`): o mesmo assistente sem Ficha gravada; o primeiro salvar cria o rascunho.
 - **Cabeçalho da Ficha:** largura `ficha` (até a soma da trilha e do formulário, para título e ações terminarem

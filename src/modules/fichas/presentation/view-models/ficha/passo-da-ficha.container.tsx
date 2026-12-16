@@ -17,6 +17,7 @@ import { PendenciasDaFicha } from "@/presentation/components/organisms/pendencia
 import { ACEITAR_DOCUMENTO } from "./documentos.presenter";
 import { useFichaDoContexto } from "./ficha.context";
 import {
+  exibicaoDaTransferencia,
   PORTES,
   REGIMES_DA_FICHA,
   SITUACOES_DO_CORPO_DE_BOMBEIROS,
@@ -60,6 +61,7 @@ export function PassoDaFichaContainer() {
           {passoAtual === "empresa" && ficha.tipo === "transferencia" && (
             <PassoTransferencia
               valores={dados.empresa}
+              exibicao={exibicaoDaTransferencia(dados.empresa)}
               regimes={REGIMES_DA_FICHA}
               portes={PORTES}
               erros={ficha.errosDaEmpresa}
