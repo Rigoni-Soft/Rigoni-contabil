@@ -95,7 +95,7 @@ export function ConclusaoDaFicha({
           id="conclusao-cnpj"
           obrigatorio={!cnpjDoFormulario}
           readOnly={cnpjDoFormulario}
-          disabled={cnpjDoFormulario}
+          visualizacao={cnpjDoFormulario}
           value={cnpj}
           onChange={aoMudarCnpj}
           onBlur={aoSairDoCnpj}

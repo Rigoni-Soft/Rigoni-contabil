@@ -54,7 +54,8 @@ describe("ConclusaoDaFicha", () => {
     const props = montar({ tipo: "transferencia" });
 
     expect(screen.getByRole("heading", { name: "Concluir a transferência" })).toBeInTheDocument();
-    expect(screen.getByLabelText(/CNPJ/)).toBeDisabled();
+    expect(screen.getByLabelText(/CNPJ/)).toHaveAttribute("readonly");
+    expect(screen.getByLabelText(/CNPJ/)).toBeEnabled();
     await concluir();
     expect(props.aoConcluir).toHaveBeenCalled();
   });
