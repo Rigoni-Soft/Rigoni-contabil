@@ -92,6 +92,23 @@ describe("AnexarDocumentoDoCliente", () => {
     expect(registrados[0]).toMatchObject({ numeroDaAlteracao: 3, dataDaAlteracao: "2026-12-01" });
   });
 
+  it("recusa alteração contratual com data futura antes de subir o arquivo", async () => {
+    const { documentos, arquivos, enviados } = montar(FUNCIONARIO_SOCIETARIO);
+    const anexar = new AnexarDocumentoDoCliente(
+      sessaoDe(FUNCIONARIO_SOCIETARIO),
+      documentos,
+      arquivos,
+      () => "2026-12-16",
+    );
+
+    const resultado = await anexar.execute(
+      entrada("alteracoes_contratuais", { numeroDaAlteracao: 3, dataDaAlteracao: "2026-12-17" }),
+    );
+
+    expect(!resultado.ok && resultado.error).toBeInstanceOf(ValidationError);
+    expect(enviados).toEqual([]);
+  });
+
   it("recusa categoria inválida, arquivo de tipo errado e quem não vê Formulários", async () => {
     const { anexar } = montar(FUNCIONARIO_SOCIETARIO);
 

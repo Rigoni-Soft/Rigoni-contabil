@@ -17,11 +17,17 @@ export type AcoesDosDocumentosDoCliente = {
 
 const categoriaDaLinha = (chave: string): string => chave.split("-")[0];
 
-export function alteracaoInformada(numero: string, data: string) {
+type AlteracaoInformada =
+  | { impedimento: string }
+  | { impedimento: undefined; numeroDaAlteracao: number; dataDaAlteracao: string };
+
+export function alteracaoInformada(numero: string, data: string, hoje: string): AlteracaoInformada {
   const numeroDaAlteracao = Number(numero);
-  return Number.isInteger(numeroDaAlteracao) && numeroDaAlteracao > 0 && data !== ""
-    ? { numeroDaAlteracao, dataDaAlteracao: data }
-    : null;
+  if (!Number.isInteger(numeroDaAlteracao) || numeroDaAlteracao <= 0 || data === "") {
+    return { impedimento: "Informe o número e a data da alteração contratual." };
+  }
+  if (data > hoje) return { impedimento: "A data da alteração contratual não pode ser futura." };
+  return { impedimento: undefined, numeroDaAlteracao, dataDaAlteracao: data };
 }
 
 export function documentosDoCliente(

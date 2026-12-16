@@ -277,11 +277,29 @@ CREATE TRIGGER cliente_documentos_aplicar_documento_novo
     AFTER INSERT ON public.cliente_documentos
     FOR EACH ROW EXECUTE FUNCTION public.aplicar_documento_novo_do_cliente();
 
+CREATE OR REPLACE FUNCTION public.proteger_caminho_da_alteracao_contratual() RETURNS trigger
+    LANGUAGE plpgsql
+    SET search_path TO 'public'
+    AS $$
+begin
+  if new.arquivo_caminho !~ ('^' || new.cliente_id::text || '/alteracoes-contratuais/[^/\\]+$')
+     and not exists (
+       select 1 from public.cliente_documentos d
+        where d.cliente_id = new.cliente_id and d.categoria = 'alteracoes_contratuais'
+          and d.caminho = new.arquivo_caminho) then
+    raise exception 'O arquivo da alteração contratual não pertence a este Cliente.' using errcode = '23514';
+  end if;
+  return new;
+end;
+$$;
+
 CREATE FUNCTION public.levar_documentos_da_alteracao_ao_cliente() RETURNS trigger
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO 'public'
     AS $$
 begin
+  perform 1 from public.clientes where id = new.cliente_id for update;
+  perform set_config('app.ficha_da_mudanca', new.id::text, true);
   insert into public.cliente_documentos
     (id, cliente_id, categoria, socio_ref, rotulo, versao, caminho, nome_do_arquivo, tipo_mime,
      tamanho_em_bytes, enviado_por, enviado_em)
@@ -297,6 +315,17 @@ begin
     from public.ficha_documentos d
    where d.ficha_id = new.id
      and not exists (select 1 from public.cliente_documentos c where c.caminho = d.caminho);
+  insert into public.cliente_alteracoes_contratuais (id, cliente_id, numero, data, arquivo_caminho)
+  select gen_random_uuid(), new.cliente_id,
+         (select coalesce(max(a.numero), 0) + 1 from public.cliente_alteracoes_contratuais a
+           where a.cliente_id = new.cliente_id),
+         (d.enviado_em at time zone 'America/Sao_Paulo')::date, d.caminho
+    from (select * from public.ficha_documentos
+           where ficha_id = new.id and categoria = 'alteracoes_contratuais'
+           order by versao desc limit 1) d
+   where not exists (select 1 from public.cliente_alteracoes_contratuais a
+                      where a.cliente_id = new.cliente_id and a.arquivo_caminho = d.caminho);
+  perform set_config('app.ficha_da_mudanca', '', true);
   return null;
 end;
 $$;

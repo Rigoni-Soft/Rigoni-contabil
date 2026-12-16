@@ -38,6 +38,27 @@ describe("AnexarAlteracaoContratualDoCliente", () => {
     expect(aoMudar).toHaveBeenCalledWith({ data: "2026-11-30" });
   });
 
+  it("com impedimento, desabilita o anexo e liga o motivo ao campo de arquivo", () => {
+    render(
+      <AnexarAlteracaoContratualDoCliente
+        numero=""
+        data=""
+        hoje="2026-12-16"
+        impedimento="Informe o número e a data da alteração contratual."
+        aoMudar={aoMudar}
+        aoEscolher={aoEscolher}
+        aceitar=".pdf"
+        ocupado={false}
+      />,
+    );
+
+    const arquivo = screen.getAllByLabelText("Anexar alteração contratual")[1];
+    expect(arquivo).toHaveAttribute("aria-disabled", "true");
+    expect(arquivo).toHaveAccessibleDescription(
+      "Informe o número e a data da alteração contratual.",
+    );
+  });
+
   it("entrega o arquivo escolhido", () => {
     const arquivo = new File(["x"], "a.pdf", { type: "application/pdf" });
 

@@ -7,6 +7,7 @@ export type AlteracaoContratualParaAnexar = {
   numero: string;
   data: string;
   hoje: string;
+  impedimento?: string;
   aoMudar: (parcial: { numero?: string; data?: string }) => void;
   aoEscolher: (arquivo: File) => void;
 };
@@ -17,6 +18,7 @@ export function AnexarAlteracaoContratualDoCliente({
   numero,
   data,
   hoje,
+  impedimento,
   aoMudar,
   aoEscolher,
   aceitar,
@@ -49,12 +51,18 @@ export function AnexarAlteracaoContratualDoCliente({
           onChange={(evento) => aoMudar({ data: evento.target.value })}
         />
       </Grade>
+      {impedimento && (
+        <Texto variante="apoio" id="cliente-alteracao-impedimento">
+          {impedimento}
+        </Texto>
+      )}
       <BotaoDeArquivo
         id="cliente-alteracao-arquivo"
+        descritoPor={impedimento ? "cliente-alteracao-impedimento" : undefined}
         rotulo="Anexar alteração contratual"
         rotuloAcessivel="Anexar alteração contratual"
         aceitar={aceitar}
-        ocupado={ocupado}
+        ocupado={ocupado || Boolean(impedimento)}
         onEscolher={aoEscolher}
       />
     </Pilha>

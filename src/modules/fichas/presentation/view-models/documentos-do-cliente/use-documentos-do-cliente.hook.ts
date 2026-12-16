@@ -111,14 +111,20 @@ export function useDocumentosDoCliente({
   });
 
   const anexarAlteracao = (arquivo: File) => {
-    const informada = alteracaoInformada(alteracao.numero, alteracao.data);
-    if (!informada) {
-      setErro("Informe o número e a data da alteração contratual.");
+    const informada = alteracaoInformada(alteracao.numero, alteracao.data, hoje);
+    if (informada.impedimento !== undefined) {
+      setErro(informada.impedimento);
       return;
     }
+    const { numeroDaAlteracao, dataDaAlteracao } = informada;
     anexar("alteracoes_contratuais", arquivo, {
-      ...informada,
-      aoAnexar: () => setAlteracao({ numero: String(informada.numeroDaAlteracao + 1), data: hoje }),
+      numeroDaAlteracao,
+      dataDaAlteracao,
+      aoAnexar: () =>
+        setAlteracao({
+          numero: String(Math.max(proximoNumeroDeAlteracao ?? 0, numeroDaAlteracao + 1)),
+          data: hoje,
+        }),
     });
   };
 
@@ -128,6 +134,7 @@ export function useDocumentosDoCliente({
       ? {
           ...alteracao,
           hoje,
+          impedimento: alteracaoInformada(alteracao.numero, alteracao.data, hoje).impedimento,
           aoMudar: (parcial: Partial<typeof alteracao>) =>
             setAlteracao((atual) => ({ ...atual, ...parcial })),
           aoEscolher: anexarAlteracao,

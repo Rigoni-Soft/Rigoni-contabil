@@ -20,6 +20,7 @@ import {
   podeAnexarDocumentoNaFicha,
   validarDocumentoDaFicha,
 } from "@/shared/kernel/documentos-da-ficha";
+import { hojeIso } from "@/shared/kernel/mes-atual";
 import { err, ok, type Result } from "@/shared/kernel/result";
 
 const PASTA_DAS_ALTERACOES = "alteracoes-contratuais";
@@ -34,6 +35,7 @@ export class AnexarDocumentoDoCliente implements AnexarDocumentoDoClientePort {
     private readonly sessao: SessaoPort,
     private readonly documentos: DocumentoDoClienteRepository,
     arquivos: ArquivoDaFichaStorage,
+    private readonly hoje: () => string = hojeIso,
   ) {
     this.gravador = new GravadorDeDocumentoDaFicha(arquivos);
   }
@@ -57,6 +59,9 @@ export class AnexarDocumentoDoCliente implements AnexarDocumentoDoClientePort {
     if (arquivo.erro !== undefined) return err(new ValidationError(arquivo.erro));
 
     const ehAlteracao = input.categoria === "alteracoes_contratuais";
+    if (ehAlteracao && input.dataDaAlteracao && input.dataDaAlteracao > this.hoje()) {
+      return err(new ValidationError("A data da alteração contratual não pode ser futura."));
+    }
     const gravado = await this.gravador.gravar(
       input.clienteId,
       input.arquivo,

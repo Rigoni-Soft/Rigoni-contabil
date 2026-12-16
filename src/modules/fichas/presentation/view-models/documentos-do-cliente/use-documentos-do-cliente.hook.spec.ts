@@ -136,6 +136,28 @@ describe("useDocumentosDoCliente", () => {
     expect(result.current.erro).toBe("Informe o número e a data da alteração contratual.");
   });
 
+  it("alteração contratual com data futura não vai ao servidor", async () => {
+    const { result } = montar();
+    act(() => result.current.alteracao?.aoMudar({ data: "2026-12-17" }));
+
+    await act(async () => result.current.alteracao?.aoEscolher(pdf()));
+
+    expect(anexarDocumentoDoClienteAction).not.toHaveBeenCalled();
+    expect(result.current.erro).toBe("A data da alteração contratual não pode ser futura.");
+  });
+
+  it("anexar uma alteração antiga não rebaixa o número sugerido", async () => {
+    jest
+      .mocked(anexarDocumentoDoClienteAction)
+      .mockResolvedValue({ ok: true, data: { id: "d", versao: 1 } });
+    const { result } = montar();
+    act(() => result.current.alteracao?.aoMudar({ numero: "2" }));
+
+    await act(async () => result.current.alteracao?.aoEscolher(pdf()));
+
+    expect(result.current.alteracao?.numero).toBe("4");
+  });
+
   it("Outros sem nome não vai ao servidor, nem pelo teclado", async () => {
     const { result } = montar();
 

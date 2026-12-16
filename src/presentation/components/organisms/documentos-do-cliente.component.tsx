@@ -55,6 +55,9 @@ export function DocumentosDoCliente({
       )}
       {avulso && (
         <Pilha espaco={2}>
+          <Texto como="h3" variante="destaque">
+            Outro documento
+          </Texto>
           <CampoDeTexto
             id="cliente-documento-outros-rotulo"
             rotulo="Nome do novo documento"

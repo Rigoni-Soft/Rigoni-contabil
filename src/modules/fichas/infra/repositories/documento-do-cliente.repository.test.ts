@@ -246,6 +246,53 @@ describe("documentos do Cliente depois da conclusão", () => {
     await admin.from("fichas").delete().eq("id", fichaId);
   });
 
+  it("a alteração contratual e o contrato social da Ficha entram no cadastro com a referência dela", async () => {
+    const admin = adminDoBanco();
+    const fichaId = crypto.randomUUID();
+    const [{ enviado_por: autor }] = await linhas("cliente_documentos", {
+      cliente_id: clienteId,
+      categoria: "e_bef",
+    });
+    const criada = await admin.from("fichas").insert({
+      id: fichaId,
+      tipo: "alteracao",
+      estado: "confirmada",
+      cliente_id: clienteId,
+      criada_por: autor,
+    });
+    if (criada.error) throw new Error(criada.error.message);
+    const [alteracao, contrato] = ["alteracoes_contratuais", "contrato_social"].map(
+      (categoria) => ({
+        id: crypto.randomUUID(),
+        ficha_id: fichaId,
+        categoria,
+        versao: 1,
+        caminho: `${fichaId}/${crypto.randomUUID()}.pdf`,
+        nome_do_arquivo: `${categoria}.pdf`,
+        tipo_mime: "application/pdf",
+        tamanho_em_bytes: 10,
+        enviado_por: autor,
+      }),
+    );
+    const anexada = await admin.from("ficha_documentos").insert([alteracao, contrato]);
+    if (anexada.error) throw new Error(anexada.error.message);
+
+    const concluida = await admin.from("fichas").update({ estado: "concluida" }).eq("id", fichaId);
+    if (concluida.error) throw new Error(concluida.error.message);
+
+    expect(
+      await linhas("cliente_alteracoes_contratuais", {
+        cliente_id: clienteId,
+        arquivo_caminho: alteracao.caminho,
+      }),
+    ).toEqual([expect.objectContaining({ numero: 6 })]);
+    expect(await linhas("mudancas_de_cadastro", { ficha_id: fichaId })).toEqual(
+      expect.arrayContaining([expect.objectContaining({ cliente_id: clienteId })]),
+    );
+    await admin.from("cliente_documentos").delete().eq("caminho", contrato.caminho);
+    await admin.from("fichas").delete().eq("id", fichaId);
+  });
+
   describe("matriz de leitura por categoria", () => {
     beforeAll(async () => {
       const { error } = await adminDoBanco()
