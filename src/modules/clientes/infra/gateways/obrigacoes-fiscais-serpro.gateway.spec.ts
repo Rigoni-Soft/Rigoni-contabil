@@ -834,12 +834,16 @@ describe("ObrigacoesFiscaisSerproGateway — procurador CPF (AutenticaProcurador
   });
 
   it("consulta de autorização usa o CPF do procurador como outorgado", async () => {
-    const { http, gw } = comProcurador(token, envelope([{ dtexpiracao: "20991231" }]));
+    const { http, gw } = comProcurador(
+      token,
+      tokenProcurador("2026-01-16T00:00:00"),
+      envelope([{ dtexpiracao: "20991231" }]),
+    );
 
     const r = await gw.consultarAutorizacao(CLIENTE);
 
     expect(r).toEqual({ ok: true, value: { vigente: true, dataExpiracao: "2099-12-31" } });
-    expect(JSON.parse(corpoDe(http, 1).pedidoDados.dados)).toMatchObject({
+    expect(JSON.parse(corpoDe(http, 2).pedidoDados.dados)).toMatchObject({
       outorgante: CLIENTE,
       tipoOutorgante: "2",
       outorgado: "12345678901",
@@ -847,24 +851,34 @@ describe("ObrigacoesFiscaisSerproGateway — procurador CPF (AutenticaProcurador
     });
   });
 
-  it("consulta de autorização não envia jwt nem token do procurador, nem gera o token", async () => {
-    const { http, gw } = comProcurador(token, envelope([{ dtexpiracao: "20991231" }]));
+  it("consulta de autorização envia jwt e token do procurador, como nas demais chamadas", async () => {
+    const { http, gw } = comProcurador(
+      token,
+      tokenProcurador("2026-01-16T00:00:00"),
+      envelope([{ dtexpiracao: "20991231" }]),
+    );
 
     const r = await gw.consultarAutorizacao(CLIENTE);
 
     expect(r.ok && r.value.vigente).toBe(true);
     const urls = http.mock.calls.map((c) => c[0].url as string);
-    expect(urls.some((u) => u.endsWith("/Apoiar"))).toBe(false);
-    expect(http.mock.calls[1][0].headers).not.toHaveProperty("autenticar_procurador_token");
-    expect(http.mock.calls[1][0].headers).not.toHaveProperty("jwt_token");
-    expect(JSON.parse(corpoDe(http, 1).pedidoDados.dados)).toMatchObject({
+    expect(urls.some((u) => u.endsWith("/Apoiar"))).toBe(true);
+    expect(http.mock.calls[2][0].headers).toMatchObject({
+      jwt_token: "j",
+      autenticar_procurador_token: "token-procurador",
+    });
+    expect(JSON.parse(corpoDe(http, 2).pedidoDados.dados)).toMatchObject({
       outorgado: "12345678901",
       tipoOutorgado: "1",
     });
   });
 
   it("consulta aceita expiração da procuração em ISO", async () => {
-    const { gw } = comProcurador(token, envelope([{ dtexpiracao: "2027-12-31" }]));
+    const { gw } = comProcurador(
+      token,
+      tokenProcurador("2026-01-16T00:00:00"),
+      envelope([{ dtexpiracao: "2027-12-31" }]),
+    );
 
     const r = await gw.consultarAutorizacao(CLIENTE);
 
