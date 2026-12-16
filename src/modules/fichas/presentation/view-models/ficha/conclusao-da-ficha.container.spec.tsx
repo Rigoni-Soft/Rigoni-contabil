@@ -11,6 +11,7 @@ jest.mock("@/modules/fichas/presentation/view-models/providencias/use-providenci
 }));
 
 const gravar = jest.fn();
+const recarregar = jest.fn();
 const providencia = {
   chave: "receita",
   nome: "Receita Estadual",
@@ -52,6 +53,7 @@ const providencias = {
 function renderizar(hrefDoCliente?: string) {
   jest.mocked(useProvidenciar).mockReturnValue({
     gravar,
+    recarregar,
     formulario: {
       grupos: [{ titulo: "Travam a conclusão", providencias: [providencia] }],
       salvando: false,
@@ -91,6 +93,7 @@ describe("ConclusaoDaFichaContainer", () => {
       fichaId: "f1",
       tipo: "alteracao",
       antesDeConcluir: gravar,
+      aoFalhar: recarregar,
     });
     expect(screen.getByRole("heading", { name: "Concluir a alteração" })).toBeInTheDocument();
     expect(screen.getByLabelText("Estado")).toBeEnabled();
@@ -100,7 +103,8 @@ describe("ConclusaoDaFichaContainer", () => {
   it("concluída, as providências ficam só para leitura", () => {
     renderizar("/clientes/c1");
 
-    expect(screen.getByLabelText("Estado")).toBeDisabled();
+    expect(screen.getByLabelText("Estado")).toHaveAttribute("readonly");
+    expect(screen.getByLabelText("Estado")).toHaveValue("A fazer");
     expect(screen.queryByRole("button", { name: "Salvar" })).not.toBeInTheDocument();
     expect(screen.queryByText(/Faltam para concluir/)).not.toBeInTheDocument();
   });

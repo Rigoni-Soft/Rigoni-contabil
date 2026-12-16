@@ -43,8 +43,12 @@ export function useAcoesDaFicha() {
   const [motivo, setMotivo] = useState("");
   const [liderId, setLiderId] = useState("");
   const [delegando, setDelegando] = useState(false);
+  const [situacaoVisivel, setSituacaoVisivel] = useState(false);
 
-  const focarSituacao = () => refDaSituacao.current?.focus();
+  const focarSituacao = () => {
+    setSituacaoVisivel(true);
+    refDaSituacao.current?.focus();
+  };
 
   const lideres = useDelegaveisQuery(ficha.fichaId, delegando);
   const transicionar = useTransitarFichaMutation();
@@ -91,6 +95,7 @@ export function useAcoesDaFicha() {
 
   return {
     situacao: rotuloDoEstado(estado),
+    situacaoVisivel,
     delegadoNome: ficha.delegadoNome,
     motivoDaDevolucao: ficha.motivo,
     refDaSituacao,

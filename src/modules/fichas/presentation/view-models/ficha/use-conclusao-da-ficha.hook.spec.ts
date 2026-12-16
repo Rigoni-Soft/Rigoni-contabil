@@ -109,6 +109,19 @@ describe("useConclusaoDaFicha", () => {
     expect(result.current.falha).toMatch(/as providências não foram salvas/);
   });
 
+  it("recusa do servidor avisa quem chamou, para recarregar o que já foi salvo", async () => {
+    recusar();
+    const aoFalhar = jest.fn();
+    const { result } = renderHook(
+      () => useConclusaoDaFicha({ fichaId: "f1", tipo: "abertura", aoFalhar }),
+      { wrapper: envoltorio() },
+    );
+
+    await act(async () => result.current.aoConcluir());
+
+    expect(aoFalhar).toHaveBeenCalledTimes(1);
+  });
+
   it.each([
     [{ clienteId: ["c9"] }, { href: "/clientes/c9", rotulo: "Abrir o Cliente" }],
     [{ fichaId: ["f9"] }, { href: "/admin/formularios/f9", rotulo: "Abrir o outro formulário" }],

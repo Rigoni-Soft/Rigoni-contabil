@@ -54,14 +54,18 @@ export function FormularioDeProvidencias({
       )}
       <CartaoDaTela>
         <Texto variante="nota">Não coloque senha nem dados de acesso nas observações.</Texto>
-        <Caixa como="fieldset" disabled={travado} className="min-w-0 space-y-6">
+        <Caixa como="fieldset" disabled={salvando && !travado} className="min-w-0 space-y-6">
           {grupos.map((grupo) => (
             <Pilha espaco={6} key={grupo.titulo}>
               <Texto como="h2" variante="rotuloDeSecao">
                 {grupo.titulo}
               </Texto>
               {grupo.providencias.map((providencia) => (
-                <CamposDeProvidencia key={providencia.chave} {...providencia} />
+                <CamposDeProvidencia
+                  key={providencia.chave}
+                  {...providencia}
+                  somenteLeitura={travado}
+                />
               ))}
             </Pilha>
           ))}

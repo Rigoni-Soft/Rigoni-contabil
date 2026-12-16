@@ -9,6 +9,7 @@ describe("ProvidenciarContainer", () => {
   it("entrega a entrada ao hook e mostra o formulário", () => {
     jest.mocked(useProvidenciar).mockReturnValue({
       gravar: jest.fn(),
+      recarregar: jest.fn(),
       formulario: {
         grupos: [],
         salvando: false,

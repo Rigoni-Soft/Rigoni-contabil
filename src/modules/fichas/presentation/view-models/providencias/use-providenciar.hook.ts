@@ -34,6 +34,7 @@ export function useProvidenciar({
   const [valores, setValores] = useState<Record<string, ValoresDaProvidencia>>(() =>
     Object.fromEntries(itens.map((item) => [item.chave, valoresDoFormulario(item)])),
   );
+  const [gravados, setGravados] = useState(valores);
   const [salvando, setSalvando] = useState(false);
   const [erro, setErro] = useState<string | undefined>();
   const [sucesso, setSucesso] = useState<string | undefined>();
@@ -49,10 +50,11 @@ export function useProvidenciar({
       return false;
     };
     try {
-      for (const { nome, marca } of marcasAlteradas(itens, valores, setores)) {
+      for (const { nome, marca } of marcasAlteradas(itens, valores, setores, gravados)) {
         const resultado = await marcacao.mutateAsync({ alvo, marca });
         if (!resultado.ok) return falhou(`${nome}: ${resultado.error.message || ERRO_AO_SALVAR}`);
         salvas.push(nome);
+        setGravados((atuais) => ({ ...atuais, [marca.chave]: valores[marca.chave] }));
       }
       return true;
     } catch (excecao) {
@@ -72,6 +74,7 @@ export function useProvidenciar({
 
   return {
     gravar,
+    recarregar: () => router.refresh(),
     formulario: {
       grupos: gruposDoFormulario(itens, valores, setores, (chave, parcial) =>
         setValores((atuais) => ({ ...atuais, [chave]: { ...atuais[chave], ...parcial } })),

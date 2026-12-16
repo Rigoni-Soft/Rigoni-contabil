@@ -134,11 +134,12 @@ export function marcasAlteradas(
   itens: readonly ProvidenciaParaMostrar[],
   valores: Readonly<Record<string, ValoresDaProvidencia>>,
   setores: Setores,
+  gravados: Readonly<Record<string, ValoresDaProvidencia>>,
 ) {
   const validos = setores.map((setor) => setor.valor);
   return itens.flatMap((item) => {
     const marca = marcaDoFormulario(item, valores[item.chave], validos);
-    const gravada = marcaDoFormulario(item, valoresDoFormulario(item), validos);
+    const gravada = marcaDoFormulario(item, gravados[item.chave], validos);
     return JSON.stringify(marca) === JSON.stringify(gravada) ? [] : [{ nome: item.nome, marca }];
   });
 }

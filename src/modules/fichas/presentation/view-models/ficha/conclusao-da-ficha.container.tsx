@@ -22,8 +22,12 @@ export function ConclusaoDaFichaContainer({
   providencias,
   faltamParaConcluir,
 }: ConclusaoDaFichaContainerProps) {
-  const { gravar, formulario } = useProvidenciar(providencias);
-  const conclusao = useConclusaoDaFicha({ ...entrada, antesDeConcluir: gravar });
+  const { gravar, recarregar, formulario } = useProvidenciar(providencias);
+  const conclusao = useConclusaoDaFicha({
+    ...entrada,
+    antesDeConcluir: gravar,
+    aoFalhar: recarregar,
+  });
   const concluida = Boolean(conclusao.hrefDoCliente);
   return (
     <Pilha espaco={6}>

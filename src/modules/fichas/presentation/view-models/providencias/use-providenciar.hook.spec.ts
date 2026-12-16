@@ -54,6 +54,25 @@ describe("useProvidenciar", () => {
     expect(push).toHaveBeenCalledWith("/clientes/c1");
   });
 
+  it("desfazer depois de gravar grava de novo, mesmo antes de a página recarregar", async () => {
+    mutateAsync.mockResolvedValue({ ok: true });
+    const result = marcarComoFeito();
+    await act(async () => {
+      await result.current.gravar();
+    });
+
+    act(() => result.current.formulario.grupos[0].providencias[1].aoMudar({ estado: "a_fazer" }));
+    await act(async () => {
+      await result.current.gravar();
+    });
+
+    expect(mutateAsync).toHaveBeenCalledTimes(2);
+    expect(mutateAsync.mock.calls[1][0].marca).toMatchObject({
+      chave: "bombeiros",
+      estado: "a_fazer",
+    });
+  });
+
   it("recusa fica na tela, com o nome da providência", async () => {
     mutateAsync.mockResolvedValue({ ok: false, error: { message: "Data inválida." } });
     const result = marcarComoFeito();

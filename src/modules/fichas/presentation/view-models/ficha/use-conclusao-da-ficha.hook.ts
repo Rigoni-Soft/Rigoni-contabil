@@ -19,6 +19,7 @@ export type EntradaDaConclusao = {
   tipo: TipoDoAssistente;
   cnpjDaFicha?: string;
   antesDeConcluir?: () => Promise<boolean>;
+  aoFalhar?: () => void;
 };
 
 export function useConclusaoDaFicha({
@@ -26,6 +27,7 @@ export function useConclusaoDaFicha({
   tipo,
   cnpjDaFicha = "",
   antesDeConcluir,
+  aoFalhar,
 }: EntradaDaConclusao) {
   const conclusao = useConcluirFichaMutation();
   const refDoResultado = useRef<HTMLParagraphElement>(null);
@@ -56,12 +58,14 @@ export function useConclusaoDaFicha({
         const { fields } = resultado.error;
         if (fields) setErro({ texto, atalho: atalhoDoCnpjEmUso(fields) });
         else setFalha(texto);
+        aoFalhar?.();
         return;
       }
       setClienteId(resultado.data.clienteId);
     } catch (excecao) {
       console.error("Falha ao concluir o formulário", excecao);
       setFalha(mensagemDaFalha(excecao));
+      aoFalhar?.();
     } finally {
       setConcluindo(false);
     }
