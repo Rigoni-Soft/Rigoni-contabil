@@ -39,6 +39,18 @@ beforeEach(() => {
 });
 
 describe("useConclusaoDaFicha na alteração", () => {
+  it("sem CNPJ no formulário, manda corrigir lá", () => {
+    const { result } = renderHook(() => useConclusaoDaFicha({ fichaId: "f1", tipo: "alteracao" }), {
+      wrapper: envoltorio(),
+    });
+
+    act(() => result.current.aoSairDoCnpj());
+
+    expect(result.current.erro).toEqual({
+      texto: "Preencha o CNPJ no formulário antes de concluir.",
+    });
+  });
+
   it("já traz o CNPJ do formulário", () => {
     const { result } = renderHook(
       () =>

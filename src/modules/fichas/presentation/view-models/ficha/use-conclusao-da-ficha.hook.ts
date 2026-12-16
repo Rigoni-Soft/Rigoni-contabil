@@ -12,6 +12,11 @@ const ERRO_DA_CONCLUSAO = "Não foi possível concluir o formulário. Tente nova
 const ERRO_DAS_PROVIDENCIAS =
   "O formulário não foi concluído porque as providências não foram salvas. Corrija o erro acima e tente de novo.";
 
+function avisoDoCnpj(tipo: TipoDoAssistente, cnpj: string): string {
+  if (tipo !== "abertura") return "Preencha o CNPJ no formulário antes de concluir.";
+  return cnpj ? "Informe o CNPJ completo." : "Informe o CNPJ emitido.";
+}
+
 type ErroDaConclusao = { texto: string; atalho?: { href: string; rotulo: string } };
 
 export type EntradaDaConclusao = {
@@ -70,10 +75,7 @@ export function useConclusaoDaFicha({
   };
 
   const completo = normalizarCnpj(cnpj).length === CARACTERES_DO_CNPJ;
-  const erroDoCnpj =
-    saiuDoCnpj && !completo
-      ? { texto: cnpj ? "Informe o CNPJ completo." : "Informe o CNPJ emitido." }
-      : undefined;
+  const erroDoCnpj = saiuDoCnpj && !completo ? { texto: avisoDoCnpj(tipo, cnpj) } : undefined;
 
   return {
     cnpj,
