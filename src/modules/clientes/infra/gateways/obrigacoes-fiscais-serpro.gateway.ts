@@ -492,7 +492,8 @@ export class ObrigacoesFiscaisSerproGateway implements ObrigacoesFiscaisPort {
     repetirSe401 = true,
   ): Promise<unknown> {
     const { access, jwt } = await this.autenticar();
-    const procuradorEfetivo = dispensaProcurador ? undefined : this.cred.procurador;
+    const procuradorEfetivo =
+      dispensaProcurador || idSistema === "PROCURACOES" ? undefined : this.cred.procurador;
     const tokenProcurador = procuradorEfetivo
       ? await this.tokenProcuradorDe(procuradorEfetivo)
       : null;
