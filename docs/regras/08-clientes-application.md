@@ -35,7 +35,7 @@ Os cards e comparativos contam Clientes (não parcelamentos) e não são exclusi
 Onde vive: mappers/parcelamentos-do-cliente.mapper, resumo-setor-sn.mapper, ports/in/resumo-setor.provider.
 
 ## Cards de DAS
-documentoObrigatorio é o campo rotulado "Documento recebido" (positivo = recebido). Urgente só com documento recebido e DAS pendente; sem documento, o backlog já está no card "Sem documento". Gráficos usam o status bruto (buckets dos cards se sobrepõem); atividade do mês são 3 flags independentes. Cores: pendente é atenção, só atraso é urgente; "Pronto" é atenção, com tinta própria no donut.
+documentoObrigatorio é o campo rotulado "Documento recebido" (positivo = recebido). O card "DAS pendente" conta pelo status do DAS, como o comparativo; o documento recebido não entra na contagem. Gráficos usam o status bruto (buckets dos cards se sobrepõem); atividade do mês são 3 flags independentes. Cores: pendente é atenção, só atraso é urgente; "Pronto" é atenção, com tinta própria no donut.
 Onde vive: mappers/resumo-setor-sn.mapper, comparativos-sn.mapper.
 
 ## Guias de parcela PGFN

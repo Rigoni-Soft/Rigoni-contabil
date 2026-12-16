@@ -3,7 +3,6 @@ import type { Result } from "@/shared/kernel/result";
 
 export type LembretesExecutados = {
   executado: boolean;
-  lembretes: number;
   dasEnviados: number;
   alertas: number;
   falhas: number;

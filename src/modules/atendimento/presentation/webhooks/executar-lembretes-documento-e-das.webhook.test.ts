@@ -11,7 +11,7 @@ jest.mock("@/main/atendimento.factory", () => ({
 }));
 
 const requisicao = () => new Request("http://localhost/api/jobs/lembretes");
-const resumo = { executado: true, lembretes: 0, dasEnviados: 0, alertas: 0, falhas: 0 };
+const resumo = { executado: true, dasEnviados: 0, alertas: 0, falhas: 0 };
 
 describe("job de lembrete de documento e DAS", () => {
   beforeEach(() => {

@@ -473,12 +473,13 @@ export class ObrigacoesFiscaisSerproGateway implements ObrigacoesFiscaisPort {
     };
   }
 
-  private dadosDaResposta(corpo: string): unknown {
+  private dadosDaResposta(corpo: string, listaVaziaEhFalha = false): unknown {
     const { dados: emitido } = envelopeSchema.parse(JSON.parse(corpo));
     const vazio = !emitido || emitido === "[]" || (Array.isArray(emitido) && emitido.length === 0);
     const recusa = vazio ? recusaDaResposta(corpo) : undefined;
-    if (recusa || !emitido) {
-      throw new ErroSerpro("Serviço fiscal não devolveu dados.", recusa);
+    if (recusa || !emitido || (vazio && listaVaziaEhFalha)) {
+      if (!recusa) registrarResposta({ status: 200, corpo });
+      throw new ErroSerpro(`Serviço fiscal não devolveu dados${motivoDaResposta(corpo)}`, recusa);
     }
     return typeof emitido === "string" ? JSON.parse(emitido) : emitido;
   }
@@ -536,7 +537,7 @@ export class ObrigacoesFiscaisSerproGateway implements ObrigacoesFiscaisPort {
         recusaDaResposta(r.corpo),
       );
     }
-    return this.dadosDaResposta(r.corpo);
+    return this.dadosDaResposta(r.corpo, idSistema !== "PROCURACOES");
   }
 }
 
@@ -696,6 +697,17 @@ function registrarResposta({ status, corpo }: RespostaHttp): void {
     `[serpro] resposta ${status}:`,
     corpo.replace(DOCUMENTO_CITADO, "***").slice(0, 600),
   );
+}
+
+const mensagensSchema = z.object({
+  mensagens: z.array(z.object({ codigo: z.string(), texto: z.string() })).min(1),
+});
+
+function motivoDaResposta(corpo: string): string {
+  const lido = mensagensSchema.safeParse(JSON.parse(corpo));
+  if (!lido.success) return ".";
+  const motivo = lido.data.mensagens.map((m) => `${m.codigo} ${m.texto}`).join("; ");
+  return `: ${motivo.replace(DOCUMENTO_CITADO, "***").slice(0, 400)}`;
 }
 
 function recusaDaResposta(corpo: string): Recusa | undefined {

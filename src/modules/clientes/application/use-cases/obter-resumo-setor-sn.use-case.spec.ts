@@ -83,17 +83,14 @@ describe("ObterResumoSetorSn", () => {
     expect(resultado.ok).toBe(true);
     if (!resultado.ok) return;
     expect(resultado.value.totalClientes).toBe(2);
-    expect(resultado.value.cards).toHaveLength(11);
-    expect(resultado.value.grupos.map((g) => g.titulo)).toEqual([
-      "Documentos e DAS",
-      "Parcelamento",
-    ]);
+    expect(resultado.value.cards).toHaveLength(10);
+    expect(resultado.value.grupos.map((g) => g.titulo)).toEqual(["DAS", "Parcelamento"]);
     expect(resultado.value.comparativos.das.find((f) => f.id === "enviado")?.quantidade).toBe(1);
     expect(
       resultado.value.comparativos.atividade.find((f) => f.id === "industria")?.quantidade,
     ).toBe(2);
     expect(resultado.value.cards.find((c) => c.id === "das_emitidas")?.quantidade).toBe(1);
-    expect(resultado.value.cards.find((c) => c.id === "sem_documento")?.quantidade).toBe(1);
+    expect(resultado.value.cards.map((c) => c.id)).not.toContain("sem_documento");
   });
 
   it("cards e comparativos de parcelamento saem das mesmas definições (Clientes, não parcelamentos)", async () => {

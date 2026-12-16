@@ -3,7 +3,6 @@ import {
   executarRodada,
   falha,
   paraAndamento,
-  SEM_ANDAMENTO,
   semDestinatario,
   type Andamento,
   type Vez,
@@ -40,7 +39,7 @@ import { err, ok, type Result } from "@/shared/kernel/result";
 import { SETOR_SN } from "@/shared/kernel/setores";
 import type { TipoDeEnvio } from "@/shared/kernel/tipo-de-envio";
 
-const DIAS_DO_JOB = [1, 5, 10, 15];
+const DIAS_DO_JOB = [1, 5, 10, 15, 18];
 // A função morre aos 300 s (`maxDuration` da rota): a folga cobre o Cliente em andamento.
 const ORCAMENTO_DA_EXECUCAO_MS = 240_000;
 
@@ -64,7 +63,6 @@ export class ExecutarLembretesDocumentoEDas implements ExecutarLembretesDocument
     const agora = this.relogio.agora();
     const resumo: LembretesExecutados = {
       executado: DIAS_DO_JOB.includes(diaDoMes(agora)),
-      lembretes: 0,
       dasEnviados: 0,
       alertas: 0,
       falhas: 0,
@@ -118,8 +116,7 @@ export class ExecutarLembretesDocumentoEDas implements ExecutarLembretesDocument
     );
     return ok({
       ...resumo,
-      lembretes: rodada.andamentos.filter(([lembrete]) => lembrete.enviado).length,
-      dasEnviados: rodada.andamentos.filter(([, das]) => das?.enviado).length,
+      dasEnviados: rodada.andamentos.filter(([das]) => das.enviado).length,
       alertas: rodada.alertas,
       falhas: rodada.falhas + naoRegistrados,
       restantes: pendentes.length - vistos,
@@ -131,16 +128,12 @@ export class ExecutarLembretesDocumentoEDas implements ExecutarLembretesDocument
     agora: Date,
     minhas: Reivindicadas,
   ): Promise<Andamento[]> {
-    const lembrete =
-      minhas.rodada && cliente.documentoObrigatorio === "negativo"
-        ? await this.lembrar(cliente, agora)
-        : SEM_ANDAMENTO;
     const das = minhas.das
       ? await this.enviarDas(cliente, agora)
       : { enviado: false, ocorrencias: minhas.rodada ? this.dasPendente(cliente) : [] };
     // Atendimento pela metade não encerra os alertas que a outra metade abriu.
     const completo = minhas.rodada && (minhas.das || cliente.dasStatus !== "pronto");
-    return [lembrete, completo ? das : { ...das, naoReavaliado: true }];
+    return [completo ? das : { ...das, naoReavaliado: true }];
   }
 
   private dasPendente(cliente: ClienteParaLembrete): OcorrenciaDeEntrega[] {
@@ -162,17 +155,6 @@ export class ExecutarLembretesDocumentoEDas implements ExecutarLembretesDocument
     if (!resolvidos.ok) return falha(`${cliente.empresa}: ${resolvidos.error.message}`);
     if (!haDestinoValido(resolvidos.value)) return semDestinatario(cliente.empresa, SETOR_SN, tipo);
     return seguir(resolvidos.value);
-  }
-
-  private lembrar(cliente: ClienteParaLembrete, agora: Date): Promise<Andamento> {
-    const comunicacao: ComunicacaoSemContato = {
-      tipo: "lembrete_documento_obrigatorio",
-      setor: SETOR_SN,
-      empresa: cliente.empresa,
-    };
-    return this.comDestinos(cliente, "lembrete_documento", (destinos) =>
-      this.entregar(cliente, destinos, comunicacao, agora),
-    );
   }
 
   private enviarDas(cliente: ClienteParaLembrete, agora: Date): Promise<Andamento> {

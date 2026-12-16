@@ -1,7 +1,7 @@
-# Job de lembrete de documento e envio de DAS (#52): ativação e operação
+# Job de envio de DAS (#52): ativação e operação
 
-Rota: `GET|POST /api/jobs/lembretes`, agendada em `vercel.json` dez vezes nos dias 01/05/10/15, de
-hora em hora das 08h às 17h em São Paulo (`0 11..20 1,5,10,15 * *`). O próprio job confere o dia no
+Rota: `GET|POST /api/jobs/lembretes`, agendada em `vercel.json` dez vezes nos dias 01/05/10/15/18, de
+hora em hora das 08h às 17h em São Paulo (`0 11..20 1,5,10,15,18 * *`, em UTC). O próprio job confere o dia no
 fuso de São Paulo e não faz nada fora desses dias.
 
 ## Rodada em lotes
@@ -47,7 +47,6 @@ Antes de ligar em produção:
 
 | Situação do Cliente                            | Ação                                                                                   |
 | ---------------------------------------------- | -------------------------------------------------------------------------------------- |
-| Documento obrigatório = negativo               | Lembrete aos Destinos do SN (tipo "lembrete de documento" ou "todos"; template fora da janela de 24h de cada telefone, formato próprio dentro) |
 | DAS = pronto                                   | Busca a guia, envia aos Destinos do SN (tipo "DAS" ou "todos"), marca DAS = enviado com a data de envio |
 | Sem Destino válido para o envio                | Alerta `contato_ausente` do Setor ("Cliente: sem meio de envio para o DAS (Simples Nacional)") e um aviso no sino do Líder e do Responsável (só o Líder sem Responsável ativo; nunca o Admin), uma vez por abertura |
 | DAS = pendente e documento obrigatório = positivo | Alerta `das_pendente` ao setor Simples Nacional                                     |
