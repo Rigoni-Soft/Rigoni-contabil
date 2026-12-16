@@ -420,7 +420,7 @@ describe("alertas do setor", () => {
 });
 
 describe("rodada real com a reserva ocupada", () => {
-  it("segunda rodada com a reserva vigente não resolve o alerta de falha do DAS, mesmo com o lembrete enviado", async () => {
+  it("segunda rodada com a reserva vigente não resolve o alerta de falha do DAS", async () => {
     const alvo = await criarCliente(`(11) 97${sufixo.slice(0, 3)}-${sufixo.slice(3, 7)}`);
     const apenasOAlvo = {
       listar: async () => {
@@ -500,8 +500,7 @@ describe("rodada real com a reserva ocupada", () => {
     await montar(diaDoJob).execute();
     expect(await abertos()).toEqual([{ tipo: "falha_envio" }]);
     expect((await statusDoDas(alvo.id)).das_status).toBe("pronto");
-    const lembretesNaPrimeira = envio.templatesEnviados.length;
-    expect(lembretesNaPrimeira).toBeGreaterThan(0);
+    expect(envio.templatesEnviados).toHaveLength(0);
 
     quedaNaEntrega = false;
     await montar(new Date(diaDoJob.getTime() + 2 * 60_000)).execute();

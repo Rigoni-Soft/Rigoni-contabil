@@ -74,7 +74,7 @@ Onde vive: uc/entregar-das-na-ura.use-case.ts:EntregarDasNaUra, concluida.
 
 ## Lembretes de documento e DAS (job dias 01/05/10/15)
 
-`DIAS_DO_JOB`, fuso de São Paulo. Lembra quem está sem documento obrigatório, envia o DAS pronto aos Destinos de envio do Simples Nacional (sem Destino válido: alerta `contato_ausente` e aviso ao Líder e ao Responsável; Destino inválido ao lado de um válido vira `falha_envio`) e alerta o setor SN do DAS pendente com documento em dia. Cada Cliente é independente. A entrega é reservada (token com validade) antes de sair e o DAS só vira enviado depois do aceite: execuções simultâneas ou o Funcionário não geram envio em dobro, e queda no meio deixa o DAS como estava (a reserva expira). Aceite seguido de queda antes da conclusão pode reenviar (pelo menos uma vez). Sem para quem enviar, não se busca a guia nem se reserva o DAS.
+`DIAS_DO_JOB`, fuso de São Paulo. Não há lembrete de documento. Envia o DAS pronto aos Destinos de envio do Simples Nacional (sem Destino válido: alerta `contato_ausente` e aviso ao Líder e ao Responsável; Destino inválido ao lado de um válido vira `falha_envio`) e alerta o setor SN do DAS pendente com documento em dia. Cada Cliente é independente. A entrega é reservada (token com validade) antes de sair e o DAS só vira enviado depois do aceite: execuções simultâneas ou o Funcionário não geram envio em dobro, e queda no meio deixa o DAS como estava (a reserva expira). Aceite seguido de queda antes da conclusão pode reenviar (pelo menos uma vez). Sem para quem enviar, não se busca a guia nem se reserva o DAS.
 Onde vive: uc/executar-lembretes-documento-e-das.use-case.ts:DIAS_DO_JOB, comDestinos, publicado.
 
 ## Parcelamento: regras comuns

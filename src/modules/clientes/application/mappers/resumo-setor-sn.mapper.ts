@@ -11,7 +11,7 @@ import type {
 import type { ResumoOperacionalRow } from "@/modules/clientes/application/ports/out/cliente-query.provider";
 import { jaEmAtraso, primeiroDiaEmAtraso } from "@/shared/kernel/dias-do-job-parcelamento";
 
-const GRUPO_DAS = "Documentos e DAS";
+const GRUPO_DAS = "DAS";
 const GRUPO_PARCELAMENTO = "Parcelamento";
 
 type Texto = string | ((agora: Date) => string);
@@ -51,18 +51,11 @@ const BUCKETS_DAS: readonly Bucket[] = [
     pertence: (l) => l.dasStatus === "enviado",
   },
   {
-    id: "sem_documento",
-    grupo: GRUPO_DAS,
-    titulo: "Sem documento",
-    cor: "atencao",
-    pertence: (l) => l.documentoObrigatorio === "negativo",
-  },
-  {
     id: "das_pendente",
     grupo: GRUPO_DAS,
     titulo: "DAS pendente",
     cor: "urgente",
-    pertence: (l) => l.dasStatus === "pendente" && l.documentoObrigatorio === "positivo",
+    pertence: (l) => l.dasStatus === "pendente",
   },
   {
     id: "sem_movimento",

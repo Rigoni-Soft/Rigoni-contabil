@@ -9,7 +9,7 @@ import {
 } from "./support/criar-cliente";
 
 test.describe("Resumo do setor (#36)", () => {
-  test("o card 'Sem documento' leva a uma tela própria com o cliente recém-cadastrado, que leva ao cadastro dele", async ({
+  test("o card 'DAS pendente' leva a uma tela própria com o cliente recém-cadastrado, que leva ao cadastro dele", async ({
     page,
   }) => {
     const empresa = empresaUnica("Resumo Setor E2E Ltda");
@@ -20,10 +20,10 @@ test.describe("Resumo do setor (#36)", () => {
 
     await expect(page.getByRole("heading", { name: "Resumo do setor" })).toBeVisible();
     await expect(page).toHaveURL(/\/simples-nacional$/);
-    await page.getByRole("link", { name: /Sem documento/ }).click();
+    await page.getByRole("link", { name: /DAS pendente/ }).click();
 
-    await expect(page.getByRole("heading", { name: "Sem documento" })).toBeVisible();
-    await expect(page).toHaveURL(/\/clientes\/resumo\/sem_documento$/);
+    await expect(page.getByRole("heading", { name: "DAS pendente" })).toBeVisible();
+    await expect(page).toHaveURL(/\/clientes\/resumo\/das_pendente$/);
 
     const linha = page.getByRole("link").filter({ hasText: empresa });
     await expect(linha).toBeVisible();
@@ -32,8 +32,8 @@ test.describe("Resumo do setor (#36)", () => {
     await expect(page.getByRole("heading", { name: "Editar cadastro operacional" })).toBeVisible();
 
     await page.getByRole("link", { name: "Voltar" }).click();
-    await expect(page.getByRole("heading", { name: "Sem documento" })).toBeVisible();
-    await expect(page).toHaveURL(/\/clientes\/resumo\/sem_documento$/);
+    await expect(page.getByRole("heading", { name: "DAS pendente" })).toBeVisible();
+    await expect(page).toHaveURL(/\/clientes\/resumo\/das_pendente$/);
 
     await page.getByRole("link", { name: "Voltar ao resumo" }).click();
     await expect(page.getByRole("heading", { name: "Resumo do setor" })).toBeVisible();
@@ -50,17 +50,17 @@ test.describe("Resumo do setor (#36)", () => {
     await login(page, "funcionario.sn@rigonicontabil.local", "func123");
     await expect(page).toHaveURL("/simples-nacional");
 
-    await page.getByRole("link", { name: /Sem documento/ }).click();
+    await page.getByRole("link", { name: /DAS pendente/ }).click();
     await page.getByRole("link").filter({ hasText: empresa }).click();
 
-    await page.getByLabel("Documento recebido").selectOption("positivo");
+    await page.getByLabel("DAS", { exact: true }).selectOption("sem_movimento");
     await page.getByRole("button", { name: "Salvar", exact: true }).click();
 
-    await expect(page).toHaveURL(/\/clientes\/resumo\/sem_documento$/);
+    await expect(page).toHaveURL(/\/clientes\/resumo\/das_pendente$/);
     await expect(page.getByText(empresa)).not.toBeVisible();
 
     await page.getByRole("link", { name: "Voltar ao resumo" }).click();
-    await page.getByRole("link", { name: /DAS pendente/ }).click();
+    await page.getByRole("link", { name: /Sem movimento/ }).click();
 
     await expect(page.getByText(empresa)).toBeVisible();
   });

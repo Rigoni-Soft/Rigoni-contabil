@@ -64,14 +64,13 @@ describe("parcelamento para outro Setor", () => {
 });
 
 describe("classificarResumoSetorSn", () => {
-  it("devolve os 11 cards (5 de DAS + 6 de parcelamento), mesmo com lista vazia", () => {
+  it("devolve os 10 cards (4 de DAS + 6 de parcelamento), mesmo com lista vazia", () => {
     const cards = classificarResumoSetorSn([], DIA_28);
 
-    expect(cards).toHaveLength(11);
+    expect(cards).toHaveLength(10);
     expect(cards.every((c) => c.quantidade === 0 && c.clientes.length === 0)).toBe(true);
     expect(cards.map((c) => c.id)).toEqual([
       "das_emitidas",
-      "sem_documento",
       "das_pendente",
       "sem_movimento",
       "esperando_envio_das",
@@ -95,26 +94,18 @@ describe("classificarResumoSetorSn", () => {
     ]);
   });
 
-  it("sem documento (atencao) conta documentoObrigatorio negativo, independente do DAS", () => {
-    const cards = classificarResumoSetorSn(
-      [linha({ documentoObrigatorio: "negativo", dasStatus: "pendente" })],
-      DIA_28,
-    );
+  it.each([null, "positivo", "negativo", "nao_se_aplica"])(
+    "DAS pendente conta pelo status do DAS, igual ao comparativo (documento %s)",
+    (documentoObrigatorio) => {
+      const cards = classificarResumoSetorSn(
+        [linha({ dasStatus: "pendente", documentoObrigatorio })],
+        DIA_28,
+      );
 
-    expect(quantidade(cards, "sem_documento")).toBe(1);
-    expect(quantidade(cards, "das_pendente")).toBe(0);
-  });
-
-  it("DAS pendente (urgente) só conta quando o documento já foi recebido", () => {
-    const cards = classificarResumoSetorSn(
-      [linha({ dasStatus: "pendente", documentoObrigatorio: "positivo" })],
-      DIA_28,
-    );
-
-    expect(quantidade(cards, "das_pendente")).toBe(1);
-    const card = cards.find((c) => c.id === "das_pendente")!;
-    expect(card.cor).toBe("urgente");
-  });
+      expect(quantidade(cards, "das_pendente")).toBe(1);
+      expect(cards.find((c) => c.id === "das_pendente")!.cor).toBe("urgente");
+    },
+  );
 
   it("esperando envio DAS é atenção (aguarda o envio do escritório), a mesma cor da fatia Pronto do comparativo", () => {
     const cards = classificarResumoSetorSn([linha({ dasStatus: "pronto" })], DIA_28);
@@ -370,11 +361,11 @@ describe("classificarResumoSetorSn", () => {
 });
 
 describe("gruposDoResumoSn", () => {
-  it("agrupa os 11 cards em Documentos e DAS (5) e Parcelamento (6), na ordem dos cards", () => {
+  it("agrupa os 10 cards em DAS (4) e Parcelamento (6), na ordem dos cards", () => {
     const grupos = gruposDoResumoSn();
 
     expect(grupos.map((g) => [g.titulo, g.cardIds.length])).toEqual([
-      ["Documentos e DAS", 5],
+      ["DAS", 4],
       ["Parcelamento", 6],
     ]);
     expect(grupos.flatMap((g) => g.cardIds)).toEqual(

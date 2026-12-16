@@ -182,38 +182,24 @@ describe("ExecutarLembretesDocumentoEDas", () => {
     expect(resultado.ok && resultado.value.executado).toBe(true);
   });
 
-  it("documento obrigatório negativo: lembra o contato padrão pelo template (janela fechada)", async () => {
-    const { job, envio } = montar([cliente({ documentoObrigatorio: "negativo" })]);
-    const resultado = await job.execute();
-    expect(resultado.ok && resultado.value.lembretes).toBe(1);
-    expect(envio.templatesEnviados).toMatchObject([
-      {
-        nome: "lembrete_documento_obrigatorio",
-        telefone,
-        variaveis: ["Ângela", "3A Construções", "Simples Nacional"],
-      },
-    ]);
-  });
-
-  it("janela de 24h aberta: o lembrete vai em formato próprio, sem template", async () => {
-    const { job, envio } = montar([cliente({ documentoObrigatorio: "negativo" })], {
-      destinos: {
-        c1: [destino({ ultimaMensagemDoContatoEm: new Date("2026-10-05T08:00:00Z") })],
-      },
+  it("dia 18 é dia do job: envia o DAS pronto", async () => {
+    const { job, envio } = montar([cliente({ dasStatus: "pronto" })], {
+      agora: new Date("2026-10-18T15:00:00Z"),
     });
-    await job.execute();
-    expect(envio.enviadas).toHaveLength(1);
-    expect(envio.templatesEnviados).toHaveLength(0);
+    const resultado = await job.execute();
+    expect(resultado.ok && resultado.value.executado).toBe(true);
+    expect(envio.templatesEnviados.map((t) => t.nome)).toEqual(["envio_guia_das"]);
   });
 
-  it("documento positivo ou não se aplica: não lembra", async () => {
-    const { job, envio } = montar([
-      cliente({ documentoObrigatorio: "positivo" }),
-      cliente({ clienteId: "c2", documentoObrigatorio: "nao_se_aplica" }),
-    ]);
-    await job.execute();
-    expect(envio.requisicoes).toHaveLength(0);
-  });
+  it.each(["positivo", "negativo", "nao_se_aplica"] as const)(
+    "não existe lembrete de documento: com documento %s nada é enviado nem consultado",
+    async (documentoObrigatorio) => {
+      const { job, envio, consultas } = montar([cliente({ documentoObrigatorio })]);
+      await job.execute();
+      expect(envio.requisicoes).toHaveLength(0);
+      expect(consultas).toEqual([]);
+    },
+  );
 
   it("DAS pronto: envia a guia com competência e vencimento, marca enviado e grava a data", async () => {
     const { job, envio, marcados } = montar([cliente({ dasStatus: "pronto" })]);
@@ -301,47 +287,16 @@ describe("ExecutarLembretesDocumentoEDas", () => {
     ]);
   });
 
-  it("lembrete sem Destino: o alerta diz que falta meio para o lembrete de documento", async () => {
-    const { job, alertas, envio } = montar(
-      [cliente({ empresa: "Cliente Exemplo Ltda", documentoObrigatorio: "negativo" })],
-      { destinos: { c1: [] } },
-    );
-    await job.execute();
-    expect(envio.requisicoes).toHaveLength(0);
-    expect(alertas).toMatchObject([
-      {
-        tipo: "contato_ausente",
-        mensagem:
-          "Cliente Exemplo Ltda: sem meio de envio para o lembrete de documento (Simples Nacional)",
-      },
-    ]);
-  });
-
-  it("lembrete e DAS leem o Destino de cada tipo, no Setor Simples Nacional", async () => {
-    const outro = destino({ contatoNome: "Beto", telefone: "5511999990000" });
+  it("o DAS lê o Destino do tipo DAS, no Setor Simples Nacional", async () => {
     const { job, consultas, envio } = montar(
       [cliente({ documentoObrigatorio: "negativo", dasStatus: "pronto" })],
-      { destinosPorTipo: { lembrete_documento: [outro], das: [destino()] } },
+      { destinosPorTipo: { das: [destino()] } },
     );
     await job.execute();
-    expect(consultas).toEqual([
-      { clienteId: "c1", setor: "simples_nacional", tipo: "lembrete_documento" },
-      { clienteId: "c1", setor: "simples_nacional", tipo: "das" },
-    ]);
+    expect(consultas).toEqual([{ clienteId: "c1", setor: "simples_nacional", tipo: "das" }]);
     expect(envio.templatesEnviados.map((t) => [t.nome, t.telefone])).toEqual([
-      ["lembrete_documento_obrigatorio", "5511999990000"],
       ["envio_guia_das", telefone],
     ]);
-  });
-
-  it("Destino só do DAS: o lembrete, sem Destino, alerta; o DAS segue", async () => {
-    const { job, alertas, marcados } = montar(
-      [cliente({ documentoObrigatorio: "negativo", dasStatus: "pronto" })],
-      { destinosPorTipo: { lembrete_documento: [], das: [destino()] } },
-    );
-    await job.execute();
-    expect(marcados).toHaveLength(1);
-    expect(alertas).toMatchObject([{ tipo: "contato_ausente" }]);
   });
 
   it("vários Destinos do tipo: cada Contato recebe o DAS", async () => {
@@ -378,7 +333,7 @@ describe("ExecutarLembretesDocumentoEDas", () => {
     expect(resultado.ok && resultado.value.alertas).toBe(1);
   });
 
-  it("DAS pendente com documento negativo: só lembra, sem alertar", async () => {
+  it("DAS pendente com documento negativo: não alerta", async () => {
     const { job, alertas } = montar([
       cliente({ dasStatus: "pendente", documentoObrigatorio: "negativo" }),
     ]);
@@ -533,7 +488,7 @@ describe("ExecutarLembretesDocumentoEDas", () => {
     expect(resultado.ok && resultado.value.dasEnviados).toBe(1);
   });
 
-  it("DAS com a reserva ocupada: o Cliente não entra na resolução, mesmo com o lembrete enviado", async () => {
+  it("DAS com a reserva ocupada: o Cliente não entra na resolução", async () => {
     const { job, resolvidos, envio } = montar(
       [
         cliente({ clienteId: "ocupado", documentoObrigatorio: "negativo", dasStatus: "pronto" }),
@@ -542,13 +497,8 @@ describe("ExecutarLembretesDocumentoEDas", () => {
       { reservarPor: { ocupado: ok(null) } },
     );
     const resultado = await job.execute();
-    expect(envio.templatesEnviados.map((t) => t.nome).sort()).toEqual([
-      "envio_guia_das",
-      "lembrete_documento_obrigatorio",
-      "lembrete_documento_obrigatorio",
-    ]);
+    expect(envio.templatesEnviados.map((t) => t.nome)).toEqual(["envio_guia_das"]);
     expect(resolvidos.map((r) => r.ids)).toEqual([["livre"]]);
-    expect(resultado.ok && resultado.value.lembretes).toBe(2);
     expect(resultado.ok && resultado.value.dasEnviados).toBe(1);
   });
 
@@ -644,25 +594,6 @@ describe("ExecutarLembretesDocumentoEDas", () => {
     expect(alertas.map((a) => a.tipo)).toEqual(["falha_envio"]);
   });
 
-  it("lembrete entregue por um canal só não abre entrega_parcial (volta a sair na próxima rodada)", async () => {
-    const { job, alertas } = montar([cliente({ documentoObrigatorio: "negativo" })], {
-      destinos: { c1: [porWhatsappEEmail(null)] },
-    });
-    await job.execute();
-    expect(alertas.map((a) => a.tipo)).toEqual(["falha_envio"]);
-  });
-
-  it("falha do lembrete e da guia no mesmo Cliente: um alerta só, com as duas mensagens", async () => {
-    const { job, alertas } = montar(
-      [cliente({ documentoObrigatorio: "negativo", dasStatus: "pronto" })],
-      { falhas: { [telefone]: 131026 } },
-    );
-    await job.execute();
-    expect(alertas).toHaveLength(1);
-    expect(alertas[0].tipo).toBe("falha_envio");
-    expect(alertas[0].mensagem.split(" | ")).toHaveLength(2);
-  });
-
   it("alerta que não pôde ser gravado: não resolve os alertas antigos e conta como falha", async () => {
     const { job, resolvidos } = montar([cliente({ dasStatus: "pendente" })], {
       gravacao: err(new ServicoExternoError("banco")),
@@ -701,10 +632,9 @@ describe("ExecutarLembretesDocumentoEDas em lotes", () => {
       [cliente({ documentoObrigatorio: "negativo", dasStatus: "pronto" })],
       { atendidos: ["c1"] },
     );
-    const resultado = await job.execute();
+    await job.execute();
     expect(envio.templatesEnviados.map((t) => t.nome)).toEqual(["envio_guia_das"]);
     expect(marcados).toHaveLength(1);
-    expect(resultado.ok && resultado.value.lembretes).toBe(0);
     // os alertas abertos pelo aviso da manhã continuam abertos
     expect(resolvidos).toHaveLength(0);
   });

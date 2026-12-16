@@ -661,6 +661,34 @@ describe("ObrigacoesFiscaisSerproGateway — DAS de um período", () => {
     });
   });
 
+  it.each([
+    ["sem o campo dados", {}],
+    ["dados vazio", { dados: "" }],
+    ["dados null", { dados: null }],
+    ["lista vazia em texto", { dados: "[]" }],
+    ["lista vazia", { dados: [] }],
+  ])("200 com %s leva a mensagem do Serpro ao erro, sem documentos", async (_caso, parcial) => {
+    const corpo = JSON.stringify({
+      ...parcial,
+      mensagens: [
+        {
+          codigo: "[Aviso-PGDASD-MSG_ISN_999]",
+          texto: "DAS de 12.345.678/0001-95 já está pago.",
+        },
+      ],
+    });
+    const { gw } = gateway(token, { status: 200, corpo }, envelope([{ dtexpiracao: "20991231" }]));
+
+    const r = await gw.buscarDas(CLIENTE, SIMPLES);
+
+    expect(!r.ok && r.error.message).toBe(
+      "Serviço fiscal não devolveu dados: [Aviso-PGDASD-MSG_ISN_999] DAS de *** já está pago.",
+    );
+    const registrado = jest.mocked(console.error).mock.calls.flat().join(" ");
+    expect(registrado).toContain("já está pago");
+    expect(registrado).not.toContain("12.345.678/0001-95");
+  });
+
   it("403 do Emitir loga o sistema e o serviço", async () => {
     const { gw } = gateway(
       token,
