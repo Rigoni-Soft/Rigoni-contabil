@@ -1148,7 +1148,7 @@ que não atribui, vê uma por Setor em que falta ("… no Setor Contábil", `Fai
   anterior fica em "Versões anteriores" e nada tem botão de remover. "Outros" pede o nome antes de anexar e só aparece
   para quem pode. O erro da região vai em `AvisoDeStatus` `erro`. Sem documento e sem direito de anexar, a região
   some.
-- **Alteração de Cliente** (#482): no cadastro do Cliente, um cartão com `BotaoDeAbrirAlteracao` ("Abrir formulário de
+- **Alteração de Cliente** (#482): no cadastro do Cliente, um aviso sem cartão (texto à esquerda, botão à direita) com `BotaoDeAbrirAlteracao` ("Abrir formulário de
   alteração", contorno; só Admin, ADM e Societário) explica que empresa, CNPJ, e-mail, endereço, atividades, sócios,
   valores e Regime só mudam por formulário; o formulário dos dados (`DadosDoClienteForm`) fica em `somenteLeitura`, sem
   Salvar nem Cancelar. O assistente da alteração parte pré-preenchido, sem imóvel, contatos e documentos, sem a data
@@ -1172,8 +1172,8 @@ que não atribui, vê uma por Setor em que falta ("… no Setor Contábil", `Fai
 - **Nova ficha** (`/admin/formularios/nova`): o mesmo assistente sem Ficha gravada; o primeiro salvar cria o rascunho.
 - **Cabeçalho da Ficha:** largura `ficha` (até a soma da trilha e do formulário, para título e ações terminarem
   onde o cartão termina); ao lado do título, a `Etiqueta` com a etapa (Rascunho, Preenchido pelo prospect, Confirmado etc.).
-- **Barra de ações** (#461, `AcoesDaFicha`, acima do passo): o cartão (`MOLDURA_DO_CARTAO`) só aparece quando há
-  botão ou delegação; o motivo da devolução e o erro são avisos soltos, sem cartão. Sem nada disso fica só para leitor
+- **Barra de ações** (#461, `AcoesDaFicha`, acima do passo): sem cartão, com os botões à direita (e, para quem verifica, o texto
+  que os apresenta à esquerda); o motivo da devolução e o erro são avisos soltos. Sem nada disso fica só para leitor
   de tela, até a primeira transição; depois dela a situação fica visível e recebe o foco. Devolvido, quem não corrige (Admin, Societário) vê o motivo e o aviso de que está com o ADM, sem passos; o
   ADM recebe no sino "Formulário devolvido: motivo", e o Admin também quando a devolução vem do Societário. Traz "Confirmação delegada a <nome>",
   o motivo da devolução em `AvisoDeStatus` `atencao`, o erro da ação e só os botões que o papel e o estado permitem. "Confirmar" ("Confirmar agora" no rascunho do próprio Admin) é
@@ -1182,7 +1182,9 @@ que não atribui, vê uma por Setor em que falta ("… no Setor Contábil", `Fai
   `PainelDeDelegacao` (select dos Líderes do ADM e do Societário, carregado ao abrir). Depois de uma transição o foco
   vai para a situação, porque o botão clicado pode sumir. A linha do tempo mostra o motivo da devolução e o nome de
   quem recebeu ou perdeu a delegação.
-- **Conclusão** (#463, `ConclusaoDaFicha`, dentro do quadro da barra de ações, só na Ficha confirmada e para quem conclui):
+- **Conclusão** (#463, `ConclusaoDaFicha`, num `CartaoDaTela` abaixo das providências na tela Providenciar, só na Ficha confirmada
+  e verificada e para quem conclui; "Concluir" grava antes as providências editadas; na transferência e na alteração o
+  CNPJ vem do formulário, só para leitura):
   "Concluir a abertura" com `CampoDeCnpj` obrigatório e o botão primário "Concluir" (`aria-disabled` com o CNPJ
   incompleto). CNPJ já usado mostra o erro com o atalho para o Cliente ou para a outra Ficha. Concluída, o bloco troca
   o formulário pelo aviso de sucesso, que recebe o foco, e por "Abrir o Cliente".
@@ -1197,7 +1199,8 @@ que não atribui, vê uma por Setor em que falta ("… no Setor Contábil", `Fai
   `ring` e o fundo a `accent/50`. O `MOLDURA_DO_CARTAO` é só do cartão de conteúdo, que não é link.
 - **Filas** (#461, `FilasDeFichas` e `CardDeContagem`, dentro de `SecaoDeFormularios`, nas telas iniciais): o ADM vê
   "Para completar" (em complemento do ADM e preenchido pelo prospect), o Admin, "Aguardando confirmação", os dois veem
-  "Devolvidos" e "Confirmados", e o Societário, "Para concluir" (#463). O card é um link para `/admin/formularios?fila=…`; lá, `FilaEscolhida` nomeia a fila, "Ver todos os formulários" volta à lista inteira e o filtro de Estado só oferece os estados dela.
+  "Devolvidos" e "Confirmados", e o Societário, um card de pendentes por tipo ("Aberturas pendentes", "Transferências pendentes", "Alterações
+  pendentes", "Baixas pendentes"), cuja lista traz "Verificar" e "Providenciar" (travado até verificar) em cada linha. O card é um link para `/admin/formularios?fila=…`; lá, `FilaEscolhida` nomeia a fila, "Ver todos os formulários" volta à lista inteira e o filtro de Estado só oferece os estados dela.
 
 ### Ficha pública do prospect (#475)
 

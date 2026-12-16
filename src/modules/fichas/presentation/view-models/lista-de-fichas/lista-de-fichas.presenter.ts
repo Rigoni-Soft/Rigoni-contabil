@@ -66,17 +66,21 @@ export function cardsDasFilas(filas: Fila[], fichasPorFila: FichaResumoDto[][]) 
   }));
 }
 
-export function fichasDaBusca(itens: ItemDaBusca[]) {
+export function fichasDaBusca(itens: ItemDaBusca[], trabalhaAsPendentes = false) {
   return itens.map((item) => ({
     id: item.id,
     href: hrefDaFicha(item.id),
+    acoes:
+      trabalhaAsPendentes && item.dados?.estado === "confirmada"
+        ? acoesDoSocietario({ id: item.id, verificada: item.dados.verificada === "sim" })
+        : undefined,
     nome: item.titulo,
     tipo: rotuloDoTipo(item.dados?.tipo ?? ""),
     estado: rotuloDoEstado(item.dados?.estado ?? ""),
   }));
 }
 
-function acoesDoSocietario(ficha: FichaResumoDto) {
+function acoesDoSocietario(ficha: Pick<FichaResumoDto, "id" | "verificada">) {
   return {
     hrefDeVerificar: hrefDaFicha(ficha.id),
     hrefDeProvidenciar: ficha.verificada ? hrefDeProvidenciar(ficha.id) : undefined,

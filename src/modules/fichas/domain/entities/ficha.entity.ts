@@ -195,6 +195,13 @@ export class Ficha {
     return this.noEstado("devolvida", { delegadoId: null, verificada: false });
   }
 
+  aceitaProvidencias(): Result<void, Recusa> {
+    if (this.props.estado.valor !== "confirmada") return foraDoEstado();
+    return this.props.verificada
+      ? ok(undefined)
+      : err(new ConflictError("Verifique o formulário antes de marcar providências."));
+  }
+
   verificar(ator: AtorDaFicha): Result<Ficha, Recusa> {
     const autorizada = this.autorizaVerificacao(ator);
     return autorizada.ok ? ok(this.com({ verificada: true })) : autorizada;

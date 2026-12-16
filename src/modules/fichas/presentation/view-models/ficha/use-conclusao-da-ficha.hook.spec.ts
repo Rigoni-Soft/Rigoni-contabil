@@ -38,6 +38,18 @@ beforeEach(() => {
     .mockResolvedValue({ ok: true, data: { clienteId: "c1" } });
 });
 
+describe("useConclusaoDaFicha na alteração", () => {
+  it("já traz o CNPJ do formulário", () => {
+    const { result } = renderHook(
+      () =>
+        useConclusaoDaFicha({ fichaId: "f1", tipo: "alteracao", cnpjDaFicha: "11222333000181" }),
+      { wrapper: envoltorio() },
+    );
+
+    expect(result.current.cnpj).toBe("11.222.333/0001-81");
+  });
+});
+
 describe("useConclusaoDaFicha na transferência", () => {
   it("já traz o CNPJ do formulário, mascarado, e conclui com ele", async () => {
     const { result } = renderHook(

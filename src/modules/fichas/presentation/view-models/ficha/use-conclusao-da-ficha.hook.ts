@@ -31,8 +31,7 @@ export function useConclusaoDaFicha({
 }: EntradaDaConclusao) {
   const conclusao = useConcluirFichaMutation();
   const refDoResultado = useRef<HTMLParagraphElement>(null);
-  const transferencia = tipo === "transferencia";
-  const [cnpj, setCnpj] = useState(() => (transferencia ? formatarCnpj(cnpjDaFicha) : ""));
+  const [cnpj, setCnpj] = useState(() => (tipo === "abertura" ? "" : formatarCnpj(cnpjDaFicha)));
   const [saiuDoCnpj, setSaiuDoCnpj] = useState(false);
   const [concluindo, setConcluindo] = useState(false);
   const [erro, setErro] = useState<ErroDaConclusao | undefined>();

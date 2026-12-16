@@ -1,4 +1,4 @@
-import { fichasDaLista, hrefDaFicha } from "./lista-de-fichas.presenter";
+import { fichasDaBusca, fichasDaLista, hrefDaFicha } from "./lista-de-fichas.presenter";
 
 describe("fichasDaLista para o Societário", () => {
   const confirmada = (verificada: boolean) => ({
@@ -73,5 +73,27 @@ describe("fichasDaLista", () => {
     ]);
 
     expect(linha.nome).toBe("Sem nome ainda");
+  });
+});
+
+describe("fichasDaBusca para o Societário", () => {
+  const item = (verificada: string) => ({
+    id: "f1",
+    titulo: "Padaria",
+    dados: { tipo: "abertura", estado: "confirmada", verificada },
+  });
+
+  it.each([
+    ["", undefined],
+    ["sim", "/admin/formularios/f1/providencias"],
+  ])("verificada %p leva as ações da fila", (verificada, hrefDeProvidenciar) => {
+    expect(fichasDaBusca([item(verificada)], true)[0].acoes).toEqual({
+      hrefDeVerificar: "/admin/formularios/f1",
+      hrefDeProvidenciar,
+    });
+  });
+
+  it("quem não trabalha as pendentes não recebe ações", () => {
+    expect(fichasDaBusca([item("sim")])[0].acoes).toBeUndefined();
   });
 });

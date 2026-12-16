@@ -33,7 +33,7 @@ const TEXTOS = {
   },
   alteracao: {
     titulo: "Concluir a alteração",
-    apoio: "Informe o CNPJ da empresa. As mudanças deste formulário são aplicadas ao Cliente.",
+    apoio: "Confira o CNPJ. As mudanças deste formulário são aplicadas ao Cliente.",
     resultado: "Alteração concluída. O Cliente foi atualizado.",
   },
 };
@@ -54,7 +54,7 @@ export function ConclusaoDaFicha({
   refDoResultado,
   tipo = "abertura",
 }: ConclusaoDaFichaProps) {
-  const transferencia = tipo === "transferencia";
+  const cnpjDoFormulario = tipo !== "abertura";
   const textos = TEXTOS[tipo];
   if (hrefDoCliente) {
     return (
@@ -72,7 +72,7 @@ export function ConclusaoDaFicha({
       </Linha>
     );
   }
-  const alerta = falha ?? (transferencia ? erro?.texto : undefined);
+  const alerta = falha ?? (cnpjDoFormulario ? erro?.texto : undefined);
   return (
     <Pilha espaco={3}>
       <Pilha
@@ -93,13 +93,13 @@ export function ConclusaoDaFicha({
         <Texto variante="apoio">{textos.apoio}</Texto>
         <CampoDeCnpj
           id="conclusao-cnpj"
-          obrigatorio={!transferencia}
-          readOnly={transferencia}
-          disabled={transferencia}
+          obrigatorio={!cnpjDoFormulario}
+          readOnly={cnpjDoFormulario}
+          disabled={cnpjDoFormulario}
           value={cnpj}
           onChange={aoMudarCnpj}
           onBlur={aoSairDoCnpj}
-          erro={transferencia ? undefined : erro?.texto}
+          erro={cnpjDoFormulario ? undefined : erro?.texto}
           className="sm:max-w-xs"
         />
         {alerta && <AvisoDeStatus tipo="erro" legivel texto={alerta} />}

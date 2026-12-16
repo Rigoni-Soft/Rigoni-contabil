@@ -21,4 +21,34 @@ describe("LinhaDeFicha", () => {
     expect(linha).toHaveTextContent("Abertura · atualizada em 10/12/2026 10:00");
     expect(within(linha).getByText("Rascunho")).toBeInTheDocument();
   });
+
+  const linhaDoSocietario = (hrefDeProvidenciar?: string) =>
+    render(
+      <ul>
+        <LinhaDeFicha
+          href="/f/abc"
+          nome="Padaria"
+          tipo="Abertura"
+          estado="Confirmado"
+          acoes={{ hrefDeVerificar: "/f/abc", hrefDeProvidenciar }}
+        />
+      </ul>,
+    );
+
+  it("sem verificação, Providenciar fica bloqueado e diz o motivo", () => {
+    linhaDoSocietario();
+
+    const botao = screen.getByRole("button", { name: "Providenciar Padaria" });
+    expect(botao).toHaveAttribute("aria-disabled", "true");
+    expect(botao).toHaveAccessibleDescription("Verifique o formulário primeiro.");
+  });
+
+  it("verificada, Providenciar leva à tela das providências", () => {
+    linhaDoSocietario("/f/abc/providencias");
+
+    expect(screen.getByRole("link", { name: "Providenciar Padaria" })).toHaveAttribute(
+      "href",
+      "/f/abc/providencias",
+    );
+  });
 });

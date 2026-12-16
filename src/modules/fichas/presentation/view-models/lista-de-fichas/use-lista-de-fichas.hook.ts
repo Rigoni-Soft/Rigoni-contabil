@@ -63,7 +63,10 @@ export function useListaDeFichas(
 
   return {
     fichas: buscandoPorTermo
-      ? fichasDaBusca((busca.data ?? []).filter((item) => naFila(item.dados ?? {})))
+      ? fichasDaBusca(
+          (busca.data ?? []).filter((item) => naFila(item.dados ?? {})),
+          trabalhaAsPendentes,
+        )
       : fichasDaLista(listadas, trabalhaAsPendentes),
     tipo,
     estado,

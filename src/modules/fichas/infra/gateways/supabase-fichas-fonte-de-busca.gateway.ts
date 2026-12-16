@@ -48,7 +48,11 @@ export class SupabaseFichasFonteDeBusca implements FonteDeBuscaPort {
       linhas.data.map((linha) => ({
         id: linha.id,
         titulo: nomeDaEmpresa(linha.ficha_passos),
-        dados: { tipo: linha.tipo, estado: linha.estado },
+        dados: {
+          tipo: linha.tipo,
+          estado: linha.estado,
+          verificada: linha.verificada_em ? "sim" : "",
+        },
       })),
     );
   }

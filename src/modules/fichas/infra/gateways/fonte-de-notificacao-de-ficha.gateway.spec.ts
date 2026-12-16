@@ -18,6 +18,19 @@ describe("FonteDeNotificacaoDeFicha", () => {
     });
   });
 
+  it.each([
+    ["Abertura de empresa: Padaria", "Para verificar. Abertura de empresa: Padaria"],
+    [null, "Formulário para verificar"],
+  ])("o confirmado avisa o Societário (%p)", (mensagem, titulo) => {
+    expect(
+      new FonteDeNotificacaoDeFicha().apresentar({
+        ...BASE,
+        tipo: "formulario_confirmado",
+        mensagem,
+      }),
+    ).toEqual({ titulo, href: "/admin/formularios/f1" });
+  });
+
   it("sem motivo gravado, diz só que foi devolvido", () => {
     const { titulo } = new FonteDeNotificacaoDeFicha().apresentar({ ...BASE, mensagem: null });
 

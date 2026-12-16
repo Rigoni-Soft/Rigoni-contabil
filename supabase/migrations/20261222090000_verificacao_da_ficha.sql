@@ -44,6 +44,43 @@ CREATE TRIGGER fichas_exigir_verificacao BEFORE UPDATE OF estado ON public.ficha
     FOR EACH ROW WHEN (new.estado IS DISTINCT FROM old.estado)
     EXECUTE FUNCTION public.fichas_exigir_verificacao();
 
+CREATE OR REPLACE FUNCTION public.salvar_passo_da_ficha(p_ficha_id uuid, p_passo text, p_dados jsonb)
+    RETURNS void
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+declare
+  v_ficha public.fichas := public.ficha_para_transicao(p_ficha_id);
+begin
+  perform public.exigir_escrita_na_ficha(v_ficha);
+  if p_passo = 'valores' and not public.pode_acao_da_ficha('ver_valores_da_ficha') then
+    raise exception 'sem permissão para preencher a Ficha' using errcode = '42501';
+  end if;
+  if v_ficha.estado = 'confirmada' then
+    if not public.pode_acao_da_ficha('concluir_ficha') then
+      raise exception 'a Ficha confirmada é do Societário' using errcode = '55000';
+    end if;
+    if v_ficha.verificada_em is null then
+      raise exception 'a Ficha não foi verificada' using errcode = '55000';
+    end if;
+  else
+    if not public.pode_acao_da_ficha(public.acao_de_preencher_a_ficha(v_ficha.tipo)) then
+      raise exception 'sem permissão para preencher a Ficha' using errcode = '42501';
+    end if;
+    perform public.exigir_estado_da_ficha(
+      v_ficha.estado,
+      case when public.meu_papel()::text = 'admin'
+           then array['rascunho', 'devolvida', 'em_complemento_do_adm', 'enviada', 'aguardando_confirmacao']
+           else array['rascunho', 'devolvida', 'em_complemento_do_adm', 'enviada'] end);
+  end if;
+  insert into public.ficha_passos (ficha_id, passo, dados, atualizado_por)
+  values (p_ficha_id, p_passo, p_dados, auth.uid())
+  on conflict (ficha_id, passo)
+  do update set dados = excluded.dados, atualizado_em = now(), atualizado_por = excluded.atualizado_por;
+  update public.fichas set atualizada_em = now() where id = p_ficha_id;
+end;
+$$;
+
 CREATE FUNCTION public.ficha_providencias_exigir_verificacao() RETURNS trigger
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO 'public'

@@ -38,6 +38,7 @@ function montar(ator = FUNCIONARIO_SOCIETARIO) {
   const documentos = new DocumentoDaFichaRepositoryEmMemoria();
   const sessao = sessaoDe(ator);
   return {
+    fichas,
     providencias,
     documentos,
     listar: new ListarProvidenciasDaFicha(
@@ -47,7 +48,7 @@ function montar(ator = FUNCIONARIO_SOCIETARIO) {
       documentos,
       () => "2026-12-20",
     ),
-    marcar: new MarcarProvidenciaDaFicha(sessao, providencias),
+    marcar: new MarcarProvidenciaDaFicha(sessao, fichas, providencias),
     listarDoCliente: new ListarProvidenciasDoCliente(sessao, providencias),
     marcarNoCliente: new MarcarProvidenciaDoCliente(sessao, providencias),
   };
@@ -125,6 +126,19 @@ describe("MarcarProvidenciaDaFicha", () => {
     const resultado = await marcar.execute({ fichaId: "ficha-1", ...marca });
 
     expect(!resultado.ok && resultado.error).toBeInstanceOf(ForbiddenError);
+    expect(providencias.marcas).toEqual([]);
+  });
+
+  it.each([
+    ["ainda não verificada", "confirmada"],
+    ["já concluída", "concluida"],
+  ])("recusa a marca na Ficha %s", async (_nome, estado) => {
+    const { marcar, fichas, providencias } = montar();
+    fichas.fichas.set("ficha-1", fichaDeAbertura(FICHA_CONFIRMAVEL, estado, { verificada: false }));
+
+    const resultado = await marcar.execute({ fichaId: "ficha-1", ...marca });
+
+    expect(resultado.ok).toBe(false);
     expect(providencias.marcas).toEqual([]);
   });
 

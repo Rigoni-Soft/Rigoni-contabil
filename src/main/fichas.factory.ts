@@ -315,6 +315,7 @@ export async function makeMarcarProvidenciaDaFicha(): Promise<MarcarProvidenciaD
   const supabase = await createSupabaseServer();
   return new MarcarProvidenciaDaFicha(
     sessaoViaUsuarios(supabase),
+    new SupabaseFichaRepository(supabase),
     new SupabaseProvidenciaRepository(supabase),
   );
 }

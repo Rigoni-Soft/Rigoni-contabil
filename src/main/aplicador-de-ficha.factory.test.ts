@@ -155,6 +155,27 @@ describe("verificação do Societário", () => {
     expect(paraOSocietario[0].mensagem).toBe("Abertura de empresa: Padaria Pão Quente Ltda");
   });
 
+  it.each([["transferencia" as const, "Transferência: Padaria Pão Quente Ltda"]])(
+    "o aviso de %s diz o tipo",
+    async (tipo, mensagem) => {
+      const outra = await fichaConfirmada(PASSOS, false, tipo, false);
+
+      const avisos = await linhas("notificacoes", "ficha_id", outra);
+
+      expect(avisos.find((aviso) => aviso.tipo === "formulario_confirmado")?.mensagem).toBe(
+        mensagem,
+      );
+    },
+  );
+
+  it("o banco não deixa o Societário alterar o formulário antes de verificar", async () => {
+    const recusada = await (
+      await repositorioDe("Funcionário do Societário")
+    ).salvarPasso(id, "empresa", PASSOS.empresa);
+
+    expect(recusada.ok).toBe(false);
+  });
+
   it("o banco não conclui a Ficha que não foi verificada", async () => {
     const { error } = await adminDoBanco()
       .from("fichas")

@@ -1,17 +1,10 @@
 import { render, screen } from "@testing-library/react";
 
-import { useProvidenciar } from "@/modules/fichas/presentation/view-models/providencias/use-providenciar.hook";
-
 import { ConclusaoDaFichaContainer } from "./conclusao-da-ficha.container";
-import { useConclusaoDaFicha } from "./use-conclusao-da-ficha.hook";
+import { useProvidenciarEConcluir } from "./use-providenciar-e-concluir.hook";
 
-jest.mock("./use-conclusao-da-ficha.hook", () => ({ useConclusaoDaFicha: jest.fn() }));
-jest.mock("@/modules/fichas/presentation/view-models/providencias/use-providenciar.hook", () => ({
-  useProvidenciar: jest.fn(),
-}));
+jest.mock("./use-providenciar-e-concluir.hook", () => ({ useProvidenciarEConcluir: jest.fn() }));
 
-const gravar = jest.fn();
-const recarregar = jest.fn();
 const providencia = {
   chave: "receita",
   nome: "Receita Estadual",
@@ -27,74 +20,48 @@ const providencia = {
   opcoesDeEstado: [{ valor: "a_fazer", rotulo: "A fazer" }],
   aoMudar: jest.fn(),
 };
-const providencias = {
-  alvo: { fichaId: "f1" },
-  itens: [
-    {
-      chave: "receita",
-      nome: "Receita Estadual",
-      estado: "a_fazer",
-      data: null,
-      observacao: null,
-      valor: null,
-      tipoDeValor: null,
-      documento: null,
-      acessoAPortal: false,
-      setorDoAcesso: null,
-      responsavel: null,
-      marcadoEm: null,
-    },
-  ],
-  setores: [],
-  voltarHref: "/admin/formularios",
-  permanece: true,
-};
 
 function renderizar(hrefDoCliente?: string) {
-  jest.mocked(useProvidenciar).mockReturnValue({
-    gravar,
-    recarregar,
+  const concluida = Boolean(hrefDoCliente);
+  jest.mocked(useProvidenciarEConcluir).mockReturnValue({
+    concluida,
     formulario: {
       grupos: [{ titulo: "Travam a conclusão", providencias: [providencia] }],
       salvando: false,
+      travado: concluida,
+      faltamParaConcluir: ["Receita Estadual"],
       erro: undefined,
       sucesso: undefined,
       aoSalvar: jest.fn(),
       aoCancelar: jest.fn(),
     },
-  });
-  jest.mocked(useConclusaoDaFicha).mockReturnValue({
-    cnpj: "",
-    aoMudarCnpj: jest.fn(),
-    podeConcluir: false,
-    aoSairDoCnpj: jest.fn(),
-    concluindo: false,
-    aoConcluir: jest.fn(),
-    erro: undefined,
-    falha: undefined,
-    hrefDoCliente,
-    refDoResultado: { current: null },
-    tipo: "alteracao",
+    conclusao: {
+      cnpj: "",
+      aoMudarCnpj: jest.fn(),
+      podeConcluir: false,
+      aoSairDoCnpj: jest.fn(),
+      concluindo: false,
+      aoConcluir: jest.fn(),
+      erro: undefined,
+      falha: undefined,
+      hrefDoCliente,
+      refDoResultado: { current: null },
+      tipo: "alteracao",
+    },
   });
   render(
     <ConclusaoDaFichaContainer
       conclusao={{ fichaId: "f1", tipo: "alteracao" }}
-      providencias={providencias}
+      providencias={{ alvo: { fichaId: "f1" }, itens: [], setores: [], voltarHref: "/" }}
       faltamParaConcluir={["Receita Estadual"]}
     />,
   );
 }
 
 describe("ConclusaoDaFichaContainer", () => {
-  it("o Concluir grava antes as providências editadas", () => {
+  it("mostra as providências editáveis e o Concluir do tipo da Ficha", () => {
     renderizar();
 
-    expect(useConclusaoDaFicha).toHaveBeenCalledWith({
-      fichaId: "f1",
-      tipo: "alteracao",
-      antesDeConcluir: gravar,
-      aoFalhar: recarregar,
-    });
     expect(screen.getByRole("heading", { name: "Concluir a alteração" })).toBeInTheDocument();
     expect(screen.getByLabelText("Estado")).toBeEnabled();
     expect(screen.getByText("Faltam para concluir: Receita Estadual.")).toBeInTheDocument();

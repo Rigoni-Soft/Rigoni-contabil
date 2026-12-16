@@ -4,6 +4,7 @@ import type {
   MarcarProvidenciaDoClienteInput,
   MarcarProvidenciaDoClientePort,
 } from "@/modules/fichas/application/ports/in/marcar-providencia.provider";
+import type { FichaRepository } from "@/modules/fichas/application/ports/out/ficha.repository";
 import type { ProvidenciaRepository } from "@/modules/fichas/application/ports/out/providencia.repository";
 import type { SessaoPort } from "@/modules/fichas/application/ports/out/sessao.provider";
 import { validarMarca } from "@/modules/fichas/domain/services/providencias-da-ficha.service";
@@ -36,6 +37,7 @@ function marcaLimpa<T extends MarcarProvidenciaDaFichaInput | MarcarProvidenciaD
 export class MarcarProvidenciaDaFicha implements MarcarProvidenciaDaFichaPort {
   constructor(
     private readonly sessao: SessaoPort,
+    private readonly fichas: FichaRepository,
     private readonly providencias: ProvidenciaRepository,
   ) {}
 
@@ -44,6 +46,12 @@ export class MarcarProvidenciaDaFicha implements MarcarProvidenciaDaFichaPort {
     if (!ator || !pode(ator, "marcar_providencia")) {
       return err(new ForbiddenError(SO_O_SOCIETARIO));
     }
+    const ficha = await this.fichas.buscarPorId(input.fichaId);
+    if (!ficha.ok) return ficha;
+    if (!ficha.value) return err(new NotFoundError("Formulário não encontrado."));
+    const aceita = ficha.value.aceitaProvidencias();
+    if (!aceita.ok) return aceita;
+
     const marca = marcaLimpa(input);
     const lidas = await this.providencias.lerDaFicha(input.fichaId);
     if (!lidas.ok) return lidas;
