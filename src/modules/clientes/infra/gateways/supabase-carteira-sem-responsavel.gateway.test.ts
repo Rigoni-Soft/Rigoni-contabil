@@ -36,9 +36,13 @@ const comoFuncionario = () => entrar("funcionario.sn@rigonicontabil.local", "fun
 
 async function minhasLinhas(supabase: SupabaseClient, setor: string) {
   const gateway = new SupabaseCarteiraSemResponsavelGateway(supabase);
-  const lidas = await gateway.listarPagina(setor, 1, 1000);
-  if (!lidas.ok) throw new Error(lidas.error.message);
-  return lidas.value.filter((linha) => CLIENTES.includes(linha.clienteId));
+  const minhas = [];
+  for (let pagina = 1; ; pagina += 1) {
+    const lidas = await gateway.listarPagina(setor, pagina, 100);
+    if (!lidas.ok) throw new Error(lidas.error.message);
+    if (lidas.value.length === 0) return minhas;
+    minhas.push(...lidas.value.filter((linha) => CLIENTES.includes(linha.clienteId)));
+  }
 }
 
 const cnpjs: Record<string, string> = {};
