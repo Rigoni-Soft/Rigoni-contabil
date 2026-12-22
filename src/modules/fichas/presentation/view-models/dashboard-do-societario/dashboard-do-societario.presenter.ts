@@ -1,20 +1,21 @@
-import type {
-  ContagensDoDashboardDoSocietarioDto,
-  EmpresaComProvidenciasEmAbertoDto,
-  FiltroDeProvidenciasEmAbertoDto,
-  PaginaDeProvidenciasEmAbertoDto,
+import {
+  EMPRESAS_POR_PAGINA,
+  type ContagensDoDashboardDoSocietarioDto,
+  type EmpresaComProvidenciasEmAbertoDto,
+  type FiltroDeProvidenciasEmAbertoDto,
+  type PaginaDeProvidenciasEmAbertoDto,
 } from "@/modules/fichas/application/dtos/dashboard-do-societario.dto";
 import { rotuloDoTipo } from "@/modules/fichas/presentation/view-models/ficha/ficha.presenter";
 import {
   hrefDaFicha,
+  hrefDaFila,
   hrefDeProvidenciar,
+  PARA_CONCLUIR,
+  PEDIDOS_A_ANUIR,
 } from "@/modules/fichas/presentation/view-models/lista-de-fichas/lista-de-fichas.presenter";
 import { formatarDataIso } from "@/shared/kernel/data-iso";
-import { ROTA_FICHAS } from "@/shared/kernel/rotas";
 import { ROTA_SOCIETARIO_PROVIDENCIAS } from "@/shared/kernel/setores";
-import { TIPOS_QUE_SE_PROVIDENCIAM } from "@/shared/kernel/tipos-de-ficha";
-
-export const EMPRESAS_POR_PAGINA = 10;
+import { seProvidencia } from "@/shared/kernel/tipos-de-ficha";
 
 export type CardDoDashboard = { id: string; titulo: string; quantidade: number; href: string };
 
@@ -29,7 +30,7 @@ export type LinhaDeProvidencias = {
     chave: string;
     nome: string;
     obrigatoria: boolean;
-    prazo: string | null;
+    prazoTexto: string;
     vencida: boolean;
   }>;
 };
@@ -58,17 +59,17 @@ export const hrefDasProvidencias = (filtro: FiltroDeProvidenciasEmAbertoDto | nu
   return texto ? `${ROTA_SOCIETARIO_PROVIDENCIAS}?${texto}` : ROTA_SOCIETARIO_PROVIDENCIAS;
 };
 
+const cardDaFila = (
+  { id, titulo }: { id: string; titulo: string },
+  quantidade: number,
+): CardDoDashboard => ({ id, titulo, quantidade, href: hrefDaFila(id) });
+
 export function cardsDoDashboard(
   contagens: ContagensDoDashboardDoSocietarioDto,
   mostraPedidosAAnuir: boolean,
 ): CardDoDashboard[] {
   const cards: CardDoDashboard[] = [
-    {
-      id: "para-concluir",
-      titulo: "Formulários para concluir",
-      quantidade: contagens.fichasParaConcluir,
-      href: `${ROTA_FICHAS}?fila=para-concluir`,
-    },
+    cardDaFila(PARA_CONCLUIR, contagens.fichasParaConcluir),
     {
       id: "vencidas",
       titulo: ROTULOS_DOS_FILTROS.vencidas,
@@ -83,23 +84,18 @@ export function cardsDoDashboard(
     },
   ];
   if (mostraPedidosAAnuir) {
-    cards.push({
-      id: "pedidos-a-anuir",
-      titulo: "Pedidos de cancelamento a anuir",
-      quantidade: contagens.pedidosDeCancelamentoAAnuir,
-      href: `${ROTA_FICHAS}?fila=pedidos-a-anuir`,
-    });
+    cards.push(cardDaFila(PEDIDOS_A_ANUIR, contagens.pedidosDeCancelamentoAAnuir));
   }
   return cards;
 }
 
-export function prazoPorExtenso(prazo: string | null): string {
+function prazoPorExtenso(prazo: string | null): string {
   return prazo ? formatarDataIso(prazo) : "sem prazo";
 }
 
 function hrefDaEmpresa(item: EmpresaComProvidenciasEmAbertoDto): string {
   if (item.fichaId) {
-    return TIPOS_QUE_SE_PROVIDENCIAM.includes(item.tipo ?? "")
+    return seProvidencia(item.tipo)
       ? hrefDeProvidenciar(item.fichaId)
       : hrefDaFicha(item.fichaId);
   }
@@ -120,7 +116,7 @@ export function linhasDeProvidencias(
       chave: providencia.chave,
       nome: providencia.nome,
       obrigatoria: providencia.obrigatoria,
-      prazo: providencia.prazo,
+      prazoTexto: `${providencia.vencida ? "Venceu em " : ""}${prazoPorExtenso(providencia.prazo)}`,
       vencida: providencia.vencida,
     })),
   }));
@@ -129,9 +125,8 @@ export function linhasDeProvidencias(
 export function paginacaoDaLista(
   pagina: PaginaDeProvidenciasEmAbertoDto,
   filtro: FiltroDeProvidenciasEmAbertoDto | null,
-  limite = EMPRESAS_POR_PAGINA,
 ) {
-  const totalDePaginas = Math.max(1, Math.ceil(pagina.total / limite));
+  const totalDePaginas = Math.max(1, Math.ceil(pagina.total / EMPRESAS_POR_PAGINA));
   return {
     rotulo: `Página ${pagina.pagina} de ${totalDePaginas}`,
     anteriorHref: pagina.pagina > 1 ? hrefDasProvidencias(filtro, pagina.pagina - 1) : undefined,

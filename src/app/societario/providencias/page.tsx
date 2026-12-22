@@ -12,7 +12,6 @@ import {
   filtroDaUrl,
   hrefDasProvidencias,
   paginaDaUrl,
-  prazoPorExtenso,
   ROTULOS_DOS_FILTROS,
 } from "@/modules/fichas/presentation/view-models/dashboard-do-societario/dashboard-do-societario.presenter";
 import { carregarProvidenciasEmAberto } from "@/modules/fichas/presentation/view-models/dashboard-do-societario/dashboard-do-societario.server";
@@ -53,7 +52,6 @@ export default async function Page({
         providencias && (
           <ProvidenciasEmAberto
             empresas={providencias.empresas}
-            prazoPorExtenso={prazoPorExtenso}
             rotuloDaPagina={providencias.paginacao.rotulo}
             anteriorHref={providencias.paginacao.anteriorHref}
             proximaHref={providencias.paginacao.proximaHref}

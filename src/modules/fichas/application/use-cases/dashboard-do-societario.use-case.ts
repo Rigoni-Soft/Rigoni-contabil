@@ -1,5 +1,5 @@
 import {
-  LIMITE_MAXIMO_DE_EMPRESAS_POR_PAGINA,
+  EMPRESAS_POR_PAGINA,
   type ConsultaDeProvidenciasEmAbertoDto,
   type ContagensDoDashboardDoSocietarioDto,
   type PaginaDeProvidenciasEmAbertoDto,
@@ -16,7 +16,6 @@ import { ValidationError } from "@/shared/errors/validation.error";
 import { pode } from "@/shared/kernel/acesso-ao-cliente";
 import { err, type Result } from "@/shared/kernel/result";
 
-const LIMITE_PADRAO = 10;
 const SEM_PERMISSAO = "Só o Admin, o ADM e o Societário veem o dashboard do Societário.";
 
 export class ObterContagensDoDashboardDoSocietario implements ObterContagensDoDashboardDoSocietarioPort {
@@ -39,22 +38,14 @@ export class ListarProvidenciasEmAberto implements ListarProvidenciasEmAbertoPor
   ) {}
 
   async execute(
-    consulta: Partial<ConsultaDeProvidenciasEmAbertoDto>,
+    consulta: ConsultaDeProvidenciasEmAbertoDto,
   ): Promise<Result<PaginaDeProvidenciasEmAbertoDto, AppError>> {
     const ator = await this.sessao.usuarioAtual();
     if (!ator || !pode(ator, "ver_ficha")) return err(new ForbiddenError(SEM_PERMISSAO));
-    const pagina = consulta.pagina ?? 1;
-    const limite = consulta.limite ?? LIMITE_PADRAO;
+    const { filtro, pagina } = consulta;
     if (!Number.isInteger(pagina) || pagina < 1) {
       return err(new ValidationError("A página precisa ser um número a partir de 1."));
     }
-    if (!Number.isInteger(limite) || limite < 1 || limite > LIMITE_MAXIMO_DE_EMPRESAS_POR_PAGINA) {
-      return err(
-        new ValidationError(
-          `Peça de 1 a ${LIMITE_MAXIMO_DE_EMPRESAS_POR_PAGINA} empresas por página.`,
-        ),
-      );
-    }
-    return this.dashboard.providenciasEmAberto({ filtro: consulta.filtro ?? null, pagina, limite });
+    return this.dashboard.providenciasEmAberto({ filtro, pagina, limite: EMPRESAS_POR_PAGINA });
   }
 }

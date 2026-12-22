@@ -5,7 +5,6 @@ import {
   linhasDeProvidencias,
   paginacaoDaLista,
   paginaDaUrl,
-  prazoPorExtenso,
 } from "./dashboard-do-societario.presenter";
 
 const CONTAGENS = {
@@ -137,9 +136,14 @@ describe("lista", () => {
     });
   });
 
-  it("formata o prazo e diz quando não há", () => {
-    expect(prazoPorExtenso("2027-01-09")).toBe("09/01/2027");
-    expect(prazoPorExtenso(null)).toBe("sem prazo");
+  it("entrega o prazo pronto: data, 'Venceu em' quando vencida e 'sem prazo' quando não há", () => {
+    const linhas = linhasDeProvidencias(pagina);
+
+    expect(linhas[0].providencias[0]).toMatchObject({
+      prazoTexto: "Venceu em 09/01/2027",
+      vencida: true,
+    });
+    expect(linhas[1].providencias[0]).toMatchObject({ prazoTexto: "sem prazo", vencida: false });
   });
 
   it("pagina com anterior e próxima, guardando o filtro", () => {

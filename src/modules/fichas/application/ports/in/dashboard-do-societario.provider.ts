@@ -12,6 +12,6 @@ export interface ObterContagensDoDashboardDoSocietarioPort {
 
 export interface ListarProvidenciasEmAbertoPort {
   execute(
-    consulta: Partial<ConsultaDeProvidenciasEmAbertoDto>,
+    consulta: ConsultaDeProvidenciasEmAbertoDto,
   ): Promise<Result<PaginaDeProvidenciasEmAbertoDto, AppError>>;
 }

@@ -4,13 +4,14 @@ import { Caixa, Linha, Pilha } from "@/presentation/components/atoms/caixa.compo
 import { Etiqueta } from "@/presentation/components/atoms/etiqueta.component";
 import { LinkDeAcao } from "@/presentation/components/atoms/link-de-acao.component";
 import { ListaComDivisores } from "@/presentation/components/atoms/lista-com-divisores.component";
+import { PrazoDaProvidencia } from "@/presentation/components/atoms/prazo-da-providencia.component";
 import { Texto } from "@/presentation/components/atoms/texto.component";
 
 type Providencia = {
   chave: string;
   nome: string;
   obrigatoria: boolean;
-  prazo: string | null;
+  prazoTexto: string;
   vencida: boolean;
 };
 
@@ -26,7 +27,6 @@ type Empresa = {
 
 type ProvidenciasEmAbertoProps = {
   empresas: Empresa[];
-  prazoPorExtenso: (prazo: string | null) => string;
   rotuloDaPagina: string;
   anteriorHref?: string;
   proximaHref?: string;
@@ -35,7 +35,6 @@ type ProvidenciasEmAbertoProps = {
 
 export function ProvidenciasEmAberto({
   empresas,
-  prazoPorExtenso,
   rotuloDaPagina,
   anteriorHref,
   proximaHref,
@@ -83,14 +82,10 @@ export function ProvidenciasEmAberto({
                       {providencia.nome}
                       {providencia.obrigatoria ? "" : " (pode ficar para depois)"}
                     </Texto>
-                    <Texto
-                      variante="apoio"
-                      como="span"
-                      className={providencia.vencida ? "font-semibold text-destructive" : undefined}
-                    >
-                      {providencia.vencida ? "Venceu em " : ""}
-                      {prazoPorExtenso(providencia.prazo)}
-                    </Texto>
+                    <PrazoDaProvidencia
+                      texto={providencia.prazoTexto}
+                      vencida={providencia.vencida}
+                    />
                   </Linha>
                 ))}
               </Pilha>

@@ -1,7 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import type {
-  ConsultaDeProvidenciasEmAbertoDto,
+  ConsultaPaginadaDeProvidenciasDto,
   ContagensDoDashboardDoSocietarioDto,
   PaginaDeProvidenciasEmAbertoDto,
 } from "@/modules/fichas/application/dtos/dashboard-do-societario.dto";
@@ -41,7 +41,7 @@ export class SupabaseDashboardDoSocietarioRepository implements DashboardDoSocie
   }
 
   async providenciasEmAberto(
-    consulta: ConsultaDeProvidenciasEmAbertoDto,
+    consulta: ConsultaPaginadaDeProvidenciasDto,
   ): Promise<Result<PaginaDeProvidenciasEmAbertoDto, AppError>> {
     const { data, error } = await this.supabase.rpc("providencias_em_aberto_do_societario", {
       p_filtro: consulta.filtro,

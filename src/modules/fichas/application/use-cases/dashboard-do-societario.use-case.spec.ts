@@ -69,10 +69,10 @@ describe("ListarProvidenciasEmAberto", () => {
   const listar = (dashboard = new DashboardEmMemoria(), ator = ADMIN) =>
     new ListarProvidenciasEmAberto(sessaoDe(ator), dashboard);
 
-  it("pede a primeira página de 10 quando nada é informado", async () => {
+  it("pede 10 empresas por página", async () => {
     const dashboard = new DashboardEmMemoria();
 
-    await listar(dashboard).execute({});
+    await listar(dashboard).execute({ filtro: null, pagina: 1 });
 
     expect(dashboard.consultas).toEqual([{ filtro: null, pagina: 1, limite: 10 }]);
   });
@@ -80,17 +80,17 @@ describe("ListarProvidenciasEmAberto", () => {
   it("repassa o filtro e a paginação", async () => {
     const dashboard = new DashboardEmMemoria();
 
-    await listar(dashboard).execute({ filtro: "vencidas", pagina: 3, limite: 50 });
+    await listar(dashboard).execute({ filtro: "vencidas", pagina: 3 });
 
-    expect(dashboard.consultas).toEqual([{ filtro: "vencidas", pagina: 3, limite: 50 }]);
+    expect(dashboard.consultas).toEqual([{ filtro: "vencidas", pagina: 3, limite: 10 }]);
   });
 
-  it.each([{ pagina: 0 }, { pagina: 1.5 }, { limite: 0 }, { limite: 51 }])(
+  it.each([{ pagina: 0 }, { pagina: 1.5 }])(
     "recusa a paginação %j",
-    async (consulta) => {
+    async ({ pagina }) => {
       const dashboard = new DashboardEmMemoria();
 
-      const resultado = await listar(dashboard).execute(consulta);
+      const resultado = await listar(dashboard).execute({ filtro: null, pagina });
 
       expect(!resultado.ok && resultado.error).toBeInstanceOf(ValidationError);
       expect(dashboard.consultas).toEqual([]);
@@ -98,7 +98,10 @@ describe("ListarProvidenciasEmAberto", () => {
   );
 
   it("recusa Setor fora do ADM e do Societário", async () => {
-    const resultado = await listar(new DashboardEmMemoria(), FUNCIONARIO_RECEPCAO).execute({});
+    const resultado = await listar(new DashboardEmMemoria(), FUNCIONARIO_RECEPCAO).execute({
+      filtro: null,
+      pagina: 1,
+    });
 
     expect(!resultado.ok && resultado.error).toBeInstanceOf(ForbiddenError);
   });

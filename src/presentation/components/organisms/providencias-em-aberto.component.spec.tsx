@@ -15,10 +15,10 @@ const EMPRESAS = [
         chave: "a",
         nome: "Código do Simples",
         obrigatoria: true,
-        prazo: "2027-01-09",
+        prazoTexto: "Venceu em 09/01/2027",
         vencida: true,
       },
-      { chave: "b", nome: "Alvará", obrigatoria: false, prazo: null, vencida: false },
+      { chave: "b", nome: "Alvará", obrigatoria: false, prazoTexto: "sem prazo", vencida: false },
     ],
   },
 ];
@@ -27,7 +27,6 @@ const montar = (props: Partial<React.ComponentProps<typeof ProvidenciasEmAberto>
   render(
     <ProvidenciasEmAberto
       empresas={EMPRESAS}
-      prazoPorExtenso={(prazo) => (prazo ? "09/01/2027" : "sem prazo")}
       rotuloDaPagina="Página 1 de 1"
       {...props}
     />,

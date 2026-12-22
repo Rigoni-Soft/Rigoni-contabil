@@ -9,6 +9,7 @@ import type { ItemDaBusca } from "@/shared/kernel/busca";
 import { ROTA_FICHAS } from "@/shared/kernel/rotas";
 
 export const hrefDaFicha = (id: string): string => `${ROTA_FICHAS}/${id}`;
+export const hrefDaFila = (id: string): string => `${ROTA_FICHAS}?fila=${id}`;
 export const hrefDeProvidenciar = (id: string): string => `${hrefDaFicha(id)}/providencias`;
 
 export type Fila = {
@@ -60,12 +61,12 @@ export function filasDoAtor(ator: { papel: string; setor: string }): Fila[] {
   return pode(ator, "concluir_ficha") ? PENDENTES_DO_SOCIETARIO : [];
 }
 
-const PARA_CONCLUIR: Fila = {
+export const PARA_CONCLUIR: Fila = {
   id: "para-concluir",
   titulo: "Formulários para concluir",
   estados: ["confirmada"],
 };
-const PEDIDOS_A_ANUIR: Fila = {
+export const PEDIDOS_A_ANUIR: Fila = {
   id: "pedidos-a-anuir",
   titulo: "Pedidos de cancelamento a anuir",
   estados: ["confirmada"],
@@ -84,7 +85,7 @@ export function cardsDasFilas(filas: Fila[], fichasPorFila: FichaResumoDto[][]) 
     id,
     titulo,
     quantidade: fichasPorFila[indice]?.length ?? 0,
-    href: `${ROTA_FICHAS}?fila=${id}`,
+    href: hrefDaFila(id),
   }));
 }
 

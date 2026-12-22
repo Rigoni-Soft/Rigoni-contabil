@@ -1,5 +1,5 @@
 import type {
-  ConsultaDeProvidenciasEmAbertoDto,
+  ConsultaPaginadaDeProvidenciasDto,
   ContagensDoDashboardDoSocietarioDto,
   PaginaDeProvidenciasEmAbertoDto,
 } from "@/modules/fichas/application/dtos/dashboard-do-societario.dto";
@@ -9,6 +9,6 @@ import type { Result } from "@/shared/kernel/result";
 export interface DashboardDoSocietarioRepository {
   contagens(): Promise<Result<ContagensDoDashboardDoSocietarioDto, AppError>>;
   providenciasEmAberto(
-    consulta: ConsultaDeProvidenciasEmAbertoDto,
+    consulta: ConsultaPaginadaDeProvidenciasDto,
   ): Promise<Result<PaginaDeProvidenciasEmAbertoDto, AppError>>;
 }

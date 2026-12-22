@@ -10,8 +10,11 @@ export const TIPOS_COM_CNPJ_NO_FORMULARIO: readonly TipoDeFichaValor[] = [
   "baixa",
   "transferencia",
 ];
-export const TIPOS_QUE_SE_PROVIDENCIAM: readonly string[] = [
+export const TIPOS_QUE_SE_PROVIDENCIAM: readonly TipoDeFichaValor[] = [
   "abertura",
   "alteracao",
   "transferencia",
 ];
+
+export const seProvidencia = (tipo: string | null): boolean =>
+  TIPOS_QUE_SE_PROVIDENCIAM.some((providenciavel) => providenciavel === tipo);

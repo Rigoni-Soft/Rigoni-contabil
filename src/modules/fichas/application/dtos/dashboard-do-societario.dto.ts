@@ -1,6 +1,6 @@
 export type FiltroDeProvidenciasEmAbertoDto = "vencidas" | "vencem_em_7_dias";
 
-export const LIMITE_MAXIMO_DE_EMPRESAS_POR_PAGINA = 50;
+export const EMPRESAS_POR_PAGINA = 10;
 
 export type ContagensDoDashboardDoSocietarioDto = {
   fichasParaConcluir: number;
@@ -38,5 +38,8 @@ export type PaginaDeProvidenciasEmAbertoDto = {
 export type ConsultaDeProvidenciasEmAbertoDto = {
   filtro: FiltroDeProvidenciasEmAbertoDto | null;
   pagina: number;
+};
+
+export type ConsultaPaginadaDeProvidenciasDto = ConsultaDeProvidenciasEmAbertoDto & {
   limite: number;
 };

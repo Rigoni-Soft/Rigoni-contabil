@@ -7,7 +7,6 @@ import {
 import type { FiltroDeProvidenciasEmAbertoDto } from "@/modules/fichas/application/dtos/dashboard-do-societario.dto";
 import {
   cardsDoDashboard,
-  EMPRESAS_POR_PAGINA,
   linhasDeProvidencias,
   paginacaoDaLista,
 } from "@/modules/fichas/presentation/view-models/dashboard-do-societario/dashboard-do-societario.presenter";
@@ -30,7 +29,7 @@ export async function carregarProvidenciasEmAberto(
   pagina: number,
 ) {
   const lista = await makeListarProvidenciasEmAberto().then((caso) =>
-    caso.execute({ filtro, pagina, limite: EMPRESAS_POR_PAGINA }),
+    caso.execute({ filtro, pagina }),
   );
   if (!lista.ok) return null;
   return {
