@@ -7,6 +7,7 @@ describe("LinhaDeFicha", () => {
     render(
       <ul>
         <LinhaDeFicha
+          id="abc"
           href="/fichas/abc"
           nome="Padaria Pão Quente Ltda"
           tipo="Abertura"
@@ -26,7 +27,8 @@ describe("LinhaDeFicha", () => {
     render(
       <ul>
         <LinhaDeFicha
-          href="/f/abc"
+          id="abc"
+          href="/f/abc?de=fila#topo"
           nome="Padaria"
           tipo="Abertura"
           estado="Confirmado"
