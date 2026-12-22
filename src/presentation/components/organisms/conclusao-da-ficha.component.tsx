@@ -1,7 +1,7 @@
 import { AvisoDeStatus } from "@/presentation/components/atoms/aviso-de-status.component";
 import { BotaoSalvar } from "@/presentation/components/atoms/botoes-de-acao.component";
 import { Linha, Pilha } from "@/presentation/components/atoms/caixa.component";
-import { LinkDeAcao } from "@/presentation/components/atoms/link-de-acao.component";
+import { type AtalhoDeLink, LinkDeAcao } from "@/presentation/components/atoms/link-de-acao.component";
 import { Texto } from "@/presentation/components/atoms/texto.component";
 import { CampoDeCnpj } from "@/presentation/components/molecules/campo-de-cnpj.component";
 
@@ -12,7 +12,7 @@ export type ConclusaoDaFichaProps = {
   concluindo: boolean;
   aoConcluir: () => void;
   aoSairDoCnpj?: () => void;
-  erro?: { texto: string; atalho?: { href: string; rotulo: string } };
+  erro?: { texto: string; atalho?: AtalhoDeLink };
   falha?: string;
   hrefDoCliente?: string;
   refDoResultado?: React.Ref<HTMLParagraphElement>;
@@ -38,7 +38,6 @@ const TEXTOS = {
   },
 };
 
-const ATALHO = "text-sm underline underline-offset-4 pointer-coarse:py-3";
 const ID_DO_FORMULARIO = "conclusao-da-ficha-formulario";
 
 export function ConclusaoDaFicha({
@@ -66,7 +65,7 @@ export function ConclusaoDaFicha({
           legivel
           texto={textos.resultado}
         />
-        <LinkDeAcao href={hrefDoCliente} variant="link" className={ATALHO}>
+        <LinkDeAcao href={hrefDoCliente} variant="link">
           Abrir o Cliente
         </LinkDeAcao>
       </Linha>
@@ -104,7 +103,7 @@ export function ConclusaoDaFicha({
         />
         {alerta && <AvisoDeStatus tipo="erro" legivel texto={alerta} />}
         {erro?.atalho && (
-          <LinkDeAcao href={erro.atalho.href} variant="link" className={`self-start ${ATALHO}`}>
+          <LinkDeAcao href={erro.atalho.href} variant="link" className="self-start">
             {erro.atalho.rotulo}
           </LinkDeAcao>
         )}

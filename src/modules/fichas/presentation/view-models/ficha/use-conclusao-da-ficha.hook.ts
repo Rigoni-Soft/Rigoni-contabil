@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 
+import type { AtalhoDeLink } from "@/presentation/components/atoms/link-de-acao.component";
 import { formatarCnpj } from "@/presentation/lib/cnpj-mask";
 import { mensagemDaFalha } from "@/presentation/lib/mensagem-da-falha";
 import { CARACTERES_DO_CNPJ, normalizarCnpj } from "@/shared/kernel/cnpj";
@@ -17,7 +18,7 @@ function avisoDoCnpj(tipo: TipoDoAssistente, cnpj: string): string {
   return cnpj ? "Informe o CNPJ completo." : "Informe o CNPJ emitido.";
 }
 
-type ErroDaConclusao = { texto: string; atalho?: { href: string; rotulo: string } };
+type ErroDaConclusao = { texto: string; atalho?: AtalhoDeLink };
 
 export type EntradaDaConclusao = {
   fichaId: string;

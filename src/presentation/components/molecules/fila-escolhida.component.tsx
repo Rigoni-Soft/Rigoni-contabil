@@ -8,7 +8,7 @@ export function FilaEscolhida({ titulo, hrefDeTodas }: { titulo: string; hrefDeT
       <Texto como="h2" variante="subtela">
         {titulo}
       </Texto>
-      <LinkDeAcao href={hrefDeTodas} variant="link" className="h-auto p-0 pointer-coarse:py-3">
+      <LinkDeAcao href={hrefDeTodas} variant="link">
         Ver todos os formulários
       </LinkDeAcao>
     </Linha>

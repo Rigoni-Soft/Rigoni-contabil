@@ -1,12 +1,10 @@
 import { BotaoSalvar } from "@/presentation/components/atoms/botoes-de-acao.component";
 import { Pilha } from "@/presentation/components/atoms/caixa.component";
-import { LinkDeAcao } from "@/presentation/components/atoms/link-de-acao.component";
+import { type AtalhoDeLink, LinkDeAcao } from "@/presentation/components/atoms/link-de-acao.component";
 import { NotaDeObrigatorio } from "@/presentation/components/atoms/nota-de-obrigatorio.component";
 import { Texto } from "@/presentation/components/atoms/texto.component";
 import { CampoDeCnpj } from "@/presentation/components/molecules/campo-de-cnpj.component";
 import { MOLDURA_DO_CARTAO } from "@/presentation/lib/moldura-do-cartao";
-
-export type AtalhoDoCnpj = { href: string; rotulo: string };
 
 type NovaTransferenciaProps = {
   cnpj: string;
@@ -14,7 +12,7 @@ type NovaTransferenciaProps = {
   aoAbrir: () => void;
   abrindo: boolean;
   erro?: string;
-  atalho?: AtalhoDoCnpj;
+  atalho?: AtalhoDeLink;
 };
 
 export function NovaTransferencia({
@@ -55,11 +53,7 @@ export function NovaTransferencia({
         className="max-w-xs"
       />
       {atalho && (
-        <LinkDeAcao
-          href={atalho.href}
-          variant="link"
-          className="h-auto w-fit p-0 pointer-coarse:py-3"
-        >
+        <LinkDeAcao href={atalho.href} variant="link" className="w-fit">
           {atalho.rotulo}
         </LinkDeAcao>
       )}

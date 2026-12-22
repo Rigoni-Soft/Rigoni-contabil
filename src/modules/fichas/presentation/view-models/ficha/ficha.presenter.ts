@@ -1,3 +1,4 @@
+import type { AtalhoDeLink } from "@/presentation/components/atoms/link-de-acao.component";
 import type { EventoDaFicha } from "@/presentation/components/organisms/linha-do-tempo-da-ficha.component";
 import type { ContatoDaFicha } from "@/presentation/components/organisms/passo-contatos.component";
 import type { ValoresDoPassoDocumentos } from "@/presentation/components/organisms/passo-documentos.component";
@@ -192,7 +193,7 @@ export const hrefDoClienteCriado = (clienteId: string): string => `/clientes/${c
 
 export function atalhoDoCnpjEmUso(
   campos?: Record<string, string[]>,
-): { href: string; rotulo: string } | undefined {
+): AtalhoDeLink | undefined {
   const cliente = campos?.clienteId?.[0];
   if (cliente) return { href: hrefDoClienteCriado(cliente), rotulo: "Abrir o Cliente" };
   const outra = campos?.fichaId?.[0];
