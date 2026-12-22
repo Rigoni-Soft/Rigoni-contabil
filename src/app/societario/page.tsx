@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 
-import { CardsDoSocietario } from "@/presentation/components/organisms/cards-do-societario.component";
+import { FilasDeFichas } from "@/presentation/components/organisms/filas-de-fichas.component";
 import { SocietarioPage } from "@/presentation/components/pages/societario.page";
 import { CabecalhoDoShellContainer } from "@/presentation/view-models/shell/cabecalho-do-shell.container";
 import {
@@ -34,7 +34,7 @@ export default async function Page() {
       nav={<ShellNavContainer setores={navegacao} rotaAtual={ROTA_SOCIETARIO} />}
       erro={dashboard ? undefined : "Não foi possível carregar o resumo do Societário."}
       tentarNovamenteHref={ROTA_SOCIETARIO}
-      cards={dashboard && <CardsDoSocietario cards={dashboard.cards} />}
+      cards={dashboard && <FilasDeFichas filas={dashboard.cards} rotulo="Resumo do Societário" />}
       providenciasHref={hrefDasProvidencias(null)}
     />
   );

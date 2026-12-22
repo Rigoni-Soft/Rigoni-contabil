@@ -9,6 +9,7 @@ type ApoioComAcaoProps = {
   children: ReactNode;
   rotuloDaAcao: string;
   ocupada: boolean;
+  rotuloOcupado?: string;
   erro?: string;
   aoAcionar: () => void;
 };
@@ -17,6 +18,7 @@ export function ApoioComAcao({
   children,
   rotuloDaAcao,
   ocupada,
+  rotuloOcupado = "Abrindo…",
   erro,
   aoAcionar,
 }: ApoioComAcaoProps) {
@@ -29,7 +31,7 @@ export function ApoioComAcao({
         <BotaoNeutro
           className="ml-auto w-fit"
           rotulo={rotuloDaAcao}
-          rotuloOcupado="Abrindo…"
+          rotuloOcupado={rotuloOcupado}
           ocupado={ocupada}
           onClick={aoAcionar}
         />

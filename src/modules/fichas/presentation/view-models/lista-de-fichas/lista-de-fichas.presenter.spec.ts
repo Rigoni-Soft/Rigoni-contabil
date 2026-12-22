@@ -19,6 +19,12 @@ describe("filasDeAtalho", () => {
     expect(filas.map(({ id }) => id)).toEqual(["para-concluir"]);
   });
 
+  it("o Admin, que lê o dashboard do Societário, ganha Para concluir sem os pedidos a anuir", () => {
+    const filas = filasDeAtalho({ papel: "admin", setor: "administrativo" });
+
+    expect(filas.map(({ id }) => id)).toEqual(["para-concluir"]);
+  });
+
   it("quem não conclui Ficha não ganha atalho", () => {
     expect(filasDeAtalho({ papel: "lider_setor", setor: "sn" })).toEqual([]);
   });

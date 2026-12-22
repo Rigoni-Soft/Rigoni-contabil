@@ -73,7 +73,7 @@ const PEDIDOS_A_ANUIR: Fila = {
 };
 
 export function filasDeAtalho(ator: { papel: string; setor: string }): Fila[] {
-  if (!pode(ator, "concluir_ficha")) return [];
+  if (ator.papel !== "admin" && !pode(ator, "concluir_ficha")) return [];
   return pode(ator, "anuir_cancelamento_da_ficha")
     ? [PARA_CONCLUIR, PEDIDOS_A_ANUIR]
     : [PARA_CONCLUIR];

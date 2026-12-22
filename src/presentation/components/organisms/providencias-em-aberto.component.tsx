@@ -1,3 +1,5 @@
+import { AlertCircle } from "lucide-react";
+
 import { Caixa, Linha, Pilha } from "@/presentation/components/atoms/caixa.component";
 import { Etiqueta } from "@/presentation/components/atoms/etiqueta.component";
 import { LinkDeAcao } from "@/presentation/components/atoms/link-de-acao.component";
@@ -59,7 +61,8 @@ export function ProvidenciasEmAberto({
                   </Texto>
                   {empresa.tipo && <Etiqueta>{empresa.tipo}</Etiqueta>}
                   {empresa.vencidas > 0 && (
-                    <Etiqueta className="border-destructive text-destructive">
+                    <Etiqueta className="gap-1 border-destructive text-destructive">
+                      <AlertCircle aria-hidden className="size-3" />
                       {empresa.vencidas === 1 ? "1 vencida" : `${empresa.vencidas} vencidas`}
                     </Etiqueta>
                   )}

@@ -9,11 +9,17 @@ type FilaDeFichas = {
   href: string;
 };
 
-export function FilasDeFichas({ filas }: { filas: FilaDeFichas[] }) {
+export function FilasDeFichas({
+  filas,
+  rotulo = "Filas de formulários",
+}: {
+  filas: FilaDeFichas[];
+  rotulo?: string;
+}) {
   if (filas.length === 0)
     return <Texto variante="apoio">Nenhuma fila de formulários para você.</Texto>;
   return (
-    <Pilha espaco={2} como="nav" aria-label="Filas de formulários">
+    <Pilha espaco={2} como="nav" aria-label={rotulo}>
       <Grade colunas="1>2>4" como="ul" className="gap-3">
         {filas.map(({ id, ...fila }) => (
           <Caixa como="li" key={id}>

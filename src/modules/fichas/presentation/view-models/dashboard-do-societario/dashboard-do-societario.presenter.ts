@@ -4,6 +4,7 @@ import type {
   FiltroDeProvidenciasEmAbertoDto,
   PaginaDeProvidenciasEmAbertoDto,
 } from "@/modules/fichas/application/dtos/dashboard-do-societario.dto";
+import { rotuloDoTipo } from "@/modules/fichas/presentation/view-models/ficha/ficha.presenter";
 import {
   hrefDaFicha,
   hrefDeProvidenciar,
@@ -31,13 +32,6 @@ export type LinhaDeProvidencias = {
     prazo: string | null;
     vencida: boolean;
   }>;
-};
-
-const ROTULOS_DO_TIPO: Record<string, string> = {
-  abertura: "Abertura",
-  transferencia: "Transferência",
-  alteracao: "Alteração",
-  baixa: "Baixa",
 };
 
 export const ROTULOS_DOS_FILTROS: Record<FiltroDeProvidenciasEmAbertoDto, string> = {
@@ -119,7 +113,7 @@ export function linhasDeProvidencias(
     id: `${item.origem}:${item.fichaId ?? item.clienteId}`,
     empresa: item.empresa,
     cnpj: item.cnpj,
-    tipo: item.tipo ? (ROTULOS_DO_TIPO[item.tipo] ?? null) : null,
+    tipo: item.tipo ? rotuloDoTipo(item.tipo) : null,
     href: hrefDaEmpresa(item),
     vencidas: item.vencidas,
     providencias: item.providencias.map((providencia) => ({
