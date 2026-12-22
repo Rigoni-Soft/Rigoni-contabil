@@ -69,12 +69,12 @@ describe("ListarProvidenciasEmAberto", () => {
   const listar = (dashboard = new DashboardEmMemoria(), ator = ADMIN) =>
     new ListarProvidenciasEmAberto(sessaoDe(ator), dashboard);
 
-  it("pede a primeira página de 20 quando nada é informado", async () => {
+  it("pede a primeira página de 10 quando nada é informado", async () => {
     const dashboard = new DashboardEmMemoria();
 
     await listar(dashboard).execute({});
 
-    expect(dashboard.consultas).toEqual([{ filtro: null, pagina: 1, limite: 20 }]);
+    expect(dashboard.consultas).toEqual([{ filtro: null, pagina: 1, limite: 10 }]);
   });
 
   it("repassa o filtro e a paginação", async () => {
