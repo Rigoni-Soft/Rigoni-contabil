@@ -13,6 +13,7 @@ import {
   CATEGORIAS_DA_EMPRESA,
   CATEGORIAS_DE_DOCUMENTO,
   CATEGORIAS_DO_SOCIO,
+  type CategoriaDeDocumento,
   ehCategoriaDeDocumento,
   podeAnexarDocumentoNaFicha,
   ROTULO_DA_CATEGORIA,
@@ -39,16 +40,16 @@ export function sociosParaDocumento(socios: { id: string; nome: string }[]): Soc
   }));
 }
 
-export function sociosDoPasso(passo: unknown): SocioParaDocumento[] {
-  if (!Array.isArray(passo)) return [];
-  const validos = passo.filter(
+export function sociosDoPasso(socios: unknown): SocioParaDocumento[] {
+  if (!Array.isArray(socios)) return [];
+  const validos = socios.filter(
     (socio): socio is { id: string; nome: string } =>
       typeof socio?.id === "string" && typeof socio?.nome === "string",
   );
   return sociosParaDocumento(validos);
 }
 
-export function categoriasAnexaveis(ator: AtorDoAcesso): string[] {
+export function categoriasAnexaveis(ator: AtorDoAcesso): CategoriaDeDocumento[] {
   return CATEGORIAS_DE_DOCUMENTO.filter((categoria) =>
     podeAnexarDocumentoNaFicha(ator, categoria, "alteracao"),
   );

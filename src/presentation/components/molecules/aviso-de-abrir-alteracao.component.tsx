@@ -3,9 +3,9 @@ import { BotaoNeutro } from "@/presentation/components/atoms/botoes-de-acao.comp
 import { Linha, Pilha } from "@/presentation/components/atoms/caixa.component";
 import { Texto } from "@/presentation/components/atoms/texto.component";
 
-type BotaoDeAbrirAlteracaoProps = { aoAbrir: () => void; abrindo: boolean; erro?: string };
+type AvisoDeAbrirAlteracaoProps = { aoAbrir: () => void; abrindo: boolean; erro?: string };
 
-export function BotaoDeAbrirAlteracao({ aoAbrir, abrindo, erro }: BotaoDeAbrirAlteracaoProps) {
+export function AvisoDeAbrirAlteracao({ aoAbrir, abrindo, erro }: AvisoDeAbrirAlteracaoProps) {
   return (
     <Pilha espaco={2}>
       <Linha espaco={3} quebra alinhar="centro" justificar="entre">
