@@ -22,7 +22,7 @@ const montar = (props: Partial<React.ComponentProps<typeof AberturaDeBaixa>> = {
     <AberturaDeBaixa
       painelId="baixa"
       campos={CAMPOS}
-      tamanhoDoMotivo={1000}
+      tamanhos={{ motivo: 1000, escritorioQueAssume: 200, contatoNome: 120, contatoTelefone: 20 }}
       pendente={false}
       {...funcoes}
       {...props}

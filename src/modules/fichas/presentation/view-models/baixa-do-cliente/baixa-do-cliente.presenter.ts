@@ -1,5 +1,10 @@
 import { formatarDataIso } from "@/shared/kernel/data-iso";
-import { TAMANHO_MAXIMO_DO_MOTIVO } from "@/shared/kernel/minimos-da-ficha";
+import {
+  TAMANHO_MAXIMO_DO_ESCRITORIO_QUE_ASSUME,
+  TAMANHO_MAXIMO_DO_MOTIVO,
+  TAMANHO_MAXIMO_DO_NOME_DO_CONTATO,
+  TAMANHO_MAXIMO_DO_TELEFONE_DO_CONTATO,
+} from "@/shared/kernel/minimos-da-ficha";
 
 export type SituacaoDaBaixa = "sem_baixa" | "agendada" | "baixada";
 
@@ -19,7 +24,15 @@ export const CAMPOS_VAZIOS_DA_BAIXA: CamposDaBaixa = {
   contatoTelefone: "",
 };
 
-export const TAMANHO_MAXIMO_DO_MOTIVO_DA_BAIXA = TAMANHO_MAXIMO_DO_MOTIVO;
+export const TAMANHOS_DOS_CAMPOS_DA_BAIXA: Record<
+  "motivo" | "escritorioQueAssume" | "contatoNome" | "contatoTelefone",
+  number
+> = {
+  motivo: TAMANHO_MAXIMO_DO_MOTIVO,
+  escritorioQueAssume: TAMANHO_MAXIMO_DO_ESCRITORIO_QUE_ASSUME,
+  contatoNome: TAMANHO_MAXIMO_DO_NOME_DO_CONTATO,
+  contatoTelefone: TAMANHO_MAXIMO_DO_TELEFONE_DO_CONTATO,
+};
 
 export function situacaoDaBaixa(dataDeFim: string | null, hoje: string): SituacaoDaBaixa {
   if (!dataDeFim) return "sem_baixa";

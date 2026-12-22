@@ -1,7 +1,12 @@
 import { z } from "zod";
 
 import { ESTADOS_DA_PROVIDENCIA } from "@/shared/kernel/catalogo-de-providencias";
-import { TAMANHO_MAXIMO_DO_MOTIVO } from "@/shared/kernel/minimos-da-ficha";
+import {
+  TAMANHO_MAXIMO_DO_ESCRITORIO_QUE_ASSUME,
+  TAMANHO_MAXIMO_DO_MOTIVO,
+  TAMANHO_MAXIMO_DO_NOME_DO_CONTATO,
+  TAMANHO_MAXIMO_DO_TELEFONE_DO_CONTATO,
+} from "@/shared/kernel/minimos-da-ficha";
 import { REGIMES } from "@/shared/kernel/regimes";
 import { TIPOS_DE_FICHA } from "@/shared/kernel/tipos-de-ficha";
 
@@ -96,9 +101,9 @@ const baixa = z
   .object({
     dataDeFim: z.iso.date(),
     motivo: texto(TAMANHO_MAXIMO_DO_MOTIVO),
-    escritorioQueAssume: texto(200),
-    contatoNome: texto(120),
-    contatoTelefone: texto(20),
+    escritorioQueAssume: texto(TAMANHO_MAXIMO_DO_ESCRITORIO_QUE_ASSUME),
+    contatoNome: texto(TAMANHO_MAXIMO_DO_NOME_DO_CONTATO),
+    contatoTelefone: texto(TAMANHO_MAXIMO_DO_TELEFONE_DO_CONTATO),
   })
   .partial();
 

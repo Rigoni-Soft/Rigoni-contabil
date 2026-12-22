@@ -14,7 +14,7 @@ type CamposDaBaixa = {
 type AberturaDeBaixaProps = {
   painelId: string;
   campos: CamposDaBaixa;
-  tamanhoDoMotivo: number;
+  tamanhos: Record<"motivo" | "escritorioQueAssume" | "contatoNome" | "contatoTelefone", number>;
   pendente: boolean;
   erro?: string;
   errosDosCampos?: { dataDeFim?: string; motivo?: string };
@@ -27,7 +27,7 @@ type AberturaDeBaixaProps = {
 export function AberturaDeBaixa({
   painelId,
   campos,
-  tamanhoDoMotivo,
+  tamanhos,
   pendente,
   erro,
   errosDosCampos = {},
@@ -63,7 +63,7 @@ export function AberturaDeBaixa({
         rotulo="Motivo da baixa (obrigatório)"
         required
         rows={3}
-        maxLength={tamanhoDoMotivo}
+        maxLength={tamanhos.motivo}
         erro={errosDosCampos.motivo}
         value={campos.motivo}
         onChange={(evento) => aoMudar({ motivo: evento.target.value })}
@@ -71,7 +71,7 @@ export function AberturaDeBaixa({
       <CampoDeTexto
         id={`${painelId}-escritorio`}
         rotulo="Escritório que assume (opcional)"
-        maxLength={200}
+        maxLength={tamanhos.escritorioQueAssume}
         value={campos.escritorioQueAssume}
         onChange={(evento) => aoMudar({ escritorioQueAssume: evento.target.value })}
       />
@@ -79,7 +79,7 @@ export function AberturaDeBaixa({
         <CampoDeTexto
           id={`${painelId}-contato-nome`}
           rotulo="Contato do escritório (opcional)"
-          maxLength={120}
+          maxLength={tamanhos.contatoNome}
           value={campos.contatoNome}
           onChange={(evento) => aoMudar({ contatoNome: evento.target.value })}
         />
@@ -87,7 +87,7 @@ export function AberturaDeBaixa({
           id={`${painelId}-contato-telefone`}
           rotulo="Telefone do contato"
           type="tel"
-          maxLength={20}
+          maxLength={tamanhos.contatoTelefone}
           value={campos.contatoTelefone}
           onChange={(evento) => aoMudar({ contatoTelefone: evento.target.value })}
         />

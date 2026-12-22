@@ -17,6 +17,8 @@ export const MENSAGEM_DATA_DE_INICIO = "Informe a data de início da responsabil
 export const MENSAGEM_DATA_DE_FIM = "Informe a data de fim da responsabilidade.";
 export const MENSAGEM_MOTIVO_DA_BAIXA = `Informe o motivo da baixa (até ${TAMANHO_MAXIMO_DO_MOTIVO} caracteres).`;
 export const TAMANHO_MAXIMO_DO_ESCRITORIO_QUE_ASSUME = 200;
+export const TAMANHO_MAXIMO_DO_NOME_DO_CONTATO = 120;
+export const TAMANHO_MAXIMO_DO_TELEFONE_DO_CONTATO = 20;
 export const MENSAGEM_ESCRITORIO_QUE_ASSUME = `O escritório que assume aceita até ${TAMANHO_MAXIMO_DO_ESCRITORIO_QUE_ASSUME} caracteres.`;
 export const MENSAGEM_CONTATO_DO_ESCRITORIO = "O telefone do contato do escritório precisa de DDD.";
 

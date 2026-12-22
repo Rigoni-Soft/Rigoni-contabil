@@ -16,7 +16,7 @@ jest.mock("./use-baixa-do-cliente.hook", () => ({
       contatoNome: "",
       contatoTelefone: "",
     },
-    tamanhoDoMotivo: 1000,
+    tamanhos: { motivo: 1000, escritorioQueAssume: 200, contatoNome: 120, contatoTelefone: 20 },
     pendente: false,
     aoMudar: jest.fn(),
     aoAbrir: (...args: unknown[]) => mockAoAbrir(...args),

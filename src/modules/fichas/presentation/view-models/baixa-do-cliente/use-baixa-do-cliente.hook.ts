@@ -9,7 +9,7 @@ import {
   CAMPOS_VAZIOS_DA_BAIXA,
   errosDosCamposDaBaixa,
   passoDaBaixa,
-  TAMANHO_MAXIMO_DO_MOTIVO_DA_BAIXA,
+  TAMANHOS_DOS_CAMPOS_DA_BAIXA,
   type CamposDaBaixa,
   type ErrosDosCamposDaBaixa,
 } from "./baixa-do-cliente.presenter";
@@ -64,7 +64,7 @@ export function useAberturaDeBaixa(clienteId: string) {
   return {
     painelId: PAINEL_DA_BAIXA,
     campos,
-    tamanhoDoMotivo: TAMANHO_MAXIMO_DO_MOTIVO_DA_BAIXA,
+    tamanhos: TAMANHOS_DOS_CAMPOS_DA_BAIXA,
     pendente,
     erro,
     errosDosCampos,
