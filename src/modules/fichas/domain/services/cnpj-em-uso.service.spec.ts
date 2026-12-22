@@ -16,7 +16,7 @@ describe("recusaDoCnpjEmUso", () => {
     const recusa = recusaDoCnpjEmUso({ tipo: "cliente", id: "c-2", ativo: false });
 
     expect(recusa?.message).toBe(MENSAGEM_DO_CLIENTE_INATIVO);
-    expect(recusa?.fields).toEqual({ clienteId: ["c-2"] });
+    expect(recusa?.fields).toEqual({ clienteId: ["c-2"], clienteInativo: ["c-2"] });
   });
 
   it("Ficha em andamento recusa e aponta a Ficha", () => {

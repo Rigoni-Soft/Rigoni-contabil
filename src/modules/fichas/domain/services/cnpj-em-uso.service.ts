@@ -16,6 +16,8 @@ export function recusaDoCnpjEmUso(onde: LocalDoCnpj | null): ValidationError | n
   }
   return new ValidationError(
     onde.ativo ? "Já existe um Cliente com este CNPJ." : MENSAGEM_DO_CLIENTE_INATIVO,
-    onde.id ? { clienteId: [onde.id] } : undefined,
+    onde.id
+      ? { clienteId: [onde.id], ...(onde.ativo ? {} : { clienteInativo: [onde.id] }) }
+      : undefined,
   );
 }

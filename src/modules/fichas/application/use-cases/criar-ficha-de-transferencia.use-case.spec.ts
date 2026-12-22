@@ -131,19 +131,23 @@ describe("CriarFichaDeTransferencia", () => {
   });
 
   it.each([
-    ["Cliente ativo", { tipo: "cliente", id: "c-1", ativo: true } as const, "clienteId"],
-    ["Cliente inativo", { tipo: "cliente", id: "c-2", ativo: false } as const, "clienteId"],
-    ["Ficha em andamento", { tipo: "ficha", id: "f-9" } as const, "fichaId"],
-  ])("barra a criação com %s e diz onde está", async (_nome, local, campo) => {
+    ["Cliente ativo", { tipo: "cliente", id: "c-1", ativo: true } as const, ["clienteId"]],
+    [
+      "Cliente inativo",
+      { tipo: "cliente", id: "c-2", ativo: false } as const,
+      ["clienteId", "clienteInativo"],
+    ],
+    ["Ficha em andamento", { tipo: "ficha", id: "f-9" } as const, ["fichaId"]],
+  ])("barra a criação com %s e diz onde está", async (_nome, local, campos) => {
     const { fichas, cnpjs, executar } = montar();
     cnpjs.local = local;
 
     const resultado = await executar();
 
     expect(!resultado.ok && resultado.error).toBeInstanceOf(ValidationError);
-    expect(!resultado.ok && (resultado.error as ValidationError).fields).toEqual({
-      [campo]: [local.id],
-    });
+    expect(!resultado.ok && (resultado.error as ValidationError).fields).toEqual(
+      Object.fromEntries(campos.map((campo) => [campo, [local.id]])),
+    );
     expect(fichas.fichas.size).toBe(0);
   });
 

@@ -195,7 +195,10 @@ export function atalhoDoCnpjEmUso(
   campos?: Record<string, string[]>,
 ): AtalhoDeLink | undefined {
   const cliente = campos?.clienteId?.[0];
-  if (cliente) return { href: hrefDoClienteCriado(cliente), rotulo: "Abrir o Cliente" };
+  if (cliente) {
+    const rotulo = campos?.clienteInativo ? "Abrir o Cliente e reativá-lo" : "Abrir o Cliente";
+    return { href: hrefDoClienteCriado(cliente), rotulo };
+  }
   const outra = campos?.fichaId?.[0];
   return outra
     ? { href: `${ROTA_FICHAS}/${outra}`, rotulo: "Abrir o outro formulário" }
