@@ -77,4 +77,45 @@ describe("Ficha", () => {
 
     expect(baixa.ok && baixa.value.pendenciasParaEnviar()).toEqual([]);
   });
+
+  describe("conferirCnpjDeConclusao", () => {
+    const comCnpj = (tipo: string, cnpj: unknown) => {
+      const criada = Ficha.builder()
+        .restaurar({
+          id: "a",
+          tipo,
+          estado: "confirmada",
+          criadaPor: "b",
+          passos: { empresa: { cnpj } },
+        })
+        .build();
+      if (!criada.ok) throw new Error(criada.error.message);
+      return criada.value;
+    };
+
+    it.each(["transferencia", "alteracao"])(
+      "na %s o CNPJ é o do formulário, com ou sem máscara",
+      (tipo) => {
+        const ficha = comCnpj(tipo, "11.222.333/0001-81");
+
+        expect(ficha.conferirCnpjDeConclusao("11222333000181").ok).toBe(true);
+        expect(ficha.conferirCnpjDeConclusao("11222333000262")).toMatchObject({
+          ok: false,
+          error: { fields: { cnpj: ["Use o CNPJ informado no formulário."] } },
+        });
+      },
+    );
+
+    it("o formulário sem CNPJ recusa qualquer um", () => {
+      expect(comCnpj("alteracao", undefined).conferirCnpjDeConclusao("11222333000181").ok).toBe(
+        false,
+      );
+    });
+
+    it("na abertura o CNPJ vem de quem conclui", () => {
+      expect(comCnpj("abertura", "11222333000262").conferirCnpjDeConclusao("11222333000181")).toEqual(
+        { ok: true, value: "11222333000181" },
+      );
+    });
+  });
 });

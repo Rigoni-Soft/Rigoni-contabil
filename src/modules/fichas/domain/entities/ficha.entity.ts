@@ -18,6 +18,7 @@ import { ConflictError } from "@/shared/errors/conflict.error";
 import { ForbiddenError } from "@/shared/errors/forbidden.error";
 import { ValidationError } from "@/shared/errors/validation.error";
 import { pode } from "@/shared/kernel/acesso-ao-cliente";
+import { normalizarCnpj } from "@/shared/kernel/cnpj";
 import {
   MENSAGEM_DO_MOTIVO,
   TAMANHO_MAXIMO_DO_MOTIVO,
@@ -213,6 +214,25 @@ export class Ficha {
     const pendencias = this.pendenciasParaConfirmar();
     if (pendencias.length > 0) return err(new ValidationError(pendencias.join(" ")));
     return this.noEstado("concluida");
+  }
+
+  /** Transferência e alteração concluem com o CNPJ do formulário; a abertura, com o de quem conclui. */
+  conferirCnpjDeConclusao(informado: string): Result<string, ValidationError> {
+    const doFormulario = this.props.passos.empresa?.cnpj;
+    const vemDoFormulario =
+      this.props.tipo.valor === "transferencia" || this.props.tipo.valor === "alteracao";
+    if (
+      vemDoFormulario &&
+      normalizarCnpj(typeof doFormulario === "string" ? doFormulario : "") !==
+        normalizarCnpj(informado)
+    ) {
+      return err(
+        new ValidationError("O CNPJ é o do formulário.", {
+          cnpj: ["Use o CNPJ informado no formulário."],
+        }),
+      );
+    }
+    return ok(normalizarCnpj(informado));
   }
 
   delegar(ator: AtorDaFicha, lider: AtorDaFicha): Result<Ficha, Recusa | ValidationError> {

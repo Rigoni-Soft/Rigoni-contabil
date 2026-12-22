@@ -16,7 +16,7 @@ import { ForbiddenError } from "@/shared/errors/forbidden.error";
 import { NotFoundError } from "@/shared/errors/not-found.error";
 import { ValidationError } from "@/shared/errors/validation.error";
 import { pode } from "@/shared/kernel/acesso-ao-cliente";
-import { cnpjValido, normalizarCnpj } from "@/shared/kernel/cnpj";
+import { cnpjValido } from "@/shared/kernel/cnpj";
 import { err, ok, type Result } from "@/shared/kernel/result";
 
 export class ConcluirFicha implements ConcluirFichaPort {
@@ -43,19 +43,8 @@ export class ConcluirFicha implements ConcluirFichaPort {
     const concluida = lida.value.concluir(ator);
     if (!concluida.ok) return concluida;
 
-    const cnpjDaFicha = lida.value.passos.empresa?.cnpj;
-    if (
-      (concluida.value.tipo.valor === "transferencia" ||
-        concluida.value.tipo.valor === "alteracao") &&
-      normalizarCnpj(typeof cnpjDaFicha === "string" ? cnpjDaFicha : "") !==
-        normalizarCnpj(input.cnpj)
-    ) {
-      return err(
-        new ValidationError("O CNPJ é o do formulário.", {
-          cnpj: ["Use o CNPJ informado no formulário."],
-        }),
-      );
-    }
+    const cnpj = lida.value.conferirCnpjDeConclusao(input.cnpj);
+    if (!cnpj.ok) return cnpj;
 
     const travadas = await this.providenciasQueTravam(lida.value);
     if (!travadas.ok) return travadas;
@@ -69,7 +58,7 @@ export class ConcluirFicha implements ConcluirFichaPort {
     return this.aplicador.aplicar({
       fichaId: input.fichaId,
       tipo: concluida.value.tipo.valor,
-      cnpj: normalizarCnpj(input.cnpj),
+      cnpj: cnpj.value,
       atorId: ator.id,
     });
   }
