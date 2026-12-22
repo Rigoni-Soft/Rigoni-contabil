@@ -68,6 +68,15 @@ begin
     raise exception 'sem permissão para anexar este documento no Cliente' using errcode = '42501';
   end if;
   perform 1 from public.clientes where id = p_cliente_id for update;
+  if p_categoria in ('rg_e_cpf', 'certidao_de_casamento', 'titulo_de_eleitor',
+                     'comprovante_de_residencia', 'cnh') then
+    if not exists (select 1 from public.cliente_socios
+                    where cliente_id = p_cliente_id and id::text = p_socio_ref) then
+      raise exception 'o sócio do documento não é do Cliente' using errcode = '23514';
+    end if;
+  elsif p_socio_ref is not null then
+    raise exception 'só o documento de sócio leva o sócio' using errcode = '23514';
+  end if;
   if public.ficha_do_caminho(p_caminho) is distinct from p_cliente_id
      or (p_categoria = 'alteracoes_contratuais')
         is distinct from (p_caminho ~ '^[0-9a-f-]{36}/alteracoes-contratuais/[^/]+$') then

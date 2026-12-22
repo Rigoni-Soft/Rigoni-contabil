@@ -128,6 +128,28 @@ describe("documentos do Cliente depois da conclusão", () => {
     expect(error?.code).toBe("42501");
   });
 
+  it.each([
+    ["documento de sócio com um sócio que não é do Cliente", "rg_e_cpf", crypto.randomUUID()],
+    ["documento de sócio sem sócio", "cnh", null],
+    ["documento da empresa com sócio", "alvara", crypto.randomUUID()],
+  ])("o banco recusa %s", async (_caso, categoria, socioRef) => {
+    const supabase = await clienteDoCaso("Funcionário do Societário");
+
+    const { error } = await supabase.rpc("registrar_documento_do_cliente", {
+      p_id: crypto.randomUUID(),
+      p_cliente_id: clienteId,
+      p_categoria: categoria,
+      p_socio_ref: socioRef,
+      p_rotulo: null,
+      p_caminho: `${clienteId}/${crypto.randomUUID()}.pdf`,
+      p_nome: "p.pdf",
+      p_mime: "application/pdf",
+      p_tamanho: 10,
+    });
+
+    expect(error?.code).toBe("23514");
+  });
+
   it("o arquivo legado do contrato social conta como em uso e não se apaga", async () => {
     const { data } = await adminDoBanco().rpc("documento_do_cliente_usa_caminho", {
       p_caminho: `${clienteId}/contrato-social/c.pdf`,
