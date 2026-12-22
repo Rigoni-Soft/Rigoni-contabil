@@ -185,7 +185,7 @@ describe("delegação", () => {
       verificar: false,
       concluir: false,
       gerenciarLink: false,
-      cancelar: false,
+      cancelar: true,
       pedirCancelamento: false,
       anuirCancelamento: false,
       negarCancelamento: false,

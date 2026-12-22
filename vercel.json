@@ -54,6 +54,10 @@
       "schedule": "0 11 * * *"
     },
     {
+      "path": "/api/jobs/fichas-expurgo",
+      "schedule": "0 11 * * *"
+    },
+    {
       "path": "/api/jobs/parcelamento",
       "schedule": "0 11 20,22,24,26,28 * *"
     }

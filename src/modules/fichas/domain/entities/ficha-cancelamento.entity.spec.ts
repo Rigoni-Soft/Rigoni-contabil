@@ -29,6 +29,18 @@ describe("cancelar (até a confirmação)", () => {
     },
   );
 
+  it("o Líder do Societário com a delegação cancela, e sem ela não", () => {
+    const delegada = fichaDeAbertura(FICHA_CONFIRMAVEL, "aguardando_confirmacao", {
+      delegadoId: LIDER_SOCIETARIO.id,
+    });
+    const semDelegacao = fichaDeAbertura(FICHA_CONFIRMAVEL, "aguardando_confirmacao");
+
+    const sem = semDelegacao.cancelar(LIDER_SOCIETARIO, "Duplicada");
+
+    expect(estadoDe(delegada.cancelar(LIDER_SOCIETARIO, "Duplicada"))).toBe("cancelada");
+    expect(!sem.ok && sem.error).toBeInstanceOf(ForbiddenError);
+  });
+
   it("exige o motivo", () => {
     const cancelada = fichaDeAbertura(FICHA_CONFIRMAVEL).cancelar(ADMIN, "   ");
 

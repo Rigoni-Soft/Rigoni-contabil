@@ -1,7 +1,6 @@
 import {
   makeAutenticacaoJobDasFichas,
   makeCancelarFichasAbandonadas,
-  makeExpurgarFichasCanceladas,
 } from "@/main/fichas-publica.factory";
 
 export async function POST(request: Request): Promise<Response> {
@@ -10,9 +9,7 @@ export async function POST(request: Request): Promise<Response> {
   }
   const canceladas = await makeCancelarFichasAbandonadas().execute();
   if (!canceladas.ok) return new Response(canceladas.error.message, { status: 502 });
-  const expurgadas = await makeExpurgarFichasCanceladas().execute();
-  if (!expurgadas.ok) return new Response(expurgadas.error.message, { status: 502 });
-  return Response.json({ ...canceladas.value, ...expurgadas.value });
+  return Response.json(canceladas.value);
 }
 
 export const GET = POST;

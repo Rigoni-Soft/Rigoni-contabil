@@ -420,8 +420,9 @@ export class Ficha {
   }
 
   private autorizaCancelamento(ator: AtorDaFicha): Result<void, Recusa> {
-    if (!pode(ator, "cancelar_ficha")) {
-      return err(new ForbiddenError("Só o Admin e o ADM cancelam o formulário."));
+    const delegadoDaFicha = this.props.delegadoId === ator.id;
+    if (!pode(ator, "cancelar_ficha") && !pode(ator, "confirmar_ficha", { delegadoDaFicha })) {
+      return err(new ForbiddenError("Só o Admin, o ADM e quem recebeu a delegação cancelam."));
     }
     const { valor } = this.props.estado;
     if (valor === "confirmada") {

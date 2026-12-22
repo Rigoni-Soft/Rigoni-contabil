@@ -69,8 +69,10 @@ CREATE FUNCTION public.cancelar_ficha(p_ficha_id uuid, p_motivo text) RETURNS vo
 declare
   v_ficha public.fichas := public.ficha_para_transicao(p_ficha_id);
   v_motivo text := btrim(coalesce(p_motivo, ''));
+  v_delegado boolean := coalesce(v_ficha.delegado_id = auth.uid(), false);
 begin
-  if not public.pode_acao_da_ficha('cancelar_ficha') then
+  if not (public.pode_acao_da_ficha('cancelar_ficha')
+          or public.pode_acao_da_ficha('confirmar_ficha', v_delegado)) then
     raise exception 'sem permissão para cancelar a Ficha' using errcode = '42501';
   end if;
   perform public.exigir_estado_da_ficha(
