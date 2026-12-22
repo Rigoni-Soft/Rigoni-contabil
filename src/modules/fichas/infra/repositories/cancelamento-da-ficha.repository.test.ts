@@ -4,6 +4,7 @@ import { SupabaseExpurgoDeFichasRepository } from "@/modules/fichas/infra/reposi
 import { SupabaseFichaRepository } from "@/modules/fichas/infra/repositories/ficha.repository";
 import { ConflictError } from "@/shared/errors/conflict.error";
 import { ForbiddenError } from "@/shared/errors/forbidden.error";
+import { TIPOS_DE_FICHA, type TipoDeFichaValor } from "@/shared/kernel/tipos-de-ficha";
 
 import {
   adminDoBanco,
@@ -38,7 +39,7 @@ const linhas = async (tabela: string, coluna: string, valor: string) => {
 };
 
 async function novaFicha(
-  tipo: "abertura" | "transferencia" | "alteracao" | "baixa",
+  tipo: TipoDeFichaValor,
   estado = "rascunho",
   empresa: Record<string, unknown> = { razaoSocial: ["Cancelável Ltda"], regime: "mei" },
 ) {
@@ -79,32 +80,38 @@ afterAll(async () => {
 });
 
 describe("cancelar até a confirmação", () => {
-  it("o ADM cancela com motivo: grava a data, a linha do tempo e a auditoria", async () => {
-    const id = await novaFicha("abertura", "aguardando_confirmacao");
+  it.each(TIPOS_DE_FICHA)(
+    "o ADM cancela a Ficha de %s com motivo: grava a data, a linha do tempo e a auditoria",
+    async (tipo) => {
+      const id = await novaFicha(tipo, "aguardando_confirmacao");
 
-    const cancelada = await (await fichasDe("Funcionário do ADM")).cancelar(id, "Duplicada");
+      const cancelada = await (await fichasDe("Funcionário do ADM")).cancelar(id, "Duplicada");
 
-    expect(cancelada.ok).toBe(true);
-    expect((await linhas("fichas", "id", id))[0]).toMatchObject({ estado: "cancelada" });
-    expect((await linhas("fichas", "id", id))[0].cancelada_em).not.toBeNull();
-    expect(await linhas("ficha_linha_do_tempo", "ficha_id", id)).toContainEqual(
-      expect.objectContaining({ evento: "cancelada", motivo: "Duplicada" }),
-    );
-    expect(await linhas("registros_auditoria", "alvo", id)).toContainEqual(
-      expect.objectContaining({ acao: "ficha.cancelada" }),
-    );
-  });
+      expect(cancelada.ok).toBe(true);
+      expect((await linhas("fichas", "id", id))[0]).toMatchObject({ estado: "cancelada" });
+      expect((await linhas("fichas", "id", id))[0].cancelada_em).not.toBeNull();
+      expect(await linhas("ficha_linha_do_tempo", "ficha_id", id)).toContainEqual(
+        expect.objectContaining({ evento: "cancelada", motivo: "Duplicada" }),
+      );
+      expect(await linhas("registros_auditoria", "alvo", id)).toContainEqual(
+        expect.objectContaining({ acao: "ficha.cancelada" }),
+      );
+    },
+  );
 
-  it("exige o motivo e recusa quem não é do ADM nem Admin", async () => {
-    const id = await novaFicha("abertura");
+  it.each(TIPOS_DE_FICHA)(
+    "exige o motivo e recusa quem não é do ADM nem Admin (%s)",
+    async (tipo) => {
+      const id = await novaFicha(tipo);
 
-    const semMotivo = await (await fichasDe("Admin")).cancelar(id, "  ");
-    const societario = await (await fichasDe("Funcionário do Societário")).cancelar(id, "x");
+      const semMotivo = await (await fichasDe("Admin")).cancelar(id, "  ");
+      const societario = await (await fichasDe("Funcionário do Societário")).cancelar(id, "x");
 
-    expect(semMotivo.ok).toBe(false);
-    expect(!societario.ok && societario.error).toBeInstanceOf(ForbiddenError);
-    expect((await linhas("fichas", "id", id))[0]).toMatchObject({ estado: "rascunho" });
-  });
+      expect(semMotivo.ok).toBe(false);
+      expect(!societario.ok && societario.error).toBeInstanceOf(ForbiddenError);
+      expect((await linhas("fichas", "id", id))[0]).toMatchObject({ estado: "rascunho" });
+    },
+  );
 
   it("o Líder do Societário cancela só com a delegação da Ficha", async () => {
     const id = await novaFicha("abertura", "aguardando_confirmacao");
@@ -130,8 +137,10 @@ describe("cancelar até a confirmação", () => {
     expect((await linhas("fichas", "id", id))[0]).toMatchObject({ estado: "confirmada" });
   });
 
-  it.each(["confirmada", "concluida"])("não cancela a Ficha %s por aqui", async (estado) => {
-    const id = await novaFicha("abertura", estado);
+  it.each(
+    TIPOS_DE_FICHA.flatMap((tipo) => ["confirmada", "concluida"].map((estado) => [tipo, estado])),
+  )("não cancela a Ficha de %s %s por aqui", async (tipo, estado) => {
+    const id = await novaFicha(tipo as TipoDeFichaValor, estado);
 
     const cancelada = await (await fichasDe("Admin")).cancelar(id, "x");
 
@@ -140,63 +149,69 @@ describe("cancelar até a confirmação", () => {
 });
 
 describe("pedir o cancelamento, anuir e negar", () => {
-  it("o Admin pede, o Líder do Societário anui e a Ficha é cancelada", async () => {
-    const id = await novaFicha("alteracao", "confirmada");
-    const admin = await fichasDe("Admin");
+  it.each(TIPOS_DE_FICHA)(
+    "o Admin pede, o Líder do Societário anui e a Ficha de %s é cancelada",
+    async (tipo) => {
+      const id = await novaFicha(tipo, "confirmada");
+      const admin = await fichasDe("Admin");
 
-    const pedida = await admin.pedirCancelamento(id, "Cliente desistiu");
-    const repetida = await admin.pedirCancelamento(id, "Cliente desistiu");
-    const lida = await admin.buscarPorId(id);
-    const anuida = await (
-      await fichasDe("Líder do Societário")
-    ).decidirCancelamento(id, true, null);
+      const pedida = await admin.pedirCancelamento(id, "Cliente desistiu");
+      const repetida = await admin.pedirCancelamento(id, "Cliente desistiu");
+      const lida = await admin.buscarPorId(id);
+      const anuida = await (
+        await fichasDe("Líder do Societário")
+      ).decidirCancelamento(id, true, null);
 
-    expect(pedida.ok).toBe(true);
-    expect(!repetida.ok && repetida.error).toBeInstanceOf(ConflictError);
-    expect(lida.ok && lida.value?.pedidoDeCancelamento).toMatchObject({
-      justificativa: "Cliente desistiu",
-      pedidoPor: await idDe("Admin"),
-    });
-    expect(anuida.ok).toBe(true);
-    expect((await linhas("fichas", "id", id))[0]).toMatchObject({ estado: "cancelada" });
-    expect((await linhas("ficha_pedidos_de_cancelamento", "ficha_id", id))[0]).toMatchObject({
-      decisao: "anuido",
-      decidido_por: await idDe("Líder do Societário"),
-    });
-    const eventos = (await linhas("ficha_linha_do_tempo", "ficha_id", id)).map((e) => e.evento);
-    expect(eventos).toEqual(
-      expect.arrayContaining(["cancelamento_pedido", "cancelamento_anuido", "cancelada"]),
-    );
-  });
+      expect(pedida.ok).toBe(true);
+      expect(!repetida.ok && repetida.error).toBeInstanceOf(ConflictError);
+      expect(lida.ok && lida.value?.pedidoDeCancelamento).toMatchObject({
+        justificativa: "Cliente desistiu",
+        pedidoPor: await idDe("Admin"),
+      });
+      expect(anuida.ok).toBe(true);
+      expect((await linhas("fichas", "id", id))[0]).toMatchObject({ estado: "cancelada" });
+      expect((await linhas("ficha_pedidos_de_cancelamento", "ficha_id", id))[0]).toMatchObject({
+        decisao: "anuido",
+        decidido_por: await idDe("Líder do Societário"),
+      });
+      const eventos = (await linhas("ficha_linha_do_tempo", "ficha_id", id)).map((e) => e.evento);
+      expect(eventos).toEqual(
+        expect.arrayContaining(["cancelamento_pedido", "cancelamento_anuido", "cancelada"]),
+      );
+    },
+  );
 
-  it("negar mantém a Ficha confirmada, guarda o motivo e cita quem pediu", async () => {
-    const id = await novaFicha("baixa", "confirmada");
-    expect((await (await fichasDe("Funcionário do ADM")).pedirCancelamento(id, "Engano")).ok).toBe(
-      true,
-    );
+  it.each(TIPOS_DE_FICHA)(
+    "negar mantém a Ficha de %s confirmada, guarda o motivo e cita quem pediu",
+    async (tipo) => {
+      const id = await novaFicha(tipo, "confirmada");
+      expect(
+        (await (await fichasDe("Funcionário do ADM")).pedirCancelamento(id, "Engano")).ok,
+      ).toBe(true);
 
-    const semMotivo = await (
-      await fichasDe("Líder do Societário")
-    ).decidirCancelamento(id, false, null);
-    const negada = await (
-      await fichasDe("Líder do Societário")
-    ).decidirCancelamento(id, false, "Já está em andamento");
+      const semMotivo = await (
+        await fichasDe("Líder do Societário")
+      ).decidirCancelamento(id, false, null);
+      const negada = await (
+        await fichasDe("Líder do Societário")
+      ).decidirCancelamento(id, false, "Já está em andamento");
 
-    expect(semMotivo.ok).toBe(false);
-    expect(negada.ok).toBe(true);
-    expect((await linhas("fichas", "id", id))[0]).toMatchObject({ estado: "confirmada" });
-    expect((await linhas("ficha_pedidos_de_cancelamento", "ficha_id", id))[0]).toMatchObject({
-      decisao: "negado",
-      motivo_da_decisao: "Já está em andamento",
-    });
-    const negativa = (await linhas("ficha_linha_do_tempo", "ficha_id", id)).find(
-      (e) => e.evento === "cancelamento_negado",
-    );
-    expect(negativa).toMatchObject({ motivo: "Já está em andamento" });
-    expect(negativa?.envolvido_nome).not.toBeNull();
-    const denovo = await (await fichasDe("Admin")).pedirCancelamento(id, "Pedido novo");
-    expect(denovo.ok).toBe(true);
-  });
+      expect(semMotivo.ok).toBe(false);
+      expect(negada.ok).toBe(true);
+      expect((await linhas("fichas", "id", id))[0]).toMatchObject({ estado: "confirmada" });
+      expect((await linhas("ficha_pedidos_de_cancelamento", "ficha_id", id))[0]).toMatchObject({
+        decisao: "negado",
+        motivo_da_decisao: "Já está em andamento",
+      });
+      const negativa = (await linhas("ficha_linha_do_tempo", "ficha_id", id)).find(
+        (e) => e.evento === "cancelamento_negado",
+      );
+      expect(negativa).toMatchObject({ motivo: "Já está em andamento" });
+      expect(negativa?.envolvido_nome).not.toBeNull();
+      const denovo = await (await fichasDe("Admin")).pedirCancelamento(id, "Pedido novo");
+      expect(denovo.ok).toBe(true);
+    },
+  );
 
   it.each(["Admin", "Funcionário do Societário", "Líder do ADM"])(
     "%s não decide o pedido",
@@ -257,7 +272,12 @@ describe("pedir o cancelamento, anuir e negar", () => {
     expect(error).toBeNull();
     expect((await linhas("ficha_pedidos_de_cancelamento", "ficha_id", id))[0]).toMatchObject({
       decisao: "negado",
+      decidido_por: null,
+      motivo_da_decisao: "A Ficha saiu de confirmada antes da decisão",
     });
+    expect(
+      (await linhas("ficha_pedidos_de_cancelamento", "ficha_id", id))[0].decidido_em,
+    ).not.toBeNull();
   });
 
   it("a concluída nunca se cancela nem aceita pedido", async () => {
@@ -445,6 +465,21 @@ describe("expurgo da Ficha cancelada há mais de 90 dias", () => {
     expect(await linhas("fichas", "id", velha)).toEqual([]);
     expect(await linhas("ficha_documentos", "ficha_id", velha)).toEqual([]);
     expect(await linhas("fichas", "id", recente)).toHaveLength(1);
+  });
+
+  it("audita o expurgo com o Admin ativo mais antigo quando quem cancelou e quem criou já não têm perfil", async () => {
+    const velha = await canceladaHa(100);
+    await adminDoBanco().from("fichas").update({ criada_por: crypto.randomUUID() }).eq("id", velha);
+
+    const expurgada = await expurgos().expurgar(velha);
+
+    const auditoria = (await linhas("registros_auditoria", "alvo", velha)).find(
+      (linha) => linha.acao === "ficha.expurgada",
+    );
+    expect(expurgada).toEqual({ ok: true, value: true });
+    expect(auditoria).toBeDefined();
+    const perfil = await linhas("perfis", "id", String(auditoria?.ator));
+    expect(perfil[0]).toMatchObject({ papel: "admin", desativado_em: null });
   });
 
   it("audita o expurgo mesmo quando a Ficha foi cancelada sem ator na linha do tempo", async () => {

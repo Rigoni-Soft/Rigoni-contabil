@@ -239,9 +239,16 @@ begin
            f.criada_por)
     into v_quem
     from public.fichas f where f.id = p_ficha_id;
+  -- Sem perfil de quem cancelou nem de quem criou, o Admin ativo mais antigo assina a auditoria.
   insert into public.registros_auditoria (id, ator, setor, acao, alvo, resultado)
   select gen_random_uuid(), p.id, p.setor, 'ficha.expurgada', p_ficha_id::text, 'sucesso'
-    from public.perfis p where p.id = v_quem;
+    from public.perfis p
+   where p.id = v_quem or (p.papel = 'admin' and p.desativado_em is null)
+   order by coalesce(p.id = v_quem, false) desc, p.created_at
+   limit 1;
+  if not found then
+    raise exception 'sem perfil para assinar a auditoria do expurgo' using errcode = '55000';
+  end if;
   delete from public.fichas where id = p_ficha_id;
   return true;
 end;
