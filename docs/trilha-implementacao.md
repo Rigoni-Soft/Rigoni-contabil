@@ -105,7 +105,7 @@ Prioridade, nesta ordem, **sem intercalar**: (A) a **Ficha de ponta a ponta**, d
     - [ ] #485 (frontend): Abrir Ficha de baixa e reativar empresa baixada (espera #480, #482, #484)
 
 - [ ] **C2: Dashboard do Societário** (spec #372; depende de C1; 2 tickets)
-  - [ ] #466 (backend): Dashboard do Societário: contagens e lista de providências em aberto (espera #464)
+  - [x] #466 (backend): Dashboard do Societário: contagens e lista de providências em aberto (espera #464)
   - [ ] #467 (frontend): Dashboard do Societário com cards e lista de providências (espera #465, #466)
 
 ## Rodada 6 (1 PR, 2 tickets): Ficha

@@ -144,6 +144,18 @@ de leitura (nome, CNPJ e Regime) e o passo `baixa` (`dataDeFim`, `motivo`, `escr
 | Quem já estava inativo (data passada) volta sem Responsável (decisão do agente: o ADR 0022 diz "o Responsável não volta"; o ADM atribui de novo); cancelar uma baixa futura mantém o Responsável | RPC `concluir_ficha_de_alteracao` |
 | O aviso "Cliente baixado" aos Setores é do #492 | — |
 
+## Dashboard do Societário (#466)
+
+Leitura no servidor, por RPC, para quem tem `ver_ficha` (Admin, ADM e Societário; os demais Setores recebem `42501`).
+
+| Regra | Onde vale |
+| --- | --- |
+| `contagens_do_dashboard_do_societario()` devolve `fichasParaConcluir` (Fichas confirmadas), `providenciasVencidas` (prazo antes de hoje, em São Paulo) e `vencemEm7Dias` (de hoje a hoje + 7) | `ObterContagensDoDashboardDoSocietario` |
+| Providência em aberto: a da cópia do catálogo da Ficha **confirmada** (tipo e Regime da Ficha; na alteração só se troca o Regime) que não está feita nem "não se aplica" e não tem o documento anexado, mais as postergadas do Cliente (`cliente_providencias`) ainda abertas, de Cliente ativo ou baixado. Só a da Ficha tem prazo (data-base + dias); a do Cliente não tem | `providencias_em_aberto_base()` (sem acesso direto) |
+| Rascunho e Ficha ainda com o Admin não entram: ainda não são do Societário | idem |
+| `providencias_em_aberto_do_societario(filtro, pagina, limite)` traz uma linha por Ficha ou Cliente, ordenada pelo prazo mais próximo e depois pelo nome, com `total` das empresas; `filtro` é `vencidas`, `vencem_em_7_dias` ou nulo, e a lista com filtro traz só as providências dele; página a partir de 1 e no máximo 50 empresas | `ListarProvidenciasEmAberto` |
+| O card "pedidos de cancelamento a anuir" entra na leitura de contagens no #470 | — |
+
 ## Documentos do Cliente depois da conclusão
 
 Ficam em `cliente_documentos`, no bucket `fichas`, com o caminho `<clienteId>/<arquivo>` (a alteração contratual vai em
