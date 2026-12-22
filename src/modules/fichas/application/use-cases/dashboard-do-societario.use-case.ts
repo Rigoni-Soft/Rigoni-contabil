@@ -1,5 +1,4 @@
 import {
-  EMPRESAS_POR_PAGINA,
   type ConsultaDeProvidenciasEmAbertoDto,
   type ContagensDoDashboardDoSocietarioDto,
   type PaginaDeProvidenciasEmAbertoDto,
@@ -14,6 +13,7 @@ import type { AppError } from "@/shared/errors/app.error";
 import { ForbiddenError } from "@/shared/errors/forbidden.error";
 import { ValidationError } from "@/shared/errors/validation.error";
 import { pode } from "@/shared/kernel/acesso-ao-cliente";
+import { EMPRESAS_POR_PAGINA } from "@/shared/kernel/empresas-por-pagina";
 import { err, type Result } from "@/shared/kernel/result";
 
 const SEM_PERMISSAO = "Só o Admin, o ADM e o Societário veem o dashboard do Societário.";

@@ -4,6 +4,8 @@ import { TelaDeTrabalhoTemplate } from "@/presentation/components/templates/tela
 
 type ResumoSetorListaPageProps = {
   header: React.ReactNode;
+  nav?: React.ReactNode;
+  voltarRotulo?: string;
   titulo: string;
   descricao?: string;
   lista?: React.ReactNode;
@@ -14,6 +16,8 @@ type ResumoSetorListaPageProps = {
 
 export function ResumoSetorListaPage({
   header,
+  nav,
+  voltarRotulo = "Voltar ao resumo",
   titulo,
   descricao,
   lista,
@@ -24,11 +28,12 @@ export function ResumoSetorListaPage({
   return (
     <TelaDeTrabalhoTemplate
       header={header}
+      nav={nav}
       largura="conteudo"
       cabecalho={
         <CabecalhoDeTela
           voltarHref={voltarHref}
-          voltarRotulo="Voltar ao resumo"
+          voltarRotulo={voltarRotulo}
           titulo={titulo}
           descricao={descricao}
         />

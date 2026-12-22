@@ -37,5 +37,9 @@ describe("SocietarioPage", () => {
       screen.getByText("Não foi possível carregar o resumo do Societário."),
     ).toBeInTheDocument();
     expect(screen.queryByText("Cards")).toBeNull();
+    expect(screen.getByRole("link", { name: "Tentar novamente" })).toHaveAttribute(
+      "href",
+      "/societario",
+    );
   });
 });

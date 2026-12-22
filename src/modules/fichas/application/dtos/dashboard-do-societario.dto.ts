@@ -1,7 +1,5 @@
 export type FiltroDeProvidenciasEmAbertoDto = "vencidas" | "vencem_em_7_dias";
 
-export const EMPRESAS_POR_PAGINA = 10;
-
 export type ContagensDoDashboardDoSocietarioDto = {
   fichasParaConcluir: number;
   providenciasVencidas: number;

@@ -1,5 +1,4 @@
 import {
-  EMPRESAS_POR_PAGINA,
   type ContagensDoDashboardDoSocietarioDto,
   type EmpresaComProvidenciasEmAbertoDto,
   type FiltroDeProvidenciasEmAbertoDto,
@@ -14,6 +13,7 @@ import {
   PEDIDOS_A_ANUIR,
 } from "@/modules/fichas/presentation/view-models/lista-de-fichas/lista-de-fichas.presenter";
 import { formatarDataIso } from "@/shared/kernel/data-iso";
+import { EMPRESAS_POR_PAGINA } from "@/shared/kernel/empresas-por-pagina";
 import { ROTA_SOCIETARIO_PROVIDENCIAS } from "@/shared/kernel/setores";
 import { seProvidencia } from "@/shared/kernel/tipos-de-ficha";
 

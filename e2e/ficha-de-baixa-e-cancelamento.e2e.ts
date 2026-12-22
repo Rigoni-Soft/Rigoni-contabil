@@ -9,6 +9,7 @@ const admin = adminLocal();
 const marca = Date.now();
 const EMAIL_SOCIETARIO = `societario.painel.${marca}@rigonicontabil.local`;
 const clientes: string[] = [];
+const fichasSemCliente: string[] = [];
 let societarioId = "";
 
 async function criarClienteSemStorage(base: string, fimDaResponsabilidade?: string) {
@@ -38,6 +39,7 @@ test.describe("Baixa, reativação e cancelamento da Ficha, dashboard do Societ�
 
   test.afterAll(async () => {
     await admin.from("fichas").delete().in("cliente_id", clientes);
+    await admin.from("fichas").delete().in("id", fichasSemCliente);
     for (const id of clientes) await admin.from("clientes").delete().eq("id", id);
     await admin.auth.admin.deleteUser(societarioId);
   });
@@ -95,6 +97,7 @@ test.describe("Baixa, reativação e cancelamento da Ficha, dashboard do Societ�
     await page.getByLabel(/Regime/).selectOption("simples_nacional");
     await page.getByRole("button", { name: /Atividade/ }).click();
     await expect(page).toHaveURL(URL_DA_FICHA);
+    fichasSemCliente.push(page.url().split("/").pop() ?? "");
 
     await page.getByRole("button", { name: "Cancelar formulário" }).click();
     const confirmar = page.getByRole("button", { name: "Confirmar: cancelar formulário" });

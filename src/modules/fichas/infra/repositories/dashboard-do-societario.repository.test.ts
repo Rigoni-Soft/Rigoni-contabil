@@ -71,20 +71,21 @@ const contagens = async () => {
   return lidas.value;
 };
 
+const todasEmAberto = async (filtro: "vencidas" | "vencem_em_7_dias" | null = null) => {
+  const dashboard = await dashboardDe("Funcionário do Societário");
+  const itens = [];
+  for (let pagina = 1; ; pagina++) {
+    const lida = await dashboard.providenciasEmAberto({ filtro, pagina, limite: 50 });
+    if (!lida.ok) throw lida.error;
+    itens.push(...lida.value.itens);
+    if (lida.value.itens.length === 0 || itens.length >= lida.value.total) return itens;
+  }
+};
+
 const daEmpresa = async (
   fichaId: string,
   filtro: "vencidas" | "vencem_em_7_dias" | null = null,
-) => {
-  const lida = await (
-    await dashboardDe("Funcionário do Societário")
-  ).providenciasEmAberto({
-    filtro,
-    pagina: 1,
-    limite: 50,
-  });
-  if (!lida.ok) throw lida.error;
-  return lida.value.itens.find((item) => item.fichaId === fichaId);
-};
+) => (await todasEmAberto(filtro)).find((item) => item.fichaId === fichaId);
 
 beforeAll(async () => {
   await removerClientesDeTeste([CNPJ_DO_CLIENTE]);
@@ -131,13 +132,14 @@ describe("contagens do dashboard do Societário", () => {
     expect(depois.vencemEm7Dias - antes.vencemEm7Dias).toBe(1);
   });
 
-  it("a providência cumprida ou o documento anexado saem da contagem", async () => {
+  it("a providência cumprida sai da contagem de vencidas", async () => {
     const antes = await contagens();
     const id = await fichaConfirmada("abertura", {
       razaoSocial: ["Cumprida Ltda"],
       regime: "simples_nacional",
       data: diasA(-40),
     });
+    const comAFicha = await contagens();
     const marcada = await adminDoBanco()
       .from("ficha_providencias")
       .insert({
@@ -150,6 +152,7 @@ describe("contagens do dashboard do Societário", () => {
 
     const depois = await contagens();
 
+    expect(comAFicha.providenciasVencidas).toBe(antes.providenciasVencidas + 1);
     expect(depois.providenciasVencidas).toBe(antes.providenciasVencidas);
   });
 });
@@ -208,15 +211,9 @@ describe("lista de providências em aberto", () => {
     });
     if (inserida.error) throw new Error(inserida.error.message);
 
-    const lida = await (
-      await dashboardDe("Funcionário do Societário")
-    ).providenciasEmAberto({
-      filtro: null,
-      pagina: 1,
-      limite: 50,
-    });
+    const itens = await todasEmAberto();
 
-    expect(lida.ok && lida.value.itens).toContainEqual(
+    expect(itens).toContainEqual(
       expect.objectContaining({
         origem: "cliente",
         clienteId,

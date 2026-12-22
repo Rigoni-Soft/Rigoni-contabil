@@ -35,17 +35,36 @@ describe("rotasFora", () => {
     expect(rotasFora(raiz)).toHaveLength(3);
   });
 
-  it("aponta o job que não tem cron em vercel.json", () => {
-    criar("api/jobs/fichas/route.ts");
-    criar("api/jobs/fichas-expurgo/route.ts");
-
-    expect(jobsSemCron(raiz, [{ path: "/api/jobs/fichas" }])).toEqual(["/api/jobs/fichas-expurgo"]);
-  });
-
   it("ignora page.tsx e outros arquivos", () => {
     criar("perfil/page.tsx");
     criar("api/clientes/handler.ts");
 
     expect(rotasFora(raiz)).toEqual([]);
+  });
+});
+
+describe("jobsSemCron", () => {
+  let raiz: string;
+
+  beforeEach(() => {
+    raiz = mkdtempSync(join(tmpdir(), "jobs-"));
+  });
+
+  afterEach(() => rmSync(raiz, { recursive: true, force: true }));
+
+  it("aponta o job que não tem cron em vercel.json", () => {
+    for (const job of ["fichas", "fichas-expurgo"]) {
+      mkdirSync(join(raiz, "api/jobs", job), { recursive: true });
+      writeFileSync(join(raiz, "api/jobs", job, "route.ts"), "export {};");
+    }
+
+    expect(jobsSemCron(raiz, [{ path: "/api/jobs/fichas" }])).toEqual(["/api/jobs/fichas-expurgo"]);
+  });
+
+  it("job com cron não é apontado", () => {
+    mkdirSync(join(raiz, "api/jobs/fichas"), { recursive: true });
+    writeFileSync(join(raiz, "api/jobs/fichas/route.ts"), "export {};");
+
+    expect(jobsSemCron(raiz, [{ path: "/api/jobs/fichas" }])).toEqual([]);
   });
 });

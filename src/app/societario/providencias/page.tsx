@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 
 import { ProvidenciasEmAberto } from "@/presentation/components/organisms/providencias-em-aberto.component";
-import { ProvidenciasEmAbertoPage } from "@/presentation/components/pages/providencias-em-aberto.page";
+import { ResumoSetorListaPage } from "@/presentation/components/pages/resumo-setor-lista.page";
 import { CabecalhoDoShellContainer } from "@/presentation/view-models/shell/cabecalho-do-shell.container";
 import {
   carregarSetoresDaNavegacao,
@@ -36,7 +36,7 @@ export default async function Page({
   const providencias = await carregarProvidenciasEmAberto(filtro, pagina);
 
   return (
-    <ProvidenciasEmAbertoPage
+    <ResumoSetorListaPage
       header={
         <CabecalhoDoShellContainer
           sessao={sessao}
@@ -45,6 +45,7 @@ export default async function Page({
       }
       nav={<ShellNavContainer setores={navegacao} rotaAtual={ROTA_SOCIETARIO} />}
       titulo={filtro ? ROTULOS_DOS_FILTROS[filtro] : "Providências em aberto"}
+      voltarRotulo="Societário"
       voltarHref={ROTA_SOCIETARIO}
       erro={providencias ? undefined : "Não foi possível carregar as providências em aberto."}
       tentarNovamenteHref={hrefDasProvidencias(filtro, pagina)}
