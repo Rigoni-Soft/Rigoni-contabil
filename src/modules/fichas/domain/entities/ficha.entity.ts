@@ -218,8 +218,7 @@ export class Ficha {
 
   conferirCnpjDeConclusao(informado: string): Result<string, ValidationError> {
     const doFormulario = this.props.passos.empresa?.cnpj;
-    const vemDoFormulario =
-      this.props.tipo.valor === "transferencia" || this.props.tipo.valor === "alteracao";
+    const vemDoFormulario = ["transferencia", "alteracao", "baixa"].includes(this.props.tipo.valor);
     if (
       vemDoFormulario &&
       normalizarCnpj(typeof doFormulario === "string" ? doFormulario : "") !==
@@ -356,7 +355,7 @@ export class Ficha {
     }
     const conclui =
       this.props.estado.valor === "confirmada" &&
-      ["abertura", "transferencia", "alteracao"].includes(this.props.tipo.valor);
+      ["abertura", "transferencia", "alteracao", "baixa"].includes(this.props.tipo.valor);
     return conclui ? ok(undefined) : foraDoEstado();
   }
 

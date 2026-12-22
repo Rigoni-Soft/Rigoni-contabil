@@ -130,6 +130,20 @@ só o servidor lê).
 
 Fora desta fatia: o botão e a revisão lado a lado (#482) e o aviso de mudança de Regime aos Setores (#492).
 
+## Baixa e reativação (#484)
+
+A Ficha de baixa nasce de um Cliente (`criar_ficha_de_baixa`, mesma matriz de `criar_ficha_de_baixa`), com o passo `empresa` só
+de leitura (nome, CNPJ e Regime) e o passo `baixa` (`dataDeFim`, `motivo`, `escritorioQueAssume`, `contatoNome`, `contatoTelefone`).
+
+| Regra | Onde vale |
+| --- | --- |
+| Mínimos para enviar e para confirmar: `dataDeFim` (data válida) e `motivo` (até 1000 caracteres); escritório (até 200) e contato são opcionais, o telefone com DDD | `pendenciasMinimasDaBaixa`, `faltam_os_minimos_da_ficha` |
+| Um Cliente com baixa (data de fim gravada) ou com outra baixa em andamento não abre Ficha de baixa (`55000`) | RPC `criar_ficha_de_baixa` |
+| Concluir grava `clientes.data_fim_responsabilidade` (inativo pela derivação das datas: data passada vale na hora, futura segue ativo), um evento `data_de_fim` com a Ficha e as providências postergáveis da baixa em `cliente_providencias`; o CNPJ conferido é o do Cliente | RPC `concluir_ficha_de_baixa` |
+| Reativação: a Ficha de alteração mantém `empresa.dataDeFim` (só aparece quando o Cliente tem baixa) e a reativa quem o apaga; a alteração nunca põe uma data (`23514` "a baixa tem Ficha própria") | RPC `concluir_ficha_de_alteracao` |
+| Quem já estava inativo (data passada) volta sem Responsável (decisão do agente: o ADR 0022 diz "o Responsável não volta"; o ADM atribui de novo); cancelar uma baixa futura mantém o Responsável | RPC `concluir_ficha_de_alteracao` |
+| O aviso "Cliente baixado" aos Setores é do #492 | — |
+
 ## Documentos do Cliente depois da conclusão
 
 Ficam em `cliente_documentos`, no bucket `fichas`, com o caminho `<clienteId>/<arquivo>` (a alteração contratual vai em

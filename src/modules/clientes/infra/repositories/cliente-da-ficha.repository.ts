@@ -101,4 +101,14 @@ export class SupabaseClienteDaFichaRepository implements ClienteDaFichaRepositor
     });
     return error ? err(erroDaGravacao(error, status)) : ok(undefined);
   }
+
+  async baixar(cnpj: string, origem: OrigemDoClienteDto): Promise<Result<void, AppError>> {
+    const { error, status } = await this.supabase.rpc("concluir_ficha_de_baixa", {
+      p_ficha_id: origem.fichaId,
+      p_ator_id: origem.atorId,
+      p_dados: { cnpj },
+      p_passos: origem.passosLidos,
+    });
+    return error ? err(erroDaGravacao(error, status)) : ok(undefined);
+  }
 }

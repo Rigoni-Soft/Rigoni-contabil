@@ -53,6 +53,8 @@ export function clienteDaFichaDeAlteracao(
   });
   return {
     ...dados,
+    // A alteração só limpa o fim da responsabilidade (reativação); a baixa é de outra Ficha.
+    dataFimResponsabilidade: textoOuNulo(passos.empresa?.dataDeFim),
     socios: dados.socios.map((socio) =>
       UUID_REGEX.test(socio.ref) ? { ...socio, id: socio.ref } : socio,
     ),

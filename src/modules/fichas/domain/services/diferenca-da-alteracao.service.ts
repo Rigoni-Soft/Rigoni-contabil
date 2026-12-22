@@ -13,6 +13,7 @@ const lista = (valor: unknown): Registro[] =>
 const CAMPOS_DA_EMPRESA: Array<[string, string]> = [
   ["cnpj", "CNPJ"],
   ["regime", "Regime"],
+  ["dataDeFim", "Fim da responsabilidade"],
   ["email", "E-mail"],
   ["nomeFantasia", "Nome fantasia"],
   ["porte", "Porte"],

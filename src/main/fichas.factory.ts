@@ -12,6 +12,7 @@ import type { ConcluirFichaPort } from "@/modules/fichas/application/ports/in/co
 import type { ConsultarCepPort } from "@/modules/fichas/application/ports/in/consultar-cep.provider";
 import type { CriarFichaDeAberturaPort } from "@/modules/fichas/application/ports/in/criar-ficha-de-abertura.provider";
 import type { CriarFichaDeAlteracaoPort } from "@/modules/fichas/application/ports/in/criar-ficha-de-alteracao.provider";
+import type { CriarFichaDeBaixaPort } from "@/modules/fichas/application/ports/in/criar-ficha-de-baixa.provider";
 import type { CriarFichaDeTransferenciaPort } from "@/modules/fichas/application/ports/in/criar-ficha-de-transferencia.provider";
 import type {
   AnexarDocumentoDoClientePort,
@@ -45,6 +46,7 @@ import { ConcluirFicha } from "@/modules/fichas/application/use-cases/concluir-f
 import { ConsultarCep } from "@/modules/fichas/application/use-cases/consultar-cep.use-case";
 import { CriarFichaDeAbertura } from "@/modules/fichas/application/use-cases/criar-ficha-de-abertura.use-case";
 import { CriarFichaDeAlteracao } from "@/modules/fichas/application/use-cases/criar-ficha-de-alteracao.use-case";
+import { CriarFichaDeBaixa } from "@/modules/fichas/application/use-cases/criar-ficha-de-baixa.use-case";
 import { CriarFichaDeTransferencia } from "@/modules/fichas/application/use-cases/criar-ficha-de-transferencia.use-case";
 import {
   AnexarDocumentoDoCliente,
@@ -131,6 +133,15 @@ export async function makeLeitorDoCliente(): Promise<LeitorDoClientePort> {
 export async function makeCriarFichaDeAlteracao(): Promise<CriarFichaDeAlteracaoPort> {
   const supabase = await createSupabaseServer();
   return new CriarFichaDeAlteracao(
+    sessaoViaUsuarios(supabase),
+    new SupabaseFichaRepository(supabase),
+    new SupabaseLeitorDoClienteGateway(supabase),
+  );
+}
+
+export async function makeCriarFichaDeBaixa(): Promise<CriarFichaDeBaixaPort> {
+  const supabase = await createSupabaseServer();
+  return new CriarFichaDeBaixa(
     sessaoViaUsuarios(supabase),
     new SupabaseFichaRepository(supabase),
     new SupabaseLeitorDoClienteGateway(supabase),

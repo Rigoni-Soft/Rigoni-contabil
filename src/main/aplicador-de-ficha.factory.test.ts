@@ -31,6 +31,12 @@ const CNPJS = [
   "11222333000939",
   "11222333001070",
   "11222333001150",
+  "11222333001230",
+  "11222333001310",
+  "11222333001400",
+  "11222333001583",
+  "11222333001664",
+  "11222333001745",
 ];
 
 const ator = (nome: string): CasoDaFicha => {
@@ -113,7 +119,7 @@ const concluir = async (
   fichaId: string,
   cnpj: string,
   nome = "Funcionário do Societário",
-  tipo: "abertura" | "transferencia" | "alteracao" = "abertura",
+  tipo: "abertura" | "transferencia" | "alteracao" | "baixa" = "abertura",
 ) => aplicador().aplicar({ fichaId, tipo, cnpj, atorId: await idDe(nome) });
 
 const linhas = async (tabela: string, coluna: string, valor: string, colunas = "*") => {
@@ -163,7 +169,9 @@ describe("verificação do Societário", () => {
     ["transferencia" as const, "Transferência: Padaria Pão Quente Ltda"],
     ["baixa" as const, "Baixa: Padaria Pão Quente Ltda"],
   ])("o aviso de %s diz o tipo", async (tipo, mensagem) => {
-    const outra = await fichaConfirmada(PASSOS, false, tipo, false);
+    const passos =
+      tipo === "baixa" ? { ...PASSOS, baixa: { dataDeFim: "2026-12-31", motivo: "x" } } : PASSOS;
+    const outra = await fichaConfirmada(passos, false, tipo, false);
 
     const avisos = await linhas("notificacoes", "ficha_id", outra);
 
@@ -844,6 +852,179 @@ describe("Ficha de alteração", () => {
       const id = await alteracaoConfirmada(() => undefined);
 
       expect((await concluirAlteracao(id)).ok).toBe(true);
+    });
+  });
+
+  describe("baixa e reativação", () => {
+    const situacaoDe = async (doCliente: string) => {
+      const [cliente] = await linhas("clientes", "id", doCliente);
+      const { data, error } = await adminDoBanco().rpc("situacao_do_cliente", {
+        p_inicio: cliente.data_inicio_responsabilidade,
+        p_fim: cliente.data_fim_responsabilidade,
+      });
+      if (error) throw new Error(error.message);
+      return data as string;
+    };
+
+    async function baixaConfirmada(doCliente: string, baixa: Record<string, unknown>) {
+      const id = crypto.randomUUID();
+      idsCriados.push(id);
+      const adm = await repositorioDe("Funcionário do ADM");
+      const ficha = Ficha.builder().comId(id).comTipo("baixa").comCriadaPor("qualquer").build();
+      if (!ficha.ok) throw new Error(ficha.error.message);
+      const criada = await adm.criarDeBaixa(ficha.value, doCliente);
+      if (!criada.ok) throw new Error(criada.error.message);
+      const salvo = await adm.salvarPasso(id, "baixa", baixa);
+      if (!salvo.ok) throw new Error(salvo.error.message);
+      for (const proxima of [
+        await adm.enviar(id),
+        await (await repositorioDe("Admin")).confirmar(id),
+        await (await repositorioDe("Funcionário do Societário")).verificar(id),
+      ]) {
+        if (!proxima.ok) throw new Error(proxima.error.message);
+      }
+      return id;
+    }
+
+    const concluirBaixa = (id: string, cnpj: string) => concluir(id, cnpj, SOCIETARIO, "baixa");
+    const MOTIVO = { motivo: "Encerramento da empresa" };
+
+    it("com a data de fim passada o Cliente fica inativo na hora e ganha as providências postergáveis", async () => {
+      const doCliente = await criarClienteDeTeste(CNPJS[13], "simples_nacional");
+      const id = await baixaConfirmada(doCliente, {
+        ...MOTIVO,
+        dataDeFim: "2026-01-31",
+        escritorioQueAssume: "Contábil Nova",
+        contatoNome: "Ana",
+        contatoTelefone: "(45) 99999-0001",
+      });
+      expect(await situacaoDe(doCliente)).toBe("ativo");
+
+      const concluida = await concluirBaixa(id, CNPJS[13]);
+
+      expect(concluida.ok).toBe(true);
+      const [cliente] = await linhas("clientes", "id", doCliente);
+      expect(cliente).toMatchObject({ data_fim_responsabilidade: "2026-01-31" });
+      expect(await situacaoDe(doCliente)).toBe("encerrado");
+      const providencias = await linhas("cliente_providencias", "cliente_id", doCliente);
+      expect(providencias.map((p) => p.chave).sort()).toEqual([
+        "baixa_do_alvara",
+        "baixa_na_receita_estadual",
+      ]);
+      expect((await linhas("fichas", "id", id))[0]).toMatchObject({ estado: "concluida" });
+      expect(await linhas("mudancas_de_cadastro", "ficha_id", id)).toContainEqual(
+        expect.objectContaining({ campo: "data_de_fim", valor_novo: "2026-01-31" }),
+      );
+    });
+
+    it("com a data de fim futura o Cliente segue ativo até a data", async () => {
+      const doCliente = await criarClienteDeTeste(CNPJS[14], "lucro_real");
+      const id = await baixaConfirmada(doCliente, { ...MOTIVO, dataDeFim: "2099-01-31" });
+
+      const concluida = await concluirBaixa(id, CNPJS[14]);
+
+      expect(concluida.ok).toBe(true);
+      expect(await situacaoDe(doCliente)).toBe("ativo");
+    });
+
+    it("recusa enviar a baixa sem o motivo e abrir outra para quem já está baixado", async () => {
+      const doCliente = await criarClienteDeTeste(CNPJS[15], "mei");
+      const adm = await repositorioDe("Funcionário do ADM");
+      const id = crypto.randomUUID();
+      idsCriados.push(id);
+      const ficha = Ficha.builder().comId(id).comTipo("baixa").comCriadaPor("qualquer").build();
+      if (!ficha.ok) throw new Error(ficha.error.message);
+      expect((await adm.criarDeBaixa(ficha.value, doCliente)).ok).toBe(true);
+      expect((await adm.salvarPasso(id, "baixa", { dataDeFim: "2026-01-31" })).ok).toBe(true);
+
+      const semMotivo = await adm.enviar(id);
+      const duplicada = Ficha.builder()
+        .comId(crypto.randomUUID())
+        .comTipo("baixa")
+        .comCriadaPor("qualquer")
+        .build();
+      if (!duplicada.ok) throw new Error(duplicada.error.message);
+      const segunda = await adm.criarDeBaixa(duplicada.value, doCliente);
+
+      expect(semMotivo.ok).toBe(false);
+      expect(segunda.ok).toBe(false);
+    });
+
+    it("a reativação limpa a data de fim e o Responsável não volta", async () => {
+      const doCliente = await criarClienteDeTeste(CNPJS[16], "lucro_presumido");
+      const responsavel = await adminDoBanco()
+        .from("cliente_responsaveis")
+        .insert({
+          cliente_id: doCliente,
+          setor: "administrativo",
+          responsavel_id: await idDe("Funcionário do ADM"),
+        });
+      if (responsavel.error) throw new Error(responsavel.error.message);
+      const baixa = await baixaConfirmada(doCliente, { ...MOTIVO, dataDeFim: "2026-01-31" });
+      expect((await concluirBaixa(baixa, CNPJS[16])).ok).toBe(true);
+      expect(await situacaoDe(doCliente)).toBe("encerrado");
+
+      const reativacao = await alteracaoConfirmada(
+        (passos) => {
+          expect(passos.empresa.dataDeFim).toBe("2026-01-31");
+          passos.empresa.dataDeFim = "";
+        },
+        ["empresa", "endereco"],
+        doCliente,
+      );
+      const concluida = await concluir(reativacao, CNPJS[16], SOCIETARIO, "alteracao");
+
+      expect(concluida.ok).toBe(true);
+      expect(await situacaoDe(doCliente)).toBe("ativo");
+      expect(await linhas("cliente_responsaveis", "cliente_id", doCliente)).toEqual([]);
+      expect(await linhas("mudancas_de_cadastro", "ficha_id", reativacao)).toContainEqual(
+        expect.objectContaining({ campo: "data_de_fim", valor_novo: null }),
+      );
+    });
+
+    it("cancelar uma baixa futura limpa a data e mantém o Responsável", async () => {
+      const doCliente = await criarClienteDeTeste(CNPJS[17], "lucro_presumido");
+      const responsavel = await adminDoBanco()
+        .from("cliente_responsaveis")
+        .insert({
+          cliente_id: doCliente,
+          setor: "administrativo",
+          responsavel_id: await idDe("Funcionário do ADM"),
+        });
+      if (responsavel.error) throw new Error(responsavel.error.message);
+      const baixa = await baixaConfirmada(doCliente, { ...MOTIVO, dataDeFim: "2099-01-31" });
+      expect((await concluirBaixa(baixa, CNPJS[17])).ok).toBe(true);
+
+      const cancelamento = await alteracaoConfirmada(
+        (passos) => {
+          passos.empresa.dataDeFim = "";
+        },
+        ["empresa", "endereco"],
+        doCliente,
+      );
+      const concluida = await concluir(cancelamento, CNPJS[17], SOCIETARIO, "alteracao");
+
+      expect(concluida.ok).toBe(true);
+      const [cliente] = await linhas("clientes", "id", doCliente);
+      expect(cliente).toMatchObject({ data_fim_responsabilidade: null });
+      expect(await linhas("cliente_responsaveis", "cliente_id", doCliente)).toHaveLength(1);
+    });
+
+    it("a alteração não põe uma data de fim: a baixa tem Ficha própria", async () => {
+      const doCliente = await criarClienteDeTeste(CNPJS[18], "mei");
+      const id = await alteracaoConfirmada(
+        (passos) => {
+          passos.empresa.dataDeFim = "2026-01-31";
+        },
+        ["empresa", "endereco"],
+        doCliente,
+      );
+
+      const concluida = await concluir(id, CNPJS[18], SOCIETARIO, "alteracao");
+
+      expect(concluida.ok).toBe(false);
+      const [cliente] = await linhas("clientes", "id", doCliente);
+      expect(cliente).toMatchObject({ data_fim_responsabilidade: null });
     });
   });
 

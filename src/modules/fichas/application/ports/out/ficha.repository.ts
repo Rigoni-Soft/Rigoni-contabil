@@ -11,6 +11,7 @@ import type { Result } from "@/shared/kernel/result";
 export interface FichaRepository {
   criar(ficha: Ficha): Promise<Result<void, AppError>>;
   criarDeAlteracao(ficha: Ficha, clienteId: string): Promise<Result<void, AppError>>;
+  criarDeBaixa(ficha: Ficha, clienteId: string): Promise<Result<void, AppError>>;
   alteracaoEmConflito(fichaId: string): Promise<Result<boolean, AppError>>;
   buscarPorId(id: string): Promise<Result<Ficha | null, AppError>>;
   salvarPasso(

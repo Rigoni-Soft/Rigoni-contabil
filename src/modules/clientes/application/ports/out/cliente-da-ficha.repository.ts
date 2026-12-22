@@ -18,4 +18,5 @@ export interface ClienteDaFichaRepository {
     dados: DadosDoClienteDaFicha,
     origem: OrigemDoClienteDto,
   ): Promise<Result<void, AppError>>;
+  baixar(cnpj: string, origem: OrigemDoClienteDto): Promise<Result<void, AppError>>;
 }

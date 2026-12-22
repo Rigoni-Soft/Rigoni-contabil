@@ -32,6 +32,7 @@ export class AplicadorDeFichaNoClienteAdapter implements AplicadorDeFichaNoClien
   ) {}
 
   async aplicar(ficha: FichaConcluidaDto): Promise<Result<{ clienteId: string }, AppError>> {
+    if (ficha.tipo === "baixa") return this.baixar(ficha);
     const montar = MONTADORES[ficha.tipo];
     if (!montar) {
       return err(new ConflictError("Este tipo de formulário ainda não se conclui."));
@@ -51,6 +52,20 @@ export class AplicadorDeFichaNoClienteAdapter implements AplicadorDeFichaNoClien
     const clienteId = crypto.randomUUID();
     const gravado = await this.clientes.gravar(clienteId, dados, origem);
     return gravado.ok ? ok({ clienteId }) : gravado;
+  }
+
+  private async baixar(ficha: FichaConcluidaDto): Promise<Result<{ clienteId: string }, AppError>> {
+    const lida = await this.fichas.buscarPorId(ficha.fichaId);
+    if (!lida.ok) return lida;
+    if (!lida.value) return err(new NotFoundError("Formulário não encontrado."));
+    const { clienteId } = lida.value;
+    if (!clienteId) return err(new ConflictError("A Ficha de baixa não tem Cliente."));
+    const baixado = await this.clientes.baixar(ficha.cnpj, {
+      fichaId: ficha.fichaId,
+      atorId: ficha.atorId,
+      passosLidos: lida.value.passos,
+    });
+    return baixado.ok ? ok({ clienteId }) : baixado;
   }
 }
 

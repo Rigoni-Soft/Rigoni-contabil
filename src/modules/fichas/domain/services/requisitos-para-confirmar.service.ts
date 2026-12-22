@@ -7,6 +7,7 @@ import {
   MENSAGEM_NOME,
   MENSAGEM_REGIME,
   pendenciasMinimasDaAbertura,
+  pendenciasMinimasDaBaixa,
   pendenciasMinimasDaTransferencia,
   type DadosDosPassos,
 } from "@/shared/kernel/minimos-da-ficha";
@@ -72,6 +73,7 @@ function minimosParaConfirmar(tipo: TipoDeFichaValor, passos: DadosDosPassos): s
 }
 
 export function pendenciasParaConfirmar(tipo: TipoDeFichaValor, passos: DadosDosPassos): string[] {
+  if (tipo === "baixa") return pendenciasMinimasDaBaixa(passos);
   if (tipo !== "abertura" && tipo !== "transferencia") return [];
   const principal = atividadesDoPasso(passos.atividade).some((atividade) => atividade.principal);
   return [
