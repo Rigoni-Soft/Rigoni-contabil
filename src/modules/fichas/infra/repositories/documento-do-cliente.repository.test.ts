@@ -110,6 +110,32 @@ describe("documentos do Cliente depois da conclusão", () => {
     expect(error?.code).toBe("42501");
   });
 
+  it("o banco recusa categoria que não existe, até para o Societário", async () => {
+    const supabase = await clienteDoCaso("Funcionário do Societário");
+
+    const { error } = await supabase.rpc("registrar_documento_do_cliente", {
+      p_id: crypto.randomUUID(),
+      p_cliente_id: clienteId,
+      p_categoria: "qualquer_coisa",
+      p_socio_ref: null,
+      p_rotulo: null,
+      p_caminho: `${clienteId}/${crypto.randomUUID()}.pdf`,
+      p_nome: "p.pdf",
+      p_mime: "application/pdf",
+      p_tamanho: 10,
+    });
+
+    expect(error?.code).toBe("42501");
+  });
+
+  it("o arquivo legado do contrato social conta como em uso e não se apaga", async () => {
+    const { data } = await adminDoBanco().rpc("documento_do_cliente_usa_caminho", {
+      p_caminho: `${clienteId}/contrato-social/c.pdf`,
+    });
+
+    expect(data).toBe(true);
+  });
+
   it("a alteração contratual anexada cria a Alteração contratual com número e data", async () => {
     const { anexar } = await servicosComo("Funcionário do Societário");
 

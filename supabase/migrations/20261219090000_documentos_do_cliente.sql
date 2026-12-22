@@ -9,6 +9,11 @@ CREATE FUNCTION public.pode_anexar_no_cliente(p_cliente_id uuid, p_categoria tex
     SET search_path TO 'public'
     AS $$
   select public.pode_acao_da_ficha('ver_ficha')
+    and p_categoria in ('contrato_social', 'alteracoes_contratuais', 'cartao_cnpj', 'alvara', 'e_bef',
+                        'procuracoes', 'contrato_de_prestacao', 'receita_estadual',
+                        'termo_de_deferimento', 'codigo_do_simples', 'ata_de_reuniao_de_diretoria',
+                        'documento_de_mudanca_de_escritorio', 'rg_e_cpf', 'certidao_de_casamento',
+                        'titulo_de_eleitor', 'comprovante_de_residencia', 'cnh', 'outros')
     and exists (select 1 from public.clientes c where c.id = p_cliente_id)
     and (public.meu_setor() = 'societario'
          or ((public.meu_papel()::text = 'admin' or public.meu_setor() = 'administrativo')
@@ -33,7 +38,9 @@ CREATE FUNCTION public.documento_do_cliente_usa_caminho(p_caminho text) RETURNS 
     LANGUAGE sql STABLE SECURITY DEFINER
     SET search_path TO 'public'
     AS $$
-  select exists (select 1 from public.cliente_documentos where caminho = p_caminho);
+  select exists (select 1 from public.cliente_documentos where caminho = p_caminho)
+      or exists (select 1 from public.clientes where contrato_social_caminho = p_caminho)
+      or exists (select 1 from public.cliente_alteracoes_contratuais where arquivo_caminho = p_caminho);
 $$;
 REVOKE ALL ON FUNCTION public.documento_do_cliente_usa_caminho(text) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.documento_do_cliente_usa_caminho(text) TO authenticated, service_role;
@@ -65,8 +72,7 @@ begin
      or (p_categoria = 'alteracoes_contratuais')
         is distinct from (p_caminho ~ '^[0-9a-f-]{36}/alteracoes-contratuais/[^/]+$') then
     raise exception 'o caminho do arquivo não é do Cliente' using errcode = '23514';
-  end if;
-  select coalesce(max(versao), 0) + 1 into v_versao
+  end if;  select coalesce(max(versao), 0) + 1 into v_versao
     from public.cliente_documentos
    where cliente_id = p_cliente_id and categoria = p_categoria
      and coalesce(socio_ref, '') = coalesce(p_socio_ref, '')
