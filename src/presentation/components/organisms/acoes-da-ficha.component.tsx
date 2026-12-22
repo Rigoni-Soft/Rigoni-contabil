@@ -65,7 +65,7 @@ function PainelDeAceite({ acao }: { acao: Aceite }) {
       rotuloEmCurso={acao.textos.rotuloEmCurso}
       variante="destructive"
     >
-      <Texto>{acao.textos.aviso}</Texto>
+      <Texto variante="corpo">{acao.textos.aviso}</Texto>
     </ConfirmacaoEmModal>
   );
 }
