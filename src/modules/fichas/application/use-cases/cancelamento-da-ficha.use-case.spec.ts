@@ -104,6 +104,7 @@ describe("TransitarFicha: cancelamento", () => {
 class ExpurgoEmMemoria implements ExpurgoDeFichasRepository {
   readonly expurgadas: string[] = [];
   naoEraCandidata = new Set<string>();
+  falharEm: string | null = null;
 
   constructor(private readonly candidatas: FichaParaExpurgoDto[]) {}
 
@@ -112,6 +113,7 @@ class ExpurgoEmMemoria implements ExpurgoDeFichasRepository {
   }
 
   async expurgar(fichaId: string) {
+    if (this.falharEm === fichaId) return err(new PersistenciaError("Banco fora"));
     if (this.naoEraCandidata.has(fichaId)) return ok(false);
     this.expurgadas.push(fichaId);
     return ok(true);
@@ -145,7 +147,7 @@ describe("ExpurgarFichasCanceladas", () => {
     { fichaId: "b", caminhos: [] },
   ];
 
-  it("apaga os arquivos e depois a Ficha, de cada candidata", async () => {
+  it("expurga a Ficha no banco e depois apaga os arquivos, de cada candidata", async () => {
     const expurgos = new ExpurgoEmMemoria(candidatas);
     const arquivos = new ArquivosEmMemoria();
 
@@ -156,27 +158,43 @@ describe("ExpurgarFichasCanceladas", () => {
     expect(expurgos.expurgadas).toEqual(["a", "b"]);
   });
 
-  it("se o Storage falha a Ficha fica para a próxima rodada e as outras seguem", async () => {
+  it("se o Storage falha depois do expurgo, a Ficha já saiu do banco e o órfão é registrado", async () => {
     const expurgos = new ExpurgoEmMemoria(candidatas);
     const arquivos = new ArquivosEmMemoria();
     arquivos.falharEm = "a/1.pdf";
+    const registro = jest.spyOn(console, "error").mockImplementation(() => undefined);
+
+    const resultado = await new ExpurgarFichasCanceladas(expurgos, arquivos).execute();
+
+    expect(resultado).toEqual({ ok: true, value: { expurgadas: 2, falhas: 0 } });
+    expect(expurgos.expurgadas).toEqual(["a", "b"]);
+    expect(registro).toHaveBeenCalledWith(
+      "Ficha expurgada com arquivos órfãos no Storage",
+      "a",
+      ["a/1.pdf", "a/2.pdf"],
+    );
+  });
+
+  it("se o banco falha no expurgo, os arquivos ficam intactos e as outras seguem", async () => {
+    const expurgos = new ExpurgoEmMemoria(candidatas);
+    expurgos.falharEm = "a";
+    const arquivos = new ArquivosEmMemoria();
     jest.spyOn(console, "error").mockImplementation(() => undefined);
 
     const resultado = await new ExpurgarFichasCanceladas(expurgos, arquivos).execute();
 
     expect(resultado).toEqual({ ok: true, value: { expurgadas: 1, falhas: 1 } });
-    expect(expurgos.expurgadas).toEqual(["b"]);
+    expect(arquivos.removidos).toEqual([[]]);
   });
 
-  it("a Ficha que o banco não considera mais candidata não conta", async () => {
+  it("a Ficha que o banco não considera mais candidata não conta e não perde arquivos", async () => {
     const expurgos = new ExpurgoEmMemoria(candidatas);
     expurgos.naoEraCandidata.add("a");
+    const arquivos = new ArquivosEmMemoria();
 
-    const resultado = await new ExpurgarFichasCanceladas(
-      expurgos,
-      new ArquivosEmMemoria(),
-    ).execute();
+    const resultado = await new ExpurgarFichasCanceladas(expurgos, arquivos).execute();
 
     expect(resultado).toEqual({ ok: true, value: { expurgadas: 1, falhas: 0 } });
+    expect(arquivos.removidos).toEqual([[]]);
   });
 });

@@ -9,6 +9,8 @@ import { ok, type Result } from "@/shared/kernel/result";
 
 const LOTE_POR_EXECUCAO = 100;
 
+type DesfechoDoExpurgo = "expurgada" | "ignorada" | "falhou";
+
 export class ExpurgarFichasCanceladas implements ExpurgarFichasCanceladasPort {
   constructor(
     private readonly expurgos: ExpurgoDeFichasRepository,
@@ -19,7 +21,7 @@ export class ExpurgarFichasCanceladas implements ExpurgarFichasCanceladasPort {
     const candidatas = await this.expurgos.listarCanceladasParaExpurgo(LOTE_POR_EXECUCAO);
     if (!candidatas.ok) return candidatas;
 
-    const desfechos: string[] = [];
+    const desfechos: DesfechoDoExpurgo[] = [];
     for (const ficha of candidatas.value) desfechos.push(await this.expurgar(ficha));
     return ok({
       expurgadas: desfechos.filter((desfecho) => desfecho === "expurgada").length,
@@ -27,13 +29,19 @@ export class ExpurgarFichasCanceladas implements ExpurgarFichasCanceladasPort {
     });
   }
 
-  private async expurgar(ficha: FichaParaExpurgoDto): Promise<"expurgada" | "ignorada" | "falhou"> {
-    const removidos = await this.arquivos.remover(ficha.caminhos);
-    const expurgada = removidos.ok ? await this.expurgos.expurgar(ficha.fichaId) : removidos;
+  // O banco revalida estado e prazo sob lock e só então apaga a Ficha; os arquivos saem depois.
+  // Se o Storage falhar, sobram arquivos órfãos no bucket, nunca linhas apontando para caminho inexistente.
+  private async expurgar(ficha: FichaParaExpurgoDto): Promise<DesfechoDoExpurgo> {
+    const expurgada = await this.expurgos.expurgar(ficha.fichaId);
     if (!expurgada.ok) {
       console.error("Falha ao expurgar a Ficha cancelada", ficha.fichaId, expurgada.error);
       return "falhou";
     }
-    return expurgada.value ? "expurgada" : "ignorada";
+    if (!expurgada.value) return "ignorada";
+    const removidos = await this.arquivos.remover(ficha.caminhos);
+    if (!removidos.ok) {
+      console.error("Ficha expurgada com arquivos órfãos no Storage", ficha.fichaId, ficha.caminhos);
+    }
+    return "expurgada";
   }
 }
