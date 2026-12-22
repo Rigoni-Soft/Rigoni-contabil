@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { rotasFora } from "./check-rotas.mjs";
+import { jobsSemCron, rotasFora } from "./check-rotas.mjs";
 
 describe("rotasFora", () => {
   let raiz: string;
@@ -33,6 +33,13 @@ describe("rotasFora", () => {
     criar("api/avatar-extra/route.ts");
 
     expect(rotasFora(raiz)).toHaveLength(3);
+  });
+
+  it("aponta o job que não tem cron em vercel.json", () => {
+    criar("api/jobs/fichas/route.ts");
+    criar("api/jobs/fichas-expurgo/route.ts");
+
+    expect(jobsSemCron(raiz, [{ path: "/api/jobs/fichas" }])).toEqual(["/api/jobs/fichas-expurgo"]);
   });
 
   it("ignora page.tsx e outros arquivos", () => {
