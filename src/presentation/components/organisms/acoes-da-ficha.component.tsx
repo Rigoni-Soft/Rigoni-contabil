@@ -1,5 +1,9 @@
 import { AvisoDeStatus } from "@/presentation/components/atoms/aviso-de-status.component";
-import { BotaoNeutro, BotaoSalvar } from "@/presentation/components/atoms/botoes-de-acao.component";
+import {
+  BotaoExcluir,
+  BotaoNeutro,
+  BotaoSalvar,
+} from "@/presentation/components/atoms/botoes-de-acao.component";
 import { Linha, Pilha } from "@/presentation/components/atoms/caixa.component";
 import { LinkDeAcao } from "@/presentation/components/atoms/link-de-acao.component";
 import { Texto } from "@/presentation/components/atoms/texto.component";
@@ -36,7 +40,40 @@ export type AcoesDaFichaProps = {
   devolver?: Devolucao;
   delegar?: PainelDeDelegacaoProps;
   revogar?: Acao;
+  pedidoDeCancelamento?: { pedidoPorNome: string; justificativa: string };
+  cancelar?: Devolucao;
+  pedirCancelamento?: Devolucao;
+  anuirCancelamento?: Acao;
+  negarCancelamento?: Devolucao;
 };
+
+function PainelComMotivo({ acao }: { acao: Devolucao }) {
+  return (
+    <ConfirmacaoEmModal
+      painelId={acao.painelId}
+      pendente={acao.pendente}
+      erro={acao.erro}
+      aoAbrir={acao.aoAbrir}
+      aoFechar={acao.aoFechar}
+      aoConfirmar={acao.aoConfirmar}
+      titulo={acao.textos.titulo}
+      rotulo={acao.textos.rotulo}
+      rotuloEmCurso={acao.textos.rotuloEmCurso}
+      variante="destructive"
+      impedido={!acao.motivo.trim()}
+    >
+      <CampoTextarea
+        id={`${acao.painelId}-motivo`}
+        rotulo={acao.textos.campo}
+        required
+        rows={4}
+        maxLength={acao.tamanhoMaximo}
+        value={acao.motivo}
+        onChange={(evento) => acao.aoMudarMotivo(evento.target.value)}
+      />
+    </ConfirmacaoEmModal>
+  );
+}
 
 export function AcoesDaFicha({
   situacao,
@@ -52,10 +89,25 @@ export function AcoesDaFicha({
   devolver,
   delegar,
   revogar,
+  pedidoDeCancelamento,
+  cancelar,
+  pedirCancelamento,
+  anuirCancelamento,
+  negarCancelamento,
 }: AcoesDaFichaProps) {
   const temAcao =
-    confirmar || verificar || hrefDeProvidenciar || enviarAoAdm || devolver || delegar || revogar;
-  const temAviso = motivoDaDevolucao || erro || delegadoNome;
+    confirmar ||
+    verificar ||
+    hrefDeProvidenciar ||
+    enviarAoAdm ||
+    devolver ||
+    delegar ||
+    revogar ||
+    cancelar ||
+    pedirCancelamento ||
+    anuirCancelamento ||
+    negarCancelamento;
+  const temAviso = motivoDaDevolucao || erro || delegadoNome || pedidoDeCancelamento;
   const acoes = temAcao && (
     <>
       {verificar && (
@@ -113,6 +165,17 @@ export function AcoesDaFicha({
         </ConfirmacaoEmModal>
       )}
       {delegar && <PainelDeDelegacao {...delegar} />}
+      {anuirCancelamento && (
+        <BotaoExcluir
+          rotulo="Anuir cancelamento"
+          rotuloOcupado="Cancelando…"
+          ocupado={anuirCancelamento.ocupado}
+          onClick={anuirCancelamento.aoAcionar}
+        />
+      )}
+      {negarCancelamento && <PainelComMotivo acao={negarCancelamento} />}
+      {pedirCancelamento && <PainelComMotivo acao={pedirCancelamento} />}
+      {cancelar && <PainelComMotivo acao={cancelar} />}
       {revogar && (
         <BotaoNeutro
           rotulo="Revogar delegação"
@@ -140,6 +203,15 @@ export function AcoesDaFicha({
       </Texto>
       {motivoDaDevolucao && (
         <AvisoDeStatus tipo="atencao" legivel texto={`Motivo da devolução: ${motivoDaDevolucao}`} />
+      )}
+      {pedidoDeCancelamento && (
+        <AvisoDeStatus
+          tipo="atencao"
+          legivel
+          texto={`Pedido de cancelamento${
+            pedidoDeCancelamento.pedidoPorNome ? ` de ${pedidoDeCancelamento.pedidoPorNome}` : ""
+          }: ${pedidoDeCancelamento.justificativa}`}
+        />
       )}
       {erro && <AvisoDeStatus tipo="erro" legivel texto={erro} />}
       {delegadoNome && <Texto variante="apoio">Confirmação delegada a {delegadoNome}</Texto>}
