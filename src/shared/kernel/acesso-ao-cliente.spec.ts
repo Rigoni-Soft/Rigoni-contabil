@@ -3,7 +3,7 @@ import {
   type CasoDeAcesso,
   type ChaveDeAcesso,
 } from "../../../test-support/casos-de-acesso-ao-cliente";
-import { acessosDoCliente, pode } from "./acesso-ao-cliente";
+import { acessosDoCliente, pode, podeVerFichaOuCliente } from "./acesso-ao-cliente";
 
 const clienteDo = ({ ator, responsavel, setorAnterior }: CasoDeAcesso) => ({
   setoresEmQueSouResponsavel: responsavel ? [setorAnterior ?? ator.setor] : [],
@@ -54,6 +54,16 @@ describe("matriz de acesso ao Cliente", () => {
 
     expect(gerirNo("rh")).toBe(true);
     expect(gerirNo("simples_nacional")).toBe(false);
+  });
+
+  it.each(CASOS_DE_ACESSO)("podeVerFichaOuCliente de $nome é ver ou ver_ficha", (caso) => {
+    expect(podeVerFichaOuCliente(caso.ator)).toBe(
+      pode(caso.ator, "ver") || pode(caso.ator, "ver_ficha"),
+    );
+  });
+
+  it("podeVerFichaOuCliente recusa papel desconhecido", () => {
+    expect(podeVerFichaOuCliente({ papel: "visitante", setor: "rh" })).toBe(false);
   });
 
   it("papel desconhecido não pode nada", () => {

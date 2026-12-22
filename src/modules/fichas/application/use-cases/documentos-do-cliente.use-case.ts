@@ -14,7 +14,7 @@ import type { AppError } from "@/shared/errors/app.error";
 import { ForbiddenError } from "@/shared/errors/forbidden.error";
 import { NotFoundError } from "@/shared/errors/not-found.error";
 import { ValidationError } from "@/shared/errors/validation.error";
-import { pode } from "@/shared/kernel/acesso-ao-cliente";
+import { pode, podeVerFichaOuCliente } from "@/shared/kernel/acesso-ao-cliente";
 import {
   ehCategoriaDeDocumento,
   podeAnexarDocumentoNaFicha,
@@ -91,7 +91,7 @@ export class ListarDocumentosDoCliente implements ListarDocumentosDoClientePort 
 
   async execute(clienteId: string): Promise<Result<DocumentoDoClienteDto[], AppError>> {
     const ator = await this.sessao.usuarioAtual();
-    if (!ator || !(pode(ator, "ver") || pode(ator, "ver_ficha"))) {
+    if (!ator || !podeVerFichaOuCliente(ator)) {
       return err(new ForbiddenError("Você não vê os documentos do Cliente."));
     }
     return this.documentos.listar(clienteId);
@@ -115,7 +115,7 @@ export class ObterLinkDoDocumentoDoCliente implements ObterLinkDoDocumentoDoClie
 
   async execute(documentoId: string): Promise<Result<{ url: string }, AppError>> {
     const ator = await this.sessao.usuarioAtual();
-    if (!ator || !(pode(ator, "ver") || pode(ator, "ver_ficha"))) {
+    if (!ator || !podeVerFichaOuCliente(ator)) {
       return err(new ForbiddenError("Você não abre os documentos do Cliente."));
     }
     const caminho = await this.documentos.caminhoDe(documentoId);
