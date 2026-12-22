@@ -115,10 +115,16 @@ test.describe("Baixa, reativação e cancelamento da Ficha, dashboard do Societ�
     await expect(cards.getByText("Formulários para concluir")).toBeVisible();
     await expect(cards.getByText("Providências vencidas")).toBeVisible();
     await expect(cards.getByText("Vencem em 7 dias")).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Providências em aberto" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Providências em aberto" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Providenciar" })).toHaveCount(0);
 
     await cards.getByRole("link", { name: /Providências vencidas/ }).click();
-    await expect(page).toHaveURL(/\/societario\?filtro=vencidas/);
+    await expect(page).toHaveURL(/\/societario\/providencias\?filtro=vencidas/);
     await expect(page.getByRole("heading", { name: "Providências vencidas" })).toBeVisible();
+
+    await page.goto("/societario");
+    await page.getByRole("link", { name: "Ver providências em aberto" }).click();
+    await expect(page).toHaveURL(/\/societario\/providencias$/);
+    await expect(page.getByRole("heading", { name: "Providências em aberto" })).toBeVisible();
   });
 });

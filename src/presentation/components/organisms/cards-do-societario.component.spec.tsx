@@ -13,13 +13,13 @@ const CARDS = [
     id: "vencidas",
     titulo: "Providências vencidas",
     quantidade: 2,
-    href: "/societario?filtro=vencidas",
+    href: "/societario/providencias?filtro=vencidas",
   },
   {
     id: "vencem-em-7-dias",
     titulo: "Vencem em 7 dias",
     quantidade: 0,
-    href: "/societario?filtro=vencem_em_7_dias",
+    href: "/societario/providencias?filtro=vencem_em_7_dias",
   },
 ];
 
@@ -28,7 +28,7 @@ describe("CardsDoSocietario", () => {
     render(<CardsDoSocietario cards={CARDS} />);
 
     const vencidas = screen.getByRole("link", { name: /Providências vencidas/ });
-    expect(vencidas).toHaveAttribute("href", "/societario?filtro=vencidas");
+    expect(vencidas).toHaveAttribute("href", "/societario/providencias?filtro=vencidas");
     expect(vencidas).toHaveTextContent("2");
     expect(screen.getByRole("link", { name: /Formulários para concluir/ })).toHaveAttribute(
       "href",

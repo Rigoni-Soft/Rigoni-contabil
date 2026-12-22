@@ -10,9 +10,9 @@ import {
 } from "@/modules/fichas/presentation/view-models/lista-de-fichas/lista-de-fichas.presenter";
 import { formatarDataIso } from "@/shared/kernel/data-iso";
 import { ROTA_FICHAS } from "@/shared/kernel/rotas";
-import { ROTA_SOCIETARIO } from "@/shared/kernel/setores";
+import { ROTA_SOCIETARIO_PROVIDENCIAS } from "@/shared/kernel/setores";
 
-export const EMPRESAS_POR_PAGINA = 20;
+export const EMPRESAS_POR_PAGINA = 10;
 
 export type CardDoDashboard = { id: string; titulo: string; quantidade: number; href: string };
 
@@ -55,12 +55,12 @@ export function paginaDaUrl(valor: string | string[] | undefined): number {
   return Number.isInteger(pagina) && pagina >= 1 ? pagina : 1;
 }
 
-export const hrefDoDashboard = (filtro: FiltroDeProvidenciasEmAbertoDto | null, pagina = 1) => {
+export const hrefDasProvidencias = (filtro: FiltroDeProvidenciasEmAbertoDto | null, pagina = 1) => {
   const consulta = new URLSearchParams();
   if (filtro) consulta.set("filtro", filtro);
   if (pagina > 1) consulta.set("pagina", String(pagina));
   const texto = consulta.toString();
-  return texto ? `${ROTA_SOCIETARIO}?${texto}` : ROTA_SOCIETARIO;
+  return texto ? `${ROTA_SOCIETARIO_PROVIDENCIAS}?${texto}` : ROTA_SOCIETARIO_PROVIDENCIAS;
 };
 
 export function cardsDoDashboard(
@@ -78,13 +78,13 @@ export function cardsDoDashboard(
       id: "vencidas",
       titulo: ROTULOS_DOS_FILTROS.vencidas,
       quantidade: contagens.providenciasVencidas,
-      href: hrefDoDashboard("vencidas"),
+      href: hrefDasProvidencias("vencidas"),
     },
     {
       id: "vencem-em-7-dias",
       titulo: ROTULOS_DOS_FILTROS.vencem_em_7_dias,
       quantidade: contagens.vencemEm7Dias,
-      href: hrefDoDashboard("vencem_em_7_dias"),
+      href: hrefDasProvidencias("vencem_em_7_dias"),
     },
   ];
   if (mostraPedidosAAnuir) {
@@ -139,8 +139,8 @@ export function paginacaoDaLista(
   const totalDePaginas = Math.max(1, Math.ceil(pagina.total / limite));
   return {
     rotulo: `Página ${pagina.pagina} de ${totalDePaginas}`,
-    anteriorHref: pagina.pagina > 1 ? hrefDoDashboard(filtro, pagina.pagina - 1) : undefined,
+    anteriorHref: pagina.pagina > 1 ? hrefDasProvidencias(filtro, pagina.pagina - 1) : undefined,
     proximaHref:
-      pagina.pagina < totalDePaginas ? hrefDoDashboard(filtro, pagina.pagina + 1) : undefined,
+      pagina.pagina < totalDePaginas ? hrefDasProvidencias(filtro, pagina.pagina + 1) : undefined,
   };
 }

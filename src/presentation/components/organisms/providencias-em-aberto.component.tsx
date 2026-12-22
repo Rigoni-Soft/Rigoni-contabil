@@ -23,7 +23,6 @@ type Empresa = {
 };
 
 type ProvidenciasEmAbertoProps = {
-  titulo: string;
   empresas: Empresa[];
   prazoPorExtenso: (prazo: string | null) => string;
   rotuloDaPagina: string;
@@ -33,7 +32,6 @@ type ProvidenciasEmAbertoProps = {
 };
 
 export function ProvidenciasEmAberto({
-  titulo,
   empresas,
   prazoPorExtenso,
   rotuloDaPagina,
@@ -42,17 +40,12 @@ export function ProvidenciasEmAberto({
   limparFiltroHref,
 }: ProvidenciasEmAbertoProps) {
   return (
-    <Pilha espaco={3} como="section" aria-labelledby="providencias-em-aberto">
-      <Linha alinhar="centro" justificar="entre" espaco={4} quebra>
-        <Texto como="h2" variante="subtela" id="providencias-em-aberto">
-          {titulo}
-        </Texto>
-        {limparFiltroHref && (
-          <LinkDeAcao href={limparFiltroHref} variant="link">
-            Ver todas as providências
-          </LinkDeAcao>
-        )}
-      </Linha>
+    <Pilha espaco={3} como="section" aria-label="Providências">
+      {limparFiltroHref && (
+        <LinkDeAcao href={limparFiltroHref} variant="link" className="self-start">
+          Ver todas as providências
+        </LinkDeAcao>
+      )}
       {empresas.length === 0 ? (
         <Texto variante="apoio">Nenhuma providência em aberto.</Texto>
       ) : (

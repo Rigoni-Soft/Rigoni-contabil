@@ -1,7 +1,7 @@
 import {
   cardsDoDashboard,
   filtroDaUrl,
-  hrefDoDashboard,
+  hrefDasProvidencias,
   linhasDeProvidencias,
   paginacaoDaLista,
   paginaDaUrl,
@@ -28,13 +28,13 @@ describe("cardsDoDashboard", () => {
         id: "vencidas",
         titulo: "Providências vencidas",
         quantidade: 2,
-        href: "/societario?filtro=vencidas",
+        href: "/societario/providencias?filtro=vencidas",
       },
       {
         id: "vencem-em-7-dias",
         titulo: "Vencem em 7 dias",
         quantidade: 1,
-        href: "/societario?filtro=vencem_em_7_dias",
+        href: "/societario/providencias?filtro=vencem_em_7_dias",
       },
     ]);
   });
@@ -68,8 +68,10 @@ describe("filtro e página da URL", () => {
   });
 
   it("monta o link guardando o filtro e a página", () => {
-    expect(hrefDoDashboard(null)).toBe("/societario");
-    expect(hrefDoDashboard("vencidas", 2)).toBe("/societario?filtro=vencidas&pagina=2");
+    expect(hrefDasProvidencias(null)).toBe("/societario/providencias");
+    expect(hrefDasProvidencias("vencidas", 2)).toBe(
+      "/societario/providencias?filtro=vencidas&pagina=2",
+    );
   });
 });
 
@@ -142,9 +144,9 @@ describe("lista", () => {
 
   it("pagina com anterior e próxima, guardando o filtro", () => {
     expect(paginacaoDaLista(pagina, "vencidas")).toEqual({
-      rotulo: "Página 2 de 3",
-      anteriorHref: "/societario?filtro=vencidas",
-      proximaHref: "/societario?filtro=vencidas&pagina=3",
+      rotulo: "Página 2 de 5",
+      anteriorHref: "/societario/providencias?filtro=vencidas",
+      proximaHref: "/societario/providencias?filtro=vencidas&pagina=3",
     });
     expect(paginacaoDaLista({ ...pagina, total: 3, pagina: 1 }, null)).toEqual({
       rotulo: "Página 1 de 1",

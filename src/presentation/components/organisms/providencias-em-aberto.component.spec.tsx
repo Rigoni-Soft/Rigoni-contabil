@@ -26,7 +26,6 @@ const EMPRESAS = [
 const montar = (props: Partial<React.ComponentProps<typeof ProvidenciasEmAberto>> = {}) =>
   render(
     <ProvidenciasEmAberto
-      titulo="Providências em aberto"
       empresas={EMPRESAS}
       prazoPorExtenso={(prazo) => (prazo ? "09/01/2027" : "sem prazo")}
       rotuloDaPagina="Página 1 de 1"
@@ -63,10 +62,10 @@ describe("ProvidenciasEmAberto", () => {
   });
 
   it("com filtro oferece voltar a todas; sem filtro não oferece", () => {
-    const { unmount } = montar({ limparFiltroHref: "/societario" });
+    const { unmount } = montar({ limparFiltroHref: "/societario/providencias" });
     expect(screen.getByRole("link", { name: "Ver todas as providências" })).toHaveAttribute(
       "href",
-      "/societario",
+      "/societario/providencias",
     );
     unmount();
 

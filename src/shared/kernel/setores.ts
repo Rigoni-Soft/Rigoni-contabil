@@ -11,6 +11,7 @@ export const ROTA_ADM_SETORES = `${ROTA_ADM}/setores`;
 export const ROTA_ADM_FUNCIONARIOS = `${ROTA_ADM}/funcionarios`;
 export const ROTA_SN = "/simples-nacional";
 export const ROTA_SOCIETARIO = "/societario";
+export const ROTA_SOCIETARIO_PROVIDENCIAS = `${ROTA_SOCIETARIO}/providencias`;
 export const ROTA_RH = "/rh";
 export const ROTA_RH_FUNCIONARIOS = `${ROTA_RH}/funcionarios`;
 export const ROTA_RH_SERVICOS = `${ROTA_RH}/servicos`;
