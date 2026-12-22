@@ -94,7 +94,7 @@ test.describe("Formulário de abertura até o Cliente", () => {
     await expect(page).toHaveURL(`${urlDaFicha}/providencias`);
     for (const nome of OBRIGATORIAS_DO_SIMPLES) {
       await page
-        .getByRole("region", { name: nome, exact: true })
+        .getByRole("group", { name: nome, exact: true })
         .getByLabel("Estado")
         .selectOption("feito");
     }
