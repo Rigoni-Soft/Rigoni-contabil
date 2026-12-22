@@ -19,13 +19,9 @@ export class ExpurgarFichasCanceladas implements ExpurgarFichasCanceladasPort {
     let expurgadas = 0;
     let falhas = 0;
     for (const fichaId of candidatas.value) {
-      const expurgada = await this.expurgos.expurgar(fichaId);
-      if (!expurgada.ok) {
-        console.error("Falha ao expurgar a Ficha cancelada", fichaId, expurgada.error);
-        falhas++;
-      } else if (expurgada.value) {
-        expurgadas++;
-      }
+      const desfecho = await this.expurgarNoBanco(fichaId);
+      if (desfecho === "expurgada") expurgadas++;
+      if (desfecho === "falhou") falhas++;
     }
 
     const pendentes = await this.expurgos.listarComArquivosAApagar(LOTE_POR_EXECUCAO);
@@ -34,6 +30,15 @@ export class ExpurgarFichasCanceladas implements ExpurgarFichasCanceladasPort {
       if (!(await this.apagarArquivos(fichaId))) falhas++;
     }
     return ok({ expurgadas, falhas });
+  }
+
+  private async expurgarNoBanco(fichaId: string): Promise<"expurgada" | "ignorada" | "falhou"> {
+    const expurgada = await this.expurgos.expurgar(fichaId);
+    if (!expurgada.ok) {
+      console.error("Falha ao expurgar a Ficha cancelada", fichaId, expurgada.error);
+      return "falhou";
+    }
+    return expurgada.value ? "expurgada" : "ignorada";
   }
 
   private async apagarArquivos(fichaId: string): Promise<boolean> {
