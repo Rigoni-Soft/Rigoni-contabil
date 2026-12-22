@@ -69,7 +69,8 @@ declare
   v_total integer;
   v_itens jsonb;
 begin
-  if not public.pode_acao_da_ficha('ver_ficha') then
+  if not (public.pode_acao_da_ficha('ver_ficha')
+          and (public.meu_papel() = 'admin' or public.meu_setor() = 'societario')) then
     raise exception 'sem permissão para ler as providências' using errcode = '42501';
   end if;
   if p_filtro is not null and p_filtro not in ('vencidas', 'vencem_em_7_dias') then

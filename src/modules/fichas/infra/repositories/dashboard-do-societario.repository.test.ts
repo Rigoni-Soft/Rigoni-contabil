@@ -209,7 +209,7 @@ describe("lista de providências em aberto", () => {
     if (inserida.error) throw new Error(inserida.error.message);
 
     const lida = await (
-      await dashboardDe("Funcionário do ADM")
+      await dashboardDe("Funcionário do Societário")
     ).providenciasEmAberto({
       filtro: null,
       pagina: 1,
@@ -257,7 +257,7 @@ describe("lista de providências em aberto", () => {
 });
 
 describe("quem lê", () => {
-  it.each(["Admin", "Líder do ADM", "Funcionário do Societário"])("%s lê", async (nome) => {
+  it.each(["Admin", "Líder do Societário", "Funcionário do Societário"])("%s lê", async (nome) => {
     const dashboard = await dashboardDe(nome);
 
     expect((await dashboard.contagens()).ok).toBe(true);
@@ -267,6 +267,8 @@ describe("quem lê", () => {
   });
 
   it.each([
+    "Líder do ADM",
+    "Funcionário do ADM",
     "Líder do SN",
     "Líder do RH",
     "Líder da Recepção",
