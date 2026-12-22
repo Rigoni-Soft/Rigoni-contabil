@@ -20,6 +20,7 @@ export const modeloDoCatalogoSchema = z.object({
 
 export const providenciasDaFichaRowSchema = z.object({
   catalogo_de_providencias: z.array(modeloDoCatalogoSchema).nullable(),
+  regime_anterior: z.string().nullable(),
   ficha_providencias: z.array(
     z.object({
       chave: z.string(),

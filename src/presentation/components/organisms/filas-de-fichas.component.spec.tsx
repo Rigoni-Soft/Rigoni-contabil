@@ -57,6 +57,14 @@ describe("FilasDeFichas", () => {
     expect(screen.getByText("Nenhuma fila de formulários para você.")).toBeInTheDocument();
   });
 
+  it("o rótulo da navegação pode ser trocado, como no resumo do Societário", () => {
+    const cards = [{ id: "vencidas", titulo: "Providências vencidas", quantidade: 2, href: "/x" }];
+    render(<FilasDeFichas filas={cards} rotulo="Resumo do Societário" />);
+
+    expect(screen.getByRole("navigation", { name: "Resumo do Societário" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Providências vencidas/ })).toHaveTextContent("2");
+  });
+
   it("o RH não tem fila", () => {
     expect(filasDoAtor({ papel: "funcionario", setor: "rh" })).toEqual([]);
   });

@@ -25,6 +25,7 @@ export async function lerProvidenciasDaFicha(
       ficha.passos,
       lidas.value.registros,
       anexados.value.map((documento) => documento.categoria),
+      lidas.value.regimeAnterior ?? null,
     ),
   );
 }

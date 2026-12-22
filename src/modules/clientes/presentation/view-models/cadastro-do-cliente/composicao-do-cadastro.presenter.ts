@@ -14,3 +14,35 @@ export function composicaoDoCadastro({ papel, setor }: { papel: string; setor: s
     readOnly: !pode(ator, rh ? "editar_cadastro_rh" : "editar_cadastro_operacional"),
   };
 }
+
+export const ABAS_DO_ADMIN = [
+  { valor: "cadastro", rotulo: "Cadastro operacional" },
+  { valor: "administrativo", rotulo: "Administrativo" },
+  { valor: "societario", rotulo: "Societário" },
+  { valor: "rh", rotulo: "RH" },
+] as const;
+
+export type AbaDoAdmin = (typeof ABAS_DO_ADMIN)[number]["valor"];
+
+const ABA_DA_SECAO: Record<string, AbaDoAdmin> = {
+  alteracoesContratuais: "cadastro",
+  responsavelDoSetor: "cadastro",
+  formulario: "cadastro",
+  origem: "administrativo",
+  documentos: "administrativo",
+  acaoDeAlteracao: "societario",
+  providencias: "societario",
+  acompanhamentoRh: "rh",
+  observacoesRh: "rh",
+};
+
+export function abaDaUrl(bruto: string | string[] | undefined): AbaDoAdmin {
+  const valor = Array.isArray(bruto) ? bruto[0] : bruto;
+  return ABAS_DO_ADMIN.find((aba) => aba.valor === valor)?.valor ?? "cadastro";
+}
+
+export function secoesDaAba<T extends Record<string, unknown>>(aba: AbaDoAdmin, secoes: T) {
+  return Object.fromEntries(
+    Object.entries(secoes).filter(([nome]) => ABA_DA_SECAO[nome] === aba),
+  ) as Partial<T>;
+}

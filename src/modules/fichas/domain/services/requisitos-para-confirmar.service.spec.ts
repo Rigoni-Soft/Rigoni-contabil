@@ -21,8 +21,12 @@ describe("pendenciasParaConfirmar", () => {
     expect(pendenciasParaConfirmar("abertura", COMPLETO)).toEqual([]);
   });
 
-  it.each(["alteracao", "baixa"] as const)("o tipo %s não cobra nada", (tipo) => {
-    expect(pendenciasParaConfirmar(tipo, {})).toEqual([]);
+  it("o tipo alteração não cobra nada e a baixa cobra data de fim e motivo", () => {
+    expect(pendenciasParaConfirmar("alteracao", {})).toEqual([]);
+    expect(pendenciasParaConfirmar("baixa", {})).toHaveLength(2);
+    expect(
+      pendenciasParaConfirmar("baixa", { baixa: { dataDeFim: "2027-01-31", motivo: "Encerrou" } }),
+    ).toEqual([]);
   });
 
   it("abertura vazia cobra os mínimos, a atividade principal e o sócio", () => {

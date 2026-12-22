@@ -1,0 +1,48 @@
+import { Pilha } from "@/presentation/components/atoms/caixa.component";
+import { LinkDeAcao } from "@/presentation/components/atoms/link-de-acao.component";
+import { Texto } from "@/presentation/components/atoms/texto.component";
+import { FalhaDeCarga } from "@/presentation/components/molecules/falha-de-carga.component";
+import { TelaDeTrabalhoTemplate } from "@/presentation/components/templates/tela-de-trabalho-template.component";
+
+type SocietarioPageProps = {
+  header: React.ReactNode;
+  nav: React.ReactNode;
+  cards?: React.ReactNode;
+  providenciasHref: string;
+  erro?: string;
+  tentarNovamenteHref?: string;
+};
+
+export function SocietarioPage({
+  header,
+  nav,
+  cards,
+  providenciasHref,
+  erro,
+  tentarNovamenteHref,
+}: SocietarioPageProps) {
+  return (
+    <TelaDeTrabalhoTemplate
+      header={header}
+      nav={nav}
+      largura="conteudo"
+      cabecalho={
+        <Texto como="h1" variante="tela" className="mb-6">
+          Societário
+        </Texto>
+      }
+      conteudo={
+        erro ? (
+          <FalhaDeCarga texto={erro} tentarNovamenteHref={tentarNovamenteHref} />
+        ) : (
+          <Pilha espaco={4}>
+            {cards}
+            <LinkDeAcao href={providenciasHref} variant="link" className="self-start">
+              Ver providências em aberto
+            </LinkDeAcao>
+          </Pilha>
+        )
+      }
+    />
+  );
+}

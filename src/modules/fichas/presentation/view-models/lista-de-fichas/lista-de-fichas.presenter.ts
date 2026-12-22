@@ -9,6 +9,7 @@ import type { ItemDaBusca } from "@/shared/kernel/busca";
 import { ROTA_FICHAS } from "@/shared/kernel/rotas";
 
 export const hrefDaFicha = (id: string): string => `${ROTA_FICHAS}/${id}`;
+export const hrefDaFila = (id: string): string => `${ROTA_FICHAS}?fila=${id}`;
 export const hrefDeProvidenciar = (id: string): string => `${hrefDaFicha(id)}/providencias`;
 
 export type Fila = {
@@ -20,10 +21,13 @@ export type Fila = {
     | "aberturas"
     | "transferencias"
     | "alteracoes"
-    | "baixas";
+    | "baixas"
+    | "para-concluir"
+    | "pedidos-a-anuir";
   titulo: string;
   estados: string[];
   tipo?: string;
+  comPedidoDeCancelamento?: boolean;
 };
 
 const PARA_COMPLETAR: Fila = {
@@ -57,12 +61,31 @@ export function filasDoAtor(ator: { papel: string; setor: string }): Fila[] {
   return pode(ator, "concluir_ficha") ? PENDENTES_DO_SOCIETARIO : [];
 }
 
+export const PARA_CONCLUIR: Fila = {
+  id: "para-concluir",
+  titulo: "Formulários para concluir",
+  estados: ["confirmada"],
+};
+export const PEDIDOS_A_ANUIR: Fila = {
+  id: "pedidos-a-anuir",
+  titulo: "Pedidos de cancelamento a anuir",
+  estados: ["confirmada"],
+  comPedidoDeCancelamento: true,
+};
+
+export function filasDeAtalho(ator: { papel: string; setor: string }): Fila[] {
+  if (ator.papel !== "admin" && !pode(ator, "concluir_ficha")) return [];
+  return pode(ator, "anuir_cancelamento_da_ficha")
+    ? [PARA_CONCLUIR, PEDIDOS_A_ANUIR]
+    : [PARA_CONCLUIR];
+}
+
 export function cardsDasFilas(filas: Fila[], fichasPorFila: FichaResumoDto[][]) {
   return filas.map(({ id, titulo }, indice) => ({
     id,
     titulo,
     quantidade: fichasPorFila[indice]?.length ?? 0,
-    href: `${ROTA_FICHAS}?fila=${id}`,
+    href: hrefDaFila(id),
   }));
 }
 

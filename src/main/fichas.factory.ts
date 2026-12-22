@@ -12,7 +12,12 @@ import type { ConcluirFichaPort } from "@/modules/fichas/application/ports/in/co
 import type { ConsultarCepPort } from "@/modules/fichas/application/ports/in/consultar-cep.provider";
 import type { CriarFichaDeAberturaPort } from "@/modules/fichas/application/ports/in/criar-ficha-de-abertura.provider";
 import type { CriarFichaDeAlteracaoPort } from "@/modules/fichas/application/ports/in/criar-ficha-de-alteracao.provider";
+import type { CriarFichaDeBaixaPort } from "@/modules/fichas/application/ports/in/criar-ficha-de-baixa.provider";
 import type { CriarFichaDeTransferenciaPort } from "@/modules/fichas/application/ports/in/criar-ficha-de-transferencia.provider";
+import type {
+  ListarProvidenciasEmAbertoPort,
+  ObterContagensDoDashboardDoSocietarioPort,
+} from "@/modules/fichas/application/ports/in/dashboard-do-societario.provider";
 import type {
   AnexarDocumentoDoClientePort,
   ListarDocumentosDoClientePort,
@@ -45,7 +50,12 @@ import { ConcluirFicha } from "@/modules/fichas/application/use-cases/concluir-f
 import { ConsultarCep } from "@/modules/fichas/application/use-cases/consultar-cep.use-case";
 import { CriarFichaDeAbertura } from "@/modules/fichas/application/use-cases/criar-ficha-de-abertura.use-case";
 import { CriarFichaDeAlteracao } from "@/modules/fichas/application/use-cases/criar-ficha-de-alteracao.use-case";
+import { CriarFichaDeBaixa } from "@/modules/fichas/application/use-cases/criar-ficha-de-baixa.use-case";
 import { CriarFichaDeTransferencia } from "@/modules/fichas/application/use-cases/criar-ficha-de-transferencia.use-case";
+import {
+  ListarProvidenciasEmAberto,
+  ObterContagensDoDashboardDoSocietario,
+} from "@/modules/fichas/application/use-cases/dashboard-do-societario.use-case";
 import {
   AnexarDocumentoDoCliente,
   ListarDocumentosDoCliente,
@@ -77,6 +87,7 @@ import { SupabaseArquivoDaFichaStorageGateway } from "@/modules/fichas/infra/gat
 import { SupabaseLeitorDoClienteGateway } from "@/modules/fichas/infra/gateways/supabase-leitor-do-cliente.gateway";
 import { SupabaseAtividadeRepository } from "@/modules/fichas/infra/repositories/atividade.repository";
 import { SupabaseCnpjEmUsoRepository } from "@/modules/fichas/infra/repositories/cnpj-em-uso.repository";
+import { SupabaseDashboardDoSocietarioRepository } from "@/modules/fichas/infra/repositories/dashboard-do-societario.repository";
 import { SupabaseDocumentoDaFichaRepository } from "@/modules/fichas/infra/repositories/documento-da-ficha.repository";
 import { SupabaseDocumentoDoClienteRepository } from "@/modules/fichas/infra/repositories/documento-do-cliente.repository";
 import { SupabaseFichaRepository } from "@/modules/fichas/infra/repositories/ficha.repository";
@@ -131,6 +142,31 @@ export async function makeLeitorDoCliente(): Promise<LeitorDoClientePort> {
 export async function makeCriarFichaDeAlteracao(): Promise<CriarFichaDeAlteracaoPort> {
   const supabase = await createSupabaseServer();
   return new CriarFichaDeAlteracao(
+    sessaoViaUsuarios(supabase),
+    new SupabaseFichaRepository(supabase),
+    new SupabaseLeitorDoClienteGateway(supabase),
+  );
+}
+
+export async function makeObterContagensDoDashboardDoSocietario(): Promise<ObterContagensDoDashboardDoSocietarioPort> {
+  const supabase = await createSupabaseServer();
+  return new ObterContagensDoDashboardDoSocietario(
+    sessaoViaUsuarios(supabase),
+    new SupabaseDashboardDoSocietarioRepository(supabase),
+  );
+}
+
+export async function makeListarProvidenciasEmAberto(): Promise<ListarProvidenciasEmAbertoPort> {
+  const supabase = await createSupabaseServer();
+  return new ListarProvidenciasEmAberto(
+    sessaoViaUsuarios(supabase),
+    new SupabaseDashboardDoSocietarioRepository(supabase),
+  );
+}
+
+export async function makeCriarFichaDeBaixa(): Promise<CriarFichaDeBaixaPort> {
+  const supabase = await createSupabaseServer();
+  return new CriarFichaDeBaixa(
     sessaoViaUsuarios(supabase),
     new SupabaseFichaRepository(supabase),
     new SupabaseLeitorDoClienteGateway(supabase),

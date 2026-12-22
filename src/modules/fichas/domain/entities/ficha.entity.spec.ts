@@ -70,12 +70,18 @@ describe("Ficha", () => {
     expect(!reenvio.ok && reenvio.error).toBeInstanceOf(ConflictError);
   });
 
-  it("os outros tipos ainda não têm mínimos de envio", () => {
-    const baixa = Ficha.builder()
-      .restaurar({ id: "a", tipo: "baixa", estado: "rascunho", criadaPor: "b", passos: {} })
-      .build();
+  it("a alteração não tem mínimos de envio e a baixa pede data de fim e motivo", () => {
+    const restaurar = (tipo: string, passos: Record<string, Record<string, unknown>>) =>
+      Ficha.builder()
+        .restaurar({ id: "a", tipo, estado: "rascunho", criadaPor: "b", passos })
+        .build();
+    const alteracao = restaurar("alteracao", {});
+    const vazia = restaurar("baixa", {});
+    const completa = restaurar("baixa", { baixa: { dataDeFim: "2027-01-31", motivo: "Encerrou" } });
 
-    expect(baixa.ok && baixa.value.pendenciasParaEnviar()).toEqual([]);
+    expect(alteracao.ok && alteracao.value.pendenciasParaEnviar()).toEqual([]);
+    expect(vazia.ok && vazia.value.pendenciasParaEnviar()).toHaveLength(2);
+    expect(completa.ok && completa.value.pendenciasParaEnviar()).toEqual([]);
   });
 
   describe("conferirCnpjDeConclusao", () => {
@@ -93,7 +99,7 @@ describe("Ficha", () => {
       return criada.value;
     };
 
-    it.each(["transferencia", "alteracao"])(
+    it.each(["transferencia", "alteracao", "baixa"])(
       "na %s o CNPJ é o do formulário, com ou sem máscara",
       (tipo) => {
         const ficha = comCnpj(tipo, "11.222.333/0001-81");
@@ -112,11 +118,10 @@ describe("Ficha", () => {
       );
     });
 
-    it.each(["abertura", "baixa"])("na %s o CNPJ vem de quem conclui", (tipo) => {
-      expect(comCnpj(tipo, "11222333000262").conferirCnpjDeConclusao("11222333000181")).toEqual({
-        ok: true,
-        value: "11222333000181",
-      });
+    it("na abertura o CNPJ vem de quem conclui", () => {
+      expect(
+        comCnpj("abertura", "11222333000262").conferirCnpjDeConclusao("11222333000181"),
+      ).toEqual({ ok: true, value: "11222333000181" });
     });
   });
 });

@@ -25,14 +25,14 @@ describe("job das Fichas abandonadas", () => {
     expect(executar).not.toHaveBeenCalled();
   });
 
-  it("autenticado cancela e responde quantas foram", async () => {
+  it("autenticado cancela e responde a contagem", async () => {
     const resposta = await GET(requisicao());
 
     expect(await resposta.json()).toEqual({ canceladas: 2 });
     expect(executar).toHaveBeenCalledTimes(1);
   });
 
-  it("falha do banco responde 502", async () => {
+  it("falha do banco ao cancelar responde 502", async () => {
     executar.mockResolvedValue({ ok: false, error: new Error("banco fora") });
 
     const resposta = await POST(requisicao());

@@ -22,8 +22,14 @@ const modelo = (
 });
 
 const PRAZO_DE_30_DIAS = { prazoDias: 30 } as const;
+const COM_A_TROCA_DE_REGIME = ["abertura", "transferencia", "alteracao"] as const;
 
 export const CATALOGO_INICIAL_DE_PROVIDENCIAS: readonly ModeloDeProvidencia[] = [
+  modelo(5, "alteracao_contratual", "Alteração contratual", {
+    tipos: ["alteracao"],
+    obrigatoria: true,
+    documento: "alteracoes_contratuais",
+  }),
   modelo(10, "procuracao_do_escritorio", "Procuração do escritório", {
     obrigatoria: true,
     documento: "procuracoes",
@@ -37,17 +43,20 @@ export const CATALOGO_INICIAL_DE_PROVIDENCIAS: readonly ModeloDeProvidencia[] = 
     valor: "codigo_no_sistema_contabil",
   }),
   modelo(40, "procuracao_da_receita", "Procuração da Receita", {
+    tipos: COM_A_TROCA_DE_REGIME,
     obrigatoria: true,
     regimes: ["lucro_presumido"],
     ...PRAZO_DE_30_DIAS,
   }),
   modelo(50, "codigo_do_simples", "Código do Simples Nacional", {
+    tipos: COM_A_TROCA_DE_REGIME,
     obrigatoria: true,
     regimes: ["simples_nacional"],
     documento: "codigo_do_simples",
     ...PRAZO_DE_30_DIAS,
   }),
   modelo(60, "receita_estadual", "Receita Estadual", {
+    tipos: COM_A_TROCA_DE_REGIME,
     obrigatoria: true,
     regimes: ["simples_nacional", "lucro_presumido"],
     documento: "receita_estadual",

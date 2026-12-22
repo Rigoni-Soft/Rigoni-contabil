@@ -10,6 +10,7 @@ const PASSOS_DA_FICHA = [
   "socios",
   "valores",
   "documentos",
+  "baixa",
 ] as const;
 export type PassoDaFichaValor = (typeof PASSOS_DA_FICHA)[number];
 

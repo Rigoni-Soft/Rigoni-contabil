@@ -37,11 +37,10 @@ test.describe("Home do ADM (#390)", () => {
     },
   );
 
-  test("o ADM abre o cadastro pela busca, corrige a empresa e vê o resultado (#429)", async ({
+  test("o ADM abre o cadastro pela busca e vê a empresa só para leitura (#429)", async ({
     page,
   }) => {
     const empresa = empresaUnica("Cadastro ADM E2E Ltda");
-    const corrigida = `${empresa} Corrigida`;
     await criarCliente(empresa);
     await login(page, "funcionario.adm@rigonicontabil.local", "func123");
     await expect(page).toHaveURL("/administrativo");
@@ -49,12 +48,9 @@ test.describe("Home do ADM (#390)", () => {
     await page.getByLabel(/empresa ou cnpj/i).fill(empresa);
     await page.getByText(empresa).click();
     await expect(page.getByRole("heading", { name: "Editar cadastro operacional" })).toBeVisible();
-    await page.getByLabel(/^Empresa/).fill(corrigida);
-    await page.getByRole("button", { name: "Salvar dados" }).click();
-
-    await expect(page.getByText("Dados do Cliente atualizados.")).toBeVisible();
-    await page.reload();
-    await expect(page.getByLabel(/^Empresa/)).toHaveValue(corrigida);
+    await expect(page.getByLabel(/^Empresa/)).toHaveValue(empresa);
+    await expect(page.getByLabel(/^Empresa/)).toBeDisabled();
+    await expect(page.getByRole("button", { name: "Abrir formulário de alteração" })).toBeVisible();
     await expect(page.getByLabel("Regime", { exact: true })).toHaveValue("Lucro Presumido");
     await expect(page.getByRole("button", { name: "Salvar Responsável" })).toHaveCount(0);
   });

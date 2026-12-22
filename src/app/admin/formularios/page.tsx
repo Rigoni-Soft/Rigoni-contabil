@@ -11,7 +11,10 @@ import {
 } from "@/presentation/view-models/shell/shell.server";
 import { ShellNavContainer } from "@/modules/atendimento/presentation/view-models/atendimento-central/shell-nav.container";
 import { ListaDeFichasContainer } from "@/modules/fichas/presentation/view-models/lista-de-fichas/lista-de-fichas.container";
-import { filasDoAtor } from "@/modules/fichas/presentation/view-models/lista-de-fichas/lista-de-fichas.presenter";
+import {
+  filasDeAtalho,
+  filasDoAtor,
+} from "@/modules/fichas/presentation/view-models/lista-de-fichas/lista-de-fichas.presenter";
 import { carregarTelaDeFichas } from "@/modules/fichas/presentation/view-models/lista-de-fichas/lista-de-fichas.server";
 import { SinoNotificacoesContainer } from "@/modules/notificacoes/presentation/view-models/sino/sino-notificacoes.container";
 import { pode } from "@/shared/kernel/acesso-ao-cliente";
@@ -26,7 +29,7 @@ export default async function Page({
   if (!pode(sessao, "ver_ficha")) redirect("/");
 
   const [{ fila }, navegacao] = await Promise.all([searchParams, carregarSetoresDaNavegacao()]);
-  const tela = await carregarTelaDeFichas(filasDoAtor(sessao), fila);
+  const tela = await carregarTelaDeFichas([...filasDoAtor(sessao), ...filasDeAtalho(sessao)], fila);
 
   return (
     <FichasPage
@@ -49,6 +52,7 @@ export default async function Page({
             key={tela.escolhida?.id ?? "todas"}
             iniciais={tela.fichas}
             estadosDaFila={tela.escolhida?.estados}
+            soAsDaLista={tela.escolhida?.comPedidoDeCancelamento}
             trabalhaAsPendentes={pode(sessao, "concluir_ficha")}
           />
         ) : (

@@ -10,7 +10,19 @@ import type { Result } from "@/shared/kernel/result";
 
 export interface FichaRepository {
   criar(ficha: Ficha): Promise<Result<void, AppError>>;
-  criarDeAlteracao(ficha: Ficha, clienteId: string): Promise<Result<void, AppError>>;
+  criarDeAlteracao(
+    ficha: Ficha,
+    clienteId: string,
+    reativar?: boolean,
+  ): Promise<Result<void, AppError>>;
+  cancelar(fichaId: string, motivo: string): Promise<Result<void, AppError>>;
+  pedirCancelamento(fichaId: string, justificativa: string): Promise<Result<void, AppError>>;
+  decidirCancelamento(
+    fichaId: string,
+    anuir: boolean,
+    motivo: string | null,
+  ): Promise<Result<void, AppError>>;
+  criarDeBaixa(ficha: Ficha, clienteId: string): Promise<Result<void, AppError>>;
   alteracaoEmConflito(fichaId: string): Promise<Result<boolean, AppError>>;
   buscarPorId(id: string): Promise<Result<Ficha | null, AppError>>;
   salvarPasso(

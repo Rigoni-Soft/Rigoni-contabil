@@ -42,6 +42,7 @@ function montar(ator: Parameters<typeof sessaoDe>[0]) {
       return ok(undefined);
     },
     remover: async () => ok(undefined),
+    removerTodosDaFicha: async () => ok(undefined),
     link: async (caminho) => ok(`https://x/${caminho}`),
   };
   return {

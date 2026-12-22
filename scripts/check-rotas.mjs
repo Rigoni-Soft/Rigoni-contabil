@@ -1,4 +1,4 @@
-import { readdirSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 export const ROOT = "src/app";
@@ -22,6 +22,13 @@ export function rotasFora(raiz = ROOT) {
   });
 }
 
+export function jobsSemCron(raiz = ROOT, crons = []) {
+  const agendados = new Set(crons.map(({ path }) => path));
+  return percorrer(`${raiz}/api/jobs`)
+    .map((caminho) => `/${caminho.slice(raiz.length + 1).replace(/\/route\.tsx?$/, "")}`)
+    .filter((rota) => !agendados.has(rota));
+}
+
 if (process.argv[1]?.endsWith("check-rotas.mjs")) {
   const fora = rotasFora();
   for (const caminho of fora) {
@@ -29,6 +36,9 @@ if (process.argv[1]?.endsWith("check-rotas.mjs")) {
       `${caminho}: route.ts só em ${PERMITIDAS.join(", ")} (docs/arquitetura.md, premissa 1 e seção 3.13)`,
     );
   }
-  if (fora.length > 0) process.exit(1);
+  const { crons = [] } = JSON.parse(readFileSync("vercel.json", "utf8"));
+  const semCron = jobsSemCron(ROOT, crons);
+  for (const rota of semCron) console.error(`${rota}: job sem cron em vercel.json`);
+  if (fora.length > 0 || semCron.length > 0) process.exit(1);
   console.log("rotas ok");
 }

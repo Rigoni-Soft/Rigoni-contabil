@@ -36,7 +36,11 @@ export class CriarFichaDeAlteracao implements CriarFichaDeAlteracaoPort {
     const id = crypto.randomUUID();
     const ficha = Ficha.builder().comId(id).comTipo("alteracao").comCriadaPor(ator.id).build();
     if (!ficha.ok) return ficha;
-    const criada = await this.fichas.criarDeAlteracao(ficha.value, input.clienteId);
+    const criada = await this.fichas.criarDeAlteracao(
+      ficha.value,
+      input.clienteId,
+      input.reativar === true,
+    );
     return criada.ok ? ok({ id }) : criada;
   }
 }

@@ -1,0 +1,126 @@
+import { AlertCircle } from "lucide-react";
+
+import { Caixa, Linha, Pilha } from "@/presentation/components/atoms/caixa.component";
+import { Etiqueta } from "@/presentation/components/atoms/etiqueta.component";
+import { LinkDeAcao } from "@/presentation/components/atoms/link-de-acao.component";
+import { ListaComDivisores } from "@/presentation/components/atoms/lista-com-divisores.component";
+import { PrazoDaProvidencia } from "@/presentation/components/atoms/prazo-da-providencia.component";
+import { Texto } from "@/presentation/components/atoms/texto.component";
+
+type Providencia = {
+  chave: string;
+  nome: string;
+  obrigatoria: boolean;
+  prazoTexto: string;
+  vencida: boolean;
+};
+
+type Empresa = {
+  id: string;
+  empresa: string;
+  cnpj: string | null;
+  tipo: string | null;
+  href: string;
+  vencidas: number;
+  providencias: Providencia[];
+};
+
+type ProvidenciasEmAbertoProps = {
+  empresas: Empresa[];
+  rotuloDaPagina: string;
+  anteriorHref?: string;
+  proximaHref?: string;
+  limparFiltroHref?: string;
+};
+
+export function ProvidenciasEmAberto({
+  empresas,
+  rotuloDaPagina,
+  anteriorHref,
+  proximaHref,
+  limparFiltroHref,
+}: ProvidenciasEmAbertoProps) {
+  return (
+    <Pilha espaco={3} como="section" aria-label="Providências">
+      {limparFiltroHref && (
+        <LinkDeAcao href={limparFiltroHref} variant="link" className="self-start">
+          Ver todas as providências
+        </LinkDeAcao>
+      )}
+      {empresas.length === 0 ? (
+        <Texto variante="apoio">Nenhuma providência em aberto.</Texto>
+      ) : (
+        <ListaComDivisores cartao>
+          {empresas.map((empresa) => (
+            <Pilha como="li" key={empresa.id} espaco={2} className="p-4">
+              <Linha alinhar="centro" justificar="entre" espaco={3} quebra>
+                <Linha alinhar="centro" espaco={2} quebra>
+                  <Texto variante="corpo" como="span" className="font-semibold">
+                    {empresa.empresa}
+                  </Texto>
+                  {empresa.tipo && <Etiqueta>{empresa.tipo}</Etiqueta>}
+                  {empresa.vencidas > 0 && (
+                    <Etiqueta className="gap-1 border-destructive text-destructive">
+                      <AlertCircle aria-hidden className="size-3" />
+                      {empresa.vencidas === 1 ? "1 vencida" : `${empresa.vencidas} vencidas`}
+                    </Etiqueta>
+                  )}
+                </Linha>
+                <LinkDeAcao
+                  href={empresa.href}
+                  variant="outline"
+                  size="sm"
+                  aria-label={`Providenciar: ${empresa.empresa}`}
+                >
+                  Providenciar
+                </LinkDeAcao>
+              </Linha>
+              <Pilha como="ul" espaco={1}>
+                {empresa.providencias.map((providencia) => (
+                  <Linha como="li" key={providencia.chave} justificar="entre" espaco={3} quebra>
+                    <Texto variante="apoio" como="span">
+                      {providencia.nome}
+                      {providencia.obrigatoria ? "" : " (pode ficar para depois)"}
+                    </Texto>
+                    <PrazoDaProvidencia
+                      texto={providencia.prazoTexto}
+                      vencida={providencia.vencida}
+                    />
+                  </Linha>
+                ))}
+              </Pilha>
+            </Pilha>
+          ))}
+        </ListaComDivisores>
+      )}
+      {(anteriorHref || proximaHref) && (
+        <Linha
+          como="nav"
+          aria-label="Páginas"
+          alinhar="centro"
+          justificar="entre"
+          espaco={3}
+          quebra
+        >
+          {anteriorHref ? (
+            <LinkDeAcao href={anteriorHref} variant="outline" size="sm">
+              Anterior
+            </LinkDeAcao>
+          ) : (
+            <Caixa como="span" />
+          )}
+          <Texto variante="apoio" como="span">
+            {rotuloDaPagina}
+          </Texto>
+          {proximaHref ? (
+            <LinkDeAcao href={proximaHref} variant="outline" size="sm">
+              Próxima
+            </LinkDeAcao>
+          ) : (
+            <Caixa como="span" />
+          )}
+        </Linha>
+      )}
+    </Pilha>
+  );
+}

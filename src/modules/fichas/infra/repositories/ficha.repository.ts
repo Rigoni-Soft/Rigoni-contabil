@@ -8,7 +8,7 @@ import type {
   FiltroDeFichasDto,
 } from "@/modules/fichas/application/dtos/ficha.dto";
 import type { FichaRepository } from "@/modules/fichas/application/ports/out/ficha.repository";
-import { Ficha } from "@/modules/fichas/domain/entities/ficha.entity";
+import { Ficha, PASSOU_DO_PONTO_SEM_VOLTA } from "@/modules/fichas/domain/entities/ficha.entity";
 import {
   delegavelRowSchema,
   eventoRowSchema,
@@ -41,6 +41,14 @@ const MENSAGENS_DE_CHECK: Record<string, string> = {
   "delegado inválido": "Essa pessoa não pode confirmar este formulário.",
 };
 
+const MENSAGENS_DE_ESTADO: Record<string, string> = {
+  "a Ficha passou do ponto sem volta": PASSOU_DO_PONTO_SEM_VOLTA,
+  "a Ficha já tem pedido de cancelamento": "Este formulário já tem um pedido de cancelamento.",
+  "a Ficha não tem pedido de cancelamento": "Este formulário não tem pedido de cancelamento.",
+  "a Ficha tem pedido de cancelamento por decidir":
+    "Decida o pedido de cancelamento antes de concluir.",
+};
+
 type ErroDoBanco = { code?: string; message: string };
 
 function nomeDaEmpresa(passos: z.infer<typeof passoRowSchema>[]): string | null {
@@ -55,7 +63,9 @@ function erroDaEscrita(error: ErroDoBanco): AppError {
     {
       [PG_SEM_PERMISSAO]: new ForbiddenError("Você não pode fazer isso no formulário."),
       [PG_NAO_ENCONTRADO]: new NotFoundError("Formulário não encontrado."),
-      [PG_ESTADO_INVALIDO]: new ConflictError("O estado do formulário não permite esta ação."),
+      [PG_ESTADO_INVALIDO]: new ConflictError(
+        MENSAGENS_DE_ESTADO[error.message] ?? "O estado do formulário não permite esta ação.",
+      ),
       [PG_VIOLACAO_DE_CHECK]: new ValidationError(
         MENSAGENS_DE_CHECK[error.message] ?? "Os dados do passo não são válidos.",
       ),
@@ -75,8 +85,21 @@ export class SupabaseFichaRepository implements FichaRepository {
     return error ? err(erroDaEscrita(error)) : ok(undefined);
   }
 
-  async criarDeAlteracao(ficha: Ficha, clienteId: string): Promise<Result<void, AppError>> {
+  async criarDeAlteracao(
+    ficha: Ficha,
+    clienteId: string,
+    reativar = false,
+  ): Promise<Result<void, AppError>> {
     const { error } = await this.supabase.rpc("criar_ficha_de_alteracao", {
+      p_id: ficha.id,
+      p_cliente_id: clienteId,
+      p_reativar: reativar,
+    });
+    return error ? err(erroDaEscrita(error)) : ok(undefined);
+  }
+
+  async criarDeBaixa(ficha: Ficha, clienteId: string): Promise<Result<void, AppError>> {
+    const { error } = await this.supabase.rpc("criar_ficha_de_baixa", {
       p_id: ficha.id,
       p_cliente_id: clienteId,
     });
@@ -97,7 +120,7 @@ export class SupabaseFichaRepository implements FichaRepository {
     const { data, error } = await this.supabase
       .from("fichas")
       .select(
-        "id, tipo, estado, verificada_em, criada_por, preenchida_por, delegado_id, com_o_prospect, prospect_nome, prospect_contato, cliente_id, ficha_passos(passo, dados)",
+        "id, tipo, estado, verificada_em, criada_por, preenchida_por, delegado_id, com_o_prospect, prospect_nome, prospect_contato, cliente_id, ficha_passos(passo, dados), ficha_pedidos_de_cancelamento(pedido_por, justificativa, pedido_em, decisao)",
       )
       .eq("id", id)
       .maybeSingle();
@@ -107,6 +130,9 @@ export class SupabaseFichaRepository implements FichaRepository {
     const lida = fichaRowSchema.safeParse(data);
     if (!lida.success) return err(new ConsultaError(FORMATO_INESPERADO));
     const linha = lida.data;
+    const pontoSemVolta = await this.passouDoPontoSemVolta(linha.id, linha.estado);
+    if (!pontoSemVolta.ok) return pontoSemVolta;
+    const pedido = linha.ficha_pedidos_de_cancelamento.find((item) => item.decisao === "pendente");
     const passos = Object.fromEntries(linha.ficha_passos.map((p) => [p.passo, p.dados]));
     const ficha = Ficha.builder()
       .restaurar({
@@ -123,10 +149,54 @@ export class SupabaseFichaRepository implements FichaRepository {
             ? null
             : { nome: linha.prospect_nome, contato: linha.prospect_contato ?? "" },
         clienteId: linha.cliente_id,
+        pontoSemVolta: pontoSemVolta.value,
+        pedidoDeCancelamento: pedido
+          ? {
+              pedidoPor: pedido.pedido_por,
+              justificativa: pedido.justificativa,
+              pedidoEm: pedido.pedido_em,
+            }
+          : null,
         passos,
       })
       .build();
     return ficha.ok ? ok(ficha.value) : err(ficha.error);
+  }
+
+  private async passouDoPontoSemVolta(
+    fichaId: string,
+    estado: string,
+  ): Promise<Result<boolean, AppError>> {
+    if (estado !== "confirmada") return ok(false);
+    const { data, error } = await this.supabase.rpc("ficha_passou_do_ponto_sem_volta", {
+      p_ficha_id: fichaId,
+    });
+    if (error) return err(new ConsultaError(`Erro ao ler o ponto sem volta: ${error.message}`));
+    return typeof data === "boolean" ? ok(data) : err(new ConsultaError(FORMATO_INESPERADO));
+  }
+
+  async cancelar(fichaId: string, motivo: string): Promise<Result<void, AppError>> {
+    return this.transitar("cancelar_ficha", { p_ficha_id: fichaId, p_motivo: motivo });
+  }
+
+  async pedirCancelamento(fichaId: string, justificativa: string): Promise<Result<void, AppError>> {
+    return this.transitar("pedir_cancelamento_da_ficha", {
+      p_ficha_id: fichaId,
+      p_justificativa: justificativa,
+    });
+  }
+
+  async decidirCancelamento(
+    fichaId: string,
+    anuir: boolean,
+    motivo: string | null,
+  ): Promise<Result<void, AppError>> {
+    const { error } = await this.supabase.rpc("decidir_cancelamento_da_ficha", {
+      p_ficha_id: fichaId,
+      p_anuir: anuir,
+      p_motivo: motivo,
+    });
+    return error ? err(erroDaEscrita(error)) : ok(undefined);
   }
 
   async salvarPasso(
@@ -185,16 +255,23 @@ export class SupabaseFichaRepository implements FichaRepository {
   }
 
   async listar(filtro: FiltroDeFichasDto): Promise<Result<FichaResumoDto[], AppError>> {
+    const colunas =
+      "id, tipo, estado, verificada_em, criada_em, atualizada_em, ficha_passos(passo, dados)";
     let consulta = this.supabase
       .from("fichas")
       .select(
-        "id, tipo, estado, verificada_em, criada_em, atualizada_em, ficha_passos(passo, dados)",
+        filtro.comPedidoDeCancelamento
+          ? `${colunas}, ficha_pedidos_de_cancelamento!inner(decisao)`
+          : colunas,
       )
       .eq("ficha_passos.passo", "empresa")
       .order("criada_em", { ascending: false })
       .limit(LIMITE_DA_LISTA);
     if (filtro.tipo) consulta = consulta.eq("tipo", filtro.tipo);
     if (filtro.estado) consulta = consulta.eq("estado", filtro.estado);
+    if (filtro.comPedidoDeCancelamento) {
+      consulta = consulta.eq("ficha_pedidos_de_cancelamento.decisao", "pendente");
+    }
 
     const { data, error } = await consulta;
     if (error) return err(new ConsultaError(`Erro ao listar os formulários: ${error.message}`));

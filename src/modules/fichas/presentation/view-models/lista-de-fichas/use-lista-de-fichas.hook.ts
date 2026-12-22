@@ -19,6 +19,7 @@ export function useListaDeFichas(
   iniciais: FichaResumoDto[],
   estadosDaFila?: string[],
   trabalhaAsPendentes = false,
+  soAsDaLista = false,
 ) {
   const [tipo, aoMudarTipo] = useState("");
   const [estado, aoMudarEstado] = useState("");
@@ -64,7 +65,11 @@ export function useListaDeFichas(
   return {
     fichas: buscandoPorTermo
       ? fichasDaBusca(
-          (busca.data ?? []).filter((item) => naFila(item.dados ?? {})),
+          (busca.data ?? []).filter(
+            (item) =>
+              naFila(item.dados ?? {}) &&
+              (!soAsDaLista || iniciais.some((ficha) => ficha.id === item.id)),
+          ),
           trabalhaAsPendentes,
         )
       : fichasDaLista(listadas, trabalhaAsPendentes),

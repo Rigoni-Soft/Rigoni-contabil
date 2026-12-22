@@ -1,11 +1,15 @@
 import {
   MENSAGEM_CNPJ_DA_TRANSFERENCIA,
+  MENSAGEM_CONTATO_DO_ESCRITORIO,
   MENSAGEM_DATA,
+  MENSAGEM_DATA_DE_FIM,
   MENSAGEM_DATA_DE_INICIO,
   MENSAGEM_ESCRITORIO_ANTIGO,
+  MENSAGEM_MOTIVO_DA_BAIXA,
   MENSAGEM_NOME,
   MENSAGEM_REGIME,
   pendenciasMinimasDaAbertura,
+  pendenciasMinimasDaBaixa,
   pendenciasMinimasDaTransferencia,
 } from "./minimos-da-ficha";
 
@@ -77,5 +81,33 @@ describe("pendenciasMinimasDaTransferencia", () => {
     expect(
       pendenciasMinimasDaTransferencia({ empresa: { ...completa, escritorioAntigo: "  " } }),
     ).toEqual([MENSAGEM_ESCRITORIO_ANTIGO]);
+  });
+});
+
+describe("pendenciasMinimasDaBaixa", () => {
+  const completa = { dataDeFim: "2026-12-31", motivo: "Encerramento da empresa" };
+
+  it("sem nada pede a data de fim e o motivo", () => {
+    expect(pendenciasMinimasDaBaixa({})).toEqual([MENSAGEM_DATA_DE_FIM, MENSAGEM_MOTIVO_DA_BAIXA]);
+  });
+
+  it("data e motivo bastam: escritório e contato são opcionais", () => {
+    expect(pendenciasMinimasDaBaixa({ baixa: completa })).toEqual([]);
+  });
+
+  it("data impossível e motivo só com espaços recusam", () => {
+    expect(pendenciasMinimasDaBaixa({ baixa: { dataDeFim: "2026-02-30", motivo: "  " } })).toEqual([
+      MENSAGEM_DATA_DE_FIM,
+      MENSAGEM_MOTIVO_DA_BAIXA,
+    ]);
+  });
+
+  it("o telefone do contato do escritório que assume precisa de DDD", () => {
+    const baixa = { ...completa, escritorioQueAssume: "Contábil Nova", contatoTelefone: "99999" };
+
+    expect(pendenciasMinimasDaBaixa({ baixa })).toEqual([MENSAGEM_CONTATO_DO_ESCRITORIO]);
+    expect(
+      pendenciasMinimasDaBaixa({ baixa: { ...baixa, contatoTelefone: "(45) 99999-0001" } }),
+    ).toEqual([]);
   });
 });

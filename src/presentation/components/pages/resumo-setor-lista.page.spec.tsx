@@ -17,6 +17,23 @@ describe("ResumoSetorListaPage", () => {
     expect(screen.getByRole("link", { name: /voltar ao resumo/i })).toHaveAttribute("href", "/rh");
   });
 
+  it("aceita o rótulo de voltar e a navegação do Setor", () => {
+    render(
+      <ResumoSetorListaPage
+        header={<header />}
+        nav={<nav>Setores</nav>}
+        voltarRotulo="Societário"
+        titulo="Providências vencidas"
+        voltarHref="/societario"
+        lista={<p>Lista</p>}
+      />,
+    );
+
+    expect(screen.getByRole("heading", { name: "Providências vencidas" })).toBeInTheDocument();
+    expect(screen.getByText("Setores")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Societário/ })).toHaveAttribute("href", "/societario");
+  });
+
   it("sem lista (falha de leitura), mostra o erro e mantém o caminho de volta", () => {
     render(
       <ResumoSetorListaPage

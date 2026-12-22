@@ -53,6 +53,7 @@ export function clienteDaFichaDeAlteracao(
   });
   return {
     ...dados,
+    dataFimResponsabilidade: textoOuNulo(passos.empresa?.dataDeFim),
     socios: dados.socios.map((socio) =>
       UUID_REGEX.test(socio.ref) ? { ...socio, id: socio.ref } : socio,
     ),

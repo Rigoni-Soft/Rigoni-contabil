@@ -18,6 +18,14 @@ export const fichaRowSchema = z.object({
   prospect_contato: z.string().nullable(),
   cliente_id: z.string().nullable(),
   ficha_passos: z.array(passoRowSchema),
+  ficha_pedidos_de_cancelamento: z.array(
+    z.object({
+      pedido_por: z.string(),
+      justificativa: z.string(),
+      pedido_em: z.string(),
+      decisao: z.string(),
+    }),
+  ),
 });
 
 export const resumoRowSchema = z.object({

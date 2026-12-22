@@ -442,7 +442,7 @@ Decisão tomada a partir da arquitetura e da documentação do Next.js e do Supa
 
 Regras:
 
-1. `route.ts` só é permitido em `src/app/api/webhooks/<provedor>/route.ts`, `src/app/api/jobs/<job>/route.ts` e `src/app/api/avatar/route.ts`. Qualquer outro `route.ts` falha o CI.
+1. `route.ts` só é permitido em `src/app/api/webhooks/<provedor>/route.ts`, `src/app/api/jobs/<job>/route.ts` e `src/app/api/avatar/route.ts`. Qualquer outro `route.ts` falha o CI. Todo `route.ts` de job também precisa de um cron em `vercel.json` com o mesmo caminho: job sem agendamento nunca roda e falha o CI (`check:rotas`).
 2. Esse `route.ts` só reexporta o `POST` (o de job também o `GET`, que é o método do Vercel Cron) de `modules/<d>/presentation/webhooks/<nome>.webhook.ts`. **[lint]**
    - **Avatar (`/api/avatar`, ADR 0012):** a única rota de leitura de arquivo. Um `<img>` não chama Server Action, então a foto do próprio usuário sai por um `GET` que só reexporta `servir-avatar.webhook.ts` (mesma pasta e sufixo dos handlers, embora não seja webhook). Sem parâmetro de id: o caso de uso `ObterAvatar` lê a foto de quem está na sessão (cookie), responde `Cache-Control: private` e nunca serve a de outro usuário.
    - **Job agendado:** o handler confere o segredo do agendador (`Authorization: Bearer`) por uma porta OUT (`AutenticacaoJobPort`), chama a porta IN pelo `main` e devolve o resumo; sem o segredo configurado, recusa tudo. O cron fica em `vercel.json`.

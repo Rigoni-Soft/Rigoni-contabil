@@ -10,6 +10,7 @@ export type ValoresDoPassoTransferencia = ValoresDoPassoEmpresa & {
   escritorioAntigo: string;
   dataDeInicio: string;
   consultaEm: string;
+  dataDeFim?: string;
 };
 
 type CampoObrigatorio = "escritorioAntigo" | "dataDeInicio";

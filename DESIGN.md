@@ -1203,6 +1203,23 @@ que não atribui, vê uma por Setor em que falta ("… no Setor Contábil", `Fai
   "Devolvidos" e "Confirmados", e o Societário, um card de pendentes por tipo ("Aberturas pendentes", "Transferências pendentes", "Alterações
   pendentes", "Baixas pendentes"), cuja lista traz "Verificar" e "Providenciar" (travado até verificar) em cada linha. O card é um link para `/admin/formularios?fila=…`; lá, `FilaEscolhida` nomeia a fila, "Ver todos os formulários" volta à lista inteira e o filtro de Estado só oferece os estados dela.
 
+### Dashboard do Societário (#467)
+
+- **Tela** (`/societario`, `SocietarioPage` sobre `TelaDeTrabalhoTemplate`, largura `conteudo`): título "Societário", os cards e, abaixo, a lista; é a tela inicial do Setor e o Admin e o ADM também abrem. Sem efeito de movimento: é tela de trabalho.
+- **Cards** (`FilasDeFichas` com `rotulo="Resumo do Societário"`, sobre `CardDeContagem`, na malha `1>2>4`): "Formulários para concluir" (leva à lista de formulários filtrada, também para o Admin), "Providências vencidas" e "Vencem em 7 dias" (levam a `/societario/providencias?filtro=…`); o Líder do Societário ganha o quarto, "Pedidos de cancelamento a anuir". O número vai à direita do rótulo, em tabulares; zero aparece como 0, sem esconder o card.
+- **Lista** (`ProvidenciasEmAberto`, em `ListaComDivisores`, uma linha por empresa): nome, `Etiqueta` do tipo e, em vermelho e com ícone de alerta (não só cor), "N vencidas"; embaixo, cada providência com o prazo à direita ("Venceu em dd/mm/aaaa" em vermelho, "sem prazo" para as postergadas do Cliente) e "(pode ficar para depois)" nas que não travam. "Providenciar" é o botão de contorno da linha. Com filtro, o título vira o do card e "Ver todas as providências" tira o filtro; "Anterior" e "Próxima" paginam de 10 em 10 empresas, sem estado no cliente (a URL guarda filtro e página).
+
+### Baixa e reativação do Cliente (#485)
+
+- **Onde**: na tela do Cliente, junto do aviso "Abrir formulário de alteração" (mesma faixa de ação, sem cartão próprio), para quem abre formulário de baixa (Admin, ADM e Societário).
+- **Abrir Ficha de baixa** (`AberturaDeBaixa`, `ConfirmacaoEmModal`, botão vermelho porque encerra a responsabilidade): campos Fim da responsabilidade (data) e Motivo, obrigatórios; Escritório que assume, Contato e Telefone, opcionais. O botão de confirmar fica `aria-disabled` até haver data e motivo; ao confirmar cria a Ficha, grava o passo `baixa` e leva à Ficha.
+- **Reativar** (`ReativacaoDoCliente`, `BotaoNeutro`): só com a baixa feita. Se a data de fim já passou, o texto diz quando terminou a responsabilidade e que o Responsável não volta, e o botão é "Reativar"; se é futura, a empresa segue ativa e o botão é "Cancelar baixa". Os dois abrem a Ficha de alteração com o fim da responsabilidade já apagado.
+- **Ficha de baixa**: a tela mostra só o resumo (`DadosEmLista`: empresa, fim, motivo, escritório e contato); sem trilha de passos nem edição pós-criação (para corrigir, cancela-se e abre-se outra).
+
+### Cancelamento da Ficha (#471)
+
+- **Barra de ações** (`AcoesDaFicha`): "Cancelar formulário" (Admin e ADM, antes da confirmação), "Pedir cancelamento" (depois dela e antes do ponto sem volta; o botão some depois) e, para o Líder do Societário com pedido pendente, "Anuir cancelamento" e "Negar". Todas são destrutivas (vermelho) e, menos "Anuir", abrem `ConfirmacaoEmModal` com o motivo ou a justificativa obrigatórios (o confirmar fica `aria-disabled` até haver texto). O pedido pendente aparece como `AvisoDeStatus` de atenção: "Pedido de cancelamento de {quem}: {justificativa}".
+
 ### Ficha pública do prospect (#475)
 
 - **Tela** (`/ficha/[token]`, `PublicoTemplate`): sem cabeçalho, menu, sino nem links; "Rigoni Contabilidade" e o
@@ -1590,6 +1607,22 @@ fixos, campo travado em cor plena, diálogo e lista das alterações); onde há 
 - **Tela do ADM** ("Editar cadastro operacional"): um `CartaoDosDadosDoCliente` com os dados, o documento
   contratual (abrir e anexar alteração) e os Contatos (`ContatosDoCadastro` com `semRemocao`): cada linha se
   salva sozinha, sem envios nem lixeira. Sem os formulários do SN e do RH e sem Responsável.
+
+### Abas da tela do Cliente para o Admin (`AbasDaTela`)
+
+- **O que é**: molécula de navegação por links (`nav` com `aria-label`), uma aba por Setor. A aba ativa leva
+  `aria-current="page"`, borda inferior `primary` e texto `primary`; as demais, texto apagado que acende no
+  hover. Troca a aba por URL (`replace`), sem empilhar histórico.
+- **Quando usar**: só quando a tela mostra seções de Setores diferentes ao Admin (a tela do Cliente). Quem tem
+  um Setor só não vê as abas. Alvo de toque de 44 px e foco visível; quebra de linha em telas estreitas.
+
+### Apoio com ação (`ApoioComAcao`)
+
+- **O que é**: molécula de uma linha de texto de apoio com um botão neutro (`BotaoNeutro`, contorno) à direita,
+  que quebra para baixo em tela estreita. O erro da ação aparece logo abaixo em `AvisoDeStatus`, ligado ao botão.
+- **Quando usar**: aviso que explica uma regra e oferece o único caminho para mudar o que ela trava: "Abrir
+  formulário de alteração" (`AvisoDeAbrirAlteracao`) e "Reativar" ou "Cancelar baixa" (`ReativacaoDoCliente`).
+  Aviso de erro com link usa `AvisoComAcao`.
 
 ## O que ainda não existe
 

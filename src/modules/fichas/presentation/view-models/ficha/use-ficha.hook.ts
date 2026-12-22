@@ -43,6 +43,7 @@ export type FichaDoAssistente = {
   acoesComOProspect?: FichaDto["acoes"];
   delegadoNome?: string;
   motivo?: string;
+  pedidoDeCancelamento?: FichaDto["pedidoDeCancelamento"];
 };
 
 const ESTADOS_COM_QUEM_PREENCHE = ["rascunho", "devolvida"];
@@ -62,6 +63,7 @@ export function useFicha({
   acoesComOProspect,
   delegadoNome,
   motivo,
+  pedidoDeCancelamento = null,
   comOAdm = false,
   enviaAoAdm = false,
 }: FichaDoAssistente) {
@@ -269,6 +271,7 @@ export function useFicha({
     marcarLinkNaFichaNova: setLinkNaFichaNova,
     delegadoNome,
     motivo,
+    pedidoDeCancelamento,
     fichaId,
     jaGravada: id !== null,
     salvarPendentes,

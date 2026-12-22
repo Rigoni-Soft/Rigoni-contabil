@@ -62,12 +62,6 @@ function erroDaGravacao(error: ErroDoBanco, status: number): AppError {
       `Faltam providências obrigatórias: ${error.details ?? "confira a lista"}.`,
     );
   }
-  if (
-    error.code === PG_VIOLACAO_DE_CHECK &&
-    error.message === "a troca de Regime tem fluxo próprio"
-  ) {
-    return new ValidationError("A troca de Regime não se faz por esta Ficha de alteração.");
-  }
   if (error.code === PG_VIOLACAO_DE_CHECK) {
     return new ValidationError("Há dados no formulário que o cadastro do Cliente não aceita.");
   }
@@ -103,6 +97,16 @@ export class SupabaseClienteDaFichaRepository implements ClienteDaFichaRepositor
       p_ficha_id: origem.fichaId,
       p_ator_id: origem.atorId,
       p_dados: dados,
+      p_passos: origem.passosLidos,
+    });
+    return error ? err(erroDaGravacao(error, status)) : ok(undefined);
+  }
+
+  async baixar(cnpj: string, origem: OrigemDoClienteDto): Promise<Result<void, AppError>> {
+    const { error, status } = await this.supabase.rpc("concluir_ficha_de_baixa", {
+      p_ficha_id: origem.fichaId,
+      p_ator_id: origem.atorId,
+      p_dados: { cnpj },
       p_passos: origem.passosLidos,
     });
     return error ? err(erroDaGravacao(error, status)) : ok(undefined);

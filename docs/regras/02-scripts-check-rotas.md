@@ -4,6 +4,7 @@ Conhecimento que vivia em comentários e agora mora aqui (o código ficou sem co
 
 ## check:rotas
 `route.ts` em `src/app` só existe para webhooks de terceiros, jobs agendados e a leitura da foto do avatar (ADR 0012). Toda outra comunicação cliente-servidor é Server Action.
+Todo job em `src/app/api/jobs/<job>/route.ts` precisa de um cron em `vercel.json` com o mesmo caminho (`jobsSemCron`): job sem agendamento nunca roda, e o script falha com `<rota>: job sem cron em vercel.json`.
 Onde vive: scripts/check-rotas.mjs (docs/arquitetura.md premissa 1 e seção 3.13); teste em scripts/check-rotas.spec.ts.
 
 ## check:specs

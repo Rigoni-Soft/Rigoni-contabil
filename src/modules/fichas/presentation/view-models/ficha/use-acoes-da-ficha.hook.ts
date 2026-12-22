@@ -29,9 +29,41 @@ const TEXTOS_DO_PEDIDO_DE_ATUALIZACAO = {
 const ERRO_DA_TRANSICAO = "Não foi possível concluir a ação. Tente novamente.";
 const ERRO_DOS_LIDERES = "Não foi possível carregar os Líderes. Feche e tente novamente.";
 
+const PAINEL_DO_CANCELAMENTO = "cancelar-ficha";
+const PAINEL_DO_PEDIDO_DE_CANCELAMENTO = "pedir-cancelamento-da-ficha";
+const PAINEL_DA_NEGATIVA = "negar-cancelamento-da-ficha";
+
+const TEXTOS_DO_CANCELAMENTO = {
+  titulo: "Cancelar o formulário",
+  rotulo: "Cancelar formulário",
+  rotuloEmCurso: "Cancelando…",
+  campo: "Motivo do cancelamento (obrigatório)",
+};
+const TEXTOS_DO_PEDIDO_DE_CANCELAMENTO = {
+  titulo: "Pedir o cancelamento do formulário",
+  rotulo: "Pedir cancelamento",
+  rotuloEmCurso: "Enviando…",
+  campo: "Justificativa do pedido (obrigatória)",
+};
+const PAINEL_DO_ACEITE = "aceitar-cancelamento-da-ficha";
+
+const TEXTOS_DO_ACEITE = {
+  titulo: "Aceitar o cancelamento",
+  rotulo: "Aceitar cancelamento",
+  rotuloEmCurso: "Aceitando…",
+  aviso: "A Ficha será cancelada e seus dados serão apagados em 90 dias. Não há como desfazer.",
+};
+const TEXTOS_DA_NEGATIVA = {
+  titulo: "Negar o cancelamento",
+  rotulo: "Negar cancelamento",
+  rotuloEmCurso: "Negando…",
+  campo: "Motivo de negar o pedido (obrigatório)",
+};
+
 type Transicao =
-  | { acao: "confirmar" | "verificar" | "revogar_delegacao" }
-  | { acao: "devolver"; motivo: string }
+  | { acao: "confirmar" | "verificar" | "revogar_delegacao" | "anuir_cancelamento" }
+  | { acao: "devolver" | "cancelar" | "negar_cancelamento"; motivo: string }
+  | { acao: "pedir_cancelamento"; justificativa: string }
   | { acao: "delegar"; liderId: string };
 
 export function useAcoesDaFicha() {
@@ -93,6 +125,26 @@ export function useAcoesDaFicha() {
   const erroDe = (acao: Transicao["acao"]) => (falha?.acao === acao ? falha.texto : undefined);
   const { acoes, estado } = ficha;
 
+  const baseDoPainel = (
+    painelId: string,
+    textos: typeof TEXTOS_DO_CANCELAMENTO,
+    acao: Transicao["acao"],
+  ) => ({
+    painelId,
+    textos,
+    pendente: emCurso === acao,
+    erro: erroDe(acao),
+    motivo,
+    tamanhoMaximo: TAMANHO_MAXIMO_DO_MOTIVO,
+    aoMudarMotivo: setMotivo,
+    aoAbrir: () => {
+      setFalha(null);
+      setMotivo("");
+      abrirModal(painelId);
+    },
+    aoFechar: () => fecharModal(painelId),
+  });
+
   return {
     situacao: rotuloDoEstado(estado),
     situacaoVisivel,
@@ -104,6 +156,53 @@ export function useAcoesDaFicha() {
       erroDe("verificar") ??
       erroDe("revogar_delegacao") ??
       ficha.erroDaBarra,
+    pedidoDeCancelamento: ficha.pedidoDeCancelamento ?? undefined,
+    cancelar: acoes.cancelar
+      ? {
+          ...baseDoPainel(PAINEL_DO_CANCELAMENTO, TEXTOS_DO_CANCELAMENTO, "cancelar"),
+          aoConfirmar: () =>
+            void transitar({ acao: "cancelar", motivo: motivo.trim() }, PAINEL_DO_CANCELAMENTO),
+        }
+      : undefined,
+    pedirCancelamento: acoes.pedirCancelamento
+      ? {
+          ...baseDoPainel(
+            PAINEL_DO_PEDIDO_DE_CANCELAMENTO,
+            TEXTOS_DO_PEDIDO_DE_CANCELAMENTO,
+            "pedir_cancelamento",
+          ),
+          aoConfirmar: () =>
+            void transitar(
+              { acao: "pedir_cancelamento", justificativa: motivo.trim() },
+              PAINEL_DO_PEDIDO_DE_CANCELAMENTO,
+            ),
+        }
+      : undefined,
+    aceitarCancelamento: acoes.anuirCancelamento
+      ? {
+          painelId: PAINEL_DO_ACEITE,
+          textos: TEXTOS_DO_ACEITE,
+          pendente: emCurso === "anuir_cancelamento",
+          erro: erroDe("anuir_cancelamento"),
+          aoAbrir: () => {
+            setFalha(null);
+            abrirModal(PAINEL_DO_ACEITE);
+          },
+          aoFechar: () => fecharModal(PAINEL_DO_ACEITE),
+          aoConfirmar: () => void transitar({ acao: "anuir_cancelamento" }, PAINEL_DO_ACEITE),
+        }
+      : undefined,
+    negarCancelamento: acoes.negarCancelamento
+      ? {
+          ...baseDoPainel(PAINEL_DA_NEGATIVA, TEXTOS_DA_NEGATIVA, "negar_cancelamento"),
+          variante: "outline" as const,
+          aoConfirmar: () =>
+            void transitar(
+              { acao: "negar_cancelamento", motivo: motivo.trim() },
+              PAINEL_DA_NEGATIVA,
+            ),
+        }
+      : undefined,
     verificar: acoes.verificar
       ? {
           ocupado: emCurso === "verificar",

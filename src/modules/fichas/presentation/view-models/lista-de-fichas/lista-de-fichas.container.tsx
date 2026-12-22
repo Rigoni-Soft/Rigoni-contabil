@@ -12,10 +12,12 @@ import { useListaDeFichas } from "./use-lista-de-fichas.hook";
 export function ListaDeFichasContainer({
   iniciais,
   estadosDaFila,
+  soAsDaLista,
   trabalhaAsPendentes,
 }: {
   iniciais: FichaResumoDto[];
   estadosDaFila?: string[];
+  soAsDaLista?: boolean;
   trabalhaAsPendentes?: boolean;
 }) {
   return (
@@ -24,7 +26,7 @@ export function ListaDeFichasContainer({
       estados={estadosParaOFiltro().filter(
         ([estado]) => !estadosDaFila || estadosDaFila.includes(estado),
       )}
-      {...useListaDeFichas(iniciais, estadosDaFila, trabalhaAsPendentes)}
+      {...useListaDeFichas(iniciais, estadosDaFila, trabalhaAsPendentes, soAsDaLista)}
     />
   );
 }

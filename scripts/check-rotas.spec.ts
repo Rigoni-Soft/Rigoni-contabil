@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { rotasFora } from "./check-rotas.mjs";
+import { jobsSemCron, rotasFora } from "./check-rotas.mjs";
 
 describe("rotasFora", () => {
   let raiz: string;
@@ -40,5 +40,31 @@ describe("rotasFora", () => {
     criar("api/clientes/handler.ts");
 
     expect(rotasFora(raiz)).toEqual([]);
+  });
+});
+
+describe("jobsSemCron", () => {
+  let raiz: string;
+
+  beforeEach(() => {
+    raiz = mkdtempSync(join(tmpdir(), "jobs-"));
+  });
+
+  afterEach(() => rmSync(raiz, { recursive: true, force: true }));
+
+  it("aponta o job que não tem cron em vercel.json", () => {
+    for (const job of ["fichas", "fichas-expurgo"]) {
+      mkdirSync(join(raiz, "api/jobs", job), { recursive: true });
+      writeFileSync(join(raiz, "api/jobs", job, "route.ts"), "export {};");
+    }
+
+    expect(jobsSemCron(raiz, [{ path: "/api/jobs/fichas" }])).toEqual(["/api/jobs/fichas-expurgo"]);
+  });
+
+  it("job com cron não é apontado", () => {
+    mkdirSync(join(raiz, "api/jobs/fichas"), { recursive: true });
+    writeFileSync(join(raiz, "api/jobs/fichas/route.ts"), "export {};");
+
+    expect(jobsSemCron(raiz, [{ path: "/api/jobs/fichas" }])).toEqual([]);
   });
 });

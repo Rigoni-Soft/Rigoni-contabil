@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 
+import { Pilha } from "@/presentation/components/atoms/caixa.component";
 import { CampoResponsavel } from "@/presentation/components/molecules/campo-responsavel.component";
 import { FalhaDeCarga } from "@/presentation/components/molecules/falha-de-carga.component";
 import { OrigemDoCliente } from "@/presentation/components/molecules/origem-do-cliente.component";
@@ -13,7 +14,13 @@ import {
   exigirSessao,
 } from "@/presentation/view-models/shell/shell.server";
 import { AnexarAlteracaoContratualContainer } from "@/modules/clientes/presentation/view-models/anexar-alteracao-contratual/anexar-alteracao-contratual.container";
-import { composicaoDoCadastro } from "@/modules/clientes/presentation/view-models/cadastro-do-cliente/composicao-do-cadastro.presenter";
+import {
+  abaDaUrl,
+  ABAS_DO_ADMIN,
+  composicaoDoCadastro,
+  secoesDaAba,
+  type AbaDoAdmin,
+} from "@/modules/clientes/presentation/view-models/cadastro-do-cliente/composicao-do-cadastro.presenter";
 import { carregarSetoresSemResponsavel } from "@/modules/clientes/presentation/view-models/carteira-sem-responsavel/carteira-sem-responsavel.server";
 import { EditarCadastroOperacionalContainer } from "@/modules/clientes/presentation/view-models/editar-cadastro-operacional/editar-cadastro-operacional.container";
 import {
@@ -25,7 +32,10 @@ import { ObservacoesDoRhContainer } from "@/modules/clientes/presentation/view-m
 import { ContatosDoAdmContainer } from "@/modules/clientes/presentation/view-models/editar-dados-do-cliente/contatos-do-adm.container";
 import { DadosDoClienteContainer } from "@/modules/clientes/presentation/view-models/editar-dados-do-cliente/dados-do-cliente.container";
 import { carregarDadosDoCliente } from "@/modules/clientes/presentation/view-models/editar-dados-do-cliente/dados-do-cliente.server";
-import { carregarOrigemDoCliente } from "@/modules/clientes/presentation/view-models/origem-do-cliente/origem-do-cliente.server";
+import {
+  carregarFimDaResponsabilidade,
+  carregarOrigemDoCliente,
+} from "@/modules/clientes/presentation/view-models/origem-do-cliente/origem-do-cliente.server";
 import { ResponsavelDoSetorContainer } from "@/modules/clientes/presentation/view-models/responsavel-do-setor/responsavel-do-setor.container";
 import { ondeAtribuirResponsavel } from "@/modules/clientes/presentation/view-models/responsavel-do-setor/responsavel-do-setor.presenter";
 import { carregarResponsavelDoSetor } from "@/modules/clientes/presentation/view-models/responsavel-do-setor/responsavel-do-setor.server";
@@ -33,6 +43,8 @@ import { DocumentoContratualDoClienteContainer } from "@/modules/clientes/presen
 import { alteracaoEmFocoDaUrl } from "@/modules/clientes/presentation/view-models/visualizar-documento-contratual/documentos-contratuais.presenter";
 import { carregarDocumentosContratuais } from "@/modules/clientes/presentation/view-models/visualizar-documento-contratual/visualizar-documento-contratual.server";
 import { AbrirAlteracaoContainer } from "@/modules/fichas/presentation/view-models/abrir-alteracao/abrir-alteracao.container";
+import { BaixaDoClienteContainer } from "@/modules/fichas/presentation/view-models/baixa-do-cliente/baixa-do-cliente.container";
+import { baixaParaATela } from "@/modules/fichas/presentation/view-models/baixa-do-cliente/baixa-do-cliente.presenter";
 import { DocumentosDoClienteContainer } from "@/modules/fichas/presentation/view-models/documentos-do-cliente/documentos-do-cliente.container";
 import { carregarDocumentosDoCliente } from "@/modules/fichas/presentation/view-models/documentos-do-cliente/documentos-do-cliente.server";
 import { gruposDeProvidencias } from "@/modules/fichas/presentation/view-models/providencias/providencias.presenter";
@@ -43,6 +55,7 @@ import { servicosDoCliente } from "@/modules/rh/presentation/view-models/acompan
 import { carregarAcompanhamentoMensal } from "@/modules/rh/presentation/view-models/acompanhamento-mensal/acompanhamento-mensal.server";
 import { pode } from "@/shared/kernel/acesso-ao-cliente";
 import { hrefSeguro } from "@/shared/kernel/href-seguro";
+import { hojeIso } from "@/shared/kernel/mes-atual";
 import {
   PAPEL_ADMIN,
   podeAtribuirResponsavel,
@@ -52,7 +65,11 @@ import { rotuloDoSetor } from "@/shared/kernel/setores";
 
 type Props = {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ voltarPara?: string; alteracao?: string | string[] }>;
+  searchParams: Promise<{
+    voltarPara?: string;
+    alteracao?: string | string[];
+    aba?: string | string[];
+  }>;
 };
 
 type CargaDoCliente = Awaited<ReturnType<typeof carregarClienteParaPagina>>;
@@ -128,10 +145,24 @@ async function acompanhamentoRhDoCliente(
 
 type Sessao = Awaited<ReturnType<typeof exigirSessao>>;
 
-function acaoDeAlteracao(clienteId: string, sessao: Sessao) {
-  return pode(sessao, "criar_ficha_de_alteracao") ? (
-    <AbrirAlteracaoContainer clienteId={clienteId} />
-  ) : undefined;
+async function acaoDeAlteracao(clienteId: string, sessao: Sessao) {
+  if (!pode(sessao, "criar_ficha_de_alteracao")) return undefined;
+  const origem = pode(sessao, "criar_ficha_de_baixa")
+    ? await carregarFimDaResponsabilidade(clienteId)
+    : null;
+  const baixa = origem && baixaParaATela(origem.fim, hojeIso());
+  return (
+    <Pilha espaco={4}>
+      <AbrirAlteracaoContainer clienteId={clienteId} />
+      {baixa && (
+        <BaixaDoClienteContainer
+          clienteId={clienteId}
+          situacao={baixa.situacao}
+          dataDeFim={baixa.dataDeFim}
+        />
+      )}
+    </Pilha>
+  );
 }
 
 function falhaDaSecao(clienteId: string, oQueFalhou: string, voltarPara?: string) {
@@ -171,17 +202,21 @@ async function providenciasDoCliente(clienteId: string, sessao: Sessao, voltarPa
 }
 
 async function secoesDaFicha(clienteId: string, sessao: Sessao, voltarPara?: string) {
-  const [origem, documentos, providencias] = await Promise.all([
+  const [origem, documentos, providencias, alteracao] = await Promise.all([
     origemDoCliente(clienteId, voltarPara),
     documentosDoCliente(clienteId, sessao, voltarPara),
     providenciasDoCliente(clienteId, sessao, voltarPara),
+    acaoDeAlteracao(clienteId, sessao),
   ]);
-  return { origem, acaoDeAlteracao: acaoDeAlteracao(clienteId, sessao), documentos, providencias };
+  return { origem, acaoDeAlteracao: alteracao, documentos, providencias };
 }
 
-function hrefDaPagina(id: string, voltarPara?: string) {
-  const consulta = voltarPara ? `?voltarPara=${encodeURIComponent(voltarPara)}` : "";
-  return `/clientes/${encodeURIComponent(id)}${consulta}`;
+function hrefDaPagina(id: string, voltarPara?: string, aba?: AbaDoAdmin) {
+  const consulta = new URLSearchParams();
+  if (voltarPara) consulta.set("voltarPara", voltarPara);
+  if (aba) consulta.set("aba", aba);
+  const texto = consulta.toString();
+  return `/clientes/${encodeURIComponent(id)}${texto ? `?${texto}` : ""}`;
 }
 
 function secaoDosDadosDoCliente(
@@ -268,7 +303,7 @@ function tituloDaPagina(readOnly: boolean) {
 
 export default async function Page({ params, searchParams }: Props) {
   const { id } = await params;
-  const { voltarPara, alteracao } = await searchParams;
+  const { voltarPara, alteracao, aba } = await searchParams;
   const sessao = await exigirSessao();
   const composicao = composicaoDoCadastro(sessao);
   if (composicao.tela === "adm")
@@ -349,6 +384,27 @@ export default async function Page({ params, searchParams }: Props) {
   });
   const secoes = await secoesDaFicha(id, sessao, voltarPara);
 
+  const conteudo = {
+    alteracoesContratuais: composicao.anexarAlteracao ? (
+      <AnexarAlteracaoContratualContainer
+        clienteId={id}
+        documentosIniciais={documentos?.ok ? documentos.value : undefined}
+      />
+    ) : undefined,
+    responsavelDoSetor: cadastroDoRh ? undefined : (campoResponsavel ?? faixasDoAdmin),
+    acompanhamentoRh: cadastroDoRh ? undefined : acompanhamentoRh,
+    observacoesRh:
+      observacoesRhDoAdmin?.ok && observacoesRhDoAdmin.value ? (
+        <ObservacoesDoRhContainer
+          clienteId={id}
+          observacoesIniciais={observacoesRhDoAdmin.value.observacoes}
+        />
+      ) : undefined,
+    ...secoes,
+    formulario,
+  };
+  const abaAtiva = sessao.papel === PAPEL_ADMIN ? abaDaUrl(aba) : undefined;
+
   return (
     <EditarCadastroOperacionalPage
       header={
@@ -359,26 +415,17 @@ export default async function Page({ params, searchParams }: Props) {
       }
       titulo={tituloDaPagina(readOnly)}
       voltarHref={hrefSeguro(voltarPara)}
-      alteracoesContratuais={
-        composicao.anexarAlteracao ? (
-          <AnexarAlteracaoContratualContainer
-            clienteId={id}
-            documentosIniciais={documentos?.ok ? documentos.value : undefined}
-          />
-        ) : undefined
+      abas={
+        abaAtiva && {
+          ativa: abaAtiva,
+          itens: ABAS_DO_ADMIN.map(({ valor, rotulo }) => ({
+            valor,
+            rotulo,
+            href: hrefDaPagina(id, voltarPara, valor),
+          })),
+        }
       }
-      responsavelDoSetor={cadastroDoRh ? undefined : (campoResponsavel ?? faixasDoAdmin)}
-      acompanhamentoRh={cadastroDoRh ? undefined : acompanhamentoRh}
-      observacoesRh={
-        observacoesRhDoAdmin?.ok && observacoesRhDoAdmin.value ? (
-          <ObservacoesDoRhContainer
-            clienteId={id}
-            observacoesIniciais={observacoesRhDoAdmin.value.observacoes}
-          />
-        ) : undefined
-      }
-      {...secoes}
-      formulario={formulario}
+      {...(abaAtiva ? secoesDaAba(abaAtiva, conteudo) : conteudo)}
     />
   );
 }

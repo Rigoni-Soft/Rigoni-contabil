@@ -1,7 +1,7 @@
 import { ConsultaError } from "@/shared/errors/consulta.error";
 import { err, ok } from "@/shared/kernel/result";
 
-import { carregarOrigemDoCliente } from "./origem-do-cliente.server";
+import { carregarFimDaResponsabilidade, carregarOrigemDoCliente } from "./origem-do-cliente.server";
 
 const executar = jest.fn();
 
@@ -37,4 +37,35 @@ describe("carregarOrigemDoCliente", () => {
 
     expect(await carregarOrigemDoCliente("c-1")).toEqual({ falhou: true, linhas: null });
   });
+});
+
+describe("carregarFimDaResponsabilidade", () => {
+  const origem = (fim: string | null) =>
+    ok({
+      origem: "abertura",
+      escritorioAntigo: null,
+      dataInicioResponsabilidade: null,
+      dataFimResponsabilidade: fim,
+    });
+
+  it("devolve o fim da responsabilidade do Cliente", async () => {
+    executar.mockResolvedValue(origem("2027-01-31"));
+
+    expect(await carregarFimDaResponsabilidade("c-1")).toEqual({ fim: "2027-01-31" });
+  });
+
+  it("Cliente sem baixa devolve fim nulo", async () => {
+    executar.mockResolvedValue(origem(null));
+
+    expect(await carregarFimDaResponsabilidade("c-1")).toEqual({ fim: null });
+  });
+
+  it.each([ok(null), err(new ConsultaError("falhou"))])(
+    "sem origem lida (caso %#) não oferece a baixa",
+    async (lida) => {
+      executar.mockResolvedValue(lida);
+
+      expect(await carregarFimDaResponsabilidade("c-1")).toBeNull();
+    },
+  );
 });

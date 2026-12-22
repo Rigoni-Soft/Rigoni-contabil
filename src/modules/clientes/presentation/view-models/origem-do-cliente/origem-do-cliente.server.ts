@@ -11,3 +11,11 @@ export async function carregarOrigemDoCliente(
   if (!lida.ok) return { falhou: true, linhas: null };
   return { falhou: false, linhas: lida.value ? linhasDaOrigem(lida.value) : null };
 }
+
+export async function carregarFimDaResponsabilidade(
+  clienteId: string,
+): Promise<{ fim: string | null } | null> {
+  const lida = await (await makeObterOrigemDoCliente()).execute(clienteId);
+  if (!lida.ok || !lida.value) return null;
+  return { fim: lida.value.dataFimResponsabilidade };
+}

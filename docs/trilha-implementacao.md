@@ -100,18 +100,18 @@ Prioridade, nesta ordem, **sem intercalar**: (A) a **Ficha de ponta a ponta**, d
 
 - [ ] **A12: Troca de Regime, baixa e reativação** (spec #372; depende de A5, A9, C1; 3 tickets)
   - Nota: MARCO 2 da Ficha: Cliente alterado, baixado e reativado.
-    - [ ] #483 (backend): Troca de Regime pela Ficha de alteração (espera #464, #481)
-    - [ ] #484 (backend): Ficha de baixa e reativação por alteração (espera #464, #479, #481)
+    - [x] #483 (backend): Troca de Regime pela Ficha de alteração (espera #464, #481)
+    - [x] #484 (backend): Ficha de baixa e reativação por alteração (espera #464, #479, #481)
     - [ ] #485 (frontend): Abrir Ficha de baixa e reativar empresa baixada (espera #480, #482, #484)
 
 - [ ] **C2: Dashboard do Societário** (spec #372; depende de C1; 2 tickets)
-  - [ ] #466 (backend): Dashboard do Societário: contagens e lista de providências em aberto (espera #464)
+  - [x] #466 (backend): Dashboard do Societário: contagens e lista de providências em aberto (espera #464)
   - [ ] #467 (frontend): Dashboard do Societário com cards e lista de providências (espera #465, #466)
 
 ## Rodada 6 (1 PR, 2 tickets): Ficha
 
 - [ ] **C5: Cancelamento da Ficha** (spec #372; depende de A7, C1, C2; 2 tickets)
-  - [ ] #470 (backend): Cancelamento da Ficha: cancelar, pedir, anuir e expurgo em 90 dias (espera #464, #460)
+  - [x] #470 (backend): Cancelamento da Ficha: cancelar, pedir, anuir e expurgo em 90 dias (espera #464, #460)
   - [ ] #471 (frontend): Ações de cancelamento na Ficha e card "pedidos a anuir" (espera #461, #467, #470)
 
 ## Rodada 7 (1 PR, 5 tickets): Ficha

@@ -89,13 +89,28 @@ export class FichaRepositoryEmMemoria implements FichaRepository {
     return ok(undefined);
   }
 
-  readonly alteracoesCriadas: { fichaId: string; clienteId: string }[] = [];
+  readonly alteracoesCriadas: { fichaId: string; clienteId: string; reativar?: boolean }[] = [];
   emConflito = false;
 
-  async criarDeAlteracao(ficha: Ficha, clienteId: string): Promise<Result<void, AppError>> {
+  async criarDeAlteracao(
+    ficha: Ficha,
+    clienteId: string,
+    reativar?: boolean,
+  ): Promise<Result<void, AppError>> {
     if (this.falhaAoGravar) return err(this.falhaAoGravar);
     this.fichas.set(ficha.id, ficha);
-    this.alteracoesCriadas.push({ fichaId: ficha.id, clienteId });
+    this.alteracoesCriadas.push(
+      reativar ? { fichaId: ficha.id, clienteId, reativar } : { fichaId: ficha.id, clienteId },
+    );
+    return ok(undefined);
+  }
+
+  readonly baixasCriadas: { fichaId: string; clienteId: string }[] = [];
+
+  async criarDeBaixa(ficha: Ficha, clienteId: string): Promise<Result<void, AppError>> {
+    if (this.falhaAoGravar) return err(this.falhaAoGravar);
+    this.fichas.set(ficha.id, ficha);
+    this.baixasCriadas.push({ fichaId: ficha.id, clienteId });
     return ok(undefined);
   }
 
@@ -142,6 +157,22 @@ export class FichaRepositoryEmMemoria implements FichaRepository {
 
   async revogarDelegacao(fichaId: string): Promise<Result<void, AppError>> {
     return this.transitar("revogarDelegacao", fichaId);
+  }
+
+  async cancelar(fichaId: string, motivo: string): Promise<Result<void, AppError>> {
+    return this.transitar("cancelar", fichaId, motivo);
+  }
+
+  async pedirCancelamento(fichaId: string, justificativa: string): Promise<Result<void, AppError>> {
+    return this.transitar("pedirCancelamento", fichaId, justificativa);
+  }
+
+  async decidirCancelamento(
+    fichaId: string,
+    anuir: boolean,
+    motivo: string | null,
+  ): Promise<Result<void, AppError>> {
+    return this.transitar("decidirCancelamento", fichaId, anuir, motivo);
   }
 
   async delegaveis(): Promise<Result<DelegavelDto[], AppError>> {
@@ -308,7 +339,14 @@ export function fichaDeAbertura(
   extra: Partial<
     Pick<
       FichaRestaurar,
-      "criadaPor" | "preenchidaPor" | "delegadoId" | "comOProspect" | "verificada"
+      | "criadaPor"
+      | "preenchidaPor"
+      | "delegadoId"
+      | "comOProspect"
+      | "verificada"
+      | "tipo"
+      | "pontoSemVolta"
+      | "pedidoDeCancelamento"
     >
   > = {},
 ): Ficha {
@@ -406,6 +444,11 @@ export class ArquivoDaFichaStorageEmMemoria implements ArquivoDaFichaStorage {
 
   async remover(caminhos: string[]): Promise<Result<void, AppError>> {
     this.removidos.push(...caminhos);
+    return ok(undefined);
+  }
+
+  async removerTodosDaFicha(fichaId: string): Promise<Result<void, AppError>> {
+    this.removidos.push(`${fichaId}/*`);
     return ok(undefined);
   }
 }

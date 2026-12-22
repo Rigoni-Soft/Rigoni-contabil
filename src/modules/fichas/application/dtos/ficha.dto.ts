@@ -49,7 +49,15 @@ export type FichaDto = {
   comOProspect: boolean;
   prospect: { nome: string; contato: string } | null;
   clienteId: string | null;
+  pontoSemVolta: boolean;
+  pedidoDeCancelamento: PedidoDeCancelamentoDto | null;
   linhaDoTempo: EventoDaLinhaDoTempoDto[];
+};
+
+export type PedidoDeCancelamentoDto = {
+  pedidoPorNome: string;
+  justificativa: string;
+  pedidoEm: string | null;
 };
 
 export type EnderecoPorCepDto = {
@@ -60,7 +68,11 @@ export type EnderecoPorCepDto = {
   uf: string;
 };
 
-export type FiltroDeFichasDto = { tipo?: string; estado?: string };
+export type FiltroDeFichasDto = {
+  tipo?: string;
+  estado?: string;
+  comPedidoDeCancelamento?: boolean;
+};
 
 export type DocumentoDaFichaDto = {
   id: string;

@@ -236,6 +236,7 @@ export function dadosIniciais(passos: FichaDto["passos"]): DadosDaFicha {
       escritorioAntigo: texto(empresa.escritorioAntigo),
       dataDeInicio: texto(empresa.dataDeInicio),
       consultaEm: texto(empresa.consultaEm),
+      ...(Object.hasOwn(empresa, "dataDeFim") ? { dataDeFim: texto(empresa.dataDeFim) } : {}),
     },
     endereco: {
       cep: texto(endereco.cep),

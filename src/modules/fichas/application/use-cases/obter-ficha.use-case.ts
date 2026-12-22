@@ -5,6 +5,7 @@ import type {
 import type { ObterFichaPort } from "@/modules/fichas/application/ports/in/obter-ficha.provider";
 import type { FichaRepository } from "@/modules/fichas/application/ports/out/ficha.repository";
 import type { SessaoPort } from "@/modules/fichas/application/ports/out/sessao.provider";
+import type { PedidoDeCancelamento } from "@/modules/fichas/domain/entities/ficha.entity";
 import type { AppError } from "@/shared/errors/app.error";
 import { ForbiddenError } from "@/shared/errors/forbidden.error";
 import { NotFoundError } from "@/shared/errors/not-found.error";
@@ -18,6 +19,19 @@ function delegadoDaFicha(
   if (!delegadoId) return null;
   const delegacao = eventos.findLast((evento) => evento.evento === "delegada");
   return { id: delegadoId, nome: delegacao?.envolvidoNome ?? "" };
+}
+
+function pedidoDaFicha(
+  pedido: PedidoDeCancelamento | null,
+  eventos: EventoDaLinhaDoTempoDto[],
+): FichaDto["pedidoDeCancelamento"] {
+  if (!pedido) return null;
+  const pedidoNaLinha = eventos.findLast((evento) => evento.evento === "cancelamento_pedido");
+  return {
+    pedidoPorNome: pedidoNaLinha?.atorNome ?? "",
+    justificativa: pedido.justificativa,
+    pedidoEm: pedido.pedidoEm,
+  };
 }
 
 export class ObterFicha implements ObterFichaPort {
@@ -53,6 +67,8 @@ export class ObterFicha implements ObterFichaPort {
       comOProspect: ficha.comOProspect,
       prospect: ficha.prospect,
       clienteId: ficha.clienteId,
+      pontoSemVolta: ficha.pontoSemVolta,
+      pedidoDeCancelamento: pedidoDaFicha(ficha.pedidoDeCancelamento, linhaDoTempo.value),
       linhaDoTempo: linhaDoTempo.value,
     });
   }

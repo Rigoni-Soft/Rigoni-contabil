@@ -12,6 +12,7 @@ import {
   exigirSessao,
 } from "@/presentation/view-models/shell/shell.server";
 import { ShellNavContainer } from "@/modules/atendimento/presentation/view-models/atendimento-central/shell-nav.container";
+import { dadosDaBaixa } from "@/modules/fichas/presentation/view-models/baixa-do-cliente/baixa-do-cliente.presenter";
 import {
   AcoesDaFichaContainer,
   EtapaDaFichaContainer,
@@ -75,6 +76,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
 
   const link = ficha.value.acoes.gerenciarLink ? await carregarLinkDaFicha(id) : undefined;
 
+  const ehBaixa = ficha.value.tipo === "baixa";
   const comOAdm = estaComOAdm(ficha.value.estado, sessao);
   const diferenca = mostraADiferencaDaAlteracao(ficha.value, comOAdm)
     ? await carregarDiferencaDaAlteracao(id)
@@ -93,6 +95,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
         comOAdm,
         enviaAoAdm: sessao.papel === PAPEL_ADMIN,
         delegadoNome: ficha.value.delegado?.nome,
+        pedidoDeCancelamento: ficha.value.pedidoDeCancelamento,
         motivo: motivoDaDevolucao(ficha.value.estado, ficha.value.linhaDoTempo),
       }}
     >
@@ -103,22 +106,26 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
         voltarHref={ROTA_FICHAS}
         etapa={<EtapaDaFichaContainer />}
         acaoDoTitulo={<LinkDoProspectContainer inicial={link} />}
-        trilha={<TrilhaDaFichaContainer />}
+        trilha={ehBaixa ? null : <TrilhaDaFichaContainer />}
         acoes={<AcoesDaFichaContainer />}
         passo={
-          <>
-            {ficha.value.prospect && !comOAdm && (
-              <DadosEmLista dados={dadosDoProspect(ficha.value.prospect)} />
-            )}
-            {diferenca && (
-              <RevisaoDaAlteracao
-                campos={diferenca.campos}
-                conflito={diferenca.conflito}
-                hrefDoCliente={`/clientes/${diferenca.clienteId}`}
-              />
-            )}
-            <PassoDaFichaContainer />
-          </>
+          ehBaixa ? (
+            <DadosEmLista dados={dadosDaBaixa(ficha.value.passos)} />
+          ) : (
+            <>
+              {ficha.value.prospect && !comOAdm && (
+                <DadosEmLista dados={dadosDoProspect(ficha.value.prospect)} />
+              )}
+              {diferenca && (
+                <RevisaoDaAlteracao
+                  campos={diferenca.campos}
+                  conflito={diferenca.conflito}
+                  hrefDoCliente={`/clientes/${diferenca.clienteId}`}
+                />
+              )}
+              <PassoDaFichaContainer />
+            </>
+          )
         }
         linhaDoTempo={
           <LinhaDoTempoDaFicha
