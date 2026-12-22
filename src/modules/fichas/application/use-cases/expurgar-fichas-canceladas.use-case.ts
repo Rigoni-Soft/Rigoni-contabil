@@ -9,10 +9,6 @@ import { ok, type Result } from "@/shared/kernel/result";
 
 const LOTE_POR_EXECUCAO = 100;
 
-/**
- * Apaga a Ficha cancelada há mais de 90 dias com os arquivos dela. Os arquivos saem primeiro: se o
- * Storage falhar, a Ficha fica para a próxima rodada (nunca sobra arquivo sem Ficha para apontar).
- */
 export class ExpurgarFichasCanceladas implements ExpurgarFichasCanceladasPort {
   constructor(
     private readonly expurgos: ExpurgoDeFichasRepository,

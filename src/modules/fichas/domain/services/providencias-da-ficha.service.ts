@@ -66,7 +66,6 @@ export function modelosDaFicha(
   regime: string | null,
   regimeAnterior: string | null = null,
 ): ModeloDeProvidencia[] {
-  // A alteração só tem providências quando troca o Regime: são as do Regime novo.
   if (tipo === "alteracao" && (regimeAnterior === null || regimeAnterior === regime)) return [];
   return catalogo
     .filter(

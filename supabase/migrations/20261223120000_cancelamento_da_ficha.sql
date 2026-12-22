@@ -1,7 +1,5 @@
 BEGIN;
 
--- Pedido de cancelamento de Ficha já confirmada: o Líder do Societário anui ou nega, e a decisão
--- fica guardada com quem pediu. Só um pedido pendente por Ficha; os decididos ficam de histórico.
 CREATE TABLE public.ficha_pedidos_de_cancelamento (
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     ficha_id uuid NOT NULL,
@@ -32,8 +30,6 @@ GRANT ALL ON TABLE public.ficha_pedidos_de_cancelamento TO service_role;
 CREATE POLICY ficha_pedidos_de_cancelamento_select ON public.ficha_pedidos_de_cancelamento
     FOR SELECT TO authenticated USING (public.pode_acao_da_ficha('ver_ficha'));
 
--- Ponto sem volta: a abertura, com o CNPJ registrado na Ficha; a transferência, com o primeiro item
--- obrigatório já marcado. Alteração e baixa não têm: cancelam-se até a conclusão.
 CREATE FUNCTION public.ficha_passou_do_ponto_sem_volta_interno(p_ficha_id uuid) RETURNS boolean
     LANGUAGE sql STABLE SECURITY DEFINER
     SET search_path TO 'public'
@@ -57,7 +53,6 @@ CREATE FUNCTION public.ficha_passou_do_ponto_sem_volta(p_ficha_id uuid) RETURNS 
     SET search_path TO 'public'
     AS $$
 begin
-  -- Sem sessão é o service_role (o aplicador da conclusão lê a Ficha por ele); anon não tem EXECUTE.
   if auth.uid() is not null and not public.pode_acao_da_ficha('ver_ficha') then
     raise exception 'sem permissão sobre a Ficha' using errcode = '42501';
   end if;
@@ -123,8 +118,6 @@ $$;
 REVOKE ALL ON FUNCTION public.pedir_cancelamento_da_ficha(uuid, text) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.pedir_cancelamento_da_ficha(uuid, text) TO authenticated, service_role;
 
--- O Líder do Societário anui (a Ficha é cancelada) ou nega (segue confirmada); o pedido guarda
--- quem decidiu e o motivo, e a linha do tempo cita quem pediu.
 CREATE FUNCTION public.decidir_cancelamento_da_ficha(p_ficha_id uuid, p_anuir boolean, p_motivo text)
     RETURNS void
     LANGUAGE plpgsql SECURITY DEFINER
@@ -170,7 +163,6 @@ REVOKE ALL ON FUNCTION public.decidir_cancelamento_da_ficha(uuid, boolean, text)
 GRANT EXECUTE ON FUNCTION public.decidir_cancelamento_da_ficha(uuid, boolean, text)
     TO authenticated, service_role;
 
--- Com pedido pendente, quem decide é o Líder do Societário: a Ficha não conclui antes disso.
 CREATE FUNCTION public.fichas_exigir_pedido_de_cancelamento_decidido() RETURNS trigger
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO 'public'
@@ -189,8 +181,6 @@ CREATE TRIGGER fichas_exigir_pedido_de_cancelamento_decidido BEFORE UPDATE OF es
     FOR EACH ROW WHEN (new.estado = 'concluida' AND old.estado IS DISTINCT FROM 'concluida')
     EXECUTE FUNCTION public.fichas_exigir_pedido_de_cancelamento_decidido();
 
--- Expurgo: a Ficha cancelada há mais de 90 dias se apaga com os arquivos. O job lista as candidatas,
--- apaga os arquivos no Storage e só então chama a exclusão (que confere o estado e o prazo de novo).
 CREATE FUNCTION public.fichas_canceladas_para_expurgo(p_limite integer DEFAULT 100)
     RETURNS TABLE(ficha_id uuid, caminhos text[])
     LANGUAGE sql STABLE SECURITY DEFINER
@@ -218,7 +208,6 @@ begin
   if not found then
     return false;
   end if;
-  -- A auditoria é de quem cancelou (a tabela exige ator); o cancelamento do sistema, por abandono, não tem.
   select l.ator_id into v_quem from public.ficha_linha_do_tempo l
    where l.ficha_id = p_ficha_id and l.evento = 'cancelada' and l.ator_id is not null
    order by l.criado_em desc limit 1;
@@ -234,7 +223,6 @@ $$;
 REVOKE ALL ON FUNCTION public.expurgar_ficha_cancelada(uuid) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.expurgar_ficha_cancelada(uuid) TO service_role;
 
--- O card "pedidos de cancelamento a anuir" do Líder do Societário entra nas contagens do dashboard.
 CREATE OR REPLACE FUNCTION public.contagens_do_dashboard_do_societario() RETURNS jsonb
     LANGUAGE plpgsql STABLE SECURITY DEFINER
     SET search_path TO 'public'

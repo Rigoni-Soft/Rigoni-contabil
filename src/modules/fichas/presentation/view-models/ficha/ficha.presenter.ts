@@ -236,8 +236,6 @@ export function dadosIniciais(passos: FichaDto["passos"]): DadosDaFicha {
       escritorioAntigo: texto(empresa.escritorioAntigo),
       dataDeInicio: texto(empresa.dataDeInicio),
       consultaEm: texto(empresa.consultaEm),
-      // O fim da responsabilidade só existe no formulário de Cliente com baixa; a chave segue como veio
-      // (apagada, "", é a reativação) e nunca nasce em quem não a tinha.
       ...(Object.hasOwn(empresa, "dataDeFim") ? { dataDeFim: texto(empresa.dataDeFim) } : {}),
     },
     endereco: {

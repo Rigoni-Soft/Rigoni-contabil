@@ -1,8 +1,5 @@
 BEGIN;
 
--- Providências em aberto, uma linha por providência: as da Ficha confirmada (cópia do catálogo
--- filtrada por tipo e Regime, com prazo = data-base + dias) e as postergadas de Clientes (sem prazo).
--- Quem autoriza a leitura são as RPCs abaixo; a função não é concedida a ninguém.
 CREATE FUNCTION public.providencias_em_aberto_base()
     RETURNS TABLE(origem text, ficha_id uuid, cliente_id uuid, tipo text, empresa text, cnpj text,
                   chave text, nome text, obrigatoria boolean, estado text, prazo date, ordem integer)
@@ -62,8 +59,6 @@ $$;
 REVOKE ALL ON FUNCTION public.contagens_do_dashboard_do_societario() FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.contagens_do_dashboard_do_societario() TO authenticated, service_role;
 
--- Lista por empresa (uma linha por Ficha ou Cliente), das que vencem primeiro às sem prazo.
--- p_filtro: nulo (todas), 'vencidas' ou 'vencem_em_7_dias' (a lista traz só essas providências).
 CREATE FUNCTION public.providencias_em_aberto_do_societario(p_filtro text, p_pagina integer, p_limite integer)
     RETURNS jsonb
     LANGUAGE plpgsql STABLE SECURITY DEFINER

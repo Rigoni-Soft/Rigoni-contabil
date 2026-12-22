@@ -20,7 +20,6 @@ export const CAMPOS_VAZIOS_DA_BAIXA: CamposDaBaixa = {
 
 export const TAMANHO_MAXIMO_DO_MOTIVO_DA_BAIXA = TAMANHO_MAXIMO_DO_MOTIVO;
 
-/** `hoje` e `dataDeFim` em AAAA-MM-DD. A data de fim passada (ou de hoje) já inativa o Cliente. */
 export function situacaoDaBaixa(dataDeFim: string | null, hoje: string): SituacaoDaBaixa {
   if (!dataDeFim) return "sem_baixa";
   return dataDeFim > hoje ? "agendada" : "baixada";
@@ -50,7 +49,6 @@ export function passoDaBaixa(campos: CamposDaBaixa): Record<string, string> {
 
 const texto = (valor: unknown): string => (typeof valor === "string" ? valor.trim() : "");
 
-/** O que a tela da Ficha de baixa mostra: só o que foi preenchido. */
 export function dadosDaBaixa(passos: Record<string, Record<string, unknown>>) {
   const baixa = passos.baixa ?? {};
   const fim = texto(baixa.dataDeFim);

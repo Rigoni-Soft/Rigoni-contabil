@@ -103,7 +103,6 @@ afterAll(async () => {
 describe("contagens do dashboard do Societário", () => {
   it("conta a Ficha confirmada, a providência vencida e a que vence em 7 dias", async () => {
     const antes = await contagens();
-    // Simples Nacional: o código do Simples (30 dias) conta uma vez; as demais obrigatórias não têm prazo.
     await fichaConfirmada("abertura", {
       razaoSocial: ["Vencida Ltda"],
       regime: "simples_nacional",

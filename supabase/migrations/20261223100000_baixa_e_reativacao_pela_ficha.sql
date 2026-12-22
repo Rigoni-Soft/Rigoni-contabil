@@ -10,8 +10,6 @@ ALTER TABLE public.mudancas_de_cadastro ADD CONSTRAINT mudancas_de_cadastro_camp
     'nome_fantasia', 'porte', 'telefone', 'cep', 'logradouro', 'numero_do_endereco', 'complemento',
     'bairro', 'cidade', 'uf', 'atividades', 'socios', 'valores', 'data_de_fim'));
 
--- O retrato do Cliente para a Ficha de alteração leva o fim da responsabilidade quando existe:
--- é o que a reativação limpa. Sem baixa a chave não aparece, e o "antes" das Fichas abertas fica igual.
 CREATE OR REPLACE FUNCTION public.dados_da_ficha_do_cliente(p_cliente_id uuid) RETURNS jsonb
     LANGUAGE sql STABLE SECURITY DEFINER
     SET search_path TO 'public'
@@ -43,7 +41,6 @@ CREATE OR REPLACE FUNCTION public.dados_da_ficha_do_cliente(p_cliente_id uuid) R
   from public.clientes c where c.id = p_cliente_id;
 $$;
 
--- Mínimos da Ficha de baixa: a data de fim e o motivo.
 CREATE OR REPLACE FUNCTION public.faltam_os_minimos_da_ficha(p_ficha_id uuid) RETURNS boolean
     LANGUAGE sql STABLE SECURITY DEFINER
     SET search_path TO 'public'
@@ -112,7 +109,6 @@ begin
 
   insert into public.fichas (id, tipo, criada_por, catalogo_de_providencias, cliente_id)
   values (p_id, 'baixa', auth.uid(), public.catalogo_de_providencias_em_json(), p_cliente_id);
-  -- A empresa vai só para a Ficha dizer de quem é a baixa (nome, CNPJ e Regime); não se edita.
   insert into public.ficha_passos (ficha_id, passo, dados, atualizado_por)
   values (p_id, 'empresa',
           jsonb_build_object('razaoSocial', jsonb_build_array(v_cliente.empresa), 'cnpj', v_cliente.cnpj,
@@ -206,9 +202,6 @@ REVOKE ALL ON FUNCTION public.concluir_ficha_de_baixa(uuid, uuid, jsonb, jsonb)
     FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.concluir_ficha_de_baixa(uuid, uuid, jsonb, jsonb) TO service_role;
 
--- Reativação: a Ficha de alteração que limpa o fim da responsabilidade (também cancela baixa futura).
--- O fim só se limpa ou se mantém: pôr uma data é da Ficha de baixa. Quem já estava inativo volta sem
--- Responsável (o ADM atribui de novo).
 CREATE OR REPLACE FUNCTION public.concluir_ficha_de_alteracao(
     p_ficha_id uuid, p_ator_id uuid, p_dados jsonb, p_passos jsonb) RETURNS void
     LANGUAGE plpgsql SECURITY DEFINER
@@ -257,8 +250,6 @@ begin
   if not found then
     raise exception 'Cliente não encontrado' using errcode = 'P0002';
   end if;
-  -- Só a chave `dataDeFim` do passo, presente e vazia, reativa: formulário que a perdeu (por exemplo
-  -- um passo salvo por tela que não a conhece) mantém o fim como está.
   if (p_passos -> 'empresa') ? 'dataDeFim' then
     v_fim_novo := nullif(btrim(coalesce(p_passos -> 'empresa' ->> 'dataDeFim', '')), '');
   else

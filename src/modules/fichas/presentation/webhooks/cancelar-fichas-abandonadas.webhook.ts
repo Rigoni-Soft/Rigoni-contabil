@@ -4,7 +4,6 @@ import {
   makeExpurgarFichasCanceladas,
 } from "@/main/fichas-publica.factory";
 
-// Um só job diário das Fichas: cancela as abandonadas e apaga as canceladas há mais de 90 dias.
 export async function POST(request: Request): Promise<Response> {
   if (!makeAutenticacaoJobDasFichas().autorizado(request.headers.get("authorization"))) {
     return new Response("Não autorizado.", { status: 401 });

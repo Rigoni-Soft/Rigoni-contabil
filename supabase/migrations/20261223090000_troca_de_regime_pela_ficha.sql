@@ -1,7 +1,5 @@
 BEGIN;
 
--- Regime que o Cliente tinha quando a Ficha de alteração nasceu: é com ele que se sabe se a
--- Ficha troca o Regime (só nesse caso valem as providências do tipo "alteração").
 ALTER TABLE public.fichas ADD COLUMN regime_anterior text;
 ALTER TABLE public.fichas ADD CONSTRAINT fichas_regime_anterior_check CHECK (
     regime_anterior IS NULL OR regime_anterior IN ('simples_nacional', 'lucro_presumido', 'lucro_real', 'mei'));
@@ -11,8 +9,6 @@ UPDATE public.fichas f
   FROM public.ficha_dados_do_cliente_antes a
  WHERE a.ficha_id = f.id AND f.tipo = 'alteracao';
 
--- Providências da troca de Regime: as do Regime novo (as que o catálogo já tem por Regime, agora
--- também para a alteração) e a alteração contratual como documento obrigatório.
 UPDATE public.catalogo_de_providencias
    SET tipos = array_append(tipos, 'alteracao')
  WHERE chave IN ('procuracao_da_receita', 'codigo_do_simples', 'receita_estadual')
@@ -222,9 +218,6 @@ begin
   end if;
 
   if v_troca then
-    -- Entrar no Simples Nacional ou no MEI cria o cadastro operacional (se o Cliente já teve um,
-    -- ele volta como estava: nada se apaga). Sair não toca nele: as leituras e os envios é que
-    -- olham o Regime.
     if v_regime in ('simples_nacional', 'mei') then
       insert into public.cliente_cadastro_operacional_sn
         (cliente_id, forma_envio, documento_obrigatorio, das_status, observacoes_gerais)
@@ -263,8 +256,6 @@ begin
 end;
 $$;
 
--- O cadastro operacional do Simples Nacional só aparece e só gera envio para Cliente de Regime
--- Simples Nacional ou MEI; o de quem saiu do Regime fica guardado e escondido.
 CREATE FUNCTION public.cliente_e_do_simples_ou_mei(p_cliente_id uuid) RETURNS boolean
     LANGUAGE sql STABLE SECURITY DEFINER
     SET search_path TO 'public'

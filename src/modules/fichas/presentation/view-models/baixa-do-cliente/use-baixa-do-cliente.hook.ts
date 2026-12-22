@@ -44,7 +44,6 @@ export function useAberturaDeBaixa(clienteId: string) {
       }
       const gravada = await salvar({ fichaId: criada.data.id, dados: passoDaBaixa(campos) });
       if (!gravada.ok) {
-        // A Ficha já existe: leva o usuário até ela para completar o que faltou.
         router.push(hrefDaFicha(criada.data.id));
         return;
       }

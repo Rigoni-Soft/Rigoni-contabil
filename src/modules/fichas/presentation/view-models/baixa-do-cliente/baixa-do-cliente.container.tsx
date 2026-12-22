@@ -8,7 +8,6 @@ import { useAberturaDeBaixa, useReativacaoDoCliente } from "./use-baixa-do-clien
 type BaixaDoClienteContainerProps = {
   clienteId: string;
   situacao: "sem_baixa" | "agendada" | "baixada";
-  /** Fim da responsabilidade por extenso (dd/mm/aaaa), quando há baixa. */
   dataDeFim?: string;
 };
 

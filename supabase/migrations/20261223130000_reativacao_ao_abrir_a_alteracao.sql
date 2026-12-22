@@ -1,7 +1,5 @@
 BEGIN;
 
--- A reativação nasce já com o fim da responsabilidade apagado no formulário: o ADM só confere e envia.
--- Só vale para Cliente com baixa (data de fim gravada), passada ou futura.
 DROP FUNCTION public.criar_ficha_de_alteracao(uuid, uuid);
 CREATE FUNCTION public.criar_ficha_de_alteracao(
     p_id uuid, p_cliente_id uuid, p_reativar boolean DEFAULT false) RETURNS void

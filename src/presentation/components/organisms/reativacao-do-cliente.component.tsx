@@ -4,7 +4,6 @@ import { Linha, Pilha } from "@/presentation/components/atoms/caixa.component";
 import { Texto } from "@/presentation/components/atoms/texto.component";
 
 type ReativacaoDoClienteProps = {
-  /** "baixada": a data de fim já passou; "agendada": ainda vem aí, e a ação cancela a baixa. */
   situacao: "baixada" | "agendada";
   dataDeFim: string;
   abrindo: boolean;

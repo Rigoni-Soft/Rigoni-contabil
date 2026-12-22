@@ -64,7 +64,6 @@ export type FichaProps = {
 
 export type IdentificacaoDoProspect = { nome: string; contato: string };
 
-/** Pedido ainda por decidir; `pedidoEm` só vem do banco (nulo no que acabou de ser pedido). */
 export type PedidoDeCancelamento = {
   pedidoPor: string;
   justificativa: string;
