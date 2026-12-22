@@ -110,7 +110,7 @@ const concluir = async (
   fichaId: string,
   cnpj: string,
   nome = "Funcionário do Societário",
-  tipo: "abertura" | "transferencia" = "abertura",
+  tipo: "abertura" | "transferencia" | "alteracao" = "abertura",
 ) => aplicador().aplicar({ fichaId, tipo, cnpj, atorId: await idDe(nome) });
 
 const linhas = async (tabela: string, coluna: string, valor: string, colunas = "*") => {
@@ -155,7 +155,10 @@ describe("verificação do Societário", () => {
     expect(paraOSocietario[0].mensagem).toBe("Abertura de empresa: Padaria Pão Quente Ltda");
   });
 
-  it.each([["transferencia" as const, "Transferência: Padaria Pão Quente Ltda"]])(
+  it.each([
+    ["abertura" as const, "Abertura de empresa: Padaria Pão Quente Ltda"],
+    ["transferencia" as const, "Transferência: Padaria Pão Quente Ltda"],
+  ])(
     "o aviso de %s diz o tipo",
     async (tipo, mensagem) => {
       const outra = await fichaConfirmada(PASSOS, false, tipo, false);
@@ -578,6 +581,7 @@ describe("Ficha de alteração", () => {
 
   async function alteracaoConfirmada(
     propor: (passos: Record<string, Record<string, unknown>>) => void,
+    passosSalvos = ["empresa", "endereco"],
   ) {
     const id = crypto.randomUUID();
     idsCriados.push(id);
@@ -593,7 +597,7 @@ describe("Ficha de alteração", () => {
       Record<string, unknown>
     >;
     propor(passos);
-    for (const passo of ["empresa", "endereco"]) {
+    for (const passo of passosSalvos) {
       const salvo = await adm.salvarPasso(id, passo, passos[passo]);
       if (!salvo.ok) throw new Error(salvo.error.message);
     }
@@ -609,7 +613,7 @@ describe("Ficha de alteração", () => {
   }
 
   const concluirAlteracao = async (id: string) =>
-    concluir(id, CNPJS[8], SOCIETARIO, "alteracao" as never);
+    concluir(id, CNPJS[8], SOCIETARIO, "alteracao");
 
   it("nasce pré-preenchida com os dados do Cliente e guarda o antes", async () => {
     const id = await alteracaoConfirmada(() => undefined);
@@ -672,6 +676,48 @@ describe("Ficha de alteração", () => {
     expect((await linhas("clientes", "id", clienteId))[0].nome_fantasia).not.toBe(
       "Fantasia da Ficha",
     );
+  });
+
+  it("o aviso de confirmação diz que é uma alteração", async () => {
+    const id = await alteracaoConfirmada(() => undefined);
+
+    const avisos = await linhas("notificacoes", "ficha_id", id);
+
+    expect(avisos.find((aviso) => aviso.tipo === "formulario_confirmado")?.mensagem).toMatch(
+      /^Alteração: /,
+    );
+  });
+
+  it("o sócio de outro Cliente não é sobrescrito pela conclusão", async () => {
+    const outroCliente = await criarClienteDeTeste(CNPJS[9], "simples_nacional");
+    const socioAlheio = crypto.randomUUID();
+    const original = {
+      id: socioAlheio,
+      cliente_id: outroCliente,
+      tipo: "pf",
+      nome: "Sócio do Outro Cliente",
+      identificacao: "52998224725",
+      participacao: 100,
+      administrador: true,
+    };
+    const inserido = await adminDoBanco().from("cliente_socios").insert(original);
+    if (inserido.error) throw new Error(inserido.error.message);
+    const id = await alteracaoConfirmada(
+      (passos) => {
+        passos.socios = {
+          socios: [{ id: socioAlheio, tipo: "pf", nome: "Invasor", identificacao: "52998224725" }],
+        };
+      },
+      ["empresa", "endereco", "socios"],
+    );
+
+    const concluida = await concluirAlteracao(id);
+
+    expect(concluida.ok).toBe(false);
+    expect(await linhas("cliente_socios", "id", socioAlheio)).toEqual([
+      expect.objectContaining({ cliente_id: outroCliente, nome: "Sócio do Outro Cliente" }),
+    ]);
+    expect((await linhas("fichas", "id", id))[0]).toMatchObject({ estado: "confirmada" });
   });
 
   it("a troca de Regime não passa por esta Ficha", async () => {

@@ -20,7 +20,9 @@ begin
     into v_id, v_situacao
     from public.clientes c where c.cnpj = v_cnpj;
   if found then
-    return jsonb_build_object('tipo', 'cliente', 'id', v_id, 'ativo', v_situacao <> 'encerrado');
+    return jsonb_build_object('tipo', 'cliente', 'ativo', v_situacao <> 'encerrado')
+           || case when public.pode_ver_cliente(v_id) then jsonb_build_object('id', v_id)
+                   else '{}'::jsonb end;
   end if;
 
   select f.id into v_id
@@ -30,7 +32,9 @@ begin
      and upper(regexp_replace(coalesce(p.dados ->> 'cnpj', ''), '[^0-9A-Za-z]', '', 'g')) = v_cnpj
    limit 1;
   if found then
-    return jsonb_build_object('tipo', 'ficha', 'id', v_id);
+    return jsonb_build_object('tipo', 'ficha')
+           || case when public.pode_acao_da_ficha('ver_ficha') then jsonb_build_object('id', v_id)
+                   else '{}'::jsonb end;
   end if;
   return null;
 end;

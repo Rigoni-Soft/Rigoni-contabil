@@ -11,8 +11,8 @@ import { err, ok, type Result } from "@/shared/kernel/result";
 
 const ondeSchema = z
   .discriminatedUnion("tipo", [
-    z.object({ tipo: z.literal("cliente"), id: z.uuid(), ativo: z.boolean() }),
-    z.object({ tipo: z.literal("ficha"), id: z.uuid() }),
+    z.object({ tipo: z.literal("cliente"), id: z.uuid().optional(), ativo: z.boolean() }),
+    z.object({ tipo: z.literal("ficha"), id: z.uuid().optional() }),
   ])
   .nullable();
 

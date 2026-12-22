@@ -25,4 +25,11 @@ describe("recusaDoCnpjEmUso", () => {
     expect(recusa?.message).toBe("Já existe um formulário em andamento com este CNPJ.");
     expect(recusa?.fields).toEqual({ fichaId: ["f-1"] });
   });
+
+  it.each([
+    ["Cliente", { tipo: "cliente", ativo: true }],
+    ["Ficha", { tipo: "ficha" }],
+  ] as const)("%s fora da vista de quem consulta recusa sem apontar o id", (_nome, onde) => {
+    expect(recusaDoCnpjEmUso(onde)?.fields).toBeUndefined();
+  });
 });

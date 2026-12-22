@@ -126,6 +126,9 @@ begin
   if not found or v_ficha.cliente_id is null then
     raise exception 'Ficha de alteração não encontrada' using errcode = 'P0002';
   end if;
+  if not public.pode_ver_cliente(v_ficha.cliente_id) then
+    raise exception 'sem permissão para ler a Ficha' using errcode = '42501';
+  end if;
   return public.dados_da_ficha_do_cliente(v_ficha.cliente_id) is distinct from (
     select a.dados from public.ficha_dados_do_cliente_antes a where a.ficha_id = p_ficha_id);
 end;
@@ -251,6 +254,12 @@ begin
    where s.cliente_id = v_cliente.id
      and s.id not in (select (i ->> 'id')::uuid
                         from jsonb_array_elements(coalesce(p_dados -> 'socios', '[]'::jsonb)) i);
+  if exists (select 1 from public.cliente_socios s
+              where s.cliente_id <> v_cliente.id
+                and s.id in (select (i ->> 'id')::uuid
+                               from jsonb_array_elements(coalesce(p_dados -> 'socios', '[]'::jsonb)) i)) then
+    raise exception 'sócio de outro Cliente' using errcode = '23514';
+  end if;
   insert into public.cliente_socios
     (id, cliente_id, tipo, nome, identificacao, participacao, administrador)
   select (i ->> 'id')::uuid, v_cliente.id, i ->> 'tipo', i ->> 'nome', i ->> 'identificacao',
@@ -258,7 +267,8 @@ begin
     from jsonb_array_elements(coalesce(p_dados -> 'socios', '[]'::jsonb)) i
   on conflict (id) do update
      set tipo = excluded.tipo, nome = excluded.nome, identificacao = excluded.identificacao,
-         participacao = excluded.participacao, administrador = excluded.administrador;
+         participacao = excluded.participacao, administrador = excluded.administrador
+   where cliente_socios.cliente_id = excluded.cliente_id;
 
   delete from public.cliente_atividades where cliente_id = v_cliente.id;
   insert into public.cliente_atividades
