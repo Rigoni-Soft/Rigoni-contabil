@@ -66,7 +66,7 @@ const PASSOS = {
 async function fichaConfirmada(
   passos: Record<string, Record<string, unknown>> = PASSOS,
   cumprir = true,
-  tipo: "abertura" | "transferencia" = "abertura",
+  tipo: "abertura" | "transferencia" | "baixa" = "abertura",
   verificar = true,
 ) {
   const id = crypto.randomUUID();
@@ -158,6 +158,7 @@ describe("verificação do Societário", () => {
   it.each([
     ["abertura" as const, "Abertura de empresa: Padaria Pão Quente Ltda"],
     ["transferencia" as const, "Transferência: Padaria Pão Quente Ltda"],
+    ["baixa" as const, "Baixa: Padaria Pão Quente Ltda"],
   ])("o aviso de %s diz o tipo", async (tipo, mensagem) => {
     const outra = await fichaConfirmada(PASSOS, false, tipo, false);
 
@@ -606,6 +607,16 @@ describe("Ficha de alteração", () => {
     await cumprirObrigatorias(id);
     return id;
   }
+
+  it("o aviso da alteração diz o tipo", async () => {
+    const id = await alteracaoConfirmada(() => undefined);
+
+    const avisos = await linhas("notificacoes", "ficha_id", id);
+
+    expect(avisos.find((aviso) => aviso.tipo === "formulario_confirmado")?.mensagem).toMatch(
+      /^Alteração/,
+    );
+  });
 
   const concluirAlteracao = async (id: string) => concluir(id, CNPJS[8], SOCIETARIO, "alteracao");
 
