@@ -24,13 +24,7 @@ const EMPRESAS = [
 ];
 
 const montar = (props: Partial<React.ComponentProps<typeof ProvidenciasEmAberto>> = {}) =>
-  render(
-    <ProvidenciasEmAberto
-      empresas={EMPRESAS}
-      rotuloDaPagina="Página 1 de 1"
-      {...props}
-    />,
-  );
+  render(<ProvidenciasEmAberto empresas={EMPRESAS} rotuloDaPagina="Página 1 de 1" {...props} />);
 
 describe("ProvidenciasEmAberto", () => {
   it("lista a empresa com o tipo, as vencidas e cada providência com o prazo", () => {

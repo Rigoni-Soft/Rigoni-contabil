@@ -95,9 +95,7 @@ function prazoPorExtenso(prazo: string | null): string {
 
 function hrefDaEmpresa(item: EmpresaComProvidenciasEmAbertoDto): string {
   if (item.fichaId) {
-    return seProvidencia(item.tipo)
-      ? hrefDeProvidenciar(item.fichaId)
-      : hrefDaFicha(item.fichaId);
+    return seProvidencia(item.tipo) ? hrefDeProvidenciar(item.fichaId) : hrefDaFicha(item.fichaId);
   }
   return `/clientes/${item.clienteId ?? ""}/providencias`;
 }

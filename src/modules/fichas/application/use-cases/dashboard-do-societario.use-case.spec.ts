@@ -85,17 +85,14 @@ describe("ListarProvidenciasEmAberto", () => {
     expect(dashboard.consultas).toEqual([{ filtro: "vencidas", pagina: 3, limite: 10 }]);
   });
 
-  it.each([{ pagina: 0 }, { pagina: 1.5 }])(
-    "recusa a paginação %j",
-    async ({ pagina }) => {
-      const dashboard = new DashboardEmMemoria();
+  it.each([{ pagina: 0 }, { pagina: 1.5 }])("recusa a paginação %j", async ({ pagina }) => {
+    const dashboard = new DashboardEmMemoria();
 
-      const resultado = await listar(dashboard).execute({ filtro: null, pagina });
+    const resultado = await listar(dashboard).execute({ filtro: null, pagina });
 
-      expect(!resultado.ok && resultado.error).toBeInstanceOf(ValidationError);
-      expect(dashboard.consultas).toEqual([]);
-    },
-  );
+    expect(!resultado.ok && resultado.error).toBeInstanceOf(ValidationError);
+    expect(dashboard.consultas).toEqual([]);
+  });
 
   it("recusa Setor fora do ADM e do Societário", async () => {
     const resultado = await listar(new DashboardEmMemoria(), FUNCIONARIO_RECEPCAO).execute({
