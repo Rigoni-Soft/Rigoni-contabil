@@ -1,8 +1,8 @@
-import { SugestaoDaConsulta } from "@/presentation/components/atoms/sugestao-da-consulta.component";
 import { CampoDeOpcoes } from "@/presentation/components/molecules/campo-de-opcoes.component";
 import { CampoDeTexto } from "@/presentation/components/molecules/campo-de-texto.component";
 import { CamposComunsDaEmpresa } from "@/presentation/components/molecules/campos-comuns-da-empresa.component";
 import { CartaoDoPasso } from "@/presentation/components/molecules/cartao-do-passo.component";
+import { SugestaoDaConsulta } from "@/presentation/components/molecules/sugestao-da-consulta.component";
 import type { ValoresDoPassoEmpresa } from "@/presentation/components/organisms/passo-empresa.component";
 
 export type ValoresDoPassoTransferencia = ValoresDoPassoEmpresa & {
@@ -47,7 +47,10 @@ export function PassoTransferencia({
         ajuda="O CNPJ não muda depois que o formulário é aberto."
         className="sm:col-span-2"
       />
-      <SugestaoDaConsulta consultadaEm={exibicao.consultadaEm} />
+      <SugestaoDaConsulta
+        consultadaEm={exibicao.consultadaEm}
+        className="sm:col-span-2 lg:col-span-4"
+      />
       <CampoDeTexto
         id="ficha-razao-social-1"
         rotulo="Razão social"

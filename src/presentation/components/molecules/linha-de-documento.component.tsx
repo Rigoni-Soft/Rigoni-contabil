@@ -1,12 +1,14 @@
 import { BotaoDeArquivo } from "@/presentation/components/atoms/botao-de-arquivo.component";
-import { BotaoExcluir } from "@/presentation/components/atoms/botoes-de-acao.component";
+import {
+  BotaoExcluir,
+  BotaoNeutro,
+} from "@/presentation/components/atoms/botoes-de-acao.component";
 import { Linha, Pilha } from "@/presentation/components/atoms/caixa.component";
 import { Texto } from "@/presentation/components/atoms/texto.component";
 import {
   HistoricoDeVersoes,
   type VersaoDeDocumento,
 } from "@/presentation/components/molecules/historico-de-versoes.component";
-import { Button } from "@/presentation/components/ui/button";
 
 export type LinhaDoDocumento = {
   chave: string;
@@ -47,18 +49,13 @@ export function LinhaDeDocumento({ linha, aceitar, ocupado }: LinhaDeDocumentoPr
         </Pilha>
         <Linha alinhar="centro" espaco={2}>
           {aoAbrir && atual && (
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
+            <BotaoNeutro
+              tamanho="sm"
+              rotulo="Abrir"
+              ocupado={ocupado}
               aria-label={`Abrir ${nomeDoItem}`}
-              aria-disabled={ocupado || undefined}
-              onClick={() => {
-                if (!ocupado) aoAbrir();
-              }}
-            >
-              Abrir
-            </Button>
+              onClick={aoAbrir}
+            />
           )}
           {!semAnexar && (
             <BotaoDeArquivo

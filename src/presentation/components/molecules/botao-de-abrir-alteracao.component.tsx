@@ -1,7 +1,7 @@
 import { AvisoDeStatus } from "@/presentation/components/atoms/aviso-de-status.component";
 import { Linha, Pilha } from "@/presentation/components/atoms/caixa.component";
 import { Texto } from "@/presentation/components/atoms/texto.component";
-import { Button } from "@/presentation/components/ui/button";
+import { BotaoNeutro } from "@/presentation/components/atoms/botoes-de-acao.component";
 
 type BotaoDeAbrirAlteracaoProps = { aoAbrir: () => void; abrindo: boolean; erro?: string };
 
@@ -13,18 +13,13 @@ export function BotaoDeAbrirAlteracao({ aoAbrir, abrindo, erro }: BotaoDeAbrirAl
           Empresa, CNPJ, e-mail, endereço, atividades, sócios, valores e Regime só mudam por
           formulário de alteração.
         </Texto>
-        <Button
-          type="button"
-          variant="outline"
+        <BotaoNeutro
           className="ml-auto w-fit"
-          aria-disabled={abrindo || undefined}
-          aria-busy={abrindo || undefined}
-          onClick={() => {
-            if (!abrindo) aoAbrir();
-          }}
-        >
-          {abrindo ? "Abrindo…" : "Abrir formulário de alteração"}
-        </Button>
+          rotulo="Abrir formulário de alteração"
+          rotuloOcupado="Abrindo…"
+          ocupado={abrindo}
+          onClick={aoAbrir}
+        />
       </Linha>
       {erro && <AvisoDeStatus tipo="erro" legivel texto={erro} />}
     </Pilha>

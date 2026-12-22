@@ -1,10 +1,9 @@
-import Link from "next/link";
-
+import { BotaoSalvar } from "@/presentation/components/atoms/botoes-de-acao.component";
 import { Pilha } from "@/presentation/components/atoms/caixa.component";
+import { LinkDeAcao } from "@/presentation/components/atoms/link-de-acao.component";
 import { NotaDeObrigatorio } from "@/presentation/components/atoms/nota-de-obrigatorio.component";
 import { Texto } from "@/presentation/components/atoms/texto.component";
 import { CampoDeCnpj } from "@/presentation/components/molecules/campo-de-cnpj.component";
-import { Button } from "@/presentation/components/ui/button";
 import { MOLDURA_DO_CARTAO } from "@/presentation/lib/moldura-do-cartao";
 
 export type AtalhoDoCnpj = { href: string; rotulo: string };
@@ -50,28 +49,27 @@ export function NovaTransferencia({
       <CampoDeCnpj
         id="transferencia-cnpj"
         obrigatorio
-        autoFocus
         value={cnpj}
         onChange={aoMudarCnpj}
         erro={erro}
         className="max-w-xs"
       />
       {atalho && (
-        <Link
+        <LinkDeAcao
           href={atalho.href}
-          className="w-fit text-sm text-primary underline-offset-4 hover:underline"
+          variant="link"
+          className="h-auto w-fit p-0 pointer-coarse:py-3"
         >
           {atalho.rotulo}
-        </Link>
+        </LinkDeAcao>
       )}
-      <Button
+      <BotaoSalvar
         type="submit"
         className="w-fit"
-        aria-disabled={abrindo || undefined}
-        aria-busy={abrindo || undefined}
-      >
-        {abrindo ? "Abrindo…" : "Abrir formulário"}
-      </Button>
+        rotulo="Abrir formulário"
+        rotuloOcupado="Abrindo…"
+        ocupado={abrindo}
+      />
     </Pilha>
   );
 }

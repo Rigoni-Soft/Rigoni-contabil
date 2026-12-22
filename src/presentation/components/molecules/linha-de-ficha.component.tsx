@@ -18,7 +18,7 @@ export type LinhaDeFichaProps = {
 };
 
 export function LinhaDeFicha({ href, nome, tipo, estado, atualizadaEm, acoes }: LinhaDeFichaProps) {
-  const idDoMotivo = `motivo-de-${href}`;
+  const idDoMotivo = `motivo-de-${href.split("/").at(-1)}`;
   if (acoes) {
     const verificada = !!acoes.hrefDeProvidenciar;
     return (
