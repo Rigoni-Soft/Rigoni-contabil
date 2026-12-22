@@ -168,11 +168,10 @@ describe("ExpurgarFichasCanceladas", () => {
 
     expect(resultado).toEqual({ ok: true, value: { expurgadas: 2, falhas: 0 } });
     expect(expurgos.expurgadas).toEqual(["a", "b"]);
-    expect(registro).toHaveBeenCalledWith(
-      "Ficha expurgada com arquivos órfãos no Storage",
-      "a",
-      ["a/1.pdf", "a/2.pdf"],
-    );
+    expect(registro).toHaveBeenCalledWith("Ficha expurgada com arquivos órfãos no Storage", "a", [
+      "a/1.pdf",
+      "a/2.pdf",
+    ]);
   });
 
   it("se o banco falha no expurgo, os arquivos ficam intactos e as outras seguem", async () => {

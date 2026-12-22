@@ -40,7 +40,11 @@ export class ExpurgarFichasCanceladas implements ExpurgarFichasCanceladasPort {
     if (!expurgada.value) return "ignorada";
     const removidos = await this.arquivos.remover(ficha.caminhos);
     if (!removidos.ok) {
-      console.error("Ficha expurgada com arquivos órfãos no Storage", ficha.fichaId, ficha.caminhos);
+      console.error(
+        "Ficha expurgada com arquivos órfãos no Storage",
+        ficha.fichaId,
+        ficha.caminhos,
+      );
     }
     return "expurgada";
   }
