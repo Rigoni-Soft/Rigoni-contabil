@@ -6,6 +6,8 @@ import { ok, type Result } from "@/shared/kernel/result";
 
 const LOTE_POR_EXECUCAO = 100;
 
+type DesfechoDoExpurgo = "expurgada" | "ignorada" | "falhou";
+
 export class ExpurgarFichasCanceladas implements ExpurgarFichasCanceladasPort {
   constructor(
     private readonly expurgos: ExpurgoDeFichasRepository,
@@ -16,23 +18,23 @@ export class ExpurgarFichasCanceladas implements ExpurgarFichasCanceladasPort {
     const candidatas = await this.expurgos.listarCanceladasParaExpurgo(LOTE_POR_EXECUCAO);
     if (!candidatas.ok) return candidatas;
 
-    let expurgadas = 0;
-    let falhas = 0;
-    for (const fichaId of candidatas.value) {
-      const desfecho = await this.expurgarNoBanco(fichaId);
-      if (desfecho === "expurgada") expurgadas++;
-      if (desfecho === "falhou") falhas++;
-    }
+    const desfechos: DesfechoDoExpurgo[] = [];
+    for (const fichaId of candidatas.value) desfechos.push(await this.expurgarNoBanco(fichaId));
 
     const pendentes = await this.expurgos.listarComArquivosAApagar(LOTE_POR_EXECUCAO);
     if (!pendentes.ok) return pendentes;
-    for (const fichaId of pendentes.value) {
-      if (!(await this.apagarArquivos(fichaId))) falhas++;
-    }
-    return ok({ expurgadas, falhas });
+    const limpezas: boolean[] = [];
+    for (const fichaId of pendentes.value) limpezas.push(await this.apagarArquivos(fichaId));
+
+    return ok({
+      expurgadas: desfechos.filter((desfecho) => desfecho === "expurgada").length,
+      falhas:
+        desfechos.filter((desfecho) => desfecho === "falhou").length +
+        limpezas.filter((limpa) => !limpa).length,
+    });
   }
 
-  private async expurgarNoBanco(fichaId: string): Promise<"expurgada" | "ignorada" | "falhou"> {
+  private async expurgarNoBanco(fichaId: string): Promise<DesfechoDoExpurgo> {
     const expurgada = await this.expurgos.expurgar(fichaId);
     if (!expurgada.ok) {
       console.error("Falha ao expurgar a Ficha cancelada", fichaId, expurgada.error);
