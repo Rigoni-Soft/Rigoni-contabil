@@ -50,11 +50,7 @@ function AcoesDaLinhaDeFicha({
         Verificar
       </LinkDeAcao>
       {hrefDeProvidenciar ? (
-        <LinkDeAcao
-          href={hrefDeProvidenciar}
-          variant="default"
-          aria-label={`Providenciar ${nome}`}
-        >
+        <LinkDeAcao href={hrefDeProvidenciar} variant="default" aria-label={`Providenciar ${nome}`}>
           Providenciar
         </LinkDeAcao>
       ) : (

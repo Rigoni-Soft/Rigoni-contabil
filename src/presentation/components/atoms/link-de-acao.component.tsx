@@ -34,7 +34,11 @@ export function LinkDeAcao({
       href={href}
       aria-label={rotulo}
       aria-current={atual ? "true" : undefined}
-      className={cn(buttonVariants({ variant, size }), variant === "link" && COMO_ATALHO, className)}
+      className={cn(
+        buttonVariants({ variant, size }),
+        variant === "link" && COMO_ATALHO,
+        className,
+      )}
       {...(externo && { target: "_blank", rel: "noopener noreferrer" })}
     >
       {children}

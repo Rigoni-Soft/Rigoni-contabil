@@ -59,15 +59,33 @@ describe("matriz de acesso ao Cliente", () => {
   it.each([
     ["o Admin", "admin", "administrativo", [], true],
     ["o Líder do Societário", "lider_setor", "societario", [], true],
-    ["o Funcionário do ADM, sem ser Responsável (vê a Ficha)", "funcionario", "administrativo", [], true],
-    ["o Funcionário do Societário, sem ser Responsável (vê a Ficha)", "funcionario", "societario", [], true],
-    ["o Funcionário do SN Responsável (vê o Cliente)", "funcionario", "simples_nacional", ["simples_nacional"], true],
+    [
+      "o Funcionário do ADM, sem ser Responsável (vê a Ficha)",
+      "funcionario",
+      "administrativo",
+      [],
+      true,
+    ],
+    [
+      "o Funcionário do Societário, sem ser Responsável (vê a Ficha)",
+      "funcionario",
+      "societario",
+      [],
+      true,
+    ],
+    [
+      "o Funcionário do SN Responsável (vê o Cliente)",
+      "funcionario",
+      "simples_nacional",
+      ["simples_nacional"],
+      true,
+    ],
     ["o Funcionário do SN que não é Responsável", "funcionario", "simples_nacional", [], false],
     ["o Funcionário do RH que não é Responsável", "funcionario", "rh", [], false],
   ])("podeVerFichaOuCliente: %s", (_nome, papel, setor, responsavelEm, esperado) => {
-    expect(podeVerFichaOuCliente({ papel, setor }, { setoresEmQueSouResponsavel: responsavelEm })).toBe(
-      esperado,
-    );
+    expect(
+      podeVerFichaOuCliente({ papel, setor }, { setoresEmQueSouResponsavel: responsavelEm }),
+    ).toBe(esperado);
   });
 
   it("podeVerFichaOuCliente recusa papel desconhecido", () => {

@@ -113,9 +113,10 @@ describe("Ficha", () => {
     });
 
     it.each(["abertura", "baixa"])("na %s o CNPJ vem de quem conclui", (tipo) => {
-      expect(
-        comCnpj(tipo, "11222333000262").conferirCnpjDeConclusao("11222333000181"),
-      ).toEqual({ ok: true, value: "11222333000181" });
+      expect(comCnpj(tipo, "11222333000262").conferirCnpjDeConclusao("11222333000181")).toEqual({
+        ok: true,
+        value: "11222333000181",
+      });
     });
   });
 });

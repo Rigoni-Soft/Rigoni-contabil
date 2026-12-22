@@ -1,6 +1,9 @@
 import { BotaoSalvar } from "@/presentation/components/atoms/botoes-de-acao.component";
 import { Pilha } from "@/presentation/components/atoms/caixa.component";
-import { type AtalhoDeLink, LinkDeAcao } from "@/presentation/components/atoms/link-de-acao.component";
+import {
+  LinkDeAcao,
+  type AtalhoDeLink,
+} from "@/presentation/components/atoms/link-de-acao.component";
 import { NotaDeObrigatorio } from "@/presentation/components/atoms/nota-de-obrigatorio.component";
 import { Texto } from "@/presentation/components/atoms/texto.component";
 import { CampoDeCnpj } from "@/presentation/components/molecules/campo-de-cnpj.component";

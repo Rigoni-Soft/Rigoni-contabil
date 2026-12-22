@@ -13,10 +13,10 @@ import {
   CATEGORIAS_DA_EMPRESA,
   CATEGORIAS_DE_DOCUMENTO,
   CATEGORIAS_DO_SOCIO,
-  type CategoriaDeDocumento,
   ehCategoriaDeDocumento,
   podeAnexarDocumentoNaFicha,
   ROTULO_DA_CATEGORIA,
+  type CategoriaDeDocumento,
 } from "@/shared/kernel/documentos-da-ficha";
 
 export const ACEITAR_DOCUMENTO = ".pdf,.doc,.docx,.jpg,.jpeg,.png";

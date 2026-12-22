@@ -191,9 +191,7 @@ export function motivoDaDevolucao(
 
 export const hrefDoClienteCriado = (clienteId: string): string => `/clientes/${clienteId}`;
 
-export function atalhoDoCnpjEmUso(
-  campos?: Record<string, string[]>,
-): AtalhoDeLink | undefined {
+export function atalhoDoCnpjEmUso(campos?: Record<string, string[]>): AtalhoDeLink | undefined {
   const cliente = campos?.clienteId?.[0];
   if (cliente) {
     const rotulo = campos?.clienteInativo ? "Abrir o Cliente e reativá-lo" : "Abrir o Cliente";
