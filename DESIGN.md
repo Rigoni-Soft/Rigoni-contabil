@@ -1608,6 +1608,14 @@ fixos, campo travado em cor plena, diálogo e lista das alterações); onde há 
   contratual (abrir e anexar alteração) e os Contatos (`ContatosDoCadastro` com `semRemocao`): cada linha se
   salva sozinha, sem envios nem lixeira. Sem os formulários do SN e do RH e sem Responsável.
 
+### Abas da tela do Cliente para o Admin (`AbasDaTela`)
+
+- **O que é**: molécula de navegação por links (`nav` com `aria-label`), uma aba por Setor. A aba ativa leva
+  `aria-current="page"`, borda inferior `primary` e texto `primary`; as demais, texto apagado que acende no
+  hover. Troca a aba por URL (`replace`), sem empilhar histórico.
+- **Quando usar**: só quando a tela mostra seções de Setores diferentes ao Admin (a tela do Cliente). Quem tem
+  um Setor só não vê as abas. Alvo de toque de 44 px e foco visível; quebra de linha em telas estreitas.
+
 ## O que ainda não existe
 
 - ~~Selo dourado "em dia" (`success`) definido como token mas sem uso visual
