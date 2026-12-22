@@ -167,7 +167,11 @@ begin
   if v_cliente.data_fim_responsabilidade is not null then
     raise exception 'o Cliente já tem baixa' using errcode = '55000';
   end if;
-  v_fim := (p_passos -> 'baixa' ->> 'dataDeFim')::date;
+  begin
+    v_fim := (p_passos -> 'baixa' ->> 'dataDeFim')::date;
+  exception when datetime_field_overflow or invalid_datetime_format then
+    raise exception 'a data de fim é inválida' using errcode = '23514';
+  end;
   if v_cliente.data_inicio_responsabilidade is not null and v_fim < v_cliente.data_inicio_responsabilidade then
     raise exception 'o fim da responsabilidade é anterior ao início' using errcode = '23514';
   end if;

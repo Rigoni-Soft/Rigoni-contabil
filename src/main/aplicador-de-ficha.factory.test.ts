@@ -40,6 +40,8 @@ const CNPJS = [
   "11222333001826",
   "11222333001907",
   "11222333002040",
+  "11222333002125",
+  "11222333002206",
 ];
 
 const ator = (nome: string): CasoDaFicha => {
@@ -930,6 +932,17 @@ describe("Ficha de alteração", () => {
       expect(await situacaoDe(doCliente)).toBe("ativo");
     });
 
+    it("a data de fim que não existe no calendário é recusada com mensagem tratada, sem baixar", async () => {
+      const doCliente = await criarClienteDeTeste(CNPJS[22], "simples_nacional");
+      const id = await baixaConfirmada(doCliente, { ...MOTIVO, dataDeFim: "2026-02-31" });
+
+      const concluida = await concluirBaixa(id, CNPJS[22]);
+
+      expect(!concluida.ok && concluida.error.message).toMatch(/data de fim/i);
+      expect(await situacaoDe(doCliente)).toBe("ativo");
+      expect((await linhas("fichas", "id", id))[0]).toMatchObject({ estado: "confirmada" });
+    });
+
     it("recusa enviar a baixa sem o motivo e abrir outra para quem já está baixado", async () => {
       const doCliente = await criarClienteDeTeste(CNPJS[15], "mei");
       const adm = await repositorioDe("Funcionário do ADM");
@@ -1077,6 +1090,9 @@ describe("Ficha de alteração", () => {
         (linha) => linha.passo === "empresa",
       );
       expect(passo.dados).toMatchObject({ dataDeFim: "" });
+      const segunda = nova(baixado, true);
+      expect((await segunda.criada).ok).toBe(false);
+      expect(await linhas("fichas", "id", segunda.id)).toEqual([]);
     });
   });
 
