@@ -22,16 +22,17 @@ export class ExpurgarFichasCanceladas implements ExpurgarFichasCanceladasPort {
     if (!candidatas.ok) return candidatas;
 
     const desfechos: DesfechoDoExpurgo[] = [];
-    for (const ficha of candidatas.value) desfechos.push(await this.expurgar(ficha));
+    for (const ficha of candidatas.value)
+      desfechos.push(await this.expurgarNoBancoEDepoisNoStorage(ficha));
     return ok({
       expurgadas: desfechos.filter((desfecho) => desfecho === "expurgada").length,
       falhas: desfechos.filter((desfecho) => desfecho === "falhou").length,
     });
   }
 
-  // O banco revalida estado e prazo sob lock e só então apaga a Ficha; os arquivos saem depois.
-  // Se o Storage falhar, sobram arquivos órfãos no bucket, nunca linhas apontando para caminho inexistente.
-  private async expurgar(ficha: FichaParaExpurgoDto): Promise<DesfechoDoExpurgo> {
+  private async expurgarNoBancoEDepoisNoStorage(
+    ficha: FichaParaExpurgoDto,
+  ): Promise<DesfechoDoExpurgo> {
     const expurgada = await this.expurgos.expurgar(ficha.fichaId);
     if (!expurgada.ok) {
       console.error("Falha ao expurgar a Ficha cancelada", ficha.fichaId, expurgada.error);

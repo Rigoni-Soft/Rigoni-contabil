@@ -232,7 +232,6 @@ begin
   if not found then
     return false;
   end if;
-  -- registros_auditoria exige ator: quem cancelou; no cancelamento por abandono (sem ator), quem criou a Ficha.
   select coalesce(
            (select l.ator_id from public.ficha_linha_do_tempo l
              where l.ficha_id = p_ficha_id and l.evento = 'cancelada' and l.ator_id is not null

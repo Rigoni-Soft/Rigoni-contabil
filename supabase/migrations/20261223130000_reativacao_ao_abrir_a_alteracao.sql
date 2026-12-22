@@ -24,7 +24,6 @@ begin
   if p_reativar and not (v_dados -> 'empresa') ? 'dataDeFim' then
     raise exception 'o Cliente não está baixado' using errcode = '55000';
   end if;
-  -- Alterações comuns podem coexistir (a conclusão reconfere o antes); a reativação, não.
   if p_reativar and exists (select 1 from public.fichas f
                              where f.cliente_id = p_cliente_id and f.tipo = 'alteracao'
                                and f.estado not in ('concluida', 'cancelada')) then
