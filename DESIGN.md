@@ -348,7 +348,8 @@ reusado no cadastro de Líder/Funcionário).
 **Aviso não tem cartão (16/12/2026).** Aviso de tela (resultado de uma ação, conflito, ou o texto que
 apresenta os botões de decisão da tela) fica direto no fundo da página, sem `MOLDURA_DO_CARTAO` nem
 `CartaoDaTela`, e fora do cartão vizinho: texto à esquerda, link ou botões de ação à direita, na mesma
-linha (quebra no celular). Cartão é para formulário, lista e dados.
+linha (quebra no celular). Cartão é para formulário, lista e dados. O link de atalho (`LinkDeAcao` `link`, ex.:
+"Abrir o Cliente") é sempre sublinhado, sem altura nem preenchimento, e ganha área de toque no celular.
 
 O mesmo contrato do `atoms/field-error.component.tsx` (ícone + texto + cor, nunca só cor) se
 estende a qualquer indicador de resultado, não só erro de formulário nem só
@@ -1148,7 +1149,7 @@ que não atribui, vê uma por Setor em que falta ("… no Setor Contábil", `Fai
   anterior fica em "Versões anteriores" e nada tem botão de remover. "Outros" pede o nome antes de anexar e só aparece
   para quem pode. O erro da região vai em `AvisoDeStatus` `erro`. Sem documento e sem direito de anexar, a região
   some.
-- **Alteração de Cliente** (#482): no cadastro do Cliente, um aviso sem cartão (texto à esquerda, botão à direita) com `BotaoDeAbrirAlteracao` ("Abrir formulário de
+- **Alteração de Cliente** (#482): no cadastro do Cliente, um aviso sem cartão (texto à esquerda, botão à direita) com `AvisoDeAbrirAlteracao` ("Abrir formulário de
   alteração", contorno; só Admin, ADM e Societário) explica que empresa, CNPJ, e-mail, endereço, atividades, sócios,
   valores e Regime só mudam por formulário; o formulário dos dados (`DadosDoClienteForm`) fica em `somenteLeitura`, sem
   Salvar nem Cancelar. O assistente da alteração parte pré-preenchido, sem imóvel, contatos e documentos, sem a data
