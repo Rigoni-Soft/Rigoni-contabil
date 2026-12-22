@@ -38,7 +38,7 @@ test.describe("Navegação no celular", () => {
     expect(altura).toBeLessThan(80);
   });
 
-  test("o Admin tem todas as ações no menu e navega pelos chips dos Setores com tela @smoke", async ({
+  test("o Admin tem todas as ações no menu e navega pelo seletor dos Setores com tela @smoke", async ({
     page,
   }) => {
     await login(page, ...ADMIN);
@@ -50,12 +50,14 @@ test.describe("Navegação no celular", () => {
     }
     await page.keyboard.press("Escape");
 
-    await expect(page.getByRole("combobox", { name: "Ir para o Setor" })).toBeHidden();
-    await expect(page.getByRole("link", { name: "RH", exact: true })).toBeVisible();
+    const seletor = page.getByRole("combobox", { name: "Ir para o Setor" });
+    await expect(seletor).toBeVisible();
+    await expect(seletor.getByRole("option", { name: "RH" })).toHaveCount(1);
+    await expect(seletor.getByRole("option", { name: "Societário" })).toHaveCount(1);
     await expect(page.getByRole("link", { name: "Atendimento", exact: true })).toBeVisible();
     await expect(page.getByRole("link", { name: "Abrir formulários" })).toBeVisible();
 
-    await page.getByRole("link", { name: "Simples Nacional", exact: true }).click();
+    await seletor.selectOption({ label: "Simples Nacional" });
     await expect(page).toHaveURL("/simples-nacional");
   });
 
