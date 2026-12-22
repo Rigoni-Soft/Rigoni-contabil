@@ -6,6 +6,7 @@ export type ContagensDoDashboardDoSocietarioDto = {
   fichasParaConcluir: number;
   providenciasVencidas: number;
   vencemEm7Dias: number;
+  pedidosDeCancelamentoAAnuir: number;
 };
 
 export type ProvidenciaEmAbertoDto = {

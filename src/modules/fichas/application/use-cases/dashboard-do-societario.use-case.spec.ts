@@ -24,6 +24,7 @@ const CONTAGENS: ContagensDoDashboardDoSocietarioDto = {
   fichasParaConcluir: 3,
   providenciasVencidas: 2,
   vencemEm7Dias: 1,
+  pedidosDeCancelamentoAAnuir: 0,
 };
 
 class DashboardEmMemoria implements DashboardDoSocietarioRepository {

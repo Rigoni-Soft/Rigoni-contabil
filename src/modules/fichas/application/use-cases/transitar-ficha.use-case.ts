@@ -47,8 +47,34 @@ export class TransitarFicha implements TransitarFichaPort {
       const verificada = ficha.verificar(ator);
       return verificada.ok ? this.fichas.verificar(ficha.id) : verificada;
     }
+    if (input.acao === "cancelar") return this.cancelar(ficha, ator, input.motivo);
+    if (input.acao === "pedir_cancelamento") {
+      const pedida = ficha.pedirCancelamento(ator, input.justificativa);
+      return pedida.ok
+        ? this.fichas.pedirCancelamento(ficha.id, input.justificativa.trim())
+        : pedida;
+    }
+    if (input.acao === "anuir_cancelamento") {
+      const anuida = ficha.anuirCancelamento(ator);
+      return anuida.ok ? this.fichas.decidirCancelamento(ficha.id, true, null) : anuida;
+    }
+    if (input.acao === "negar_cancelamento") {
+      const negada = ficha.negarCancelamento(ator, input.motivo);
+      return negada.ok
+        ? this.fichas.decidirCancelamento(ficha.id, false, input.motivo.trim())
+        : negada;
+    }
     const revogada = ficha.revogarDelegacao(ator);
     return revogada.ok ? this.fichas.revogarDelegacao(ficha.id) : revogada;
+  }
+
+  private async cancelar(
+    ficha: Ficha,
+    ator: AtorDaFicha,
+    motivo: string,
+  ): Promise<Result<void, AppError>> {
+    const cancelada = ficha.cancelar(ator, motivo);
+    return cancelada.ok ? this.fichas.cancelar(ficha.id, motivo.trim()) : cancelada;
   }
 
   private async delegar(

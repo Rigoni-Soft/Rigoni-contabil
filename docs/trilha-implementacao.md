@@ -111,7 +111,7 @@ Prioridade, nesta ordem, **sem intercalar**: (A) a **Ficha de ponta a ponta**, d
 ## Rodada 6 (1 PR, 2 tickets): Ficha
 
 - [ ] **C5: Cancelamento da Ficha** (spec #372; depende de A7, C1, C2; 2 tickets)
-  - [ ] #470 (backend): Cancelamento da Ficha: cancelar, pedir, anuir e expurgo em 90 dias (espera #464, #460)
+  - [x] #470 (backend): Cancelamento da Ficha: cancelar, pedir, anuir e expurgo em 90 dias (espera #464, #460)
   - [ ] #471 (frontend): Ações de cancelamento na Ficha e card "pedidos a anuir" (espera #461, #467, #470)
 
 ## Rodada 7 (1 PR, 5 tickets): Ficha

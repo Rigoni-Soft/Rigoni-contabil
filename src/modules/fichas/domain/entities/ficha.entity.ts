@@ -40,6 +40,10 @@ export type AcoesNaFicha = {
   verificar: boolean;
   concluir: boolean;
   gerenciarLink: boolean;
+  cancelar: boolean;
+  pedirCancelamento: boolean;
+  anuirCancelamento: boolean;
+  negarCancelamento: boolean;
 };
 
 export type FichaProps = {
@@ -53,10 +57,24 @@ export type FichaProps = {
   verificada: boolean;
   prospect: IdentificacaoDoProspect | null;
   clienteId: string | null;
+  pontoSemVolta: boolean;
+  pedidoDeCancelamento: PedidoDeCancelamento | null;
   passos: DadosDosPassos;
 };
 
 export type IdentificacaoDoProspect = { nome: string; contato: string };
+
+/** Pedido ainda por decidir; `pedidoEm` só vem do banco (nulo no que acabou de ser pedido). */
+export type PedidoDeCancelamento = {
+  pedidoPor: string;
+  justificativa: string;
+  pedidoEm: string | null;
+};
+
+const PASSOU_DO_PONTO_SEM_VOLTA = "O formulário passou do ponto sem volta e não se cancela mais.";
+const MENSAGEM_DO_MOTIVO_DO_CANCELAMENTO = `Escreva o motivo do cancelamento (até ${TAMANHO_MAXIMO_DO_MOTIVO} caracteres).`;
+const MENSAGEM_DA_JUSTIFICATIVA_DO_CANCELAMENTO = `Escreva a justificativa do pedido (até ${TAMANHO_MAXIMO_DO_MOTIVO} caracteres).`;
+const MENSAGEM_DO_MOTIVO_DA_NEGATIVA = `Escreva o motivo de negar o pedido (até ${TAMANHO_MAXIMO_DO_MOTIVO} caracteres).`;
 
 type Recusa = ForbiddenError | ConflictError;
 
@@ -120,6 +138,14 @@ export class Ficha {
     return this.props.passos;
   }
 
+  get pontoSemVolta(): boolean {
+    return this.props.pontoSemVolta;
+  }
+
+  get pedidoDeCancelamento(): PedidoDeCancelamento | null {
+    return this.props.pedidoDeCancelamento;
+  }
+
   get atividades(): AtividadeDaFicha[] {
     return atividadesDoPasso(this.props.passos.atividade);
   }
@@ -143,6 +169,10 @@ export class Ficha {
       verificar: this.autorizaVerificacao(ator).ok,
       concluir: this.autorizaConclusao(ator).ok,
       gerenciarLink: this.autorizaLink(ator, "gerar").ok,
+      cancelar: this.autorizaCancelamento(ator).ok,
+      pedirCancelamento: this.autorizaPedidoDeCancelamento(ator).ok,
+      anuirCancelamento: this.autorizaAnuencia(ator).ok,
+      negarCancelamento: this.autorizaDecisaoDeCancelamento(ator).ok,
     };
   }
 
@@ -194,6 +224,49 @@ export class Ficha {
       return err(new ValidationError(MENSAGEM_DO_MOTIVO));
     }
     return this.noEstado("devolvida", { delegadoId: null, verificada: false });
+  }
+
+  cancelar(ator: AtorDaFicha, motivo: string): Result<Ficha, Recusa | ValidationError> {
+    const autorizada = this.autorizaCancelamento(ator);
+    if (!autorizada.ok) return autorizada;
+    const escrito = motivo.trim();
+    if (escrito === "" || escrito.length > TAMANHO_MAXIMO_DO_MOTIVO) {
+      return err(new ValidationError(MENSAGEM_DO_MOTIVO_DO_CANCELAMENTO));
+    }
+    return this.noEstado("cancelada", { delegadoId: null });
+  }
+
+  pedirCancelamento(
+    ator: AtorDaFicha,
+    justificativa: string,
+  ): Result<Ficha, Recusa | ValidationError> {
+    const autorizada = this.autorizaPedidoDeCancelamento(ator);
+    if (!autorizada.ok) return autorizada;
+    const escrita = justificativa.trim();
+    if (escrita === "" || escrita.length > TAMANHO_MAXIMO_DO_MOTIVO) {
+      return err(new ValidationError(MENSAGEM_DA_JUSTIFICATIVA_DO_CANCELAMENTO));
+    }
+    return ok(
+      this.com({
+        pedidoDeCancelamento: { pedidoPor: ator.id, justificativa: escrita, pedidoEm: null },
+      }),
+    );
+  }
+
+  anuirCancelamento(ator: AtorDaFicha): Result<Ficha, Recusa | ValidationError> {
+    const autorizada = this.autorizaAnuencia(ator);
+    if (!autorizada.ok) return autorizada;
+    return this.noEstado("cancelada", { delegadoId: null, pedidoDeCancelamento: null });
+  }
+
+  negarCancelamento(ator: AtorDaFicha, motivo: string): Result<Ficha, Recusa | ValidationError> {
+    const autorizada = this.autorizaDecisaoDeCancelamento(ator);
+    if (!autorizada.ok) return autorizada;
+    const escrito = motivo.trim();
+    if (escrito === "" || escrito.length > TAMANHO_MAXIMO_DO_MOTIVO) {
+      return err(new ValidationError(MENSAGEM_DO_MOTIVO_DA_NEGATIVA));
+    }
+    return ok(this.com({ pedidoDeCancelamento: null }));
   }
 
   aceitaProvidencias(): Result<void, Recusa> {
@@ -346,9 +419,56 @@ export class Ficha {
       : foraDoEstado();
   }
 
+  private autorizaCancelamento(ator: AtorDaFicha): Result<void, Recusa> {
+    if (!pode(ator, "cancelar_ficha")) {
+      return err(new ForbiddenError("Só o Admin e o ADM cancelam o formulário."));
+    }
+    const { valor } = this.props.estado;
+    if (valor === "confirmada") {
+      return err(new ConflictError("Depois da confirmação, peça o cancelamento ao Societário."));
+    }
+    return ANTES_DA_CONFIRMACAO.includes(valor) || valor === "aguardando_confirmacao"
+      ? ok(undefined)
+      : foraDoEstado();
+  }
+
+  private autorizaPedidoDeCancelamento(ator: AtorDaFicha): Result<void, Recusa> {
+    if (!pode(ator, "pedir_cancelamento_da_ficha")) {
+      return err(new ForbiddenError("Você não pede o cancelamento deste formulário."));
+    }
+    if (this.props.estado.valor !== "confirmada") return foraDoEstado();
+    if (this.props.pedidoDeCancelamento) {
+      return err(new ConflictError("Este formulário já tem um pedido de cancelamento."));
+    }
+    return this.props.pontoSemVolta
+      ? err(new ConflictError(PASSOU_DO_PONTO_SEM_VOLTA))
+      : ok(undefined);
+  }
+
+  private autorizaDecisaoDeCancelamento(ator: AtorDaFicha): Result<void, Recusa> {
+    if (!pode(ator, "anuir_cancelamento_da_ficha")) {
+      return err(new ForbiddenError("Só o Líder do Societário decide o cancelamento."));
+    }
+    if (this.props.estado.valor !== "confirmada") return foraDoEstado();
+    return this.props.pedidoDeCancelamento
+      ? ok(undefined)
+      : err(new ConflictError("Este formulário não tem pedido de cancelamento."));
+  }
+
+  private autorizaAnuencia(ator: AtorDaFicha): Result<void, Recusa> {
+    const autorizada = this.autorizaDecisaoDeCancelamento(ator);
+    if (!autorizada.ok) return autorizada;
+    return this.props.pontoSemVolta
+      ? err(new ConflictError(PASSOU_DO_PONTO_SEM_VOLTA))
+      : ok(undefined);
+  }
+
   private autorizaConclusao(ator: AtorDaFicha): Result<void, Recusa> {
     if (!pode(ator, "concluir_ficha")) {
       return err(new ForbiddenError("Só o Societário conclui o formulário."));
+    }
+    if (this.props.pedidoDeCancelamento) {
+      return err(new ConflictError("Decida o pedido de cancelamento antes de concluir."));
     }
     if (this.props.estado.valor === "confirmada" && !this.props.verificada) {
       return err(new ConflictError("Verifique o formulário antes de concluir."));

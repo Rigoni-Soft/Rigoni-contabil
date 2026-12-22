@@ -39,6 +39,10 @@ const ACOES = {
   verificar: false,
   concluir: false,
   gerenciarLink: false,
+  cancelar: false,
+  pedirCancelamento: false,
+  anuirCancelamento: false,
+  negarCancelamento: false,
 };
 const FICHA: FichaDoAssistente = {
   id: "f1",

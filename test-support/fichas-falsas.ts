@@ -153,6 +153,22 @@ export class FichaRepositoryEmMemoria implements FichaRepository {
     return this.transitar("revogarDelegacao", fichaId);
   }
 
+  async cancelar(fichaId: string, motivo: string): Promise<Result<void, AppError>> {
+    return this.transitar("cancelar", fichaId, motivo);
+  }
+
+  async pedirCancelamento(fichaId: string, justificativa: string): Promise<Result<void, AppError>> {
+    return this.transitar("pedirCancelamento", fichaId, justificativa);
+  }
+
+  async decidirCancelamento(
+    fichaId: string,
+    anuir: boolean,
+    motivo: string | null,
+  ): Promise<Result<void, AppError>> {
+    return this.transitar("decidirCancelamento", fichaId, anuir, motivo);
+  }
+
   async delegaveis(): Promise<Result<DelegavelDto[], AppError>> {
     return ok(this.lideres);
   }
@@ -317,7 +333,14 @@ export function fichaDeAbertura(
   extra: Partial<
     Pick<
       FichaRestaurar,
-      "criadaPor" | "preenchidaPor" | "delegadoId" | "comOProspect" | "verificada"
+      | "criadaPor"
+      | "preenchidaPor"
+      | "delegadoId"
+      | "comOProspect"
+      | "verificada"
+      | "tipo"
+      | "pontoSemVolta"
+      | "pedidoDeCancelamento"
     >
   > = {},
 ): Ficha {

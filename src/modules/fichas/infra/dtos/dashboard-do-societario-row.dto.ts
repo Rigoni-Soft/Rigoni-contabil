@@ -4,6 +4,7 @@ export const contagensDoDashboardRowSchema = z.object({
   fichasParaConcluir: z.number().int(),
   providenciasVencidas: z.number().int(),
   vencemEm7Dias: z.number().int(),
+  pedidosDeCancelamentoAAnuir: z.number().int(),
 });
 
 export const paginaDeProvidenciasEmAbertoRowSchema = z.object({

@@ -6,7 +6,11 @@ type TransicaoDaFicha =
   | { acao: "verificar" }
   | { acao: "devolver"; motivo: string }
   | { acao: "delegar"; liderId: string }
-  | { acao: "revogar_delegacao" };
+  | { acao: "revogar_delegacao" }
+  | { acao: "cancelar"; motivo: string }
+  | { acao: "pedir_cancelamento"; justificativa: string }
+  | { acao: "anuir_cancelamento" }
+  | { acao: "negar_cancelamento"; motivo: string };
 
 export type TransitarFichaInput = { fichaId: string } & TransicaoDaFicha;
 
