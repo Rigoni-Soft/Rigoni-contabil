@@ -70,7 +70,16 @@ export type PedidoDeCancelamento = {
   pedidoEm: string | null;
 };
 
-const PASSOU_DO_PONTO_SEM_VOLTA = "O formulário passou do ponto sem volta e não se cancela mais.";
+function textoEscrito(texto: string, mensagem: string): Result<string, ValidationError> {
+  const escrito = texto.trim();
+  if (escrito === "" || escrito.length > TAMANHO_MAXIMO_DO_MOTIVO) {
+    return err(new ValidationError(mensagem));
+  }
+  return ok(escrito);
+}
+
+export const PASSOU_DO_PONTO_SEM_VOLTA =
+  "O formulário passou do ponto sem volta e não se cancela mais.";
 const MENSAGEM_DO_MOTIVO_DO_CANCELAMENTO = `Escreva o motivo do cancelamento (até ${TAMANHO_MAXIMO_DO_MOTIVO} caracteres).`;
 const MENSAGEM_DA_JUSTIFICATIVA_DO_CANCELAMENTO = `Escreva a justificativa do pedido (até ${TAMANHO_MAXIMO_DO_MOTIVO} caracteres).`;
 const MENSAGEM_DO_MOTIVO_DA_NEGATIVA = `Escreva o motivo de negar o pedido (até ${TAMANHO_MAXIMO_DO_MOTIVO} caracteres).`;
@@ -218,20 +227,16 @@ export class Ficha {
   devolver(ator: AtorDaFicha, motivo: string): Result<Ficha, Recusa | ValidationError> {
     const autorizada = this.autorizaDevolucao(ator);
     if (!autorizada.ok) return autorizada;
-    const escrito = motivo.trim();
-    if (escrito === "" || escrito.length > TAMANHO_MAXIMO_DO_MOTIVO) {
-      return err(new ValidationError(MENSAGEM_DO_MOTIVO));
-    }
+    const escrito = textoEscrito(motivo, MENSAGEM_DO_MOTIVO);
+    if (!escrito.ok) return escrito;
     return this.noEstado("devolvida", { delegadoId: null, verificada: false });
   }
 
   cancelar(ator: AtorDaFicha, motivo: string): Result<Ficha, Recusa | ValidationError> {
     const autorizada = this.autorizaCancelamento(ator);
     if (!autorizada.ok) return autorizada;
-    const escrito = motivo.trim();
-    if (escrito === "" || escrito.length > TAMANHO_MAXIMO_DO_MOTIVO) {
-      return err(new ValidationError(MENSAGEM_DO_MOTIVO_DO_CANCELAMENTO));
-    }
+    const escrito = textoEscrito(motivo, MENSAGEM_DO_MOTIVO_DO_CANCELAMENTO);
+    if (!escrito.ok) return escrito;
     return this.noEstado("cancelada", { delegadoId: null });
   }
 
@@ -241,13 +246,11 @@ export class Ficha {
   ): Result<Ficha, Recusa | ValidationError> {
     const autorizada = this.autorizaPedidoDeCancelamento(ator);
     if (!autorizada.ok) return autorizada;
-    const escrita = justificativa.trim();
-    if (escrita === "" || escrita.length > TAMANHO_MAXIMO_DO_MOTIVO) {
-      return err(new ValidationError(MENSAGEM_DA_JUSTIFICATIVA_DO_CANCELAMENTO));
-    }
+    const escrita = textoEscrito(justificativa, MENSAGEM_DA_JUSTIFICATIVA_DO_CANCELAMENTO);
+    if (!escrita.ok) return escrita;
     return ok(
       this.com({
-        pedidoDeCancelamento: { pedidoPor: ator.id, justificativa: escrita, pedidoEm: null },
+        pedidoDeCancelamento: { pedidoPor: ator.id, justificativa: escrita.value, pedidoEm: null },
       }),
     );
   }
@@ -261,10 +264,8 @@ export class Ficha {
   negarCancelamento(ator: AtorDaFicha, motivo: string): Result<Ficha, Recusa | ValidationError> {
     const autorizada = this.autorizaDecisaoDeCancelamento(ator);
     if (!autorizada.ok) return autorizada;
-    const escrito = motivo.trim();
-    if (escrito === "" || escrito.length > TAMANHO_MAXIMO_DO_MOTIVO) {
-      return err(new ValidationError(MENSAGEM_DO_MOTIVO_DA_NEGATIVA));
-    }
+    const escrito = textoEscrito(motivo, MENSAGEM_DO_MOTIVO_DA_NEGATIVA);
+    if (!escrito.ok) return escrito;
     return ok(this.com({ pedidoDeCancelamento: null }));
   }
 

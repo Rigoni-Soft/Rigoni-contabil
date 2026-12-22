@@ -8,7 +8,7 @@ import type {
   FiltroDeFichasDto,
 } from "@/modules/fichas/application/dtos/ficha.dto";
 import type { FichaRepository } from "@/modules/fichas/application/ports/out/ficha.repository";
-import { Ficha } from "@/modules/fichas/domain/entities/ficha.entity";
+import { Ficha, PASSOU_DO_PONTO_SEM_VOLTA } from "@/modules/fichas/domain/entities/ficha.entity";
 import {
   delegavelRowSchema,
   eventoRowSchema,
@@ -42,8 +42,7 @@ const MENSAGENS_DE_CHECK: Record<string, string> = {
 };
 
 const MENSAGENS_DE_ESTADO: Record<string, string> = {
-  "a Ficha passou do ponto sem volta":
-    "O formulário passou do ponto sem volta e não se cancela mais.",
+  "a Ficha passou do ponto sem volta": PASSOU_DO_PONTO_SEM_VOLTA,
   "a Ficha já tem pedido de cancelamento": "Este formulário já tem um pedido de cancelamento.",
   "a Ficha não tem pedido de cancelamento": "Este formulário não tem pedido de cancelamento.",
   "a Ficha tem pedido de cancelamento por decidir":
