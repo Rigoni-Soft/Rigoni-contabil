@@ -170,6 +170,16 @@ async function providenciasDoCliente(clienteId: string, sessao: Sessao, voltarPa
   );
 }
 
+/** Origem, abertura da alteração, documentos e providências: lidos em paralelo e montados uma vez. */
+async function secoesDaFicha(clienteId: string, sessao: Sessao, voltarPara?: string) {
+  const [origem, documentos, providencias] = await Promise.all([
+    origemDoCliente(clienteId, voltarPara),
+    documentosDoCliente(clienteId, sessao, voltarPara),
+    providenciasDoCliente(clienteId, sessao, voltarPara),
+  ]);
+  return { origem, acaoDeAlteracao: acaoDeAlteracao(clienteId, sessao), documentos, providencias };
+}
+
 function hrefDaPagina(id: string, voltarPara?: string) {
   const consulta = voltarPara ? `?voltarPara=${encodeURIComponent(voltarPara)}` : "";
   return `/clientes/${encodeURIComponent(id)}${consulta}`;
@@ -204,6 +214,7 @@ async function cadastroDoAdm(
   ]);
   if (dados.ok && !dados.value) redirect("/");
   const iniciais = documentos.ok ? documentos.value : undefined;
+  const secoes = await secoesDaFicha(id, sessao, voltarPara);
 
   return (
     <EditarCadastroOperacionalPage
@@ -220,10 +231,7 @@ async function cadastroDoAdm(
           <AnexarAlteracaoContratualContainer clienteId={id} documentosIniciais={iniciais} />
         ) : undefined
       }
-      origem={await origemDoCliente(id, voltarPara)}
-      acaoDeAlteracao={acaoDeAlteracao(id, sessao)}
-      documentos={await documentosDoCliente(id, sessao, voltarPara)}
-      providencias={await providenciasDoCliente(id, sessao, voltarPara)}
+      {...secoes}
       formulario={
         <CartaoDosDadosDoCliente>
           {secaoDosDadosDoCliente(
@@ -340,6 +348,7 @@ export default async function Page({ params, searchParams }: Props) {
     responsavelRh,
     acompanhamentoRh,
   });
+  const secoes = await secoesDaFicha(id, sessao, voltarPara);
 
   return (
     <EditarCadastroOperacionalPage
@@ -369,10 +378,7 @@ export default async function Page({ params, searchParams }: Props) {
           />
         ) : undefined
       }
-      origem={await origemDoCliente(id, voltarPara)}
-      acaoDeAlteracao={acaoDeAlteracao(id, sessao)}
-      documentos={await documentosDoCliente(id, sessao, voltarPara)}
-      providencias={await providenciasDoCliente(id, sessao, voltarPara)}
+      {...secoes}
       formulario={formulario}
     />
   );
