@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 
 import { mensagemDaFalha } from "@/presentation/lib/mensagem-da-falha";
@@ -25,6 +25,7 @@ export function useAberturaDeBaixa(clienteId: string) {
   const router = useRouter();
   const { mutateAsync: criar } = useCriarFichaDeBaixaMutation();
   const { mutateAsync: salvar } = useSalvarPassoDaBaixaMutation();
+  const fichaCriada = useRef<string | undefined>(undefined);
   const [campos, setCampos] = useState<CamposDaBaixa>(CAMPOS_VAZIOS_DA_BAIXA);
   const [pendente, setPendente] = useState(false);
   const [erro, setErro] = useState<string | undefined>();
@@ -37,14 +38,21 @@ export function useAberturaDeBaixa(clienteId: string) {
     setPendente(true);
     setErro(undefined);
     try {
-      const criada = await criar(clienteId);
-      if (!criada.ok) {
-        setErro(criada.error.message);
+      if (!fichaCriada.current) {
+        const criada = await criar(clienteId);
+        if (!criada.ok) {
+          setErro(criada.error.message);
+          return;
+        }
+        fichaCriada.current = criada.data.id;
+      }
+      const gravada = await salvar({ fichaId: fichaCriada.current, dados: passoDaBaixa(campos) });
+      if (!gravada.ok) {
+        setErro(gravada.error.message);
         return;
       }
-      const gravada = await salvar({ fichaId: criada.data.id, dados: passoDaBaixa(campos) });
-      if (gravada.ok) fecharModal(PAINEL_DA_BAIXA);
-      router.push(hrefDaFicha(criada.data.id));
+      fecharModal(PAINEL_DA_BAIXA);
+      router.push(hrefDaFicha(fichaCriada.current));
     } catch (falha) {
       console.error("Falha ao abrir o formulário de baixa", falha);
       setErro(mensagemDaFalha(falha));

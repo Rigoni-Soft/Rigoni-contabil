@@ -99,6 +99,26 @@ describe("useAberturaDeBaixa", () => {
     expect(salvarPassoDaFichaAction).not.toHaveBeenCalled();
     expect(push).not.toHaveBeenCalled();
   });
+
+  it("se gravar a baixa falha, mostra o erro, não navega e a nova tentativa reaproveita a Ficha criada", async () => {
+    jest.mocked(salvarPassoDaFichaAction).mockResolvedValueOnce({
+      ok: false,
+      error: { code: "INTERNAL", message: "Não foi possível salvar." },
+    });
+    const { result } = renderHook(() => useAberturaDeBaixa(CLIENTE), { wrapper: embrulho });
+
+    act(() => result.current.aoMudar({ dataDeFim: "2027-01-31", motivo: "Encerrou" }));
+    await act(async () => result.current.aoConfirmar());
+
+    expect(result.current.erro).toBe("Não foi possível salvar.");
+    expect(push).not.toHaveBeenCalled();
+
+    await act(async () => result.current.aoConfirmar());
+
+    expect(criarFichaDeBaixaAction).toHaveBeenCalledTimes(1);
+    expect(salvarPassoDaFichaAction).toHaveBeenCalledTimes(2);
+    expect(push).toHaveBeenCalledWith(`/admin/formularios/${FICHA}`);
+  });
 });
 
 describe("useReativacaoDoCliente", () => {
