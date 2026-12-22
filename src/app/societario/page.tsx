@@ -18,8 +18,8 @@ import {
 } from "@/modules/fichas/presentation/view-models/dashboard-do-societario/dashboard-do-societario.presenter";
 import { carregarDashboardDoSocietario } from "@/modules/fichas/presentation/view-models/dashboard-do-societario/dashboard-do-societario.server";
 import { SinoNotificacoesContainer } from "@/modules/notificacoes/presentation/view-models/sino/sino-notificacoes.container";
-import { pode } from "@/shared/kernel/acesso-ao-cliente";
-import { ROTA_SOCIETARIO } from "@/shared/kernel/setores";
+import { podeVerDashboardDoSetor } from "@/shared/kernel/papeis";
+import { ROTA_SOCIETARIO, SETOR_SOCIETARIO } from "@/shared/kernel/setores";
 
 export default async function Page({
   searchParams,
@@ -27,7 +27,7 @@ export default async function Page({
   searchParams: Promise<{ filtro?: string | string[]; pagina?: string | string[] }>;
 }) {
   const sessao = await exigirSessao();
-  if (!pode(sessao, "ver_ficha")) redirect("/");
+  if (!podeVerDashboardDoSetor(sessao.papel, sessao.setor, SETOR_SOCIETARIO)) redirect("/");
 
   const [{ filtro: filtroPedido, pagina: paginaPedida }, navegacao] = await Promise.all([
     searchParams,

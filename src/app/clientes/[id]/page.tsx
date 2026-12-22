@@ -14,7 +14,13 @@ import {
   exigirSessao,
 } from "@/presentation/view-models/shell/shell.server";
 import { AnexarAlteracaoContratualContainer } from "@/modules/clientes/presentation/view-models/anexar-alteracao-contratual/anexar-alteracao-contratual.container";
-import { composicaoDoCadastro } from "@/modules/clientes/presentation/view-models/cadastro-do-cliente/composicao-do-cadastro.presenter";
+import {
+  abaDaUrl,
+  ABAS_DO_ADMIN,
+  composicaoDoCadastro,
+  secoesDaAba,
+  type AbaDoAdmin,
+} from "@/modules/clientes/presentation/view-models/cadastro-do-cliente/composicao-do-cadastro.presenter";
 import { carregarSetoresSemResponsavel } from "@/modules/clientes/presentation/view-models/carteira-sem-responsavel/carteira-sem-responsavel.server";
 import { EditarCadastroOperacionalContainer } from "@/modules/clientes/presentation/view-models/editar-cadastro-operacional/editar-cadastro-operacional.container";
 import {
@@ -55,7 +61,11 @@ import { rotuloDoSetor } from "@/shared/kernel/setores";
 
 type Props = {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ voltarPara?: string; alteracao?: string | string[] }>;
+  searchParams: Promise<{
+    voltarPara?: string;
+    alteracao?: string | string[];
+    aba?: string | string[];
+  }>;
 };
 
 type CargaDoCliente = Awaited<ReturnType<typeof carregarClienteParaPagina>>;
@@ -196,9 +206,12 @@ async function secoesDaFicha(clienteId: string, sessao: Sessao, voltarPara?: str
   return { origem, acaoDeAlteracao: alteracao, documentos, providencias };
 }
 
-function hrefDaPagina(id: string, voltarPara?: string) {
-  const consulta = voltarPara ? `?voltarPara=${encodeURIComponent(voltarPara)}` : "";
-  return `/clientes/${encodeURIComponent(id)}${consulta}`;
+function hrefDaPagina(id: string, voltarPara?: string, aba?: AbaDoAdmin) {
+  const consulta = new URLSearchParams();
+  if (voltarPara) consulta.set("voltarPara", voltarPara);
+  if (aba) consulta.set("aba", aba);
+  const texto = consulta.toString();
+  return `/clientes/${encodeURIComponent(id)}${texto ? `?${texto}` : ""}`;
 }
 
 function secaoDosDadosDoCliente(
@@ -285,7 +298,7 @@ function tituloDaPagina(readOnly: boolean) {
 
 export default async function Page({ params, searchParams }: Props) {
   const { id } = await params;
-  const { voltarPara, alteracao } = await searchParams;
+  const { voltarPara, alteracao, aba } = await searchParams;
   const sessao = await exigirSessao();
   const composicao = composicaoDoCadastro(sessao);
   if (composicao.tela === "adm")
@@ -366,6 +379,27 @@ export default async function Page({ params, searchParams }: Props) {
   });
   const secoes = await secoesDaFicha(id, sessao, voltarPara);
 
+  const conteudo = {
+    alteracoesContratuais: composicao.anexarAlteracao ? (
+      <AnexarAlteracaoContratualContainer
+        clienteId={id}
+        documentosIniciais={documentos?.ok ? documentos.value : undefined}
+      />
+    ) : undefined,
+    responsavelDoSetor: cadastroDoRh ? undefined : (campoResponsavel ?? faixasDoAdmin),
+    acompanhamentoRh: cadastroDoRh ? undefined : acompanhamentoRh,
+    observacoesRh:
+      observacoesRhDoAdmin?.ok && observacoesRhDoAdmin.value ? (
+        <ObservacoesDoRhContainer
+          clienteId={id}
+          observacoesIniciais={observacoesRhDoAdmin.value.observacoes}
+        />
+      ) : undefined,
+    ...secoes,
+    formulario,
+  };
+  const abaAtiva = sessao.papel === PAPEL_ADMIN ? abaDaUrl(aba) : undefined;
+
   return (
     <EditarCadastroOperacionalPage
       header={
@@ -376,26 +410,17 @@ export default async function Page({ params, searchParams }: Props) {
       }
       titulo={tituloDaPagina(readOnly)}
       voltarHref={hrefSeguro(voltarPara)}
-      alteracoesContratuais={
-        composicao.anexarAlteracao ? (
-          <AnexarAlteracaoContratualContainer
-            clienteId={id}
-            documentosIniciais={documentos?.ok ? documentos.value : undefined}
-          />
-        ) : undefined
+      abas={
+        abaAtiva && {
+          ativa: abaAtiva,
+          itens: ABAS_DO_ADMIN.map(({ valor, rotulo }) => ({
+            valor,
+            rotulo,
+            href: hrefDaPagina(id, voltarPara, valor),
+          })),
+        }
       }
-      responsavelDoSetor={cadastroDoRh ? undefined : (campoResponsavel ?? faixasDoAdmin)}
-      acompanhamentoRh={cadastroDoRh ? undefined : acompanhamentoRh}
-      observacoesRh={
-        observacoesRhDoAdmin?.ok && observacoesRhDoAdmin.value ? (
-          <ObservacoesDoRhContainer
-            clienteId={id}
-            observacoesIniciais={observacoesRhDoAdmin.value.observacoes}
-          />
-        ) : undefined
-      }
-      {...secoes}
-      formulario={formulario}
+      {...(abaAtiva ? secoesDaAba(abaAtiva, conteudo) : conteudo)}
     />
   );
 }
