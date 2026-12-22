@@ -13,10 +13,22 @@ import {
   removerAtores,
 } from "../../test-support/atores-de-acesso";
 import { CASOS_DA_FICHA, type CasoDaFicha } from "../../test-support/casos-de-acesso-da-ficha";
-import { removerClientesDeTeste } from "../../test-support/clientes-de-teste";
+import { CATALOGO_INICIAL_DE_PROVIDENCIAS } from "../../test-support/catalogo-de-providencias-inicial";
+import { criarClienteDeTeste, removerClientesDeTeste } from "../../test-support/clientes-de-teste";
 import { FICHA_CONFIRMAVEL } from "../../test-support/fichas-falsas";
 
-const CNPJS = ["11222333000181", "45723174000110", "04252011000110"];
+const CNPJS = [
+  "11222333000181",
+  "45723174000110",
+  "04252011000110",
+  "11222333000262",
+  "11222333000343",
+  "11222333000424",
+  "11222333000505",
+  "11222333000696",
+  "11222333000777",
+  "11222333000858",
+];
 
 const ator = (nome: string): CasoDaFicha => {
   const caso = CASOS_DA_FICHA.find((item) => item.nome === nome);
@@ -51,24 +63,55 @@ const PASSOS = {
   valores: { honorariosMensais: 850 },
 };
 
-async function fichaConfirmada(passos: Record<string, Record<string, unknown>> = PASSOS) {
+async function fichaConfirmada(
+  passos: Record<string, Record<string, unknown>> = PASSOS,
+  cumprir = true,
+  tipo: "abertura" | "transferencia" | "baixa" = "abertura",
+  verificar = true,
+) {
   const id = crypto.randomUUID();
   idsCriados.push(id);
   const adm = await repositorioDe("Funcionário do ADM");
-  const ficha = Ficha.builder().comId(id).comTipo("abertura").comCriadaPor("qualquer").build();
+  const ficha = Ficha.builder().comId(id).comTipo(tipo).comCriadaPor("qualquer").build();
   if (!ficha.ok) throw new Error(ficha.error.message);
   const resultados = [await adm.criar(ficha.value)];
   for (const [passo, dados] of Object.entries(passos)) {
     resultados.push(await adm.salvarPasso(id, passo, dados));
   }
   resultados.push(await adm.enviar(id), await (await repositorioDe("Admin")).confirmar(id));
+  if (verificar) {
+    resultados.push(await (await repositorioDe("Funcionário do Societário")).verificar(id));
+  }
   const falha = resultados.find((resultado) => !resultado.ok);
   if (falha && !falha.ok) throw new Error(falha.error.message);
+  if (verificar && cumprir) await cumprirObrigatorias(id);
   return id;
 }
 
-const concluir = async (fichaId: string, cnpj: string, nome = "Funcionário do Societário") =>
-  aplicador().aplicar({ fichaId, tipo: "abertura", cnpj, atorId: await idDe(nome) });
+async function cumprirObrigatorias(fichaId: string, exceto: string[] = []) {
+  const marcadoPor = await idDe("Funcionário do Societário");
+  const { error } = await adminDoBanco()
+    .from("ficha_providencias")
+    .insert(
+      CATALOGO_INICIAL_DE_PROVIDENCIAS.filter(
+        (modelo) => modelo.obrigatoria && !exceto.includes(modelo.chave),
+      ).map((modelo) => ({
+        ficha_id: fichaId,
+        chave: modelo.chave,
+        estado: "feito",
+        valor: modelo.valor === null ? null : "1234",
+        marcado_por: marcadoPor,
+      })),
+    );
+  if (error) throw new Error(error.message);
+}
+
+const concluir = async (
+  fichaId: string,
+  cnpj: string,
+  nome = "Funcionário do Societário",
+  tipo: "abertura" | "transferencia" | "alteracao" = "abertura",
+) => aplicador().aplicar({ fichaId, tipo, cnpj, atorId: await idDe(nome) });
 
 const linhas = async (tabela: string, coluna: string, valor: string, colunas = "*") => {
   const { data, error } = await adminDoBanco().from(tabela).select(colunas).eq(coluna, valor);
@@ -89,6 +132,78 @@ afterAll(async () => {
   await admin.from("fichas").delete().in("id", idsCriados);
   await admin.from("registros_auditoria").delete().in("alvo", idsCriados);
   await removerAtores(CASOS_DA_FICHA);
+});
+
+describe("verificação do Societário", () => {
+  let id: string;
+
+  beforeAll(async () => {
+    id = await fichaConfirmada(PASSOS, false, "abertura", false);
+  });
+
+  it("avisa o Societário quando o Admin confirma, com o tipo e o nome da empresa", async () => {
+    const avisos = await linhas("notificacoes", "ficha_id", id);
+    const paraOSocietario = avisos.filter(
+      (aviso) => aviso.destinatario_id !== undefined && aviso.tipo === "formulario_confirmado",
+    );
+    const societario = await idDe("Funcionário do Societário");
+
+    expect(paraOSocietario.map((aviso) => aviso.destinatario_id)).toContain(societario);
+    expect(paraOSocietario.map((aviso) => aviso.destinatario_id)).not.toContain(
+      await idDe("Funcionário do ADM"),
+    );
+    expect(paraOSocietario[0].mensagem).toBe("Abertura de empresa: Padaria Pão Quente Ltda");
+  });
+
+  it.each([
+    ["abertura" as const, "Abertura de empresa: Padaria Pão Quente Ltda"],
+    ["transferencia" as const, "Transferência: Padaria Pão Quente Ltda"],
+    ["baixa" as const, "Baixa: Padaria Pão Quente Ltda"],
+  ])("o aviso de %s diz o tipo", async (tipo, mensagem) => {
+    const outra = await fichaConfirmada(PASSOS, false, tipo, false);
+
+    const avisos = await linhas("notificacoes", "ficha_id", outra);
+
+    expect(avisos.find((aviso) => aviso.tipo === "formulario_confirmado")?.mensagem).toBe(mensagem);
+  });
+
+  it("o banco não deixa o Societário alterar o formulário antes de verificar", async () => {
+    const recusada = await (
+      await repositorioDe("Funcionário do Societário")
+    ).salvarPasso(id, "empresa", PASSOS.empresa);
+
+    expect(recusada.ok).toBe(false);
+  });
+
+  it("o banco não conclui a Ficha que não foi verificada", async () => {
+    const { error } = await adminDoBanco()
+      .from("fichas")
+      .update({ estado: "concluida" })
+      .eq("id", id);
+
+    expect(error?.code).toBe("55000");
+  });
+
+  it.each(["Admin", "Funcionário do ADM"])("%s não verifica", async (nome) => {
+    const recusada = await (await repositorioDe(nome)).verificar(id);
+
+    expect(!recusada.ok && recusada.error).toBeInstanceOf(ForbiddenError);
+  });
+
+  it("o Societário verifica uma vez, e devolver apaga a verificação", async () => {
+    const societario = await repositorioDe("Funcionário do Societário");
+
+    expect((await societario.verificar(id)).ok).toBe(true);
+    const repetida = await societario.verificar(id);
+    expect(!repetida.ok && repetida.error).toBeInstanceOf(ConflictError);
+
+    expect((await societario.devolver(id, "Falta o contrato.")).ok).toBe(true);
+    expect((await linhas("fichas", "id", id))[0].verificada_em).toBeNull();
+  });
+
+  afterAll(async () => {
+    await adminDoBanco().from("fichas").delete().eq("id", id);
+  });
 });
 
 describe("conclusão da abertura", () => {
@@ -282,4 +397,369 @@ describe("recusas", () => {
       ]).toEqual(["42501", "42501", "42501", "42501"]);
     },
   );
+});
+
+describe("providências na conclusão", () => {
+  const CNPJ_DAS_PROVIDENCIAS = [CNPJS[1]];
+
+  async function clienteDaConclusao(fichaId: string, cnpj: string) {
+    const concluida = await concluir(fichaId, cnpj);
+    if (!concluida.ok) throw new Error(concluida.error.message);
+    return concluida.value.clienteId;
+  }
+
+  it("não conclui com obrigatória a fazer e diz qual falta", async () => {
+    const id = await fichaConfirmada(PASSOS, false);
+    await cumprirObrigatorias(id, ["procuracao_do_escritorio"]);
+
+    const concluida = await concluir(id, CNPJ_DAS_PROVIDENCIAS[0]);
+
+    expect(!concluida.ok && concluida.error).toBeInstanceOf(ValidationError);
+    expect(!concluida.ok && concluida.error.message).toContain("Procuração do escritório");
+    expect(await clientesComCnpj(CNPJ_DAS_PROVIDENCIAS[0])).toHaveLength(0);
+    expect((await linhas("fichas", "id", id))[0].estado).toBe("confirmada");
+  });
+
+  it("o documento anexado cumpre a providência, sem marcar nada", async () => {
+    const id = await fichaConfirmada(PASSOS, false);
+    await cumprirObrigatorias(id, ["contrato_de_prestacao"]);
+    const { error } = await adminDoBanco()
+      .from("ficha_documentos")
+      .insert({
+        id: crypto.randomUUID(),
+        ficha_id: id,
+        categoria: "contrato_de_prestacao",
+        versao: 1,
+        caminho: `${id}/contrato.pdf`,
+        nome_do_arquivo: "contrato.pdf",
+        tipo_mime: "application/pdf",
+        tamanho_em_bytes: 10,
+        enviado_por: await idDe("Funcionário do Societário"),
+      });
+    if (error) throw new Error(error.message);
+
+    const clienteId = await clienteDaConclusao(id, CNPJ_DAS_PROVIDENCIAS[0]);
+
+    expect(await linhas("clientes", "id", clienteId)).toHaveLength(1);
+  });
+
+  it("as postergáveis seguem para o Cliente e as obrigatórias não", async () => {
+    const id = await fichaConfirmada();
+    const clienteId = await clienteDaConclusao(id, CNPJS[4]);
+
+    const doCliente = await linhas("cliente_providencias", "cliente_id", clienteId);
+
+    expect(doCliente.map((linha) => linha.chave).sort()).toEqual([
+      "alvara",
+      "bombeiros",
+      "ponto_de_referencia",
+      "protocolo_da_abertura",
+      "vigilancia_sanitaria",
+      "vinculo_com_a_prefeitura",
+    ]);
+    expect(doCliente.every((linha) => linha.estado === "a_fazer")).toBe(true);
+    expect(doCliente.find((linha) => linha.chave === "vinculo_com_a_prefeitura")).toMatchObject({
+      acesso_a_portal: true,
+      valor_tipo: "protocolo",
+    });
+  });
+
+  it("grava no Cliente o protocolo e o código no sistema contábil", async () => {
+    const id = await fichaConfirmada();
+    await adminDoBanco()
+      .from("ficha_providencias")
+      .insert({
+        ficha_id: id,
+        chave: "protocolo_da_abertura",
+        estado: "feito",
+        valor: "PROT-2026-1",
+        marcado_por: await idDe("Funcionário do Societário"),
+      });
+
+    const clienteId = await clienteDaConclusao(id, CNPJS[3]);
+
+    const [cliente] = await linhas("clientes", "id", clienteId);
+    expect(cliente).toMatchObject({
+      protocolo: "PROT-2026-1",
+      codigo_no_sistema_contabil: "1234",
+    });
+  });
+});
+
+describe("conclusão da transferência recebida", () => {
+  const EMPRESA = {
+    ...FICHA_CONFIRMAVEL.empresa,
+    cnpj: CNPJS[5],
+    escritorioAntigo: "Contábil Antiga",
+    dataDeInicio: "2027-01-10",
+  };
+  const PASSOS_DA_TRANSFERENCIA = { ...PASSOS, empresa: EMPRESA };
+  const SOCIETARIO = "Funcionário do Societário";
+
+  const transferencia = (
+    passos: Record<string, Record<string, unknown>> = PASSOS_DA_TRANSFERENCIA,
+  ) => fichaConfirmada(passos, true, "transferencia");
+
+  it("grava a origem, o escritório antigo e a data de início no Cliente", async () => {
+    const id = await transferencia();
+
+    const concluida = await concluir(id, CNPJS[5], SOCIETARIO, "transferencia");
+
+    expect(concluida.ok).toBe(true);
+    if (!concluida.ok) return;
+    const [cliente] = await linhas("clientes", "id", concluida.value.clienteId);
+    expect(cliente).toMatchObject({
+      cnpj: CNPJS[5],
+      origem: "transferencia",
+      escritorio_antigo: "Contábil Antiga",
+      data_inicio_responsabilidade: "2027-01-10",
+      data_fim_responsabilidade: null,
+    });
+    const [ficha] = await linhas("fichas", "id", id);
+    expect(ficha).toMatchObject({ estado: "concluida", cliente_id: concluida.value.clienteId });
+  });
+
+  it("a data de início futura deixa o Cliente a iniciar", async () => {
+    const [cliente] = await linhas("clientes", "cnpj", CNPJS[5]);
+
+    const { data, error } = await adminDoBanco().rpc("situacao_do_cliente", {
+      p_inicio: cliente.data_inicio_responsabilidade,
+      p_fim: cliente.data_fim_responsabilidade,
+    });
+
+    expect(error).toBeNull();
+    expect(data).toBe("a_iniciar");
+  });
+
+  it("recusa a transferência sem escritório antigo, sem criar Cliente", async () => {
+    const id = await transferencia({
+      ...PASSOS,
+      empresa: { ...EMPRESA, cnpj: CNPJS[6], escritorioAntigo: "" },
+    });
+
+    const concluida = await concluir(id, CNPJS[6], SOCIETARIO, "transferencia");
+
+    expect(concluida.ok).toBe(false);
+    expect(await clientesComCnpj(CNPJS[6])).toHaveLength(0);
+  });
+
+  it("recusa o CNPJ que não é o do formulário", async () => {
+    const id = await transferencia({ ...PASSOS, empresa: { ...EMPRESA, cnpj: CNPJS[6] } });
+
+    const concluida = await concluir(id, CNPJS[7], SOCIETARIO, "transferencia");
+
+    expect(concluida.ok).toBe(false);
+    expect(await clientesComCnpj(CNPJS[7])).toHaveLength(0);
+  });
+
+  it("a origem gravada tem de ser a do tipo da Ficha", async () => {
+    const id = await transferencia({ ...PASSOS, empresa: { ...EMPRESA, cnpj: CNPJS[6] } });
+
+    const { error } = await adminDoBanco().rpc("concluir_ficha_de_abertura", {
+      p_ficha_id: id,
+      p_ator_id: await idDe(SOCIETARIO),
+      p_cliente_id: crypto.randomUUID(),
+      p_dados: { cnpj: CNPJS[6], origem: "abertura" },
+      p_passos: {},
+    });
+
+    expect(error?.message).toContain("origem do Cliente difere");
+  });
+});
+
+describe("Ficha de alteração", () => {
+  const SOCIETARIO = "Funcionário do Societário";
+  let clienteId: string;
+
+  beforeAll(async () => {
+    clienteId = await criarClienteDeTeste(CNPJS[8], "simples_nacional");
+  });
+
+  async function alteracaoConfirmada(
+    propor: (passos: Record<string, Record<string, unknown>>) => void,
+    passosSalvos = ["empresa", "endereco"],
+  ) {
+    const id = crypto.randomUUID();
+    idsCriados.push(id);
+    const adm = await repositorioDe("Funcionário do ADM");
+    const ficha = Ficha.builder().comId(id).comTipo("alteracao").comCriadaPor("qualquer").build();
+    if (!ficha.ok) throw new Error(ficha.error.message);
+    const criada = await adm.criarDeAlteracao(ficha.value, clienteId);
+    if (!criada.ok) throw new Error(criada.error.message);
+    const lida = await adm.buscarPorId(id);
+    if (!lida.ok || !lida.value) throw new Error("Ficha sumiu");
+    const passos = JSON.parse(JSON.stringify(lida.value.passos)) as Record<
+      string,
+      Record<string, unknown>
+    >;
+    propor(passos);
+    for (const passo of passosSalvos) {
+      const salvo = await adm.salvarPasso(id, passo, passos[passo]);
+      if (!salvo.ok) throw new Error(salvo.error.message);
+    }
+    for (const proxima of [
+      await adm.enviar(id),
+      await (await repositorioDe("Admin")).confirmar(id),
+      await (await repositorioDe("Funcionário do Societário")).verificar(id),
+    ]) {
+      if (!proxima.ok) throw new Error(proxima.error.message);
+    }
+    await cumprirObrigatorias(id);
+    return id;
+  }
+
+  it("o aviso da alteração diz o tipo", async () => {
+    const id = await alteracaoConfirmada(() => undefined);
+
+    const avisos = await linhas("notificacoes", "ficha_id", id);
+
+    expect(avisos.find((aviso) => aviso.tipo === "formulario_confirmado")?.mensagem).toMatch(
+      /^Alteração/,
+    );
+  });
+
+  const concluirAlteracao = async (id: string) => concluir(id, CNPJS[8], SOCIETARIO, "alteracao");
+
+  it("nasce pré-preenchida com os dados do Cliente e guarda o antes", async () => {
+    const id = await alteracaoConfirmada(() => undefined);
+
+    const [ficha] = await linhas("fichas", "id", id);
+    const [antes] = await linhas("ficha_dados_do_cliente_antes", "ficha_id", id);
+    const passos = await linhas("ficha_passos", "ficha_id", id);
+
+    expect(ficha).toMatchObject({ tipo: "alteracao", cliente_id: clienteId });
+    expect(antes.dados).toMatchObject({ empresa: { cnpj: CNPJS[8], regime: "simples_nacional" } });
+    expect(passos.map((p) => p.passo)).toEqual(
+      expect.arrayContaining(["empresa", "endereco", "socios"]),
+    );
+  });
+
+  it("a conclusão aplica a mudança, grava um evento por campo com a Ficha e reconfere o antes", async () => {
+    const id = await alteracaoConfirmada((passos) => {
+      passos.empresa.razaoSocial = ["Cliente Renomeado Ltda"];
+      passos.empresa.telefone = "45999990000";
+      passos.endereco.cidade = "Foz do Iguaçu";
+    });
+
+    const concluida = await concluirAlteracao(id);
+
+    expect(concluida.ok && concluida.value.clienteId).toBe(clienteId);
+    const [cliente] = await linhas("clientes", "id", clienteId);
+    expect(cliente).toMatchObject({
+      empresa: "Cliente Renomeado Ltda",
+      telefone: "45999990000",
+      cidade: "Foz do Iguaçu",
+    });
+    const eventos = await linhas(
+      "mudancas_de_cadastro",
+      "ficha_id",
+      id,
+      "campo, valor_anterior, valor_novo",
+    );
+    expect(eventos.map((e) => e.campo).sort()).toEqual(["cidade", "empresa", "telefone"]);
+    expect(eventos.find((e) => e.campo === "empresa")).toMatchObject({
+      valor_anterior: "Cliente de Teste Ltda",
+      valor_novo: "Cliente Renomeado Ltda",
+    });
+    const [ficha] = await linhas("fichas", "id", id);
+    expect(ficha).toMatchObject({ estado: "concluida" });
+  });
+
+  it("recusa a conclusão quando o Cliente mudou desde que a Ficha foi aberta", async () => {
+    const id = await alteracaoConfirmada((passos) => {
+      passos.empresa.nomeFantasia = "Fantasia da Ficha";
+    });
+    const { error } = await adminDoBanco()
+      .from("clientes")
+      .update({ porte: "me" })
+      .eq("id", clienteId);
+    if (error) throw new Error(error.message);
+
+    const concluida = await concluirAlteracao(id);
+
+    expect(!concluida.ok && concluida.error).toBeInstanceOf(ConflictError);
+    expect((await linhas("clientes", "id", clienteId))[0].nome_fantasia).not.toBe(
+      "Fantasia da Ficha",
+    );
+  });
+
+  it("o aviso de confirmação diz que é uma alteração", async () => {
+    const id = await alteracaoConfirmada(() => undefined);
+
+    const avisos = await linhas("notificacoes", "ficha_id", id);
+
+    expect(avisos.find((aviso) => aviso.tipo === "formulario_confirmado")?.mensagem).toMatch(
+      /^Alteração: /,
+    );
+  });
+
+  it("o sócio de outro Cliente não é sobrescrito pela conclusão", async () => {
+    const outroCliente = await criarClienteDeTeste(CNPJS[9], "simples_nacional");
+    const socioAlheio = crypto.randomUUID();
+    const original = {
+      id: socioAlheio,
+      cliente_id: outroCliente,
+      tipo: "pf",
+      nome: "Sócio do Outro Cliente",
+      identificacao: "52998224725",
+      participacao: 100,
+      administrador: true,
+    };
+    const inserido = await adminDoBanco().from("cliente_socios").insert(original);
+    if (inserido.error) throw new Error(inserido.error.message);
+    const id = await alteracaoConfirmada(
+      (passos) => {
+        passos.socios = {
+          socios: [{ id: socioAlheio, tipo: "pf", nome: "Invasor", identificacao: "52998224725" }],
+        };
+      },
+      ["empresa", "endereco", "socios"],
+    );
+
+    const concluida = await concluirAlteracao(id);
+
+    expect(concluida.ok).toBe(false);
+    expect(await linhas("cliente_socios", "id", socioAlheio)).toEqual([
+      expect.objectContaining({ cliente_id: outroCliente, nome: "Sócio do Outro Cliente" }),
+    ]);
+    expect((await linhas("fichas", "id", id))[0]).toMatchObject({ estado: "confirmada" });
+  });
+
+  it("a troca de Regime não passa por esta Ficha", async () => {
+    await adminDoBanco().from("clientes").update({ porte: null }).eq("id", clienteId);
+    const id = await alteracaoConfirmada((passos) => {
+      passos.empresa.regime = "lucro_presumido";
+    });
+
+    const concluida = await concluirAlteracao(id);
+
+    expect(!concluida.ok && concluida.error).toBeInstanceOf(ValidationError);
+  });
+
+  it("a edição direta dos dados da Ficha é recusada e a sem mudança segue aceita", async () => {
+    const adm = await entrarComoAtor(ator("Funcionário do ADM"));
+    const lido = {
+      p_lido_empresa: "Cliente Renomeado Ltda",
+      p_lido_cnpj: CNPJS[8],
+      p_lido_email: null,
+    };
+
+    const mudando = await adm.rpc("editar_dados_do_cliente", {
+      p_cliente_id: clienteId,
+      p_empresa: "Outro Nome",
+      p_cnpj: CNPJS[8],
+      p_email: null,
+      ...lido,
+    });
+    const igual = await adm.rpc("editar_dados_do_cliente", {
+      p_cliente_id: clienteId,
+      p_empresa: "Cliente Renomeado Ltda",
+      p_cnpj: CNPJS[8],
+      p_email: null,
+      ...lido,
+    });
+
+    expect(mudando.error?.code).toBe("55000");
+    expect(igual.error).toBeNull();
+  });
 });

@@ -35,11 +35,28 @@ describe("pendenciasParaConfirmar", () => {
     ]);
   });
 
-  it("transferência não cobra os mínimos da abertura, mas cobra atividade e sócio", () => {
+  it("transferência cobra os mínimos dela, o nome, o Regime, a atividade e o sócio", () => {
     expect(pendenciasParaConfirmar("transferencia", {})).toEqual([
+      "Informe um CNPJ válido.",
+      expect.stringContaining("Informe o escritório antigo"),
+      "Informe a data de início da responsabilidade.",
+      "Informe o nome da empresa.",
+      "Informe o Regime.",
       "Informe a atividade principal.",
       "Informe ao menos um sócio.",
     ]);
+  });
+
+  it("transferência completa não tem pendência, sem exigir a data da abertura", () => {
+    const empresa = {
+      razaoSocial: ["Padaria Boa LTDA"],
+      regime: "simples_nacional",
+      cnpj: "04252011000110",
+      escritorioAntigo: "Contábil Antiga",
+      dataDeInicio: "2027-01-10",
+    };
+
+    expect(pendenciasParaConfirmar("transferencia", { ...COMPLETO, empresa })).toEqual([]);
   });
 
   it("atividade sem a marca de principal continua pendente", () => {

@@ -43,6 +43,31 @@ describe("useDocumentosContratuais (#140)", () => {
     expect(listar).not.toHaveBeenCalled();
   });
 
+  it("carga nova do servidor (router.refresh) substitui a do cache, sem action", async () => {
+    const depoisDoAnexo = [
+      { tipo: "alteracao" as const, numero: 2, data: "2026-11-30", arquivo: "alt-2.pdf" },
+    ];
+    const { result, rerender } = renderHook(
+      ({ iniciais }) => useDocumentosContratuais(CLIENTE, iniciais),
+      {
+        wrapper: clienteEstavel(),
+        initialProps: { iniciais: DOCUMENTOS as Parameters<typeof useDocumentosContratuais>[1] },
+      },
+    );
+
+    rerender({ iniciais: depoisDoAnexo });
+
+    await waitFor(() => expect(result.current.data).toEqual(depoisDoAnexo));
+    expect(listar).not.toHaveBeenCalled();
+  });
+
+  function clienteEstavel() {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    return function WrapperEstavel({ children }: { children: ReactNode }) {
+      return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
+    };
+  }
+
   describe("alteracaoEmFoco (R171-02)", () => {
     const ALT = (numero: number) => ({
       tipo: "alteracao" as const,

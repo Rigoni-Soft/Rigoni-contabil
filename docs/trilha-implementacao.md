@@ -78,23 +78,23 @@ Prioridade, nesta ordem, **sem intercalar**: (A) a **Ficha de ponta a ponta**, d
 
 ## Rodada 4 (4 PRs em paralelo, 8 tickets): Ficha
 
-- [ ] **A8: Ficha de transferência recebida** (spec #372; depende de A6, A7; 2 tickets)
-  - [ ] #477 (backend): Ficha de transferência recebida: mínimos, CNPJ duplicado e conclusão com origem (espera #462, #476)
-  - [ ] #478 (frontend): Ficha de transferência e CNPJ que preenche as sugestões (espera #463, #477)
+- [x] **A8: Ficha de transferência recebida** (spec #372; depende de A6, A7; 2 tickets)
+  - [x] #477 (backend): Ficha de transferência recebida: mínimos, CNPJ duplicado e conclusão com origem (espera #462, #476)
+  - [x] #478 (frontend): Ficha de transferência e CNPJ que preenche as sugestões (espera #463, #477)
 
-- [ ] **A9: Ficha de alteração (pré-preenchida e revisão lado a lado)** (spec #372; depende de A7; 2 tickets)
+- [x] **A9: Ficha de alteração (pré-preenchida e revisão lado a lado)** (spec #372; depende de A7; 2 tickets)
   - Nota: O #483 (troca de Regime) fica para a A12: depende das Providências.
-    - [ ] #481 (backend): Ficha de alteração: pré-preenchida, diferença e reconferência do "antes" (espera #462)
-    - [ ] #482 (frontend): Abrir Ficha de alteração pelo Cliente e revisão lado a lado (espera #463, #481)
+    - [x] #481 (backend): Ficha de alteração: pré-preenchida, diferença e reconferência do "antes" (espera #462)
+    - [x] #482 (frontend): Abrir Ficha de alteração pelo Cliente e revisão lado a lado (espera #463, #481)
 
-- [ ] **A10: Documentos do Cliente depois da conclusão** (spec #372; depende de A7; 2 tickets)
-  - [ ] #486 (backend): Documentos do Cliente depois da conclusão: anexar, versões e quem lê (espera #462)
-  - [ ] #487 (frontend): Documentos no cadastro do Cliente, por categoria e com versões (espera #463, #486)
+- [x] **A10: Documentos do Cliente depois da conclusão** (spec #372; depende de A7; 2 tickets)
+  - [x] #486 (backend): Documentos do Cliente depois da conclusão: anexar, versões e quem lê (espera #462)
+  - [x] #487 (frontend): Documentos no cadastro do Cliente, por categoria e com versões (espera #463, #486)
 
-- [ ] **C1: Providências** (spec #372; depende de A7; 2 tickets)
+- [x] **C1: Providências** (spec #372; depende de A7; 2 tickets)
   - Nota: Destrava cancelamento, baixa, troca de Regime e dashboard do Societário.
-    - [ ] #464 (backend): Providências: catálogo inicial, cópia na Ficha, estados e trava da conclusão (espera #462)
-    - [ ] #465 (frontend): Providências na Ficha e no Cliente (espera #463, #464)
+    - [x] #464 (backend): Providências: catálogo inicial, cópia na Ficha, estados e trava da conclusão (espera #462)
+    - [x] #465 (frontend): Providências na Ficha e no Cliente (espera #463, #464)
 
 ## Rodada 5 (2 PRs em paralelo, 5 tickets): Ficha
 

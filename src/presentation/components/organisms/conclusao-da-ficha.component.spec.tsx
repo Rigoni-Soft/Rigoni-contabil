@@ -50,6 +50,37 @@ describe("ConclusaoDaFicha", () => {
     );
   });
 
+  it("na transferência o CNPJ só se confere e o texto é o da transferência", async () => {
+    const props = montar({ tipo: "transferencia" });
+
+    expect(screen.getByRole("heading", { name: "Concluir a transferência" })).toBeInTheDocument();
+    expect(screen.getByLabelText(/CNPJ/)).toHaveAttribute("readonly");
+    expect(screen.getByLabelText(/CNPJ/)).toBeEnabled();
+    await concluir();
+    expect(props.aoConcluir).toHaveBeenCalled();
+  });
+
+  it("na transferência a recusa aparece solta, não como erro do campo desativado", () => {
+    montar({ tipo: "transferencia", erro: { texto: "Faltam providências obrigatórias: Alvará." } });
+
+    expect(screen.getByRole("alert")).toHaveTextContent("Faltam providências obrigatórias");
+    expect(screen.getByLabelText(/CNPJ/)).not.toBeInvalid();
+  });
+
+  it("transferência concluída avisa que o Cliente foi criado", () => {
+    montar({ hrefDoCliente: "/clientes/c1", tipo: "transferencia" });
+
+    expect(screen.getByRole("status")).toHaveTextContent("Transferência concluída");
+  });
+
+  it("alteração concluída não fala em abertura nem em Cliente criado", () => {
+    montar({ hrefDoCliente: "/clientes/c1", tipo: "alteracao" });
+
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "Alteração concluída. O Cliente foi atualizado.",
+    );
+  });
+
   it("concluída, troca o formulário pelo atalho do Cliente", () => {
     montar({ hrefDoCliente: "/clientes/c1" });
 

@@ -1,5 +1,8 @@
 import { BotaoDeArquivo } from "@/presentation/components/atoms/botao-de-arquivo.component";
-import { BotaoExcluir } from "@/presentation/components/atoms/botoes-de-acao.component";
+import {
+  BotaoExcluir,
+  BotaoNeutro,
+} from "@/presentation/components/atoms/botoes-de-acao.component";
 import { Linha, Pilha } from "@/presentation/components/atoms/caixa.component";
 import { Texto } from "@/presentation/components/atoms/texto.component";
 import {
@@ -14,7 +17,9 @@ export type LinhaDoDocumento = {
   atual?: VersaoDeDocumento;
   anteriores: VersaoDeDocumento[];
   aoEscolher: (arquivo: File) => void;
+  semAnexar?: boolean;
   aoRemover?: () => void;
+  aoAbrir?: () => void;
 };
 
 type LinhaDeDocumentoProps = {
@@ -24,7 +29,7 @@ type LinhaDeDocumentoProps = {
 };
 
 export function LinhaDeDocumento({ linha, aceitar, ocupado }: LinhaDeDocumentoProps) {
-  const { chave, rotulo, atual, anteriores, aoEscolher, aoRemover } = linha;
+  const { chave, rotulo, atual, anteriores, aoEscolher, aoRemover, aoAbrir, semAnexar } = linha;
   const nomeDoItem = linha.rotuloAcessivel ?? rotulo;
   return (
     <Pilha espaco={1} className="px-3 py-2">
@@ -39,18 +44,29 @@ export function LinhaDeDocumento({ linha, aceitar, ocupado }: LinhaDeDocumentoPr
               {atual.quando && ` · ${atual.quando}`}
             </Texto>
           ) : (
-            <Texto variante="apoio">Pendente</Texto>
+            <Texto variante="apoio">{semAnexar ? "Sem documento" : "Pendente"}</Texto>
           )}
         </Pilha>
         <Linha alinhar="centro" espaco={2}>
-          <BotaoDeArquivo
-            id={`ficha-documento-${chave}`}
-            rotulo={atual ? "Anexar nova versão" : "Anexar"}
-            rotuloAcessivel={`${atual ? "Anexar nova versão de" : "Anexar"} ${nomeDoItem}`}
-            aceitar={aceitar}
-            ocupado={ocupado}
-            onEscolher={aoEscolher}
-          />
+          {aoAbrir && atual && (
+            <BotaoNeutro
+              tamanho="sm"
+              rotulo="Abrir"
+              ocupado={ocupado}
+              aria-label={`Abrir ${nomeDoItem}`}
+              onClick={aoAbrir}
+            />
+          )}
+          {!semAnexar && (
+            <BotaoDeArquivo
+              id={`ficha-documento-${chave}`}
+              rotulo={atual ? "Anexar nova versão" : "Anexar"}
+              rotuloAcessivel={`${atual ? "Anexar nova versão de" : "Anexar"} ${nomeDoItem}`}
+              aceitar={aceitar}
+              ocupado={ocupado}
+              onEscolher={aoEscolher}
+            />
+          )}
           {aoRemover && atual && (
             <BotaoExcluir
               tamanho="sm"

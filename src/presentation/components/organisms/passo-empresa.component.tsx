@@ -1,5 +1,6 @@
 import { CampoDeOpcoes } from "@/presentation/components/molecules/campo-de-opcoes.component";
 import { CampoDeTexto } from "@/presentation/components/molecules/campo-de-texto.component";
+import { CamposComunsDaEmpresa } from "@/presentation/components/molecules/campos-comuns-da-empresa.component";
 import { CartaoDoPasso } from "@/presentation/components/molecules/cartao-do-passo.component";
 
 export type ValoresDoPassoEmpresa = {
@@ -21,6 +22,7 @@ type PassoEmpresaProps = {
   aoMudar: (parcial: Partial<ValoresDoPassoEmpresa>) => void;
   erros?: Partial<Record<CampoObrigatorio, string>>;
   aoSair?: (campo: CampoObrigatorio) => void;
+  alteracao?: boolean;
 };
 
 const ROTULOS_DAS_OPCOES = ["Razão social, 1ª opção", "2ª opção", "3ª opção"];
@@ -32,6 +34,7 @@ export function PassoEmpresa({
   aoMudar,
   erros = {},
   aoSair,
+  alteracao = false,
 }: PassoEmpresaProps) {
   const mudarOpcao = (indice: number, texto: string) => {
     const opcoes = ROTULOS_DAS_OPCOES.map((_, i) => valores.razaoSocial[i] ?? "");
@@ -57,17 +60,28 @@ export function PassoEmpresa({
           className={indice === 0 ? "sm:col-span-2" : undefined}
         />
       ))}
-      <CampoDeTexto
-        id="ficha-data"
-        rotulo="Data de início"
-        obrigatorio
-        erro={erros.data}
-        onBlur={() => aoSair?.("data")}
-        type="date"
-        value={valores.data}
-        onChange={(evento) => aoMudar({ data: evento.target.value })}
-      />
-      {regimes && (
+      {!alteracao && (
+        <CampoDeTexto
+          id="ficha-data"
+          rotulo="Data de início"
+          obrigatorio
+          erro={erros.data}
+          onBlur={() => aoSair?.("data")}
+          type="date"
+          value={valores.data}
+          onChange={(evento) => aoMudar({ data: evento.target.value })}
+        />
+      )}
+      {regimes && alteracao && (
+        <CampoDeTexto
+          id="ficha-regime"
+          rotulo="Regime"
+          readOnly
+          visualizacao
+          value={regimes.find(([valor]) => valor === valores.regime)?.[1] ?? valores.regime}
+        />
+      )}
+      {regimes && !alteracao && (
         <CampoDeOpcoes
           id="ficha-regime"
           rotulo="Regime"
@@ -80,39 +94,7 @@ export function PassoEmpresa({
           opcoes={regimes.map(([valor, rotulo]) => ({ valor, rotulo }))}
         />
       )}
-      <CampoDeOpcoes
-        id="ficha-porte"
-        rotulo="Porte"
-        value={valores.porte}
-        onChange={(evento) => aoMudar({ porte: evento.target.value })}
-        placeholder="Escolha"
-        opcoes={portes.map(([valor, rotulo]) => ({ valor, rotulo }))}
-      />
-      <CampoDeTexto
-        id="ficha-nome-fantasia"
-        rotulo="Nome fantasia"
-        maxLength={200}
-        value={valores.nomeFantasia}
-        onChange={(evento) => aoMudar({ nomeFantasia: evento.target.value })}
-      />
-      <CampoDeTexto
-        id="ficha-telefone"
-        rotulo="Telefone"
-        type="tel"
-        inputMode="tel"
-        maxLength={20}
-        value={valores.telefone}
-        onChange={(evento) => aoMudar({ telefone: evento.target.value })}
-      />
-      <CampoDeTexto
-        id="ficha-email"
-        rotulo="E-mail"
-        type="email"
-        maxLength={254}
-        value={valores.email}
-        onChange={(evento) => aoMudar({ email: evento.target.value })}
-        className="sm:col-span-2"
-      />
+      <CamposComunsDaEmpresa valores={valores} portes={portes} aoMudar={aoMudar} />
     </CartaoDoPasso>
   );
 }

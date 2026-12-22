@@ -274,7 +274,7 @@ describe('fonte de busca "ficha" (integração)', () => {
       {
         id: idsDeFicha[0],
         titulo: NOME_DA_EMPRESA,
-        dados: { tipo: "abertura", estado: "rascunho" },
+        dados: { tipo: "abertura", estado: "rascunho", verificada: "" },
       },
     ]);
   });

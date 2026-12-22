@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useEffect, useRef, useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 
 import type { DocumentoContratualVisivelDto } from "@/modules/clientes/application/ports/in/documentos-contratuais-cliente.provider";
 
@@ -27,6 +27,13 @@ export function useDocumentosContratuais(
   });
 
   const { data, refetch } = query;
+  const queryClient = useQueryClient();
+  const doServidor = useRef(iniciais);
+  useEffect(() => {
+    if (!iniciais || iniciais === doServidor.current) return;
+    doServidor.current = iniciais;
+    queryClient.setQueryData(chaveDocumentosContratuais(clienteId), iniciais);
+  }, [queryClient, clienteId, iniciais]);
   const ausente =
     alteracaoEmFoco !== undefined &&
     data !== undefined &&

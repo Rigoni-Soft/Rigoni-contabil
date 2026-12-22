@@ -4,28 +4,23 @@ import { act, renderHook } from "@testing-library/react";
 
 import { concluirFichaAction } from "@/modules/fichas/presentation/view-models/fichas/fichas.actions";
 
-import { FichaContext, type FichaDoContexto } from "./ficha.context";
 import { useConclusaoDaFicha } from "./use-conclusao-da-ficha.hook";
 
-const refresh = jest.fn();
-
-jest.mock("next/navigation", () => ({ useRouter: () => ({ refresh }) }));
 jest.mock("@/modules/fichas/presentation/view-models/fichas/fichas.actions", () => ({
   concluirFichaAction: jest.fn(),
 }));
 
-const salvarPendentes = jest.fn();
-
-function montar(concluir = true) {
-  const ficha = { acoes: { concluir }, salvarPendentes } as unknown as FichaDoContexto;
+function envoltorio() {
   const cliente = new QueryClient();
-  const wrapper = ({ children }: { children: ReactNode }) =>
-    createElement(
-      QueryClientProvider,
-      { client: cliente },
-      createElement(FichaContext, { value: ficha }, children),
-    );
-  const hook = renderHook(() => useConclusaoDaFicha(), { wrapper });
+  return function Envoltorio({ children }: { children: ReactNode }) {
+    return createElement(QueryClientProvider, { client: cliente }, children);
+  };
+}
+
+function montar() {
+  const hook = renderHook(() => useConclusaoDaFicha({ fichaId: "f1", tipo: "abertura" }), {
+    wrapper: envoltorio(),
+  });
   act(() => hook.result.current.aoMudarCnpj("11.222.333/0001-81"));
   return hook;
 }
@@ -37,20 +32,59 @@ const recusar = (fields?: Record<string, string[]>) =>
   });
 
 beforeEach(() => {
-  refresh.mockReset();
-  salvarPendentes.mockReset().mockResolvedValue("f1");
   jest
     .mocked(concluirFichaAction)
     .mockReset()
     .mockResolvedValue({ ok: true, data: { clienteId: "c1" } });
 });
 
-describe("useConclusaoDaFicha", () => {
-  it("só aparece para quem pode concluir", () => {
-    expect(montar(false).result.current.visivel).toBe(false);
-    expect(montar(true).result.current.visivel).toBe(true);
+describe("useConclusaoDaFicha na alteração", () => {
+  it("sem CNPJ no formulário, manda corrigir lá", () => {
+    const { result } = renderHook(() => useConclusaoDaFicha({ fichaId: "f1", tipo: "alteracao" }), {
+      wrapper: envoltorio(),
+    });
+
+    act(() => result.current.aoSairDoCnpj());
+
+    expect(result.current.erro).toEqual({
+      texto: "Preencha o CNPJ no formulário antes de concluir.",
+    });
   });
 
+  it("já traz o CNPJ do formulário", () => {
+    const { result } = renderHook(
+      () =>
+        useConclusaoDaFicha({ fichaId: "f1", tipo: "alteracao", cnpjDaFicha: "11222333000181" }),
+      { wrapper: envoltorio() },
+    );
+
+    expect(result.current.cnpj).toBe("11.222.333/0001-81");
+  });
+});
+
+describe("useConclusaoDaFicha na transferência", () => {
+  it("já traz o CNPJ do formulário, mascarado, e conclui com ele", async () => {
+    const { result } = renderHook(
+      () =>
+        useConclusaoDaFicha({
+          fichaId: "f1",
+          tipo: "transferencia",
+          cnpjDaFicha: "11222333000181",
+        }),
+      { wrapper: envoltorio() },
+    );
+
+    expect(result.current.tipo).toBe("transferencia");
+    expect(result.current.cnpj).toBe("11.222.333/0001-81");
+    expect(result.current.podeConcluir).toBe(true);
+
+    await act(async () => result.current.aoConcluir());
+
+    expect(concluirFichaAction).toHaveBeenCalledWith({ fichaId: "f1", cnpj: "11.222.333/0001-81" });
+  });
+});
+
+describe("useConclusaoDaFicha", () => {
   it("avisa o CNPJ incompleto ao sair do campo", () => {
     const { result } = montar();
     act(() => result.current.aoMudarCnpj("11.222"));
@@ -84,11 +118,55 @@ describe("useConclusaoDaFicha", () => {
       cnpj: "11.222.333/0001-81",
     });
     expect(result.current.hrefDoCliente).toBe("/clientes/c1");
-    expect(refresh).toHaveBeenCalled();
+  });
+
+  it("não conclui quando as providências editadas não foram salvas", async () => {
+    const antesDeConcluir = jest.fn().mockResolvedValue(false);
+    const { result } = renderHook(
+      () => useConclusaoDaFicha({ fichaId: "f1", tipo: "abertura", antesDeConcluir }),
+      { wrapper: envoltorio() },
+    );
+
+    await act(async () => result.current.aoConcluir());
+
+    expect(concluirFichaAction).not.toHaveBeenCalled();
+    expect(result.current.falha).toMatch(/as providências não foram salvas/);
+  });
+
+  it("recusa do servidor avisa quem chamou, para recarregar o que já foi salvo", async () => {
+    recusar();
+    const aoFalhar = jest.fn();
+    const { result } = renderHook(
+      () => useConclusaoDaFicha({ fichaId: "f1", tipo: "abertura", aoFalhar }),
+      { wrapper: envoltorio() },
+    );
+
+    await act(async () => result.current.aoConcluir());
+
+    expect(aoFalhar).toHaveBeenCalledTimes(1);
+  });
+
+  it("falha de rede não recarrega a página, para não perder o que está na tela", async () => {
+    jest.spyOn(console, "error").mockImplementation(() => {});
+    jest.mocked(concluirFichaAction).mockRejectedValue(new Error("rede"));
+    const aoFalhar = jest.fn();
+    const { result } = renderHook(
+      () => useConclusaoDaFicha({ fichaId: "f1", tipo: "abertura", aoFalhar }),
+      { wrapper: envoltorio() },
+    );
+
+    await act(async () => result.current.aoConcluir());
+
+    expect(result.current.falha).toBeDefined();
+    expect(aoFalhar).not.toHaveBeenCalled();
   });
 
   it.each([
     [{ clienteId: ["c9"] }, { href: "/clientes/c9", rotulo: "Abrir o Cliente" }],
+    [
+      { clienteId: ["c9"], clienteInativo: ["c9"] },
+      { href: "/clientes/c9", rotulo: "Abrir o Cliente e reativá-lo" },
+    ],
     [{ fichaId: ["f9"] }, { href: "/admin/formularios/f9", rotulo: "Abrir o outro formulário" }],
   ])("CNPJ em uso %p leva ao atalho certo", async (fields, atalho) => {
     recusar(fields);

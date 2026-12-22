@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { DadosEmLista } from "@/presentation/components/molecules/dados-em-lista.component";
 import { FalhaDeCarga } from "@/presentation/components/molecules/falha-de-carga.component";
 import { LinhaDoTempoDaFicha } from "@/presentation/components/organisms/linha-do-tempo-da-ficha.component";
+import { RevisaoDaAlteracao } from "@/presentation/components/organisms/revisao-da-alteracao.component";
 import { FichaPage } from "@/presentation/components/pages/ficha.page";
 import { FichasPage } from "@/presentation/components/pages/fichas.page";
 import { CabecalhoDoShellContainer } from "@/presentation/view-models/shell/cabecalho-do-shell.container";
@@ -20,10 +21,13 @@ import {
   dadosDoProspect,
   estaComOAdm,
   eventosDaFicha,
+  mostraADiferencaDaAlteracao,
   motivoDaDevolucao,
   rotuloDoTipo,
+  tipoDoAssistente,
 } from "@/modules/fichas/presentation/view-models/ficha/ficha.presenter";
 import {
+  carregarDiferencaDaAlteracao,
   carregarFicha,
   carregarLinkDaFicha,
 } from "@/modules/fichas/presentation/view-models/ficha/ficha.server";
@@ -72,11 +76,15 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   const link = ficha.value.acoes.gerenciarLink ? await carregarLinkDaFicha(id) : undefined;
 
   const comOAdm = estaComOAdm(ficha.value.estado, sessao);
+  const diferenca = mostraADiferencaDaAlteracao(ficha.value, comOAdm)
+    ? await carregarDiferencaDaAlteracao(id)
+    : undefined;
 
   return (
     <FichaProviderContainer
       ficha={{
         id: ficha.value.id,
+        tipo: tipoDoAssistente(ficha.value.tipo),
         estado: ficha.value.estado,
         passos: ficha.value.passos,
         veValores: pode(sessao, "ver_valores_da_ficha"),
@@ -102,10 +110,21 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
             {ficha.value.prospect && !comOAdm && (
               <DadosEmLista dados={dadosDoProspect(ficha.value.prospect)} />
             )}
+            {diferenca && (
+              <RevisaoDaAlteracao
+                campos={diferenca.campos}
+                conflito={diferenca.conflito}
+                hrefDoCliente={`/clientes/${diferenca.clienteId}`}
+              />
+            )}
             <PassoDaFichaContainer />
           </>
         }
-        linhaDoTempo={<LinhaDoTempoDaFicha eventos={eventosDaFicha(ficha.value.linhaDoTempo)} />}
+        linhaDoTempo={
+          <LinhaDoTempoDaFicha
+            eventos={eventosDaFicha(ficha.value.linhaDoTempo, ficha.value.tipo)}
+          />
+        }
       />
     </FichaProviderContainer>
   );

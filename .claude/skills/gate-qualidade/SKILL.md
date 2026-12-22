@@ -18,7 +18,7 @@ Argumento: `$ARGUMENTS` = base do diff. Sem base: `gh pr view --json baseRefName
 ## Como cada etapa roda (laço)
 
 1. **Auditar**: chame o subagent `auditor-de-qualidade` (Agent tool) com: etapa, base, caminho do ledger e a ordem "rode `graphify query` antes de ler código bruto" (o subagent não herda a regra do repo). Ele só lê e devolve uma tabela curta de apontamentos novos. A etapa 3 não usa o subagent (ver abaixo).
-2. **Tratar**: mecânico e inequívoco → corrija. Exige decisão (arquitetura, apagar código que pode ser de ticket planejado, custo, escopo) → **pergunte ao usuário** antes e grave a resposta no ledger assim que ela chegar, antes de editar: sessão que cai no meio da correção não perde a decisão.
+2. **Tratar**: mecânico e inequívoco → corrija. Exige decisão (arquitetura, apagar código que pode ser de ticket planejado, custo, escopo) → confirme no código a premissa do auditor (a tela, o tipo ou o caminho que ele descreve existe e é alcançável) e **pergunte ao usuário** antes e grave a resposta no ledger assim que ela chegar, antes de editar: sessão que cai no meio da correção não perde a decisão.
 3. **Registrar** no ledger e **rodar de novo** a mesma etapa. Só avança com zero apontamentos novos.
 4. **Teto: 5 rodadas por etapa** (esperar resposta do usuário não conta). Estourou → pare e reporte o que falta e por quê (apontamento que reaparece indica causa raiz não tratada).
 5. **Etapa posterior que muda UI** (`*.tsx`, `*.css`, `DESIGN.md`) reabre a etapa 1: ao fechar essa etapa, rode o `impeccable audit` de novo, mandando o auditor varrer só os arquivos que ela tocou, e registre a nota no ledger. A nota 20/20 (ou 19/20) vale para o código que ela auditou, não para o que mudou depois.

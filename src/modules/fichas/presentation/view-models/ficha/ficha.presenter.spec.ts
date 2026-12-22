@@ -1,13 +1,16 @@
 import {
   dadosIniciais,
   dadosParaSalvar,
+  errosDaEmpresa,
   estaComOAdm,
   eventosDaFicha,
+  mostraADiferencaDaAlteracao,
   passosDoAssistente,
   pendenciasDaFicha,
   podeEnviar,
   rotuloDoEstado,
   rotuloDoTipo,
+  tipoDoAssistente,
   trilhaDoAssistente,
 } from "./ficha.presenter";
 
@@ -167,19 +170,170 @@ describe("ficha.presenter", () => {
     expect(rotuloDoEstado("aguardando_confirmacao")).toBe("Aguardando confirmação");
     expect(rotuloDoTipo("x")).toBe("x");
 
-    const [evento] = eventosDaFicha([
-      {
-        id: "1",
-        evento: "criada",
-        atorNome: "Ana",
-        motivo: null,
-        envolvidoNome: null,
-        criadoEm: "2026-12-10T13:00:00Z",
-      },
-    ]);
+    const [evento] = eventosDaFicha(
+      [
+        {
+          id: "1",
+          evento: "criada",
+          atorNome: "Ana",
+          motivo: null,
+          envolvidoNome: null,
+          criadoEm: "2026-12-10T13:00:00Z",
+        },
+      ],
+      "abertura",
+    );
 
     expect(evento).toMatchObject({ rotulo: "Formulário criado", autor: "Ana" });
     expect(evento.quando).toContain("10/12/2026");
+  });
+
+  it.each([
+    ["abertura", "Abertura concluída"],
+    ["alteracao", "Alteração concluída"],
+    ["transferencia", "Transferência concluída"],
+  ])("a conclusão de %s entra na linha do tempo como %s", (tipo, rotulo) => {
+    const eventos = eventosDaFicha(
+      [
+        {
+          id: "1",
+          evento: "concluida",
+          atorNome: "Ana",
+          motivo: null,
+          envolvidoNome: null,
+          criadoEm: "2026-12-10T13:00:00Z",
+        },
+      ],
+      tipo,
+    );
+
+    expect(eventos[0].rotulo).toBe(rotulo);
+  });
+});
+
+describe("transferência recebida", () => {
+  const TRANSFERIDA = {
+    empresa: {
+      cnpj: "11222333000181",
+      razaoSocial: ["Padaria Boa LTDA"],
+      escritorioAntigo: "Contábil Antiga",
+      dataDeInicio: "2027-01-10",
+      consultaEm: "2026-12-15T13:04:00.000Z",
+    },
+  };
+
+  it("lê CNPJ, escritório antigo, início e dia da consulta do passo", () => {
+    expect(dadosIniciais(TRANSFERIDA).empresa).toMatchObject({
+      cnpj: "11222333000181",
+      escritorioAntigo: "Contábil Antiga",
+      dataDeInicio: "2027-01-10",
+      consultaEm: "2026-12-15T13:04:00.000Z",
+    });
+  });
+
+  it("a abertura não leva campos de transferência vazios ao servidor", () => {
+    const salvo = dadosParaSalvar("empresa", dadosIniciais({ empresa: { razaoSocial: ["A"] } }));
+
+    expect(salvo).not.toHaveProperty("cnpj");
+    expect(salvo).not.toHaveProperty("escritorioAntigo");
+    expect(salvo).not.toHaveProperty("dataDeInicio");
+    expect(salvo).not.toHaveProperty("consultaEm");
+  });
+
+  it("a transferência devolve ao servidor o que a Ficha já tinha", () => {
+    expect(dadosParaSalvar("empresa", dadosIniciais(TRANSFERIDA))).toMatchObject(
+      TRANSFERIDA.empresa,
+    );
+  });
+
+  it("só envia com CNPJ, escritório antigo e início, sem exigir a data da abertura nem o Regime", () => {
+    const vazio = dadosIniciais({ empresa: { cnpj: "11222333000181" } });
+
+    expect(podeEnviar(vazio, "transferencia")).toBe(false);
+    expect(podeEnviar(dadosIniciais(TRANSFERIDA), "transferencia")).toBe(true);
+    expect(podeEnviar(dadosIniciais(TRANSFERIDA), "abertura")).toBe(false);
+  });
+
+  it("as pendências da empresa são as da transferência", () => {
+    const pendencias = pendenciasDaFicha(
+      dadosIniciais({ empresa: { cnpj: "11222333000181" } }),
+      "transferencia",
+    ).find(({ passoId }) => passoId === "empresa");
+
+    expect(pendencias?.mensagens).toEqual([
+      "Informe o escritório antigo (até 200 caracteres).",
+      "Informe a data de início da responsabilidade.",
+    ]);
+  });
+
+  it("o erro só aparece no campo tocado e não cobra os campos da abertura", () => {
+    const dados = dadosIniciais({ empresa: { cnpj: "11222333000181" } });
+
+    expect(errosDaEmpresa(dados.empresa, new Set(), "transferencia")).toEqual({});
+    expect(
+      errosDaEmpresa(
+        dados.empresa,
+        new Set(["escritorioAntigo", "dataDeInicio", "data"]),
+        "transferencia",
+      ),
+    ).toEqual({
+      escritorioAntigo: "Informe o escritório antigo (até 200 caracteres).",
+      dataDeInicio: "Informe a data de início da responsabilidade.",
+    });
+  });
+});
+
+describe("alteração", () => {
+  it("não cobra a data nem contatos para enviar e tira da trilha o que não se altera", () => {
+    const dados = dadosIniciais({ empresa: { razaoSocial: ["A Ltda"], regime: "mei" } });
+
+    expect(podeEnviar(dados, "alteracao")).toBe(true);
+    expect(pendenciasDaFicha(dados, "alteracao").map(({ passoId }) => passoId)).toEqual([]);
+    expect(passosDoAssistente(true, "alteracao")).toEqual([
+      "empresa",
+      "atividade",
+      "endereco",
+      "socios",
+      "valores",
+      "revisao",
+    ]);
+  });
+
+  it("o erro da empresa não aparece", () => {
+    const dados = dadosIniciais({});
+
+    expect(
+      errosDaEmpresa(dados.empresa, new Set(["razaoSocial", "data", "regime"]), "alteracao"),
+    ).toEqual({});
+  });
+});
+
+describe("tipoDoAssistente", () => {
+  it.each([
+    ["transferencia", "transferencia"],
+    ["alteracao", "alteracao"],
+    ["abertura", "abertura"],
+    ["baixa", "abertura"],
+  ])("%s vira %s", (tipo, esperado) => {
+    expect(tipoDoAssistente(tipo)).toBe(esperado);
+  });
+});
+
+describe("mostraADiferencaDaAlteracao", () => {
+  const alteracao = { tipo: "alteracao", clienteId: "c-1", estado: "enviada" };
+
+  it("mostra na alteração de um Cliente em andamento", () => {
+    expect(mostraADiferencaDaAlteracao(alteracao, false)).toBe(true);
+  });
+
+  it.each([
+    ["com o Admin", alteracao, true],
+    ["de outro tipo", { ...alteracao, tipo: "transferencia" }, false],
+    ["sem Cliente", { ...alteracao, clienteId: null }, false],
+    ["concluída", { ...alteracao, estado: "concluida" }, false],
+    ["cancelada", { ...alteracao, estado: "cancelada" }, false],
+  ])("não mostra %s", (_nome, ficha, comOAdm) => {
+    expect(mostraADiferencaDaAlteracao(ficha, comOAdm)).toBe(false);
   });
 });
 

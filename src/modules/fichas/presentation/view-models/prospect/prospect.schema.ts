@@ -15,6 +15,7 @@ const empresa = z
     telefone: texto(20),
     email: texto(254),
     escritorioAntigo: texto(200),
+    dataDeInicio: z.union([z.literal(""), z.iso.date()]),
   })
   .partial();
 

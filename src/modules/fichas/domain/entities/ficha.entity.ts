@@ -18,6 +18,7 @@ import { ConflictError } from "@/shared/errors/conflict.error";
 import { ForbiddenError } from "@/shared/errors/forbidden.error";
 import { ValidationError } from "@/shared/errors/validation.error";
 import { pode } from "@/shared/kernel/acesso-ao-cliente";
+import { normalizarCnpj } from "@/shared/kernel/cnpj";
 import {
   MENSAGEM_DO_MOTIVO,
   TAMANHO_MAXIMO_DO_MOTIVO,
@@ -36,6 +37,7 @@ export type AcoesNaFicha = {
   devolver: boolean;
   delegar: boolean;
   revogarDelegacao: boolean;
+  verificar: boolean;
   concluir: boolean;
   gerenciarLink: boolean;
 };
@@ -48,7 +50,9 @@ export type FichaProps = {
   preenchidaPor: readonly string[];
   delegadoId: string | null;
   comOProspect: boolean;
+  verificada: boolean;
   prospect: IdentificacaoDoProspect | null;
+  clienteId: string | null;
   passos: DadosDosPassos;
 };
 
@@ -100,8 +104,16 @@ export class Ficha {
     return this.props.comOProspect;
   }
 
+  get verificada(): boolean {
+    return this.props.verificada;
+  }
+
   get prospect(): IdentificacaoDoProspect | null {
     return this.props.prospect;
+  }
+
+  get clienteId(): string | null {
+    return this.props.clienteId;
   }
 
   get passos(): DadosDosPassos {
@@ -128,6 +140,7 @@ export class Ficha {
       devolver: this.autorizaDevolucao(ator).ok,
       delegar: this.autorizaDelegacao(ator).ok,
       revogarDelegacao: this.autorizaRevogacao(ator).ok,
+      verificar: this.autorizaVerificacao(ator).ok,
       concluir: this.autorizaConclusao(ator).ok,
       gerenciarLink: this.autorizaLink(ator, "gerar").ok,
     };
@@ -180,7 +193,19 @@ export class Ficha {
     if (escrito === "" || escrito.length > TAMANHO_MAXIMO_DO_MOTIVO) {
       return err(new ValidationError(MENSAGEM_DO_MOTIVO));
     }
-    return this.noEstado("devolvida", { delegadoId: null });
+    return this.noEstado("devolvida", { delegadoId: null, verificada: false });
+  }
+
+  aceitaProvidencias(): Result<void, Recusa> {
+    if (this.props.estado.valor !== "confirmada") return foraDoEstado();
+    return this.props.verificada
+      ? ok(undefined)
+      : err(new ConflictError("Verifique o formulário antes de marcar providências."));
+  }
+
+  verificar(ator: AtorDaFicha): Result<Ficha, Recusa> {
+    const autorizada = this.autorizaVerificacao(ator);
+    return autorizada.ok ? ok(this.com({ verificada: true })) : autorizada;
   }
 
   concluir(ator: AtorDaFicha): Result<Ficha, Recusa | ValidationError> {
@@ -189,6 +214,24 @@ export class Ficha {
     const pendencias = this.pendenciasParaConfirmar();
     if (pendencias.length > 0) return err(new ValidationError(pendencias.join(" ")));
     return this.noEstado("concluida");
+  }
+
+  conferirCnpjDeConclusao(informado: string): Result<string, ValidationError> {
+    const doFormulario = this.props.passos.empresa?.cnpj;
+    const vemDoFormulario =
+      this.props.tipo.valor === "transferencia" || this.props.tipo.valor === "alteracao";
+    if (
+      vemDoFormulario &&
+      normalizarCnpj(typeof doFormulario === "string" ? doFormulario : "") !==
+        normalizarCnpj(informado)
+    ) {
+      return err(
+        new ValidationError("O CNPJ é o do formulário.", {
+          cnpj: ["Use o CNPJ informado no formulário."],
+        }),
+      );
+    }
+    return ok(normalizarCnpj(informado));
   }
 
   delegar(ator: AtorDaFicha, lider: AtorDaFicha): Result<Ficha, Recusa | ValidationError> {
@@ -224,17 +267,22 @@ export class Ficha {
     if (!livre.ok) return livre;
     const { valor } = this.props.estado;
     if (valor === "aguardando_confirmacao" && ator.papel === "admin") return ok(undefined);
-    if (valor === "confirmada") {
-      return pode(ator, "concluir_ficha")
-        ? ok(undefined)
-        : err(new ConflictError("O formulário confirmado só é alterado pelo Societário."));
-    }
+    if (valor === "confirmada") return this.autorizaEdicaoDaConfirmada(ator);
     if (!pode(ator, this.acaoDePreencher())) {
       return err(new ForbiddenError("Você não preenche este formulário."));
     }
     return ANTES_DA_CONFIRMACAO.includes(valor)
       ? ok(undefined)
       : err(new ConflictError("O formulário já foi enviado e não aceita mais alteração."));
+  }
+
+  private autorizaEdicaoDaConfirmada(ator: AtorDaFicha): Result<void, Recusa> {
+    if (!pode(ator, "concluir_ficha")) {
+      return err(new ConflictError("O formulário confirmado só é alterado pelo Societário."));
+    }
+    return this.props.verificada
+      ? ok(undefined)
+      : err(new ConflictError("Verifique o formulário antes de alterá-lo."));
   }
 
   private autorizaEnvio(ator: AtorDaFicha): Result<void, Recusa> {
@@ -290,12 +338,25 @@ export class Ficha {
       : foraDoEstado();
   }
 
+  private autorizaVerificacao(ator: AtorDaFicha): Result<void, Recusa> {
+    if (!pode(ator, "concluir_ficha")) {
+      return err(new ForbiddenError("Só o Societário verifica o formulário."));
+    }
+    return this.props.estado.valor === "confirmada" && !this.props.verificada
+      ? ok(undefined)
+      : foraDoEstado();
+  }
+
   private autorizaConclusao(ator: AtorDaFicha): Result<void, Recusa> {
     if (!pode(ator, "concluir_ficha")) {
       return err(new ForbiddenError("Só o Societário conclui o formulário."));
     }
+    if (this.props.estado.valor === "confirmada" && !this.props.verificada) {
+      return err(new ConflictError("Verifique o formulário antes de concluir."));
+    }
     const conclui =
-      this.props.estado.valor === "confirmada" && this.props.tipo.valor === "abertura";
+      this.props.estado.valor === "confirmada" &&
+      ["abertura", "transferencia", "alteracao"].includes(this.props.tipo.valor);
     return conclui ? ok(undefined) : foraDoEstado();
   }
 

@@ -31,6 +31,7 @@ import type { EditarDadosDoClientePort } from "@/modules/clientes/application/po
 import type { LerPdfDeParcelamentoPort } from "@/modules/clientes/application/ports/in/ler-pdf-de-parcelamento.provider";
 import type { ListarGuiasParcelaPgfnPort } from "@/modules/clientes/application/ports/in/listar-guias-parcela-pgfn.provider";
 import type { ObterLinkGuiaParcelaPgfnPort } from "@/modules/clientes/application/ports/in/obter-link-guia-parcela-pgfn.provider";
+import type { ObterOrigemDoClientePort } from "@/modules/clientes/application/ports/in/obter-origem-do-cliente.provider";
 import type { RemoverGuiaParcelaPgfnPort } from "@/modules/clientes/application/ports/in/remover-guia-parcela-pgfn.provider";
 import type { SalvarContatoDoClientePort } from "@/modules/clientes/application/ports/in/salvar-contato-do-cliente.provider";
 import type { SalvarParcelamentosClientePort } from "@/modules/clientes/application/ports/in/salvar-parcelamentos-cliente.provider";
@@ -57,6 +58,7 @@ import { ListarGuiasParcelaPgfn } from "@/modules/clientes/application/use-cases
 import { ListarResponsaveisElegiveis } from "@/modules/clientes/application/use-cases/listar-responsaveis-elegiveis.use-case";
 import { ObterLinkDocumentoContratual } from "@/modules/clientes/application/use-cases/obter-link-documento-contratual.use-case";
 import { ObterLinkGuiaParcelaPgfn } from "@/modules/clientes/application/use-cases/obter-link-guia-parcela-pgfn.use-case";
+import { ObterOrigemDoCliente } from "@/modules/clientes/application/use-cases/obter-origem-do-cliente.use-case";
 import { ObterResumoSetorRh } from "@/modules/clientes/application/use-cases/obter-resumo-setor-rh.use-case";
 import { ObterResumoSetorSn } from "@/modules/clientes/application/use-cases/obter-resumo-setor-sn.use-case";
 import { RemoverGuiaParcelaPgfn } from "@/modules/clientes/application/use-cases/remover-guia-parcela-pgfn.use-case";
@@ -78,6 +80,7 @@ import { SupabaseClienteParcelamentoRepository } from "@/modules/clientes/infra/
 import { SupabaseClienteRepository } from "@/modules/clientes/infra/repositories/cliente.repository";
 import { SupabaseContatoDoClienteRepository } from "@/modules/clientes/infra/repositories/contato-do-cliente.repository";
 import { SupabaseGuiaParcelaPgfnRepository } from "@/modules/clientes/infra/repositories/guia-parcela-pgfn.repository";
+import { SupabaseOrigemDoClienteRepository } from "@/modules/clientes/infra/repositories/origem-do-cliente.repository";
 import { SupabaseResponsavelClienteRepository } from "@/modules/clientes/infra/repositories/responsavel-cliente.repository";
 import { SupabaseTiposDeEnvioDoContatoRepository } from "@/modules/clientes/infra/repositories/tipos-de-envio-do-contato.repository";
 import { ObterSessao } from "@/modules/usuarios/application/use-cases/obter-sessao.use-case";
@@ -124,6 +127,14 @@ export async function makeConsultarDadosDoCliente(): Promise<ConsultarDadosDoCli
   return new ConsultarDadosDoCliente(
     sessaoViaUsuarios(supabase),
     new SupabaseClienteQueryGateway(supabase),
+  );
+}
+
+export async function makeObterOrigemDoCliente(): Promise<ObterOrigemDoClientePort> {
+  const supabase = await createSupabaseServer();
+  return new ObterOrigemDoCliente(
+    sessaoViaUsuarios(supabase),
+    new SupabaseOrigemDoClienteRepository(supabase),
   );
 }
 

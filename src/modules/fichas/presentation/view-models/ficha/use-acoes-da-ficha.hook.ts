@@ -3,6 +3,7 @@ import { useRouter } from "next/navigation";
 
 import { mensagemDaFalha } from "@/presentation/lib/mensagem-da-falha";
 import { abrirModal, fecharModal } from "@/presentation/lib/modal-por-id";
+import { hrefDeProvidenciar } from "@/modules/fichas/presentation/view-models/lista-de-fichas/lista-de-fichas.presenter";
 import { TAMANHO_MAXIMO_DO_MOTIVO } from "@/shared/kernel/minimos-da-ficha";
 
 import { useFichaDoContexto } from "./ficha.context";
@@ -12,11 +13,24 @@ import { useDelegaveisQuery, useTransitarFichaMutation } from "./ficha.queries";
 const PAINEL_DA_DEVOLUCAO = "devolver-ficha";
 const PAINEL_DA_DELEGACAO = "delegar-ficha";
 
+const TEXTOS_DA_DEVOLUCAO = {
+  titulo: "Devolver o formulário",
+  rotulo: "Devolver",
+  rotuloEmCurso: "Devolvendo…",
+  campo: "Motivo da devolução (obrigatório)",
+};
+const TEXTOS_DO_PEDIDO_DE_ATUALIZACAO = {
+  titulo: "Pedir atualização ao ADM",
+  rotulo: "Pedir atualização",
+  rotuloEmCurso: "Enviando…",
+  campo: "O que precisa ser atualizado (obrigatório)",
+};
+
 const ERRO_DA_TRANSICAO = "Não foi possível concluir a ação. Tente novamente.";
 const ERRO_DOS_LIDERES = "Não foi possível carregar os Líderes. Feche e tente novamente.";
 
 type Transicao =
-  | { acao: "confirmar" | "revogar_delegacao" }
+  | { acao: "confirmar" | "verificar" | "revogar_delegacao" }
   | { acao: "devolver"; motivo: string }
   | { acao: "delegar"; liderId: string };
 
@@ -39,6 +53,8 @@ export function useAcoesDaFicha() {
   const lideres = useDelegaveisQuery(ficha.fichaId, delegando);
   const transicionar = useTransitarFichaMutation();
 
+  const paraProvidenciar = hrefDeProvidenciar(ficha.fichaId ?? "");
+
   const transitar = async (transicao: Transicao, painelId?: string) => {
     if (emCurso) return;
     setEmCurso(transicao.acao);
@@ -55,6 +71,10 @@ export function useAcoesDaFicha() {
       if (painelId) fecharModal(painelId);
       setMotivo("");
       setLiderId("");
+      if (transicao.acao === "verificar") {
+        router.push(paraProvidenciar);
+        return;
+      }
       router.refresh();
       focarSituacao();
     } catch (erro) {
@@ -79,7 +99,18 @@ export function useAcoesDaFicha() {
     delegadoNome: ficha.delegadoNome,
     motivoDaDevolucao: ficha.motivo,
     refDaSituacao,
-    erro: erroDe("confirmar") ?? erroDe("revogar_delegacao") ?? ficha.erroDaBarra,
+    erro:
+      erroDe("confirmar") ??
+      erroDe("verificar") ??
+      erroDe("revogar_delegacao") ??
+      ficha.erroDaBarra,
+    verificar: acoes.verificar
+      ? {
+          ocupado: emCurso === "verificar",
+          aoAcionar: () => void transitar({ acao: "verificar" }),
+        }
+      : undefined,
+    hrefDeProvidenciar: estado === "confirmada" && acoes.editar ? paraProvidenciar : undefined,
     confirmar: acoes.confirmar
       ? {
           rotulo: estado === "rascunho" ? "Confirmar agora" : "Confirmar",
@@ -94,6 +125,7 @@ export function useAcoesDaFicha() {
     devolver: acoes.devolver
       ? {
           painelId: PAINEL_DA_DEVOLUCAO,
+          textos: estado === "confirmada" ? TEXTOS_DO_PEDIDO_DE_ATUALIZACAO : TEXTOS_DA_DEVOLUCAO,
           pendente: emCurso === "devolver",
           erro: erroDe("devolver"),
           motivo,

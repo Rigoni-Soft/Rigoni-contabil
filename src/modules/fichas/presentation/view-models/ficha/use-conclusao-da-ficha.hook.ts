@@ -1,23 +1,42 @@
 import { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
 
+import { formatarCnpj } from "@/presentation/lib/cnpj-mask";
 import { mensagemDaFalha } from "@/presentation/lib/mensagem-da-falha";
 import { CARACTERES_DO_CNPJ, normalizarCnpj } from "@/shared/kernel/cnpj";
 
-import { useFichaDoContexto } from "./ficha.context";
-import { atalhoDoCnpjEmUso, hrefDoClienteCriado } from "./ficha.presenter";
+import { atalhoDoCnpjEmUso, hrefDoClienteCriado, type TipoDoAssistente } from "./ficha.presenter";
 import { useConcluirFichaMutation } from "./ficha.queries";
 
 const ERRO_DA_CONCLUSAO = "Não foi possível concluir o formulário. Tente novamente.";
 
-type ErroDaConclusao = { texto: string; atalho?: { href: string; rotulo: string } };
+const ERRO_DAS_PROVIDENCIAS =
+  "O formulário não foi concluído porque as providências não foram salvas. Corrija o erro acima e tente de novo.";
 
-export function useConclusaoDaFicha() {
-  const ficha = useFichaDoContexto();
-  const router = useRouter();
+function avisoDoCnpj(tipo: TipoDoAssistente, cnpj: string): string {
+  if (tipo !== "abertura") return "Preencha o CNPJ no formulário antes de concluir.";
+  return cnpj ? "Informe o CNPJ completo." : "Informe o CNPJ emitido.";
+}
+
+type ErroDaConclusao = { texto: string; atalho?: ReturnType<typeof atalhoDoCnpjEmUso> };
+
+export type EntradaDaConclusao = {
+  fichaId: string;
+  tipo: TipoDoAssistente;
+  cnpjDaFicha?: string;
+  antesDeConcluir?: () => Promise<boolean>;
+  aoFalhar?: () => void;
+};
+
+export function useConclusaoDaFicha({
+  fichaId,
+  tipo,
+  cnpjDaFicha = "",
+  antesDeConcluir,
+  aoFalhar,
+}: EntradaDaConclusao) {
   const conclusao = useConcluirFichaMutation();
   const refDoResultado = useRef<HTMLParagraphElement>(null);
-  const [cnpj, setCnpj] = useState("");
+  const [cnpj, setCnpj] = useState(() => (tipo === "abertura" ? "" : formatarCnpj(cnpjDaFicha)));
   const [saiuDoCnpj, setSaiuDoCnpj] = useState(false);
   const [concluindo, setConcluindo] = useState(false);
   const [erro, setErro] = useState<ErroDaConclusao | undefined>();
@@ -33,18 +52,20 @@ export function useConclusaoDaFicha() {
     setErro(undefined);
     setFalha(undefined);
     try {
-      const fichaId = await ficha.salvarPendentes();
-      if (!fichaId) return;
+      if (antesDeConcluir && !(await antesDeConcluir())) {
+        setFalha(ERRO_DAS_PROVIDENCIAS);
+        return;
+      }
       const resultado = await conclusao.mutateAsync({ fichaId, cnpj });
       if (!resultado.ok) {
         const texto = resultado.error.message || ERRO_DA_CONCLUSAO;
         const { fields } = resultado.error;
         if (fields) setErro({ texto, atalho: atalhoDoCnpjEmUso(fields) });
         else setFalha(texto);
+        aoFalhar?.();
         return;
       }
       setClienteId(resultado.data.clienteId);
-      router.refresh();
     } catch (excecao) {
       console.error("Falha ao concluir o formulário", excecao);
       setFalha(mensagemDaFalha(excecao));
@@ -54,13 +75,9 @@ export function useConclusaoDaFicha() {
   };
 
   const completo = normalizarCnpj(cnpj).length === CARACTERES_DO_CNPJ;
-  const erroDoCnpj =
-    saiuDoCnpj && !completo
-      ? { texto: cnpj ? "Informe o CNPJ completo." : "Informe o CNPJ emitido." }
-      : undefined;
+  const erroDoCnpj = saiuDoCnpj && !completo ? { texto: avisoDoCnpj(tipo, cnpj) } : undefined;
 
   return {
-    visivel: ficha.acoes.concluir || !!clienteId,
     cnpj,
     aoMudarCnpj: (novo: string) => {
       setCnpj(novo);
@@ -75,5 +92,6 @@ export function useConclusaoDaFicha() {
     falha,
     hrefDoCliente: clienteId ? hrefDoClienteCriado(clienteId) : undefined,
     refDoResultado,
+    tipo,
   };
 }

@@ -345,6 +345,12 @@ reusado no cadastro de Líder/Funcionário).
 
 ### Indicadores de estado (sucesso/falha)
 
+**Aviso não tem cartão (16/12/2026).** Aviso de tela (resultado de uma ação, conflito, ou o texto que
+apresenta os botões de decisão da tela) fica direto no fundo da página, sem `MOLDURA_DO_CARTAO` nem
+`CartaoDaTela`, e fora do cartão vizinho: texto à esquerda, link ou botões de ação à direita, na mesma
+linha (quebra no celular). Cartão é para formulário, lista e dados. O link de atalho (`LinkDeAcao` `link`, ex.:
+"Abrir o Cliente") é sempre sublinhado, sem altura nem preenchimento, e ganha área de toque no celular.
+
 O mesmo contrato do `atoms/field-error.component.tsx` (ícone + texto + cor, nunca só cor) se
 estende a qualquer indicador de resultado, não só erro de formulário nem só
 listas. No feed de auditoria, a coluna "Resultado" combina
@@ -1125,11 +1131,50 @@ que não atribui, vê uma por Setor em que falta ("… no Setor Contábil", `Fai
   `NavegacaoDoPasso`, inativo (`aria-disabled`) sem o nome, a data e o Regime; o erro do envio aparece acima dos
   botões. Enviada, a Ficha fica só para leitura (campos desabilitados, sem o botão de enviar). `LinhaDoTempoDaFicha` mostra, abaixo do passo, cada evento com autor
   e data.
+- **Providências** (#465): não aparecem dentro do assistente da Ficha, nem para Admin e ADM. O Societário verifica o
+  formulário e só depois abre "Providenciar" (`ProvidenciarPage`, largura `cadastro`, com "Ver formulário" `ghost` à
+  direita do título). A tela é um `FormularioDeProvidencias`: um `CartaoDaTela` com os grupos "Travam a conclusão" e
+  "Podem ficar para depois", cada providência num `CamposDeProvidencia` (nome em h3, `PrazoDaProvidencia`, Estado, Data,
+  Responsável, o campo do valor só nas que guardam, o Setor que tem o acesso só na de acesso a portal e Observação de
+  500), o aviso "Não coloque senha nem dados de acesso nas observações." no topo e rodapé "Salvar" verde e "Cancelar"
+  vermelho. Quando falta alguma obrigatória, `AvisoDeStatus` `atencao` lista os nomes acima do cartão ("Faltam para
+  concluir: ..."). `PrazoDaProvidencia`: "Vence em N dias", "Vence hoje" ou, vencida, "Venceu em dd/mm/aaaa" em texto
+  destrutivo sobre fundo tingido (prazo some quando cumprida). No cadastro do Cliente a leitura é `ProvidenciasDaFicha`:
+  listas com divisores de `LinhaDeProvidencia` e o link "Providenciar" à direita do título.
+- **Documentos do Cliente** (#487, `DocumentosDoCliente`, num `CartaoDaTela` do cadastro do Cliente, antes das
+  providências): reaproveita `GrupoDeDocumentos` e `LinhaDeDocumento` do passo Documentos da Ficha, agora com
+  "Abrir" (link assinado, em outra aba) na versão atual. Só aparecem as categorias que o ator lê (há documento) ou que
+  ele pode anexar: quem só lê vê a linha sem o botão de anexar ("Sem documento" quando falta); Líder e Responsável de
+  outro Setor veem só contrato social, alterações e cartão CNPJ. Anexar de novo é "Anexar nova versão": a versão
+  anterior fica em "Versões anteriores" e nada tem botão de remover. "Outros" pede o nome antes de anexar e só aparece
+  para quem pode. O erro da região vai em `AvisoDeStatus` `erro`. Sem documento e sem direito de anexar, a região
+  some.
+- **Alteração de Cliente** (#482): no cadastro do Cliente, um aviso sem cartão (texto à esquerda, botão à direita) com `AvisoDeAbrirAlteracao` ("Abrir formulário de
+  alteração", contorno; só Admin, ADM e Societário) explica que empresa, CNPJ, e-mail, endereço, atividades, sócios,
+  valores e Regime só mudam por formulário; o formulário dos dados (`DadosDoClienteForm`) fica em `somenteLeitura`, sem
+  Salvar nem Cancelar. O assistente da alteração parte pré-preenchido, sem imóvel, contatos e documentos, sem a data
+  de início e com o Regime só de leitura. Acima do passo, `RevisaoDaAlteracao` ("O que muda no Cliente") lista só os
+  campos alterados em `LinhaDeDiferenca`, em colunas Campo | Atual | Proposto (empilhadas e com "Atual:"/"Proposto:" para
+  leitor de tela em tela estreita); valor vazio aparece como "Não informado" e, sem diferença, "Nada foi alterado
+  ainda.". Se o Cliente mudou desde a abertura, `AvisoDeStatus` `erro` avisa que não dá para concluir e o link "Abrir o
+  Cliente" leva a abrir outro formulário.
+- **Transferência recebida** (#478): "Novo formulário de transferência" fica ao lado do de abertura
+  (`AcaoDeNovaFicha`) e leva a `/admin/formularios/nova-transferencia`, onde `NovaTransferencia` (cartão com
+  `CampoDeCnpj`, obrigatório, e "Abrir formulário") cria a Ficha já com o CNPJ. CNPJ de Cliente ou de outra Ficha
+  mostra a recusa no campo e o atalho "Abrir o Cliente" ou "Abrir o outro formulário" (Cliente inativo manda abrir a
+  Ficha de alteração). No assistente, o passo Empresa vira `PassoTransferencia`: CNPJ só de leitura no topo,
+  `SugestaoDaConsulta` ("Dados da consulta do CNPJ em dd/mm. Confira e corrija o que estiver diferente.", ou "A consulta
+  do CNPJ não preencheu os dados. Preencha à mão." quando a consulta falhou), os dados da consulta em campos editáveis (porte, nome fantasia, telefone e e-mail vêm de `CamposComunsDaEmpresa`,
+  a mesma molécula do passo Empresa da abertura) e
+  os obrigatórios "Escritório antigo" e "Início da responsabilidade" (data passada ou futura); a Revisão cobra só o
+  que a transferência exige para enviar. O Societário conclui no mesmo formulário de CNPJ, que aqui só confere o CNPJ
+  ("Concluir a transferência"). Na seção Documentos do cadastro do Cliente, a alteração contratual se anexa por `AnexarAlteracaoContratualDoCliente` (número sugerido e editável, data obrigatória e não futura, e o botão de arquivo). No cadastro do Cliente, `OrigemDoCliente` (`CartaoDaTela` acima das providências, só
+  quando há origem gravada) lista a origem, o escritório antigo e o início da responsabilidade.
 - **Nova ficha** (`/admin/formularios/nova`): o mesmo assistente sem Ficha gravada; o primeiro salvar cria o rascunho.
 - **Cabeçalho da Ficha:** largura `ficha` (até a soma da trilha e do formulário, para título e ações terminarem
   onde o cartão termina); ao lado do título, a `Etiqueta` com a etapa (Rascunho, Preenchido pelo prospect, Confirmado etc.).
-- **Barra de ações** (#461, `AcoesDaFicha`, acima do passo): o cartão (`MOLDURA_DO_CARTAO`) só aparece quando há
-  botão ou delegação; o motivo da devolução e o erro são avisos soltos, sem cartão. Sem nada disso fica só para leitor
+- **Barra de ações** (#461, `AcoesDaFicha`, acima do passo): sem cartão, com os botões à direita (e, para quem verifica, o texto
+  que os apresenta à esquerda); o motivo da devolução e o erro são avisos soltos. Sem nada disso fica só para leitor
   de tela, até a primeira transição; depois dela a situação fica visível e recebe o foco. Devolvido, quem não corrige (Admin, Societário) vê o motivo e o aviso de que está com o ADM, sem passos; o
   ADM recebe no sino "Formulário devolvido: motivo", e o Admin também quando a devolução vem do Societário. Traz "Confirmação delegada a <nome>",
   o motivo da devolução em `AvisoDeStatus` `atencao`, o erro da ação e só os botões que o papel e o estado permitem. "Confirmar" ("Confirmar agora" no rascunho do próprio Admin) é
@@ -1138,7 +1183,9 @@ que não atribui, vê uma por Setor em que falta ("… no Setor Contábil", `Fai
   `PainelDeDelegacao` (select dos Líderes do ADM e do Societário, carregado ao abrir). Depois de uma transição o foco
   vai para a situação, porque o botão clicado pode sumir. A linha do tempo mostra o motivo da devolução e o nome de
   quem recebeu ou perdeu a delegação.
-- **Conclusão** (#463, `ConclusaoDaFicha`, dentro do quadro da barra de ações, só na Ficha confirmada e para quem conclui):
+- **Conclusão** (#463, `ConclusaoDaFicha`, num `CartaoDaTela` abaixo das providências na tela Providenciar, só na Ficha confirmada
+  e verificada e para quem conclui; "Concluir" grava antes as providências editadas; na transferência e na alteração o
+  CNPJ vem do formulário, só para leitura):
   "Concluir a abertura" com `CampoDeCnpj` obrigatório e o botão primário "Concluir" (`aria-disabled` com o CNPJ
   incompleto). CNPJ já usado mostra o erro com o atalho para o Cliente ou para a outra Ficha. Concluída, o bloco troca
   o formulário pelo aviso de sucesso, que recebe o foco, e por "Abrir o Cliente".
@@ -1153,7 +1200,8 @@ que não atribui, vê uma por Setor em que falta ("… no Setor Contábil", `Fai
   `ring` e o fundo a `accent/50`. O `MOLDURA_DO_CARTAO` é só do cartão de conteúdo, que não é link.
 - **Filas** (#461, `FilasDeFichas` e `CardDeContagem`, dentro de `SecaoDeFormularios`, nas telas iniciais): o ADM vê
   "Para completar" (em complemento do ADM e preenchido pelo prospect), o Admin, "Aguardando confirmação", os dois veem
-  "Devolvidos" e "Confirmados", e o Societário, "Para concluir" (#463). O card é um link para `/admin/formularios?fila=…`; lá, `FilaEscolhida` nomeia a fila, "Ver todos os formulários" volta à lista inteira e o filtro de Estado só oferece os estados dela.
+  "Devolvidos" e "Confirmados", e o Societário, um card de pendentes por tipo ("Aberturas pendentes", "Transferências pendentes", "Alterações
+  pendentes", "Baixas pendentes"), cuja lista traz "Verificar" e "Providenciar" (travado até verificar) em cada linha. O card é um link para `/admin/formularios?fila=…`; lá, `FilaEscolhida` nomeia a fila, "Ver todos os formulários" volta à lista inteira e o filtro de Estado só oferece os estados dela.
 
 ### Ficha pública do prospect (#475)
 

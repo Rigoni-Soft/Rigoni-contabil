@@ -7,10 +7,16 @@ describe("bucketDoDocumento", () => {
     expect(bucketDoDocumento(`${ID}/${ID}.pdf`)).toBe("fichas");
   });
 
-  it.each([`${ID}/contrato-social.pdf`, `${ID}/${ID}.exe`, `${ID}.pdf`])(
-    "%s é do bucket dos documentos do Cliente",
-    (caminho) => {
-      expect(bucketDoDocumento(caminho)).toBe("documentos-clientes");
-    },
-  );
+  it("a alteração contratual anexada no cadastro do Cliente fica no bucket das Fichas", () => {
+    expect(bucketDoDocumento(`${ID}/alteracoes-contratuais/${ID}.pdf`)).toBe("fichas");
+  });
+
+  it.each([
+    `${ID}/contrato-social.pdf`,
+    `${ID}/alteracoes-contratuais/3-alteracao.pdf`,
+    `${ID}/${ID}.exe`,
+    `${ID}.pdf`,
+  ])("%s é do bucket dos documentos do Cliente", (caminho) => {
+    expect(bucketDoDocumento(caminho)).toBe("documentos-clientes");
+  });
 });

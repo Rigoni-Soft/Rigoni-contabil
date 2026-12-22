@@ -33,7 +33,9 @@ export class SupabaseFichasFonteDeBusca implements FonteDeBuscaPort {
   async buscar({ padroes, limite }: ConsultaDeBusca): Promise<Result<ItemDaBusca[], AppError>> {
     let consulta = this.supabase
       .from("fichas")
-      .select("id, tipo, estado, criada_em, atualizada_em, ficha_passos(passo, dados)")
+      .select(
+        "id, tipo, estado, verificada_em, criada_em, atualizada_em, ficha_passos(passo, dados)",
+      )
       .eq("ficha_passos.passo", "empresa");
     for (const padrao of padroes) consulta = consulta.filter("busca_texto", "imatch", padrao);
     const { data, error } = await consulta.order("criada_em", { ascending: false }).limit(limite);
@@ -46,7 +48,11 @@ export class SupabaseFichasFonteDeBusca implements FonteDeBuscaPort {
       linhas.data.map((linha) => ({
         id: linha.id,
         titulo: nomeDaEmpresa(linha.ficha_passos),
-        dados: { tipo: linha.tipo, estado: linha.estado },
+        dados: {
+          tipo: linha.tipo,
+          estado: linha.estado,
+          verificada: linha.verificada_em ? "sim" : "",
+        },
       })),
     );
   }

@@ -11,7 +11,7 @@ import {
 } from "@/presentation/components/molecules/linha-de-ficha.component";
 import { TAMANHO_MINIMO_DO_TERMO_DE_BUSCA } from "@/shared/kernel/texto";
 
-type FichaListada = LinhaDeFichaProps & { id: string };
+type FichaListada = LinhaDeFichaProps;
 
 type ListaDeFichasProps = {
   fichas: FichaListada[];
@@ -92,8 +92,8 @@ export function ListaDeFichas({
       )}
       {fichas.length > 0 && (
         <ListaComDivisores>
-          {fichas.map(({ id, ...ficha }) => (
-            <LinhaDeFicha key={id} {...ficha} />
+          {fichas.map((ficha) => (
+            <LinhaDeFicha key={ficha.id} {...ficha} />
           ))}
         </ListaComDivisores>
       )}

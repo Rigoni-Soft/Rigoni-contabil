@@ -1,4 +1,5 @@
 import type { AppError } from "@/shared/errors/app.error";
+import type { DadosDosPassos } from "@/shared/kernel/minimos-da-ficha";
 import type { Result } from "@/shared/kernel/result";
 
 export type DadosAtuaisDoClienteDto = {
@@ -6,7 +7,7 @@ export type DadosAtuaisDoClienteDto = {
   empresa: string;
   cnpj: string;
   regime: string;
-  dados: Record<string, unknown>;
+  dados: DadosDosPassos;
 };
 
 export interface LeitorDoClientePort {

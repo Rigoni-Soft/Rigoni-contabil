@@ -15,6 +15,7 @@ export type FichaResumoDto = {
   id: string;
   tipo: string;
   estado: string;
+  verificada: boolean;
   nome: string | null;
   criadaEm: string;
   atualizadaEm: string;
@@ -28,6 +29,14 @@ export type LinkDaFichaDto = {
 
 export type DelegavelDto = { id: string; nome: string; setor: string };
 
+export type CampoAlteradoDto = { chave: string; rotulo: string; atual: string; proposto: string };
+
+export type DiferencaDaAlteracaoDto = {
+  clienteId: string;
+  campos: CampoAlteradoDto[];
+  conflito: boolean;
+};
+
 export type FichaDto = {
   id: string;
   tipo: string;
@@ -36,8 +45,10 @@ export type FichaDto = {
   pendenciasParaEnviar: string[];
   delegado: { id: string; nome: string } | null;
   acoes: AcoesNaFicha;
+  verificada: boolean;
   comOProspect: boolean;
   prospect: { nome: string; contato: string } | null;
+  clienteId: string | null;
   linhaDoTempo: EventoDaLinhaDoTempoDto[];
 };
 
@@ -62,6 +73,8 @@ export type DocumentoDaFichaDto = {
   tamanhoEmBytes: number;
   enviadoEm: string;
 };
+
+export type DocumentoDoClienteDto = DocumentoDaFichaDto;
 
 export type PendenciaDeDocumentoDto = {
   categoria: string;
@@ -100,3 +113,34 @@ export type ConsultaDeCnpjDto = {
   inscricaoEstadual: string | null;
   consultadoEm: string;
 };
+
+export type ProvidenciaDaFichaDto = {
+  chave: string;
+  nome: string;
+  obrigatoria: boolean;
+  estado: string;
+  data: string | null;
+  observacao: string | null;
+  valor: string | null;
+  tipoDeValor: string | null;
+  documento: string | null;
+  documentoAnexado: boolean;
+  acessoAPortal: boolean;
+  setorDoAcesso: string | null;
+  responsavel: string | null;
+  prazo: string | null;
+  diasParaVencer: number | null;
+  vencida: boolean;
+  cumprida: boolean;
+  marcadoEm: string | null;
+};
+
+export type ProvidenciasDaFichaDto = {
+  providencias: ProvidenciaDaFichaDto[];
+  pendentesParaConcluir: string[];
+};
+
+export type ProvidenciaDoClienteDto = Omit<
+  ProvidenciaDaFichaDto,
+  "obrigatoria" | "documentoAnexado" | "prazo" | "diasParaVencer" | "vencida" | "cumprida"
+>;

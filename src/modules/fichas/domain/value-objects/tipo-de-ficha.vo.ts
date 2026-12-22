@@ -1,8 +1,8 @@
 import { ValidationError } from "@/shared/errors/validation.error";
 import { err, ok, type Result } from "@/shared/kernel/result";
+import { TIPOS_DE_FICHA, type TipoDeFichaValor } from "@/shared/kernel/tipos-de-ficha";
 
-export const TIPOS_DE_FICHA = ["abertura", "alteracao", "baixa", "transferencia"] as const;
-export type TipoDeFichaValor = (typeof TIPOS_DE_FICHA)[number];
+export { TIPOS_DE_FICHA, type TipoDeFichaValor };
 
 export class TipoDeFicha {
   private constructor(private readonly props: { valor: TipoDeFichaValor }) {}

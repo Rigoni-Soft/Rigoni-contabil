@@ -56,6 +56,28 @@ describe("TransitarFicha", () => {
     expect(fichas.transicoes).toEqual([["revogarDelegacao", "ficha-1"]]);
   });
 
+  it("o Societário verifica a Ficha confirmada", async () => {
+    const { fichas, executar } = cenario(LIDER_SOCIETARIO);
+    fichas.fichas.set(
+      "ficha-1",
+      fichaDeAbertura(FICHA_CONFIRMAVEL, "confirmada", { verificada: false }),
+    );
+
+    const resultado = await executar({ fichaId: "ficha-1", acao: "verificar" });
+
+    expect(resultado.ok).toBe(true);
+    expect(fichas.transicoes).toEqual([["verificar", "ficha-1"]]);
+  });
+
+  it("o Admin não verifica", async () => {
+    const { fichas, executar } = cenario(ADMIN, "confirmada");
+
+    const resultado = await executar({ fichaId: "ficha-1", acao: "verificar" });
+
+    expect(resultado.ok).toBe(false);
+    expect(fichas.transicoes).toHaveLength(0);
+  });
+
   it("não delega a quem não está na lista de delegáveis", async () => {
     const { fichas, executar } = cenario(ADMIN);
 

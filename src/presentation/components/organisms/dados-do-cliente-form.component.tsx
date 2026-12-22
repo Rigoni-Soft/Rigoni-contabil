@@ -30,6 +30,7 @@ type DadosDoClienteFormProps = {
   oculto?: boolean;
   erroServidor?: string;
   sucesso?: boolean;
+  somenteLeitura?: boolean;
 };
 
 export function DadosDoClienteForm({
@@ -43,6 +44,7 @@ export function DadosDoClienteForm({
   oculto,
   erroServidor,
   sucesso,
+  somenteLeitura = false,
 }: DadosDoClienteFormProps) {
   return (
     <Pilha
@@ -59,7 +61,8 @@ export function DadosDoClienteForm({
           rotulo="Empresa"
           obrigatorio
           erro={errors.empresa?.message}
-          readOnly={pendente}
+          readOnly={pendente || somenteLeitura}
+          disabled={somenteLeitura}
           {...campos.empresa}
         />
         <Controller
@@ -73,7 +76,8 @@ export function DadosDoClienteForm({
               name={name}
               value={value}
               erro={errors.cnpj?.message}
-              readOnly={pendente}
+              readOnly={pendente || somenteLeitura}
+              disabled={somenteLeitura}
               onChange={onChange}
               onBlur={onBlur}
             />
@@ -87,19 +91,22 @@ export function DadosDoClienteForm({
           autoComplete="off"
           maxLength={TAMANHO_MAXIMO_DE_EMAIL}
           erro={errors.email?.message}
-          readOnly={pendente}
+          readOnly={pendente || somenteLeitura}
+          disabled={somenteLeitura}
           {...campos.email}
         />
       </Grade>
-      <Linha espaco={2} quebra>
-        <BotaoSalvar
-          type="submit"
-          ocupado={pendente}
-          rotulo="Salvar dados"
-          rotuloOcupado="Salvando…"
-        />
-        <BotaoCancelar onClick={onCancelar} bloqueado={pendente} />
-      </Linha>
+      {!somenteLeitura && (
+        <Linha espaco={2} quebra>
+          <BotaoSalvar
+            type="submit"
+            ocupado={pendente}
+            rotulo="Salvar dados"
+            rotuloOcupado="Salvando…"
+          />
+          <BotaoCancelar onClick={onCancelar} bloqueado={pendente} />
+        </Linha>
+      )}
       {erroServidor && <FieldError>{erroServidor}</FieldError>}
       {sucesso && <AvisoDeStatus tipo="sucesso" legivel texto="Dados do Cliente atualizados." />}
     </Pilha>

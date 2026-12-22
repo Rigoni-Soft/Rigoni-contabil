@@ -4,8 +4,10 @@ import { ValidationError } from "@/shared/errors/validation.error";
 
 import {
   ADMIN,
+  EMPRESA_DE_TRANSFERENCIA,
   FICHA_CONFIRMAVEL,
   fichaDeAbertura,
+  fichaDeTransferencia,
   FUNCIONARIO_SOCIETARIO,
   LIDER_ADM,
   LIDER_SN,
@@ -180,6 +182,7 @@ describe("delegação", () => {
       devolver: true,
       delegar: false,
       revogarDelegacao: false,
+      verificar: false,
       concluir: false,
       gerenciarLink: false,
     });
@@ -227,6 +230,56 @@ describe("delegação", () => {
   });
 });
 
+describe("verificação do Societário", () => {
+  const confirmada = (verificada: boolean) =>
+    fichaDeAbertura(FICHA_CONFIRMAVEL, "confirmada", { verificada });
+
+  it("o Societário verifica a confirmada", () => {
+    const verificada = confirmada(false).verificar(FUNCIONARIO_SOCIETARIO);
+
+    expect(verificada.ok && verificada.value.verificada).toBe(true);
+  });
+
+  it.each([ADMIN, LIDER_ADM])("quem não é do Societário não verifica (%o)", (ator) => {
+    const recusada = confirmada(false).verificar(ator);
+
+    expect(!recusada.ok && recusada.error).toBeInstanceOf(ForbiddenError);
+  });
+
+  it.each(["rascunho", "aguardando_confirmacao", "devolvida", "concluida"])(
+    "não verifica em %s",
+    (estado) => {
+      const recusada = fichaDeAbertura(FICHA_CONFIRMAVEL, estado).verificar(FUNCIONARIO_SOCIETARIO);
+
+      expect(!recusada.ok && recusada.error).toBeInstanceOf(ConflictError);
+    },
+  );
+
+  it("não verifica duas vezes", () => {
+    const recusada = confirmada(true).verificar(FUNCIONARIO_SOCIETARIO);
+
+    expect(!recusada.ok && recusada.error).toBeInstanceOf(ConflictError);
+  });
+
+  it("não conclui nem edita antes de verificar", () => {
+    const acoes = confirmada(false).acoesPara(FUNCIONARIO_SOCIETARIO);
+
+    expect(acoes).toMatchObject({ verificar: true, concluir: false, editar: false });
+  });
+
+  it("depois de verificar, conclui e edita", () => {
+    const acoes = confirmada(true).acoesPara(FUNCIONARIO_SOCIETARIO);
+
+    expect(acoes).toMatchObject({ verificar: false, concluir: true, editar: true });
+  });
+
+  it("devolver apaga a verificação", () => {
+    const devolvida = confirmada(true).devolver(FUNCIONARIO_SOCIETARIO, "Falta o contrato.");
+
+    expect(devolvida.ok && devolvida.value.verificada).toBe(false);
+  });
+});
+
 describe("concluir", () => {
   it("o Societário conclui a abertura confirmada", () => {
     const concluida = fichaDeAbertura(FICHA_CONFIRMAVEL, "confirmada").concluir(
@@ -234,6 +287,14 @@ describe("concluir", () => {
     );
 
     expect(estadoDe(concluida)).toBe("concluida");
+  });
+
+  it("o Societário conclui a transferência confirmada,", () => {
+    const passos = { ...FICHA_CONFIRMAVEL, empresa: EMPRESA_DE_TRANSFERENCIA };
+
+    const transferida = fichaDeTransferencia(passos, "confirmada").concluir(FUNCIONARIO_SOCIETARIO);
+
+    expect(estadoDe(transferida)).toBe("concluida");
   });
 
   it.each([

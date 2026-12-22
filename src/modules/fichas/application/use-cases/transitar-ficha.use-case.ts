@@ -43,6 +43,10 @@ export class TransitarFicha implements TransitarFichaPort {
       const confirmada = ficha.confirmar(ator);
       return confirmada.ok ? this.fichas.confirmar(ficha.id) : confirmada;
     }
+    if (input.acao === "verificar") {
+      const verificada = ficha.verificar(ator);
+      return verificada.ok ? this.fichas.verificar(ficha.id) : verificada;
+    }
     const revogada = ficha.revogarDelegacao(ator);
     return revogada.ok ? this.fichas.revogarDelegacao(ficha.id) : revogada;
   }

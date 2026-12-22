@@ -1,6 +1,7 @@
 import type { DadosDoClienteDaFicha } from "@/modules/clientes/application/dtos/dados-do-cliente-da-ficha.dto";
 import type { DadosDosPassos } from "@/shared/kernel/minimos-da-ficha";
 import type { RegimeValor } from "@/shared/kernel/regimes";
+import { UUID_REGEX } from "@/shared/kernel/uuid";
 
 type Registro = Record<string, unknown>;
 
@@ -18,6 +19,56 @@ export function clienteDaFichaDeAbertura(
   passos: DadosDosPassos,
   cnpj: string,
   novoId: () => string,
+): DadosDoClienteDaFicha {
+  const empresa: Registro = passos.empresa ?? {};
+  return montarCliente(passos, cnpj, novoId, {
+    origem: "abertura",
+    dataInicioResponsabilidade: textoOuNulo(empresa.data),
+    escritorioAntigo: null,
+  });
+}
+
+export function clienteDaFichaDeTransferencia(
+  passos: DadosDosPassos,
+  cnpj: string,
+  novoId: () => string,
+): DadosDoClienteDaFicha {
+  const empresa: Registro = passos.empresa ?? {};
+  return montarCliente(passos, cnpj, novoId, {
+    origem: "transferencia",
+    dataInicioResponsabilidade: textoOuNulo(empresa.dataDeInicio),
+    escritorioAntigo: textoOuNulo(empresa.escritorioAntigo),
+  });
+}
+
+export function clienteDaFichaDeAlteracao(
+  passos: DadosDosPassos,
+  cnpj: string,
+  novoId: () => string,
+): DadosDoClienteDaFicha {
+  const dados = montarCliente(passos, cnpj, novoId, {
+    origem: null,
+    dataInicioResponsabilidade: null,
+    escritorioAntigo: null,
+  });
+  return {
+    ...dados,
+    socios: dados.socios.map((socio) =>
+      UUID_REGEX.test(socio.ref) ? { ...socio, id: socio.ref } : socio,
+    ),
+  };
+}
+
+type OrigemDoCliente = Pick<
+  DadosDoClienteDaFicha,
+  "origem" | "dataInicioResponsabilidade" | "escritorioAntigo"
+>;
+
+function montarCliente(
+  passos: DadosDosPassos,
+  cnpj: string,
+  novoId: () => string,
+  origem: OrigemDoCliente,
 ): DadosDoClienteDaFicha {
   const empresa: Registro = passos.empresa ?? {};
   const endereco: Registro = passos.endereco ?? {};
@@ -39,10 +90,8 @@ export function clienteDaFichaDeAbertura(
       cidade: textoOuNulo(endereco.cidade),
       uf: noFormato(texto(endereco.uf).toUpperCase(), /^[A-Z]{2}$/),
     },
-    origem: "abertura",
-    dataInicioResponsabilidade: textoOuNulo(empresa.data),
+    ...origem,
     dataFimResponsabilidade: null,
-    escritorioAntigo: null,
     protocolo: null,
     codigoNoSistemaContabil: null,
     contratoSocialCaminho: null,

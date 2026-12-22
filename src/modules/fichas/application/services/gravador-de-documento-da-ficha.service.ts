@@ -20,9 +20,10 @@ export class GravadorDeDocumentoDaFicha {
     arquivo: File,
     extensao: string,
     registrar: (documento: DocumentoGravado) => Promise<Result<T, AppError>>,
+    subpasta?: string,
   ): Promise<Result<{ id: string; registro: T }, AppError>> {
     const id = crypto.randomUUID();
-    const caminho = `${fichaId}/${id}.${extensao}`;
+    const caminho = `${fichaId}/${subpasta ? `${subpasta}/` : ""}${id}.${extensao}`;
     const enviado = await this.arquivos.enviar(caminho, arquivo);
     if (!enviado.ok) return enviado;
 

@@ -3,14 +3,20 @@ import { err, ok } from "@/shared/kernel/result";
 
 import {
   anexarDocumentoAction,
+  anexarDocumentoDoClienteAction,
   atribuirAtividadeAction,
   buscarAtividadesAction,
   buscarFichasAction,
   concluirFichaAction,
+  criarFichaDeAlteracaoAction,
+  criarFichaDeTransferenciaAction,
   gerirLinkAction,
   listarDelegaveisAction,
   listarDocumentosAction,
+  marcarProvidenciaDaFichaAction,
+  marcarProvidenciaDoClienteAction,
   obterLinkAction,
+  obterLinkDoDocumentoDoClienteAction,
   removerAtividadeAction,
   removerDocumentoAction,
   transitarFichaAction,
@@ -29,9 +35,15 @@ const executar = {
   removerAtividade: jest.fn(),
   transitar: jest.fn(),
   concluir: jest.fn(),
+  criarTransferencia: jest.fn(),
+  criarAlteracao: jest.fn(),
+  anexarDocumentoDoCliente: jest.fn(),
+  linkDoDocumentoDoCliente: jest.fn(),
   gerirLink: jest.fn(),
   obterLink: jest.fn(),
   listarDelegaveis: jest.fn(),
+  marcarProvidenciaDaFicha: jest.fn(),
+  marcarProvidenciaDoCliente: jest.fn(),
 };
 
 jest.mock("@/main/busca.factory", () => ({
@@ -42,6 +54,10 @@ jest.mock("@/main/busca.factory", () => ({
 jest.mock("@/main/fichas.factory", () => ({
   makeTransitarFicha: async () => ({ execute: executar.transitar }),
   makeConcluirFicha: async () => ({ execute: executar.concluir }),
+  makeCriarFichaDeTransferencia: async () => ({ execute: executar.criarTransferencia }),
+  makeCriarFichaDeAlteracao: async () => ({ execute: executar.criarAlteracao }),
+  makeAnexarDocumentoDoCliente: async () => ({ execute: executar.anexarDocumentoDoCliente }),
+  makeObterLinkDoDocumentoDoCliente: async () => ({ execute: executar.linkDoDocumentoDoCliente }),
   makeGerirLinkDaFicha: async () => ({ execute: executar.gerirLink }),
   makeObterLinkDaFicha: async () => ({ execute: executar.obterLink }),
   makeListarDelegaveisDaFicha: async () => ({ execute: executar.listarDelegaveis }),
@@ -50,6 +66,8 @@ jest.mock("@/main/fichas.factory", () => ({
   makeRemoverDocumentoDaFicha: async () => ({ execute: executar.removerDocumento }),
   makeAtribuirAtividadeDaFicha: async () => ({ execute: executar.atribuirAtividade }),
   makeRemoverAtividadeDaFicha: async () => ({ execute: executar.removerAtividade }),
+  makeMarcarProvidenciaDaFicha: async () => ({ execute: executar.marcarProvidenciaDaFicha }),
+  makeMarcarProvidenciaDoCliente: async () => ({ execute: executar.marcarProvidenciaDoCliente }),
 }));
 
 beforeEach(() => Object.values(executar).forEach((mock) => mock.mockReset()));
@@ -219,5 +237,127 @@ describe("fichas.actions: confirmação, conclusão e link (integração)", () =
   ])("%s recusa fichaId inválido sem chamar o caso de uso", async (_nome, action, caso) => {
     expect(recusado(await action({ fichaId: "1" }))).toBe("VALIDATION_ERROR");
     expect(caso).not.toHaveBeenCalled();
+  });
+});
+
+describe("fichas.actions: documentos do Cliente (integração)", () => {
+  it("anexa entregando o arquivo e a categoria, e exige o id do Cliente", async () => {
+    executar.anexarDocumentoDoCliente.mockResolvedValue(ok({ id: DOCUMENTO, versao: 2 }));
+    const arquivo = new File(["x"], "a.pdf", { type: "application/pdf" });
+    const formulario = new FormData();
+    formulario.set("clienteId", FICHA);
+    formulario.set("categoria", "alvara");
+    formulario.set("arquivo", arquivo);
+
+    const anexado = await anexarDocumentoDoClienteAction(formulario);
+
+    expect(anexado).toEqual({ ok: true, data: { id: DOCUMENTO, versao: 2 } });
+    expect(executar.anexarDocumentoDoCliente).toHaveBeenCalledWith(
+      expect.objectContaining({ clienteId: FICHA, categoria: "alvara" }),
+    );
+    const sem = new FormData();
+    sem.set("categoria", "alvara");
+    expect(recusado(await anexarDocumentoDoClienteAction(sem))).toBe("VALIDATION_ERROR");
+  });
+
+  it("abre o documento entregando só o id e traduz a recusa", async () => {
+    executar.linkDoDocumentoDoCliente.mockResolvedValue(err(new ForbiddenError("Não pode.")));
+
+    expect(recusado(await obterLinkDoDocumentoDoClienteAction({ documentoId: DOCUMENTO }))).toBe(
+      "FORBIDDEN",
+    );
+    expect(executar.linkDoDocumentoDoCliente).toHaveBeenCalledWith(DOCUMENTO);
+    expect(recusado(await obterLinkDoDocumentoDoClienteAction({ documentoId: "1" }))).toBe(
+      "VALIDATION_ERROR",
+    );
+  });
+});
+
+describe("fichas.actions: alteração (integração)", () => {
+  it("abre a Ficha pelo id do Cliente e valida a entrada", async () => {
+    executar.criarAlteracao.mockResolvedValue(ok({ id: FICHA }));
+
+    const aberta = await criarFichaDeAlteracaoAction({ clienteId: DOCUMENTO });
+
+    expect(aberta).toEqual({ ok: true, data: { id: FICHA } });
+    expect(executar.criarAlteracao).toHaveBeenCalledWith({ clienteId: DOCUMENTO });
+    expect(recusado(await criarFichaDeAlteracaoAction({ clienteId: "1" }))).toBe(
+      "VALIDATION_ERROR",
+    );
+    expect(executar.criarAlteracao).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("fichas.actions: transferência recebida (integração)", () => {
+  it("entrega o CNPJ ao caso de uso e devolve o id da Ficha", async () => {
+    executar.criarTransferencia.mockResolvedValue(ok({ id: FICHA }));
+
+    const resultado = await criarFichaDeTransferenciaAction({ cnpj: "11.222.333/0001-81" });
+
+    expect(resultado).toEqual({ ok: true, data: { id: FICHA } });
+    expect(executar.criarTransferencia).toHaveBeenCalledWith({ cnpj: "11.222.333/0001-81" });
+  });
+
+  it("traduz a recusa e rejeita entrada fora do formato sem chamar o caso de uso", async () => {
+    executar.criarTransferencia.mockResolvedValue(err(new ForbiddenError("Não pode.")));
+
+    expect(recusado(await criarFichaDeTransferenciaAction({ cnpj: "1" }))).toBe("FORBIDDEN");
+    expect(recusado(await criarFichaDeTransferenciaAction({ cnpj: "x".repeat(19) }))).toBe(
+      "VALIDATION_ERROR",
+    );
+    expect(recusado(await criarFichaDeTransferenciaAction({}))).toBe("VALIDATION_ERROR");
+    expect(executar.criarTransferencia).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("fichas.actions: providências (integração)", () => {
+  const marca = {
+    chave: "codigo_no_sistema_contabil",
+    estado: "feito",
+    data: "2026-12-15",
+    observacao: null,
+    valor: "1234",
+    setorDoAcesso: null,
+    responsavel: null,
+  };
+
+  it("marca na Ficha e no Cliente com a entrada validada", async () => {
+    executar.marcarProvidenciaDaFicha.mockResolvedValue(ok(undefined));
+    executar.marcarProvidenciaDoCliente.mockResolvedValue(ok(undefined));
+
+    const naFicha = await marcarProvidenciaDaFichaAction({ fichaId: FICHA, ...marca });
+    const noCliente = await marcarProvidenciaDoClienteAction({ clienteId: FICHA, ...marca });
+
+    expect(naFicha).toEqual({ ok: true, data: null });
+    expect(noCliente).toEqual({ ok: true, data: null });
+    expect(executar.marcarProvidenciaDaFicha).toHaveBeenCalledWith({ fichaId: FICHA, ...marca });
+    expect(executar.marcarProvidenciaDoCliente).toHaveBeenCalledWith({
+      clienteId: FICHA,
+      ...marca,
+    });
+  });
+
+  it.each([
+    ["estado fora da lista", { estado: "quase" }],
+    ["data fora do formato", { data: "15/12/2026" }],
+    ["observação longa demais", { observacao: "x".repeat(501) }],
+    ["valor longo demais", { valor: "x".repeat(101) }],
+  ])("recusa %s sem chamar o caso de uso", async (_nome, parcial) => {
+    const resultado = await marcarProvidenciaDaFichaAction({
+      fichaId: FICHA,
+      ...marca,
+      ...parcial,
+    });
+
+    expect(recusado(resultado)).toBe("VALIDATION_ERROR");
+    expect(executar.marcarProvidenciaDaFicha).not.toHaveBeenCalled();
+  });
+
+  it("devolve a recusa de quem não é do Societário", async () => {
+    executar.marcarProvidenciaDaFicha.mockResolvedValue(err(new ForbiddenError("não")));
+
+    expect(recusado(await marcarProvidenciaDaFichaAction({ fichaId: FICHA, ...marca }))).toBe(
+      "FORBIDDEN",
+    );
   });
 });

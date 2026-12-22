@@ -3,6 +3,7 @@ import type { Result } from "@/shared/kernel/result";
 
 type TransicaoDaFicha =
   | { acao: "confirmar" }
+  | { acao: "verificar" }
   | { acao: "devolver"; motivo: string }
   | { acao: "delegar"; liderId: string }
   | { acao: "revogar_delegacao" };

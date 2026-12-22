@@ -1,9 +1,10 @@
 import { z } from "zod";
 
+import { ESTADOS_DA_PROVIDENCIA } from "@/shared/kernel/catalogo-de-providencias";
 import { TAMANHO_MAXIMO_DO_MOTIVO } from "@/shared/kernel/minimos-da-ficha";
 import { REGIMES } from "@/shared/kernel/regimes";
+import { TIPOS_DE_FICHA } from "@/shared/kernel/tipos-de-ficha";
 
-const TIPOS_DE_FICHA = ["abertura", "alteracao", "baixa", "transferencia"] as const;
 const ESTADOS_DA_FICHA = [
   "rascunho",
   "enviada",
@@ -27,6 +28,10 @@ const empresa = z
     nomeFantasia: texto(200),
     telefone: texto(20),
     email: texto(254),
+    cnpj: texto(18),
+    escritorioAntigo: texto(200),
+    dataDeInicio: z.union([z.literal(""), z.iso.date()]),
+    consultaEm: texto(40),
   })
   .partial();
 
@@ -110,6 +115,7 @@ export const enviarFichaSchema = z.object({ fichaId: z.guid() });
 
 export const transitarFichaSchema = z.discriminatedUnion("acao", [
   z.object({ fichaId: z.guid(), acao: z.literal("confirmar") }),
+  z.object({ fichaId: z.guid(), acao: z.literal("verificar") }),
   z.object({
     fichaId: z.guid(),
     acao: z.literal("devolver"),
@@ -121,6 +127,10 @@ export const transitarFichaSchema = z.discriminatedUnion("acao", [
 
 export const concluirFichaSchema = z.object({ fichaId: z.guid(), cnpj: texto(18) });
 
+export const criarFichaDeAlteracaoSchema = z.object({ clienteId: z.guid() });
+
+export const criarFichaDeTransferenciaSchema = z.object({ cnpj: texto(18) });
+
 export const gerirLinkSchema = z.object({
   fichaId: z.guid(),
   acao: z.enum(["gerar", "revogar"]),
@@ -128,9 +138,27 @@ export const gerirLinkSchema = z.object({
 
 export const obterLinkSchema = z.object({ fichaId: z.guid() });
 
-export const listarDelegaveisSchema = z.object({ fichaId: z.guid() });
+const marcaDaProvidencia = {
+  chave: z.string().min(1).max(60),
+  estado: z.enum(ESTADOS_DA_PROVIDENCIA),
+  data: z.iso.date().nullable(),
+  observacao: texto(500).nullable(),
+  valor: texto(100).nullable(),
+  setorDoAcesso: texto(60).nullable(),
+  responsavel: texto(120).nullable(),
+};
 
-export const obterFichaSchema = z.object({ fichaId: z.guid() });
+export const marcarProvidenciaDaFichaSchema = z.object({
+  fichaId: z.guid(),
+  ...marcaDaProvidencia,
+});
+
+export const marcarProvidenciaDoClienteSchema = z.object({
+  clienteId: z.guid(),
+  ...marcaDaProvidencia,
+});
+
+export const listarDelegaveisSchema = z.object({ fichaId: z.guid() });
 
 export const listarFichasSchema = z.object({
   tipo: z.enum(TIPOS_DE_FICHA).optional(),
@@ -154,6 +182,18 @@ export const removerAtividadeSchema = z.object({ fichaId: z.guid(), cnae });
 export const listarDocumentosSchema = z.object({ fichaId: z.guid() });
 
 export const removerDocumentoSchema = z.object({ fichaId: z.guid(), documentoId: z.guid() });
+
+export const anexarDocumentoDoClienteSchema = z.object({
+  clienteId: z.guid(),
+  categoria: z.string().min(1).max(64),
+  socioRef: z.string().max(64).optional(),
+  rotulo: z.string().max(80).optional(),
+  numeroDaAlteracao: z.coerce.number().int().min(1).max(9999).optional(),
+  dataDaAlteracao: z.iso.date().optional(),
+  arquivo: z.instanceof(File),
+});
+
+export const linkDoDocumentoDoClienteSchema = z.object({ documentoId: z.guid() });
 
 export const anexarDocumentoSchema = z.object({
   fichaId: z.guid(),

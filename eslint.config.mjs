@@ -42,6 +42,12 @@ const CHAVE_LITERAL = {
   selector: "Property[key.name='queryKey'] > ArrayExpression",
   message: "queryKey vem da fábrica de chaves em *.queries.ts (docs/arquitetura.md, seção 4).",
 };
+const LEITURA_DESABILITADA = {
+  selector:
+    "JSXOpeningElement:has(> JSXAttribute[name.name='readOnly']):has(> JSXAttribute[name.name='disabled'])",
+  message:
+    "Campo só de leitura não leva disabled (fica esmaecido e fora do Tab): use readOnly com visualizacao.",
+};
 const restringe = (...s) => ({ "no-restricted-syntax": ["error", ...s] });
 const rule = (...s) => restringe(...s, CHAVE_LITERAL);
 
@@ -94,6 +100,17 @@ export default defineConfig([
     // Pirâmide: só atoms/ e ui/ têm elemento HTML cru; os níveis acima compõem o de baixo.
     files: ["src/presentation/components/{molecules,organisms,templates,pages}/**/*.tsx"],
     ignores: ["**/*.spec.tsx"],
+    rules: rule(CLIENT, SERVER, CACHE, HOOK_CALL, HOOK_IMPORT, HOST_ELEMENT, LEITURA_DESABILITADA),
+  },
+  {
+    // Dívida anterior à regra: só encolhe.
+    files: [
+      "src/presentation/components/molecules/campo-responsavel.component.tsx",
+      "src/presentation/components/molecules/linha-do-cartao-de-ponto.component.tsx",
+      "src/presentation/components/organisms/cabecalho-do-cadastro.component.tsx",
+      "src/presentation/components/organisms/dados-do-cliente-form.component.tsx",
+      "src/presentation/components/organisms/das-do-cadastro.component.tsx",
+    ],
     rules: rule(CLIENT, SERVER, CACHE, HOOK_CALL, HOOK_IMPORT, HOST_ELEMENT),
   },
   {

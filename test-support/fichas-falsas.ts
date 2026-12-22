@@ -3,9 +3,11 @@ import type {
   DocumentoDaFichaDto,
   EventoDaLinhaDoTempoDto,
   FichaResumoDto,
+  ProvidenciaDoClienteDto,
 } from "@/modules/fichas/application/dtos/ficha.dto";
 import type { ArquivoDaFichaStorage } from "@/modules/fichas/application/ports/out/arquivo-da-ficha.provider";
 import type { AtividadeRepository } from "@/modules/fichas/application/ports/out/atividade.repository";
+import type { CnpjEmUsoRepository } from "@/modules/fichas/application/ports/out/cnpj-em-uso.repository";
 import type {
   DocumentoDaFichaRepository,
   NovoDocumentoDaFicha,
@@ -24,14 +26,22 @@ import type {
   ProspectRepository,
 } from "@/modules/fichas/application/ports/out/prospect.repository";
 import type {
+  ProvidenciaRepository,
+  ProvidenciasLidasDaFicha,
+} from "@/modules/fichas/application/ports/out/providencia.repository";
+import type {
   AtorDaSessaoDto,
   SessaoPort,
 } from "@/modules/fichas/application/ports/out/sessao.provider";
 import type { FichaRestaurar } from "@/modules/fichas/domain/builders/ficha.builder";
 import { Ficha } from "@/modules/fichas/domain/entities/ficha.entity";
 import type { AtividadeDaTabela } from "@/modules/fichas/domain/services/atividades-da-ficha.service";
+import type { LocalDoCnpj } from "@/modules/fichas/domain/services/cnpj-em-uso.service";
+import type { MarcaComChave } from "@/modules/fichas/domain/services/providencias-da-ficha.service";
 import type { AppError } from "@/shared/errors/app.error";
 import { err, ok, type Result } from "@/shared/kernel/result";
+
+import { CATALOGO_INICIAL_DE_PROVIDENCIAS } from "./catalogo-de-providencias-inicial";
 
 export const ADMIN: AtorDaSessaoDto = { id: "admin-1", papel: "admin", setor: "administrativo" };
 export const LIDER_ADM: AtorDaSessaoDto = {
@@ -79,6 +89,20 @@ export class FichaRepositoryEmMemoria implements FichaRepository {
     return ok(undefined);
   }
 
+  readonly alteracoesCriadas: { fichaId: string; clienteId: string }[] = [];
+  emConflito = false;
+
+  async criarDeAlteracao(ficha: Ficha, clienteId: string): Promise<Result<void, AppError>> {
+    if (this.falhaAoGravar) return err(this.falhaAoGravar);
+    this.fichas.set(ficha.id, ficha);
+    this.alteracoesCriadas.push({ fichaId: ficha.id, clienteId });
+    return ok(undefined);
+  }
+
+  async alteracaoEmConflito(): Promise<Result<boolean, AppError>> {
+    return ok(this.emConflito);
+  }
+
   async buscarPorId(id: string): Promise<Result<Ficha | null, AppError>> {
     return ok(this.fichas.get(id) ?? null);
   }
@@ -102,6 +126,10 @@ export class FichaRepositoryEmMemoria implements FichaRepository {
 
   async confirmar(fichaId: string): Promise<Result<void, AppError>> {
     return this.transitar("confirmar", fichaId);
+  }
+
+  async verificar(fichaId: string): Promise<Result<void, AppError>> {
+    return this.transitar("verificar", fichaId);
   }
 
   async devolver(fichaId: string, motivo: string): Promise<Result<void, AppError>> {
@@ -132,6 +160,7 @@ export class FichaRepositoryEmMemoria implements FichaRepository {
         id: ficha.id,
         tipo: ficha.tipo.valor,
         estado: ficha.estado.valor,
+        verificada: ficha.verificada,
         nome: null,
         criadaEm: "2026-12-10T10:00:00Z",
         atualizadaEm: "2026-12-10T10:00:00Z",
@@ -277,11 +306,22 @@ export function fichaDeAbertura(
   passos: Record<string, Record<string, unknown>> = {},
   estado = "rascunho",
   extra: Partial<
-    Pick<FichaRestaurar, "criadaPor" | "preenchidaPor" | "delegadoId" | "comOProspect">
+    Pick<
+      FichaRestaurar,
+      "criadaPor" | "preenchidaPor" | "delegadoId" | "comOProspect" | "verificada"
+    >
   > = {},
 ): Ficha {
   const construida = Ficha.builder()
-    .restaurar({ id: "ficha-1", tipo: "abertura", estado, criadaPor: "adm-1", passos, ...extra })
+    .restaurar({
+      id: "ficha-1",
+      tipo: "abertura",
+      estado,
+      criadaPor: "adm-1",
+      verificada: estado === "confirmada",
+      passos,
+      ...extra,
+    })
     .build();
   if (!construida.ok) throw new Error(construida.error.message);
   return construida.value;
@@ -352,6 +392,10 @@ export class DocumentoDaFichaRepositoryEmMemoria implements DocumentoDaFichaRepo
 }
 
 export class ArquivoDaFichaStorageEmMemoria implements ArquivoDaFichaStorage {
+  async link(caminho: string) {
+    return ok(`https://arquivos.test/${caminho}`);
+  }
+
   readonly enviados: string[] = [];
   readonly removidos: string[] = [];
 
@@ -366,6 +410,37 @@ export class ArquivoDaFichaStorageEmMemoria implements ArquivoDaFichaStorage {
   }
 }
 
+export class ProvidenciaRepositoryEmMemoria implements ProvidenciaRepository {
+  readonly marcas: { alvo: string; marca: MarcaComChave }[] = [];
+  readonly doCliente: ProvidenciaDoClienteDto[] = [];
+  falhaAoLer: AppError | null = null;
+  falhaAoMarcar: AppError | null = null;
+  lidas: ProvidenciasLidasDaFicha = {
+    catalogo: [...CATALOGO_INICIAL_DE_PROVIDENCIAS],
+    registros: [],
+  };
+
+  async lerDaFicha(): Promise<Result<ProvidenciasLidasDaFicha, AppError>> {
+    return this.falhaAoLer ? err(this.falhaAoLer) : ok(this.lidas);
+  }
+
+  async marcarNaFicha(fichaId: string, marca: MarcaComChave): Promise<Result<void, AppError>> {
+    if (this.falhaAoMarcar) return err(this.falhaAoMarcar);
+    this.marcas.push({ alvo: fichaId, marca });
+    return ok(undefined);
+  }
+
+  async listarDoCliente(): Promise<Result<ProvidenciaDoClienteDto[], AppError>> {
+    return ok(this.doCliente);
+  }
+
+  async marcarNoCliente(clienteId: string, marca: MarcaComChave): Promise<Result<void, AppError>> {
+    if (this.falhaAoMarcar) return err(this.falhaAoMarcar);
+    this.marcas.push({ alvo: clienteId, marca });
+    return ok(undefined);
+  }
+}
+
 export const arquivoDeTeste = (nome = "rg.pdf", tipo = "application/pdf", bytes = 2048): File =>
   new File([new Uint8Array(bytes)], nome, { type: tipo });
 
@@ -374,6 +449,43 @@ export const EMPRESA_COMPLETA = {
   data: "2026-12-15",
   regime: "simples_nacional",
 };
+
+export class CnpjEmUsoRepositoryEmMemoria implements CnpjEmUsoRepository {
+  local: LocalDoCnpj | null = null;
+  falha: AppError | null = null;
+  readonly consultados: string[] = [];
+
+  async onde(cnpj: string): Promise<Result<LocalDoCnpj | null, AppError>> {
+    this.consultados.push(cnpj);
+    return this.falha ? err(this.falha) : ok(this.local);
+  }
+}
+
+export const EMPRESA_DE_TRANSFERENCIA = {
+  razaoSocial: ["Transferida Ltda"],
+  regime: "simples_nacional",
+  cnpj: "11222333000181",
+  escritorioAntigo: "Contábil Antiga",
+  dataDeInicio: "2027-01-10",
+};
+
+export function fichaDeTransferencia(
+  passos: Record<string, Record<string, unknown>> = {},
+  estado = "rascunho",
+): Ficha {
+  const construida = Ficha.builder()
+    .restaurar({
+      id: "ficha-1",
+      tipo: "transferencia",
+      estado,
+      criadaPor: "adm-1",
+      verificada: estado === "confirmada",
+      passos,
+    })
+    .build();
+  if (!construida.ok) throw new Error(construida.error.message);
+  return construida.value;
+}
 
 export const FICHA_CONFIRMAVEL = {
   empresa: EMPRESA_COMPLETA,

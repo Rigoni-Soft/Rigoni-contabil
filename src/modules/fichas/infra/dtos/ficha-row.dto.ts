@@ -9,12 +9,14 @@ export const fichaRowSchema = z.object({
   id: z.string(),
   tipo: z.string(),
   estado: z.string(),
+  verificada_em: z.string().nullable(),
   criada_por: z.string(),
   preenchida_por: z.array(z.string()),
   delegado_id: z.string().nullable(),
   com_o_prospect: z.boolean(),
   prospect_nome: z.string().nullable(),
   prospect_contato: z.string().nullable(),
+  cliente_id: z.string().nullable(),
   ficha_passos: z.array(passoRowSchema),
 });
 
@@ -22,6 +24,7 @@ export const resumoRowSchema = z.object({
   id: z.string(),
   tipo: z.string(),
   estado: z.string(),
+  verificada_em: z.string().nullable(),
   criada_em: z.string(),
   atualizada_em: z.string(),
   ficha_passos: z.array(passoRowSchema),

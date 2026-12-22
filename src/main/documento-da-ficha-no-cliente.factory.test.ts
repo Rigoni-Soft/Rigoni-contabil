@@ -13,6 +13,7 @@ import {
   removerAtores,
 } from "../../test-support/atores-de-acesso";
 import { CASOS_DA_FICHA, type CasoDaFicha } from "../../test-support/casos-de-acesso-da-ficha";
+import { CATALOGO_INICIAL_DE_PROVIDENCIAS } from "../../test-support/catalogo-de-providencias-inicial";
 import { removerClientesDeTeste } from "../../test-support/clientes-de-teste";
 import { arquivoDeTeste, FICHA_CONFIRMAVEL } from "../../test-support/fichas-falsas";
 
@@ -71,11 +72,24 @@ beforeAll(async () => {
   await anexar("contrato_social", null);
   await anexar("rg_e_cpf", "s1");
   const societario = await entrarComoAtor(ator("Funcionário do Societário"));
+  exigir(await new SupabaseFichaRepository(societario).verificar(fichaId));
   const { data: sessao } = await societario.auth.getUser();
   const aplicador = new AplicadorDeFichaNoClienteAdapter(
     new SupabaseFichaRepository(adminDoBanco()),
     new SupabaseClienteDaFichaRepository(adminDoBanco()),
   );
+  const { error: falhaNasProvidencias } = await adminDoBanco()
+    .from("ficha_providencias")
+    .insert(
+      CATALOGO_INICIAL_DE_PROVIDENCIAS.filter((modelo) => modelo.obrigatoria).map((modelo) => ({
+        ficha_id: fichaId,
+        chave: modelo.chave,
+        estado: "feito",
+        valor: modelo.valor === null ? null : "1234",
+        marcado_por: sessao.user!.id,
+      })),
+    );
+  if (falhaNasProvidencias) throw new Error(falhaNasProvidencias.message);
   clienteId = exigir(
     await aplicador.aplicar({
       atorId: sessao.user!.id,

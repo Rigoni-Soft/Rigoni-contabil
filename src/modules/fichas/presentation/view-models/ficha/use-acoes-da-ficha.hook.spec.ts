@@ -11,8 +11,9 @@ import { FichaContext, type FichaDoContexto } from "./ficha.context";
 import { useAcoesDaFicha } from "./use-acoes-da-ficha.hook";
 
 const refresh = jest.fn();
+const push = jest.fn();
 
-jest.mock("next/navigation", () => ({ useRouter: () => ({ refresh }) }));
+jest.mock("next/navigation", () => ({ useRouter: () => ({ refresh, push }) }));
 jest.mock("@/modules/fichas/presentation/view-models/fichas/fichas.actions", () => ({
   listarDelegaveisAction: jest.fn(),
   transitarFichaAction: jest.fn(),
@@ -25,6 +26,7 @@ const NENHUMA = {
   devolver: false,
   delegar: false,
   revogarDelegacao: false,
+  verificar: false,
   concluir: false,
   gerenciarLink: false,
 };
@@ -60,6 +62,7 @@ const oferecidas = (tela: ReturnType<typeof useAcoesDaFicha>) =>
 
 beforeEach(() => {
   refresh.mockReset();
+  push.mockReset();
   enviar.mockReset();
   salvarPendentes.mockReset().mockResolvedValue("f1");
   jest.mocked(transitarFichaAction).mockReset().mockResolvedValue({ ok: true, data: null });
@@ -137,6 +140,24 @@ describe("useAcoesDaFicha: transições", () => {
       acao: "devolver",
       motivo: "Falta o RG",
     });
+  });
+
+  it("verificar leva à tela Providenciar", async () => {
+    const { result } = montar({ estado: "confirmada", acoes: { ...NENHUMA, verificar: true } });
+
+    await act(async () => result.current.verificar?.aoAcionar());
+
+    expect(transitarFichaAction).toHaveBeenCalledWith({ fichaId: "f1", acao: "verificar" });
+    expect(push).toHaveBeenCalledWith("/admin/formularios/f1/providencias");
+  });
+
+  it.each([
+    ["confirmada", "Pedir atualização"],
+    ["aguardando_confirmacao", "Devolver"],
+  ])("na Ficha %s o botão de devolver diz %s", (estado, rotulo) => {
+    const { result } = montar({ estado, acoes: { ...NENHUMA, devolver: true } });
+
+    expect(result.current.devolver?.textos.rotulo).toBe(rotulo);
   });
 
   it("a falha ao enviar ao ADM aparece na barra", () => {

@@ -174,6 +174,10 @@ export function pode(
   return setorPermitido(regra, ator, recurso) && responsavelAtendido(regra, ator, recurso);
 }
 
+export function podeVerFichaOuCliente(ator: AtorDoAcesso, recurso?: RecursoDoAcesso): boolean {
+  return pode(ator, "ver", recurso) || pode(ator, "ver_ficha", recurso);
+}
+
 export function acessosDoCliente(
   ator: AtorDoAcesso,
   cliente: Required<ClienteDoAcesso>,

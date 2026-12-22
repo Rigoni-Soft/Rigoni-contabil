@@ -109,7 +109,10 @@ describe("storage dos documentos da Ficha (integração)", () => {
     const leitura = await societario.storage.from("fichas").download(caminho);
     const apagadoDireto = await adm.supabase.storage.from("fichas").remove([caminho]);
 
+    const link = await new SupabaseArquivoDaFichaStorageGateway(societario).link(caminho, 60);
+
     expect(leitura.error).toBeNull();
+    expect(link.ok && link.value).toContain("token=");
     expect(apagadoDireto.data).toEqual([]);
     expect(await existeNoStorage(caminho)).toBe(true);
   });

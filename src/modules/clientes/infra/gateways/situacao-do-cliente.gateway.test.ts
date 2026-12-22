@@ -156,11 +156,15 @@ describe("Cliente ativo pelas datas de início e fim (integração)", () => {
 
   it("a fila de quem está sem Responsável esconde o futuro e o encerrado", async () => {
     const gateway = new SupabaseCarteiraSemResponsavelGateway(await comoAdmin());
-    const lidas = await gateway.listarPagina("simples_nacional", 1, 1000);
+    const naFila: string[] = [];
+    for (let pagina = 1; ; pagina += 1) {
+      const lidas = await gateway.listarPagina("simples_nacional", pagina, 100);
+      if (!lidas.ok) throw new Error(lidas.error.message);
+      if (lidas.value.length === 0) break;
+      naFila.push(...lidas.value.map((l) => l.clienteId));
+    }
 
-    expect(lidas.ok).toBe(true);
-    if (!lidas.ok) return;
-    expect(dosMeus(lidas.value.map((l) => l.clienteId))).toEqual([...ATIVOS].sort());
+    expect(dosMeus(naFila)).toEqual([...ATIVOS].sort());
   });
 
   it("os jobs de envio só enxergam o Cliente ativo: nem o futuro nem o encerrado", async () => {

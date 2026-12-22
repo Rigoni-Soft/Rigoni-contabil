@@ -14,4 +14,8 @@ export interface ClienteDaFichaRepository {
     dados: DadosDoClienteDaFicha,
     origem: OrigemDoClienteDto,
   ): Promise<Result<void, AppError>>;
+  alterar(
+    dados: DadosDoClienteDaFicha,
+    origem: OrigemDoClienteDto,
+  ): Promise<Result<void, AppError>>;
 }

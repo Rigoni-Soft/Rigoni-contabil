@@ -11,4 +11,13 @@ describe("AcaoDeNovaFicha", () => {
       "/admin/formularios/nova",
     );
   });
+
+  it("leva à abertura da transferência, que começa pelo CNPJ", () => {
+    render(<AcaoDeNovaFicha />);
+
+    expect(screen.getByRole("link", { name: "Novo formulário de transferência" })).toHaveAttribute(
+      "href",
+      "/admin/formularios/nova-transferencia",
+    );
+  });
 });

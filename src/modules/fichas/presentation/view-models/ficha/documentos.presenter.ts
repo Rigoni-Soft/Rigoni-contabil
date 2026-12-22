@@ -7,12 +7,16 @@ import type {
   PendenciaDeDocumentoDto,
 } from "@/modules/fichas/application/dtos/ficha.dto";
 import { quandoFormatado } from "@/modules/fichas/presentation/view-models/ficha/ficha.presenter";
+import type { AtorDoAcesso } from "@/shared/kernel/acesso-ao-cliente";
 import {
   CATEGORIA_OUTROS,
   CATEGORIAS_DA_EMPRESA,
+  CATEGORIAS_DE_DOCUMENTO,
   CATEGORIAS_DO_SOCIO,
   ehCategoriaDeDocumento,
+  podeAnexarDocumentoNaFicha,
   ROTULO_DA_CATEGORIA,
+  type CategoriaDeDocumento,
 } from "@/shared/kernel/documentos-da-ficha";
 
 export const ACEITAR_DOCUMENTO = ".pdf,.doc,.docx,.jpg,.jpeg,.png";
@@ -34,6 +38,21 @@ export function sociosParaDocumento(socios: { id: string; nome: string }[]): Soc
     ref: socio.id,
     nome: socio.nome.trim() || `Sócio ${indice + 1}`,
   }));
+}
+
+export function sociosDoPasso(socios: unknown): SocioParaDocumento[] {
+  if (!Array.isArray(socios)) return [];
+  const validos = socios.filter(
+    (socio): socio is { id: string; nome: string } =>
+      typeof socio?.id === "string" && typeof socio?.nome === "string",
+  );
+  return sociosParaDocumento(validos);
+}
+
+export function categoriasAnexaveis(ator: AtorDoAcesso): CategoriaDeDocumento[] {
+  return CATEGORIAS_DE_DOCUMENTO.filter((categoria) =>
+    podeAnexarDocumentoNaFicha(ator, categoria, "alteracao"),
+  );
 }
 
 function formatarTamanho(bytes: number): string {

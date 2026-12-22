@@ -381,18 +381,20 @@ describe("RH: busca por atribuição e Responsável do RH (integração)", () =>
 
   it("a carteira vem inteira mesmo quando o servidor devolve menos do que a página pedida", async () => {
     const lider = await comoLiderRH();
-    const inteira = await new SupabaseCarteiraDoSetorGateway(lider).listar("rh");
-    const comMaxRows1 = {
-      from: (tabela: string) => ({
-        select: (colunas: string) => {
-          const q = lider.from(tabela).select(colunas);
-          const range = q.range.bind(q);
-          q.range = (de: number) => range(de, de);
-          return q;
-        },
-      }),
-    } as unknown as typeof lider;
-    const r = await new SupabaseCarteiraDoSetorGateway(comMaxRows1).listar("rh");
+    const soOsDaqui = (umaLinhaPorPagina: boolean) =>
+      ({
+        from: (tabela: string) => ({
+          select: (colunas: string) => {
+            const q = lider.from(tabela).select(colunas).in("cnpj", [CNPJ_SN, CNPJ_PRESUMIDO]);
+            const range = q.range.bind(q);
+            if (umaLinhaPorPagina) q.range = (de: number) => range(de, de);
+            return q;
+          },
+        }),
+      }) as unknown as typeof lider;
+    const inteira = await new SupabaseCarteiraDoSetorGateway(soOsDaqui(false)).listar("rh");
+    const r = await new SupabaseCarteiraDoSetorGateway(soOsDaqui(true)).listar("rh");
+    expect(inteira.ok && inteira.value).toHaveLength(2);
 
     expect(r.ok && inteira.ok && r.value).toEqual(inteira.ok && inteira.value);
   });

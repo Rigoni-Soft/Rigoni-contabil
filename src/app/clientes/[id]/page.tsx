@@ -2,8 +2,10 @@ import { redirect } from "next/navigation";
 
 import { CampoResponsavel } from "@/presentation/components/molecules/campo-responsavel.component";
 import { FalhaDeCarga } from "@/presentation/components/molecules/falha-de-carga.component";
+import { OrigemDoCliente } from "@/presentation/components/molecules/origem-do-cliente.component";
 import { CartaoDosDadosDoCliente } from "@/presentation/components/organisms/cartao-dos-dados-do-cliente.component";
 import { FaixasSemResponsavel } from "@/presentation/components/organisms/faixas-sem-responsavel.component";
+import { ProvidenciasDaFicha } from "@/presentation/components/organisms/providencias-da-ficha.component";
 import { EditarCadastroOperacionalPage } from "@/presentation/components/pages/editar-cadastro-operacional.page";
 import { CabecalhoDoShellContainer } from "@/presentation/view-models/shell/cabecalho-do-shell.container";
 import {
@@ -23,16 +25,23 @@ import { ObservacoesDoRhContainer } from "@/modules/clientes/presentation/view-m
 import { ContatosDoAdmContainer } from "@/modules/clientes/presentation/view-models/editar-dados-do-cliente/contatos-do-adm.container";
 import { DadosDoClienteContainer } from "@/modules/clientes/presentation/view-models/editar-dados-do-cliente/dados-do-cliente.container";
 import { carregarDadosDoCliente } from "@/modules/clientes/presentation/view-models/editar-dados-do-cliente/dados-do-cliente.server";
+import { carregarOrigemDoCliente } from "@/modules/clientes/presentation/view-models/origem-do-cliente/origem-do-cliente.server";
 import { ResponsavelDoSetorContainer } from "@/modules/clientes/presentation/view-models/responsavel-do-setor/responsavel-do-setor.container";
 import { ondeAtribuirResponsavel } from "@/modules/clientes/presentation/view-models/responsavel-do-setor/responsavel-do-setor.presenter";
 import { carregarResponsavelDoSetor } from "@/modules/clientes/presentation/view-models/responsavel-do-setor/responsavel-do-setor.server";
 import { DocumentoContratualDoClienteContainer } from "@/modules/clientes/presentation/view-models/visualizar-documento-contratual/documento-contratual-do-cliente.container";
 import { alteracaoEmFocoDaUrl } from "@/modules/clientes/presentation/view-models/visualizar-documento-contratual/documentos-contratuais.presenter";
 import { carregarDocumentosContratuais } from "@/modules/clientes/presentation/view-models/visualizar-documento-contratual/visualizar-documento-contratual.server";
+import { AbrirAlteracaoContainer } from "@/modules/fichas/presentation/view-models/abrir-alteracao/abrir-alteracao.container";
+import { DocumentosDoClienteContainer } from "@/modules/fichas/presentation/view-models/documentos-do-cliente/documentos-do-cliente.container";
+import { carregarDocumentosDoCliente } from "@/modules/fichas/presentation/view-models/documentos-do-cliente/documentos-do-cliente.server";
+import { gruposDeProvidencias } from "@/modules/fichas/presentation/view-models/providencias/providencias.presenter";
+import { carregarProvidenciasDoCliente } from "@/modules/fichas/presentation/view-models/providencias/providencias.server";
 import { SinoNotificacoesContainer } from "@/modules/notificacoes/presentation/view-models/sino/sino-notificacoes.container";
 import { AcompanhamentoDoClienteContainer } from "@/modules/rh/presentation/view-models/acompanhamento-mensal/acompanhamento-do-cliente.container";
 import { servicosDoCliente } from "@/modules/rh/presentation/view-models/acompanhamento-mensal/acompanhamento-mensal.presenter";
 import { carregarAcompanhamentoMensal } from "@/modules/rh/presentation/view-models/acompanhamento-mensal/acompanhamento-mensal.server";
+import { pode } from "@/shared/kernel/acesso-ao-cliente";
 import { hrefSeguro } from "@/shared/kernel/href-seguro";
 import {
   PAPEL_ADMIN,
@@ -119,6 +128,57 @@ async function acompanhamentoRhDoCliente(
 
 type Sessao = Awaited<ReturnType<typeof exigirSessao>>;
 
+function acaoDeAlteracao(clienteId: string, sessao: Sessao) {
+  return pode(sessao, "criar_ficha_de_alteracao") ? (
+    <AbrirAlteracaoContainer clienteId={clienteId} />
+  ) : undefined;
+}
+
+function falhaDaSecao(clienteId: string, oQueFalhou: string, voltarPara?: string) {
+  return (
+    <FalhaDeCarga
+      texto={`Não foi possível carregar ${oQueFalhou}.`}
+      tentarNovamenteHref={hrefDaPagina(clienteId, voltarPara)}
+    />
+  );
+}
+
+async function documentosDoCliente(clienteId: string, sessao: Sessao, voltarPara?: string) {
+  const carga = await carregarDocumentosDoCliente(clienteId, sessao);
+  if (!carga) return falhaDaSecao(clienteId, "os documentos", voltarPara);
+  if (carga.documentos.length === 0 && carga.anexaveis.length === 0) return undefined;
+  return <DocumentosDoClienteContainer clienteId={clienteId} {...carga} />;
+}
+
+async function origemDoCliente(clienteId: string, voltarPara?: string) {
+  const { falhou, linhas } = await carregarOrigemDoCliente(clienteId);
+  if (falhou) return falhaDaSecao(clienteId, "a origem do Cliente", voltarPara);
+  return linhas ? <OrigemDoCliente linhas={linhas} /> : undefined;
+}
+
+async function providenciasDoCliente(clienteId: string, sessao: Sessao, voltarPara?: string) {
+  if (!pode(sessao, "marcar_providencia")) return undefined;
+  const lidas = await carregarProvidenciasDoCliente(clienteId);
+  if (!lidas.ok) return falhaDaSecao(clienteId, "as providências", voltarPara);
+  if (lidas.value.length === 0) return undefined;
+  return (
+    <ProvidenciasDaFicha
+      hrefDeProvidenciar={`/clientes/${encodeURIComponent(clienteId)}/providencias`}
+      grupos={gruposDeProvidencias(lidas.value, await carregarRotulosDeSetor())}
+      apoio="Providências que ficaram para depois da conclusão da abertura."
+    />
+  );
+}
+
+async function secoesDaFicha(clienteId: string, sessao: Sessao, voltarPara?: string) {
+  const [origem, documentos, providencias] = await Promise.all([
+    origemDoCliente(clienteId, voltarPara),
+    documentosDoCliente(clienteId, sessao, voltarPara),
+    providenciasDoCliente(clienteId, sessao, voltarPara),
+  ]);
+  return { origem, acaoDeAlteracao: acaoDeAlteracao(clienteId, sessao), documentos, providencias };
+}
+
 function hrefDaPagina(id: string, voltarPara?: string) {
   const consulta = voltarPara ? `?voltarPara=${encodeURIComponent(voltarPara)}` : "";
   return `/clientes/${encodeURIComponent(id)}${consulta}`;
@@ -130,7 +190,7 @@ function secaoDosDadosDoCliente(
   oQueFalhou = "os dados do Cliente",
 ) {
   if (carga.ok && carga.value) {
-    return <DadosDoClienteContainer key={carga.value.id} dados={carga.value} />;
+    return <DadosDoClienteContainer key={carga.value.id} dados={carga.value} somenteLeitura />;
   }
   return (
     <FalhaDeCarga
@@ -153,6 +213,7 @@ async function cadastroDoAdm(
   ]);
   if (dados.ok && !dados.value) redirect("/");
   const iniciais = documentos.ok ? documentos.value : undefined;
+  const secoes = await secoesDaFicha(id, sessao, voltarPara);
 
   return (
     <EditarCadastroOperacionalPage
@@ -169,6 +230,7 @@ async function cadastroDoAdm(
           <AnexarAlteracaoContratualContainer clienteId={id} documentosIniciais={iniciais} />
         ) : undefined
       }
+      {...secoes}
       formulario={
         <CartaoDosDadosDoCliente>
           {secaoDosDadosDoCliente(
@@ -285,6 +347,7 @@ export default async function Page({ params, searchParams }: Props) {
     responsavelRh,
     acompanhamentoRh,
   });
+  const secoes = await secoesDaFicha(id, sessao, voltarPara);
 
   return (
     <EditarCadastroOperacionalPage
@@ -314,6 +377,7 @@ export default async function Page({ params, searchParams }: Props) {
           />
         ) : undefined
       }
+      {...secoes}
       formulario={formulario}
     />
   );

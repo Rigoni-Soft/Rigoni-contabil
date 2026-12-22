@@ -10,6 +10,8 @@ import type { Result } from "@/shared/kernel/result";
 
 export interface FichaRepository {
   criar(ficha: Ficha): Promise<Result<void, AppError>>;
+  criarDeAlteracao(ficha: Ficha, clienteId: string): Promise<Result<void, AppError>>;
+  alteracaoEmConflito(fichaId: string): Promise<Result<boolean, AppError>>;
   buscarPorId(id: string): Promise<Result<Ficha | null, AppError>>;
   salvarPasso(
     fichaId: string,
@@ -18,6 +20,7 @@ export interface FichaRepository {
   ): Promise<Result<void, AppError>>;
   enviar(fichaId: string): Promise<Result<void, AppError>>;
   confirmar(fichaId: string): Promise<Result<void, AppError>>;
+  verificar(fichaId: string): Promise<Result<void, AppError>>;
   devolver(fichaId: string, motivo: string): Promise<Result<void, AppError>>;
   delegar(fichaId: string, liderId: string): Promise<Result<void, AppError>>;
   revogarDelegacao(fichaId: string): Promise<Result<void, AppError>>;
