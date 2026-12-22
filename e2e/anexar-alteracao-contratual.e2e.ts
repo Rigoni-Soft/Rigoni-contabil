@@ -16,7 +16,7 @@ test.describe("Admin anexa alteração contratual a Cliente existente (#141)", (
       empresaUnica("Anexar Alteracao E2E Ltda"),
     );
     await page.goto(`/clientes/${clienteId}`);
-    const cartao = page.getByRole("button", { name: /^Abrir / });
+    const cartao = page.getByRole("button", { name: /^Abrir em nova aba/ });
     await expect(cartao).toHaveAccessibleName("Abrir em nova aba: Alteração nº 1 - 01/02/2026");
 
     await page.getByRole("button", { name: "Anexar alteração", exact: true }).click();

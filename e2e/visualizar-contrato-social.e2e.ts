@@ -39,7 +39,7 @@ test.describe("Visualizar contrato social e alterações (#140)", () => {
       page
         .context()
         .waitForEvent("request", (r) => r.url().includes("/object/sign/documentos-clientes/")),
-      page.getByRole("button", { name: /^Abrir / }).click(),
+      page.getByRole("button", { name: /^Abrir em nova aba/ }).click(),
     ]);
 
     expect(requisicao.url()).toContain("token=");
@@ -64,7 +64,7 @@ test.describe("Visualizar contrato social e alterações (#140)", () => {
       page
         .context()
         .waitForEvent("request", (r) => r.url().includes("/object/sign/documentos-clientes/")),
-      page.getByRole("button", { name: /^Abrir / }).click(),
+      page.getByRole("button", { name: /^Abrir em nova aba/ }).click(),
     ]);
     expect(requisicao.url()).toContain("token=");
   });
