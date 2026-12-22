@@ -106,6 +106,30 @@ describe("cancelar até a confirmação", () => {
     expect((await linhas("fichas", "id", id))[0]).toMatchObject({ estado: "rascunho" });
   });
 
+  it("o Líder do Societário cancela só com a delegação da Ficha", async () => {
+    const id = await novaFicha("abertura", "aguardando_confirmacao");
+    const lider = await fichasDe("Líder do Societário");
+
+    const semDelegacao = await lider.cancelar(id, "Duplicada");
+    await (await fichasDe("Admin")).delegar(id, await idDe("Líder do Societário"));
+    const comDelegacao = await lider.cancelar(id, "Duplicada");
+
+    expect(!semDelegacao.ok && semDelegacao.error).toBeInstanceOf(ForbiddenError);
+    expect(comDelegacao.ok).toBe(true);
+    expect((await linhas("fichas", "id", id))[0]).toMatchObject({ estado: "cancelada" });
+  });
+
+  it("a delegação não cancela a Ficha já confirmada", async () => {
+    const id = await novaFicha("abertura", "aguardando_confirmacao");
+    await (await fichasDe("Admin")).delegar(id, await idDe("Líder do Societário"));
+    await adminDoBanco().from("fichas").update({ estado: "confirmada" }).eq("id", id);
+
+    const cancelada = await (await fichasDe("Líder do Societário")).cancelar(id, "x");
+
+    expect(cancelada.ok).toBe(false);
+    expect((await linhas("fichas", "id", id))[0]).toMatchObject({ estado: "confirmada" });
+  });
+
   it.each(["confirmada", "concluida"])("não cancela a Ficha %s por aqui", async (estado) => {
     const id = await novaFicha("abertura", estado);
 

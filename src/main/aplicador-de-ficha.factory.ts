@@ -25,13 +25,14 @@ const MONTADORES: Readonly<Record<string, typeof clienteDaFichaDeAbertura | unde
   alteracao: clienteDaFichaDeAlteracao,
 };
 
+type AplicadorEspecial = (
+  ficha: FichaConcluidaDto,
+) => Promise<Result<{ clienteId: string }, AppError>>;
+
 export class AplicadorDeFichaNoClienteAdapter implements AplicadorDeFichaNoClientePort {
-  private readonly especiais: Readonly<
-    Record<
-      string,
-      ((ficha: FichaConcluidaDto) => Promise<Result<{ clienteId: string }, AppError>>) | undefined
-    >
-  > = { baixa: (ficha) => this.baixar(ficha) };
+  private readonly especiais: Readonly<Record<string, AplicadorEspecial | undefined>> = {
+    baixa: (ficha) => this.baixar(ficha),
+  };
 
   constructor(
     private readonly fichas: FichaRepository,

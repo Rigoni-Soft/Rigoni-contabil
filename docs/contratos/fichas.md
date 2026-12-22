@@ -171,7 +171,7 @@ pendente, com quem pediu e a justificativa) para a tela do #471.
 | Com pedido pendente a Ficha não conclui (`55000`, também no gatilho do banco): decide-se antes | gatilho `fichas_exigir_pedido_de_cancelamento_decidido`, `Ficha.concluir` |
 | Concluída nunca se cancela e não aceita pedido | `exigir_estado_da_ficha` |
 | Toda transição entra na linha do tempo e na auditoria (`ficha.cancelada`, `ficha.cancelamento_pedido`, `ficha.cancelamento_anuido`, `ficha.cancelamento_negado`) | `registrar_transicao_da_ficha` |
-| Expurgo: a Ficha cancelada há mais de 90 dias se apaga com os arquivos pelo job diário `/api/jobs/fichas-expurgo` (separado do `/api/jobs/fichas`, que cancela as abandonadas: um não derruba o outro): primeiro os arquivos no Storage, depois `expurgar_ficha_cancelada` (confere estado e prazo de novo; a auditoria vai em nome de quem cancelou, e o cancelamento por abandono, do sistema, não tem ator). Falha no Storage deixa a Ficha para a rodada seguinte; a resposta do job traz `canceladas`, `expurgadas` e `falhas` | `ExpurgarFichasCanceladas`, `fichas_canceladas_para_expurgo` |
+| Expurgo: a Ficha cancelada há mais de 90 dias se apaga com os arquivos pelo job diário `/api/jobs/fichas-expurgo` (separado do `/api/jobs/fichas`, que cancela as abandonadas: um não derruba o outro): primeiro os arquivos no Storage, depois `expurgar_ficha_cancelada` (confere estado e prazo de novo; a auditoria vai em nome de quem cancelou, e o cancelamento por abandono, do sistema, não tem ator). Falha no Storage deixa a Ficha para a rodada seguinte; a resposta do job de expurgo traz `expurgadas` e `falhas`, e a do `/api/jobs/fichas` traz `canceladas` | `ExpurgarFichasCanceladas`, `fichas_canceladas_para_expurgo` |
 
 ## Documentos do Cliente depois da conclusão
 
