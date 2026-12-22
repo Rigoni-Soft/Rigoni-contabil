@@ -11,6 +11,7 @@ import {
 import { formatarDataIso } from "@/shared/kernel/data-iso";
 import { ROTA_FICHAS } from "@/shared/kernel/rotas";
 import { ROTA_SOCIETARIO_PROVIDENCIAS } from "@/shared/kernel/setores";
+import { TIPOS_QUE_SE_PROVIDENCIAM } from "@/shared/kernel/tipos-de-ficha";
 
 export const EMPRESAS_POR_PAGINA = 10;
 
@@ -104,7 +105,7 @@ export function prazoPorExtenso(prazo: string | null): string {
 
 function hrefDaEmpresa(item: EmpresaComProvidenciasEmAbertoDto): string {
   if (item.fichaId) {
-    return item.tipo === "abertura" || item.tipo === "transferencia" || item.tipo === "alteracao"
+    return TIPOS_QUE_SE_PROVIDENCIAM.includes(item.tipo ?? "")
       ? hrefDeProvidenciar(item.fichaId)
       : hrefDaFicha(item.fichaId);
   }

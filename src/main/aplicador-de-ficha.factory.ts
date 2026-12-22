@@ -26,13 +26,21 @@ const MONTADORES: Readonly<Record<string, typeof clienteDaFichaDeAbertura | unde
 };
 
 export class AplicadorDeFichaNoClienteAdapter implements AplicadorDeFichaNoClientePort {
+  private readonly especiais: Readonly<
+    Record<
+      string,
+      ((ficha: FichaConcluidaDto) => Promise<Result<{ clienteId: string }, AppError>>) | undefined
+    >
+  > = { baixa: (ficha) => this.baixar(ficha) };
+
   constructor(
     private readonly fichas: FichaRepository,
     private readonly clientes: ClienteDaFichaRepository,
   ) {}
 
   async aplicar(ficha: FichaConcluidaDto): Promise<Result<{ clienteId: string }, AppError>> {
-    if (ficha.tipo === "baixa") return this.baixar(ficha);
+    const especial = this.especiais[ficha.tipo];
+    if (especial) return especial(ficha);
     const montar = MONTADORES[ficha.tipo];
     if (!montar) {
       return err(new ConflictError("Este tipo de formulário ainda não se conclui."));

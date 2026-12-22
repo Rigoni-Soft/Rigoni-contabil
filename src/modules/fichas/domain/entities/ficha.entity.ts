@@ -25,6 +25,10 @@ import {
   type DadosDosPassos,
 } from "@/shared/kernel/minimos-da-ficha";
 import { err, ok, type Result } from "@/shared/kernel/result";
+import {
+  TIPOS_COM_CNPJ_NO_FORMULARIO,
+  TIPOS_COM_LINK_DO_PROSPECT,
+} from "@/shared/kernel/tipos-de-ficha";
 
 export type FichaId = string;
 
@@ -291,7 +295,7 @@ export class Ficha {
 
   conferirCnpjDeConclusao(informado: string): Result<string, ValidationError> {
     const doFormulario = this.props.passos.empresa?.cnpj;
-    const vemDoFormulario = ["transferencia", "alteracao", "baixa"].includes(this.props.tipo.valor);
+    const vemDoFormulario = TIPOS_COM_CNPJ_NO_FORMULARIO.includes(this.props.tipo.valor);
     if (
       vemDoFormulario &&
       normalizarCnpj(typeof doFormulario === "string" ? doFormulario : "") !==
@@ -474,10 +478,7 @@ export class Ficha {
     if (this.props.estado.valor === "confirmada" && !this.props.verificada) {
       return err(new ConflictError("Verifique o formulário antes de concluir."));
     }
-    const conclui =
-      this.props.estado.valor === "confirmada" &&
-      ["abertura", "transferencia", "alteracao", "baixa"].includes(this.props.tipo.valor);
-    return conclui ? ok(undefined) : foraDoEstado();
+    return this.props.estado.valor === "confirmada" ? ok(undefined) : foraDoEstado();
   }
 
   private autorizaDelegacao(ator: AtorDaFicha): Result<void, Recusa> {
@@ -496,8 +497,7 @@ export class Ficha {
   }
 
   private acaoDePreencher(): "completar_ficha" | "preencher_ficha" {
-    const { valor } = this.props.tipo;
-    return valor === "abertura" || valor === "transferencia"
+    return TIPOS_COM_LINK_DO_PROSPECT.includes(this.props.tipo.valor)
       ? "completar_ficha"
       : "preencher_ficha";
   }

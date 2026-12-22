@@ -1616,6 +1616,14 @@ fixos, campo travado em cor plena, diálogo e lista das alterações); onde há 
 - **Quando usar**: só quando a tela mostra seções de Setores diferentes ao Admin (a tela do Cliente). Quem tem
   um Setor só não vê as abas. Alvo de toque de 44 px e foco visível; quebra de linha em telas estreitas.
 
+### Apoio com ação (`ApoioComAcao`)
+
+- **O que é**: molécula de uma linha de texto de apoio com um botão neutro (`BotaoNeutro`, contorno) à direita,
+  que quebra para baixo em tela estreita. O erro da ação aparece logo abaixo em `AvisoDeStatus`, ligado ao botão.
+- **Quando usar**: aviso que explica uma regra e oferece o único caminho para mudar o que ela trava: "Abrir
+  formulário de alteração" (`AvisoDeAbrirAlteracao`) e "Reativar" ou "Cancelar baixa" (`ReativacaoDoCliente`).
+  Aviso de erro com link usa `AvisoComAcao`.
+
 ## O que ainda não existe
 
 - ~~Selo dourado "em dia" (`success`) definido como token mas sem uso visual
