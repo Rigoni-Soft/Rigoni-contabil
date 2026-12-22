@@ -10,6 +10,8 @@ export type ValoresDoPassoTransferencia = ValoresDoPassoEmpresa & {
   escritorioAntigo: string;
   dataDeInicio: string;
   consultaEm: string;
+  /** Só na alteração de Cliente com baixa: vazio, o formulário reativa o Cliente. */
+  dataDeFim?: string;
 };
 
 type CampoObrigatorio = "escritorioAntigo" | "dataDeInicio";

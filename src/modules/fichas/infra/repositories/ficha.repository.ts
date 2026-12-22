@@ -86,10 +86,15 @@ export class SupabaseFichaRepository implements FichaRepository {
     return error ? err(erroDaEscrita(error)) : ok(undefined);
   }
 
-  async criarDeAlteracao(ficha: Ficha, clienteId: string): Promise<Result<void, AppError>> {
+  async criarDeAlteracao(
+    ficha: Ficha,
+    clienteId: string,
+    reativar = false,
+  ): Promise<Result<void, AppError>> {
     const { error } = await this.supabase.rpc("criar_ficha_de_alteracao", {
       p_id: ficha.id,
       p_cliente_id: clienteId,
+      p_reativar: reativar,
     });
     return error ? err(erroDaEscrita(error)) : ok(undefined);
   }

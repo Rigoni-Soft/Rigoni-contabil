@@ -10,7 +10,11 @@ import type { Result } from "@/shared/kernel/result";
 
 export interface FichaRepository {
   criar(ficha: Ficha): Promise<Result<void, AppError>>;
-  criarDeAlteracao(ficha: Ficha, clienteId: string): Promise<Result<void, AppError>>;
+  criarDeAlteracao(
+    ficha: Ficha,
+    clienteId: string,
+    reativar?: boolean,
+  ): Promise<Result<void, AppError>>;
   cancelar(fichaId: string, motivo: string): Promise<Result<void, AppError>>;
   pedirCancelamento(fichaId: string, justificativa: string): Promise<Result<void, AppError>>;
   decidirCancelamento(

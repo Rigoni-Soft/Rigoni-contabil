@@ -9,6 +9,7 @@ import {
   makeConsultarCep,
   makeCriarFichaDeAbertura,
   makeCriarFichaDeAlteracao,
+  makeCriarFichaDeBaixa,
   makeCriarFichaDeTransferencia,
   makeEnviarFicha,
   makeGerirLinkDaFicha,
@@ -36,6 +37,7 @@ import type { AtribuirAtividadeDaFichaOutput } from "@/modules/fichas/applicatio
 import type { ConcluirFichaOutput } from "@/modules/fichas/application/ports/in/concluir-ficha.provider";
 import type { CriarFichaDeAberturaOutput } from "@/modules/fichas/application/ports/in/criar-ficha-de-abertura.provider";
 import type { CriarFichaDeAlteracaoOutput } from "@/modules/fichas/application/ports/in/criar-ficha-de-alteracao.provider";
+import type { CriarFichaDeBaixaOutput } from "@/modules/fichas/application/ports/in/criar-ficha-de-baixa.provider";
 import type { CriarFichaDeTransferenciaOutput } from "@/modules/fichas/application/ports/in/criar-ficha-de-transferencia.provider";
 import type { GerirLinkDaFichaOutput } from "@/modules/fichas/application/ports/in/gerir-link-da-ficha.provider";
 import type { SalvarPassoDaFichaOutput } from "@/modules/fichas/application/ports/in/salvar-passo-da-ficha.provider";
@@ -47,6 +49,7 @@ import {
   concluirFichaSchema,
   consultarCepSchema,
   criarFichaDeAlteracaoSchema,
+  criarFichaDeBaixaSchema,
   criarFichaDeTransferenciaSchema,
   enviarFichaSchema,
   gerirLinkSchema,
@@ -78,6 +81,14 @@ export async function criarFichaDeAlteracaoAction(
   const parsed = criarFichaDeAlteracaoSchema.safeParse(input);
   if (!parsed.success) return ENTRADA_INVALIDA;
   return toActionResult(await (await makeCriarFichaDeAlteracao()).execute(parsed.data));
+}
+
+export async function criarFichaDeBaixaAction(
+  input: unknown,
+): Promise<ActionResult<CriarFichaDeBaixaOutput>> {
+  const parsed = criarFichaDeBaixaSchema.safeParse(input);
+  if (!parsed.success) return ENTRADA_INVALIDA;
+  return toActionResult(await (await makeCriarFichaDeBaixa()).execute(parsed.data));
 }
 
 export async function criarFichaDeTransferenciaAction(

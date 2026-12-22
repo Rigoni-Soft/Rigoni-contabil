@@ -31,6 +31,7 @@ const empresa = z
     cnpj: texto(18),
     escritorioAntigo: texto(200),
     dataDeInicio: z.union([z.literal(""), z.iso.date()]),
+    dataDeFim: z.union([z.literal(""), z.iso.date()]),
     consultaEm: texto(40),
   })
   .partial();
@@ -91,6 +92,16 @@ const documentos = z
   })
   .partial();
 
+const baixa = z
+  .object({
+    dataDeFim: z.iso.date(),
+    motivo: texto(TAMANHO_MAXIMO_DO_MOTIVO),
+    escritorioQueAssume: texto(200),
+    contatoNome: texto(120),
+    contatoTelefone: texto(20),
+  })
+  .partial();
+
 const livre = z
   .record(z.string(), z.unknown())
   .refine((dados) => JSON.stringify(dados).length <= 20_000, {
@@ -102,6 +113,7 @@ const doPasso = <P extends string, D extends z.ZodType>(passo: P, dados: D) =>
 
 export const salvarPassoSchema = z.discriminatedUnion("passo", [
   doPasso("empresa", empresa),
+  doPasso("baixa", baixa),
   doPasso("endereco", endereco),
   doPasso("contatos", contatos),
   doPasso("socios", socios),
@@ -123,11 +135,32 @@ export const transitarFichaSchema = z.discriminatedUnion("acao", [
   }),
   z.object({ fichaId: z.guid(), acao: z.literal("delegar"), liderId: z.guid() }),
   z.object({ fichaId: z.guid(), acao: z.literal("revogar_delegacao") }),
+  z.object({
+    fichaId: z.guid(),
+    acao: z.literal("cancelar"),
+    motivo: texto(TAMANHO_MAXIMO_DO_MOTIVO),
+  }),
+  z.object({
+    fichaId: z.guid(),
+    acao: z.literal("pedir_cancelamento"),
+    justificativa: texto(TAMANHO_MAXIMO_DO_MOTIVO),
+  }),
+  z.object({ fichaId: z.guid(), acao: z.literal("anuir_cancelamento") }),
+  z.object({
+    fichaId: z.guid(),
+    acao: z.literal("negar_cancelamento"),
+    motivo: texto(TAMANHO_MAXIMO_DO_MOTIVO),
+  }),
 ]);
 
 export const concluirFichaSchema = z.object({ fichaId: z.guid(), cnpj: texto(18) });
 
-export const criarFichaDeAlteracaoSchema = z.object({ clienteId: z.guid() });
+export const criarFichaDeAlteracaoSchema = z.object({
+  clienteId: z.guid(),
+  reativar: z.boolean().optional(),
+});
+
+export const criarFichaDeBaixaSchema = z.object({ clienteId: z.guid() });
 
 export const criarFichaDeTransferenciaSchema = z.object({ cnpj: texto(18) });
 

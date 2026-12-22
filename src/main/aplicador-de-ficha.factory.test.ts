@@ -37,6 +37,9 @@ const CNPJS = [
   "11222333001583",
   "11222333001664",
   "11222333001745",
+  "11222333001826",
+  "11222333001907",
+  "11222333002040",
 ];
 
 const ator = (nome: string): CasoDaFicha => {
@@ -1025,6 +1028,55 @@ describe("Ficha de alteração", () => {
       expect(concluida.ok).toBe(false);
       const [cliente] = await linhas("clientes", "id", doCliente);
       expect(cliente).toMatchObject({ data_fim_responsabilidade: null });
+    });
+
+    it("a alteração que perdeu a chave do fim (passo salvo por quem não a conhece) mantém a baixa", async () => {
+      const doCliente = await criarClienteDeTeste(CNPJS[19], "mei");
+      const baixa = await baixaConfirmada(doCliente, { ...MOTIVO, dataDeFim: "2026-01-31" });
+      expect((await concluirBaixa(baixa, CNPJS[19])).ok).toBe(true);
+      const id = await alteracaoConfirmada(
+        (passos) => {
+          delete passos.empresa.dataDeFim;
+          passos.empresa.telefone = "45999990000";
+        },
+        ["empresa", "endereco"],
+        doCliente,
+      );
+
+      const concluida = await concluir(id, CNPJS[19], SOCIETARIO, "alteracao");
+
+      expect(concluida.ok).toBe(true);
+      const [cliente] = await linhas("clientes", "id", doCliente);
+      expect(cliente).toMatchObject({ data_fim_responsabilidade: "2026-01-31" });
+    });
+
+    it("abrir a alteração para reativar já limpa o fim no formulário, e só vale para Cliente baixado", async () => {
+      const baixado = await criarClienteDeTeste(CNPJS[20], "mei");
+      const baixa = await baixaConfirmada(baixado, { ...MOTIVO, dataDeFim: "2026-01-31" });
+      expect((await concluirBaixa(baixa, CNPJS[20])).ok).toBe(true);
+      const ativo = await criarClienteDeTeste(CNPJS[21], "mei");
+      const adm = await repositorioDe("Funcionário do ADM");
+      const nova = (doCliente: string, reativar: boolean) => {
+        const id = crypto.randomUUID();
+        idsCriados.push(id);
+        const ficha = Ficha.builder()
+          .comId(id)
+          .comTipo("alteracao")
+          .comCriadaPor("qualquer")
+          .build();
+        if (!ficha.ok) throw new Error(ficha.error.message);
+        return { id, criada: adm.criarDeAlteracao(ficha.value, doCliente, reativar) };
+      };
+
+      const reativacao = nova(baixado, true);
+      const semBaixa = nova(ativo, true);
+
+      expect((await reativacao.criada).ok).toBe(true);
+      expect((await semBaixa.criada).ok).toBe(false);
+      const [passo] = (await linhas("ficha_passos", "ficha_id", reativacao.id)).filter(
+        (linha) => linha.passo === "empresa",
+      );
+      expect(passo.dados).toMatchObject({ dataDeFim: "" });
     });
   });
 

@@ -222,7 +222,7 @@ declare
   v_endereco jsonb := coalesce(p_dados -> 'endereco', '{}'::jsonb);
   v_cnpj text := p_dados ->> 'cnpj';
   v_regime text := p_dados ->> 'regime';
-  v_fim_novo text := nullif(btrim(coalesce(p_dados ->> 'dataFimResponsabilidade', '')), '');
+  v_fim_novo text;
   v_troca boolean;
   v_reativa boolean;
   v_onde uuid;
@@ -256,6 +256,13 @@ begin
   select * into v_cliente from public.clientes where id = v_ficha.cliente_id for update;
   if not found then
     raise exception 'Cliente não encontrado' using errcode = 'P0002';
+  end if;
+  -- Só a chave `dataDeFim` do passo, presente e vazia, reativa: formulário que a perdeu (por exemplo
+  -- um passo salvo por tela que não a conhece) mantém o fim como está.
+  if (p_passos -> 'empresa') ? 'dataDeFim' then
+    v_fim_novo := nullif(btrim(coalesce(p_passos -> 'empresa' ->> 'dataDeFim', '')), '');
+  else
+    v_fim_novo := v_cliente.data_fim_responsabilidade::text;
   end if;
   if v_fim_novo is not null and v_fim_novo is distinct from v_cliente.data_fim_responsabilidade::text then
     raise exception 'a baixa tem Ficha própria' using errcode = '23514';

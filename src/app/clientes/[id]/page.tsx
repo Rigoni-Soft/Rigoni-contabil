@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 
+import { Pilha } from "@/presentation/components/atoms/caixa.component";
 import { CampoResponsavel } from "@/presentation/components/molecules/campo-responsavel.component";
 import { FalhaDeCarga } from "@/presentation/components/molecules/falha-de-carga.component";
 import { OrigemDoCliente } from "@/presentation/components/molecules/origem-do-cliente.component";
@@ -33,6 +34,8 @@ import { DocumentoContratualDoClienteContainer } from "@/modules/clientes/presen
 import { alteracaoEmFocoDaUrl } from "@/modules/clientes/presentation/view-models/visualizar-documento-contratual/documentos-contratuais.presenter";
 import { carregarDocumentosContratuais } from "@/modules/clientes/presentation/view-models/visualizar-documento-contratual/visualizar-documento-contratual.server";
 import { AbrirAlteracaoContainer } from "@/modules/fichas/presentation/view-models/abrir-alteracao/abrir-alteracao.container";
+import { BaixaDoClienteContainer } from "@/modules/fichas/presentation/view-models/baixa-do-cliente/baixa-do-cliente.container";
+import { carregarSituacaoDaBaixa } from "@/modules/fichas/presentation/view-models/baixa-do-cliente/baixa-do-cliente.server";
 import { DocumentosDoClienteContainer } from "@/modules/fichas/presentation/view-models/documentos-do-cliente/documentos-do-cliente.container";
 import { carregarDocumentosDoCliente } from "@/modules/fichas/presentation/view-models/documentos-do-cliente/documentos-do-cliente.server";
 import { gruposDeProvidencias } from "@/modules/fichas/presentation/view-models/providencias/providencias.presenter";
@@ -128,10 +131,23 @@ async function acompanhamentoRhDoCliente(
 
 type Sessao = Awaited<ReturnType<typeof exigirSessao>>;
 
-function acaoDeAlteracao(clienteId: string, sessao: Sessao) {
-  return pode(sessao, "criar_ficha_de_alteracao") ? (
-    <AbrirAlteracaoContainer clienteId={clienteId} />
-  ) : undefined;
+async function acaoDeAlteracao(clienteId: string, sessao: Sessao) {
+  if (!pode(sessao, "criar_ficha_de_alteracao")) return undefined;
+  const baixa = pode(sessao, "criar_ficha_de_baixa")
+    ? await carregarSituacaoDaBaixa(clienteId)
+    : null;
+  return (
+    <Pilha espaco={4}>
+      <AbrirAlteracaoContainer clienteId={clienteId} />
+      {baixa && (
+        <BaixaDoClienteContainer
+          clienteId={clienteId}
+          situacao={baixa.situacao}
+          dataDeFim={baixa.dataDeFim}
+        />
+      )}
+    </Pilha>
+  );
 }
 
 function falhaDaSecao(clienteId: string, oQueFalhou: string, voltarPara?: string) {
@@ -171,12 +187,13 @@ async function providenciasDoCliente(clienteId: string, sessao: Sessao, voltarPa
 }
 
 async function secoesDaFicha(clienteId: string, sessao: Sessao, voltarPara?: string) {
-  const [origem, documentos, providencias] = await Promise.all([
+  const [origem, documentos, providencias, alteracao] = await Promise.all([
     origemDoCliente(clienteId, voltarPara),
     documentosDoCliente(clienteId, sessao, voltarPara),
     providenciasDoCliente(clienteId, sessao, voltarPara),
+    acaoDeAlteracao(clienteId, sessao),
   ]);
-  return { origem, acaoDeAlteracao: acaoDeAlteracao(clienteId, sessao), documentos, providencias };
+  return { origem, acaoDeAlteracao: alteracao, documentos, providencias };
 }
 
 function hrefDaPagina(id: string, voltarPara?: string) {
