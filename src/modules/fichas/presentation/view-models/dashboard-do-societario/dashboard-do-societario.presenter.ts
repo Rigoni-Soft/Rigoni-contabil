@@ -8,6 +8,7 @@ import {
   hrefDaFicha,
   hrefDeProvidenciar,
 } from "@/modules/fichas/presentation/view-models/lista-de-fichas/lista-de-fichas.presenter";
+import { formatarDataIso } from "@/shared/kernel/data-iso";
 import { ROTA_FICHAS } from "@/shared/kernel/rotas";
 import { ROTA_SOCIETARIO } from "@/shared/kernel/setores";
 
@@ -98,8 +99,7 @@ export function cardsDoDashboard(
 }
 
 export function prazoPorExtenso(prazo: string | null): string {
-  const [ano, mes, dia] = (prazo ?? "").split("-");
-  return ano && mes && dia ? `${dia}/${mes}/${ano}` : "sem prazo";
+  return prazo ? formatarDataIso(prazo) : "sem prazo";
 }
 
 function hrefDaEmpresa(item: EmpresaComProvidenciasEmAbertoDto): string {

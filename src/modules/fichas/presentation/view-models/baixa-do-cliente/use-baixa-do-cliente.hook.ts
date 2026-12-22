@@ -43,11 +43,7 @@ export function useAberturaDeBaixa(clienteId: string) {
         return;
       }
       const gravada = await salvar({ fichaId: criada.data.id, dados: passoDaBaixa(campos) });
-      if (!gravada.ok) {
-        router.push(hrefDaFicha(criada.data.id));
-        return;
-      }
-      fecharModal(PAINEL_DA_BAIXA);
+      if (gravada.ok) fecharModal(PAINEL_DA_BAIXA);
       router.push(hrefDaFicha(criada.data.id));
     } catch (falha) {
       console.error("Falha ao abrir o formulário de baixa", falha);

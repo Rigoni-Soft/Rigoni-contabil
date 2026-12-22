@@ -1,3 +1,4 @@
+import { formatarDataIso } from "@/shared/kernel/data-iso";
 import { TAMANHO_MAXIMO_DO_MOTIVO } from "@/shared/kernel/minimos-da-ficha";
 
 export type SituacaoDaBaixa = "sem_baixa" | "agendada" | "baixada";
@@ -24,11 +25,6 @@ export function situacaoDaBaixa(dataDeFim: string | null, hoje: string): Situaca
   if (!dataDeFim) return "sem_baixa";
   return dataDeFim > hoje ? "agendada" : "baixada";
 }
-
-export const dataPorExtenso = (iso: string): string => {
-  const [ano, mes, dia] = iso.split("-");
-  return `${dia}/${mes}/${ano}`;
-};
 
 export type ErrosDosCamposDaBaixa = { dataDeFim?: string; motivo?: string };
 
@@ -63,7 +59,7 @@ export function dadosDaBaixa(passos: Record<string, Record<string, unknown>>) {
       rotulo: "Empresa",
       valor: texto(Array.isArray(passos.empresa?.razaoSocial) ? passos.empresa.razaoSocial[0] : ""),
     },
-    { rotulo: "Fim da responsabilidade", valor: fim ? dataPorExtenso(fim) : "" },
+    { rotulo: "Fim da responsabilidade", valor: fim ? formatarDataIso(fim) : "" },
     { rotulo: "Motivo", valor: texto(baixa.motivo) },
     { rotulo: "Escritório que assume", valor: texto(baixa.escritorioQueAssume) },
     { rotulo: "Contato do escritório", valor: contato },

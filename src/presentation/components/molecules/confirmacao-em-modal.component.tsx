@@ -1,5 +1,6 @@
 import { AvisoDeStatus } from "@/presentation/components/atoms/aviso-de-status.component";
 import { Linha, Pilha } from "@/presentation/components/atoms/caixa.component";
+import { Texto } from "@/presentation/components/atoms/texto.component";
 import { PainelModal } from "@/presentation/components/molecules/painel-modal.component";
 import { Button } from "@/presentation/components/ui/button";
 
@@ -60,9 +61,9 @@ export function ConfirmacaoEmModal({
           {children}
           {erro && <AvisoDeStatus id={`${painelId}-erro`} tipo="erro" legivel texto={erro} />}
           {dica && (
-            <p id={`${painelId}-dica`} className="text-sm text-muted-foreground">
+            <Texto variante="apoio" id={`${painelId}-dica`}>
               {dica}
-            </p>
+            </Texto>
           )}
           <Linha espaco={3} quebra justificar="fim">
             <Button
