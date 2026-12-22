@@ -216,7 +216,6 @@ export class Ficha {
     return this.noEstado("concluida");
   }
 
-  /** Transferência e alteração concluem com o CNPJ do formulário; a abertura, com o de quem conclui. */
   conferirCnpjDeConclusao(informado: string): Result<string, ValidationError> {
     const doFormulario = this.props.passos.empresa?.cnpj;
     const vemDoFormulario =

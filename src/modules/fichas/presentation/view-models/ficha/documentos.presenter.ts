@@ -39,7 +39,6 @@ export function sociosParaDocumento(socios: { id: string; nome: string }[]): Soc
   }));
 }
 
-/** Os sócios como o passo do formulário os guarda (JSON livre): só entram os com id e nome. */
 export function sociosDoPasso(passo: unknown): SocioParaDocumento[] {
   if (!Array.isArray(passo)) return [];
   const validos = passo.filter(
@@ -49,7 +48,6 @@ export function sociosDoPasso(passo: unknown): SocioParaDocumento[] {
   return sociosParaDocumento(validos);
 }
 
-/** Categorias que o ator anexa no Cliente já existente (a regra é a da Ficha de alteração). */
 export function categoriasAnexaveis(ator: AtorDoAcesso): string[] {
   return CATEGORIAS_DE_DOCUMENTO.filter((categoria) =>
     podeAnexarDocumentoNaFicha(ator, categoria, "alteracao"),

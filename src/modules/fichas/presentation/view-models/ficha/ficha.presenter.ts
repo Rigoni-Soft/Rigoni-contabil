@@ -412,7 +412,6 @@ export function pendenciasDaFicha(
 export const tipoDoAssistente = (tipo: string): TipoDoAssistente =>
   tipo === "transferencia" || tipo === "alteracao" ? tipo : "abertura";
 
-/** A diferença da alteração é de quem confere o formulário: não do Admin que o devolveu, nem depois de encerrado. */
 export const mostraADiferencaDaAlteracao = (
   ficha: { tipo: string; clienteId?: string | null; estado: string },
   comOAdm: boolean,

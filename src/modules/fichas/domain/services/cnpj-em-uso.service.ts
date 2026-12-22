@@ -1,6 +1,5 @@
 import { ValidationError } from "@/shared/errors/validation.error";
 
-/** `id` só vem a quem pode ver o registro: o banco o omite do resto. */
 export type LocalDoCnpj =
   { tipo: "cliente"; id?: string; ativo: boolean } | { tipo: "ficha"; id?: string };
 

@@ -170,7 +170,6 @@ async function providenciasDoCliente(clienteId: string, sessao: Sessao, voltarPa
   );
 }
 
-/** Origem, abertura da alteração, documentos e providências: lidos em paralelo e montados uma vez. */
 async function secoesDaFicha(clienteId: string, sessao: Sessao, voltarPara?: string) {
   const [origem, documentos, providencias] = await Promise.all([
     origemDoCliente(clienteId, voltarPara),

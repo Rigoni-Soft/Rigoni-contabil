@@ -2,7 +2,6 @@ import { AvisoDeStatus } from "@/presentation/components/atoms/aviso-de-status.c
 
 type SugestaoDaConsultaProps = {
   consultadaEm: string | null;
-  /** Lugar na grade de quem usa: a molécula não conhece a largura do formulário. */
   className?: string;
 };
 
