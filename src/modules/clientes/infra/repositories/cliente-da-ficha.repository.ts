@@ -62,12 +62,6 @@ function erroDaGravacao(error: ErroDoBanco, status: number): AppError {
       `Faltam providências obrigatórias: ${error.details ?? "confira a lista"}.`,
     );
   }
-  if (
-    error.code === PG_VIOLACAO_DE_CHECK &&
-    error.message === "a troca de Regime tem fluxo próprio"
-  ) {
-    return new ValidationError("A troca de Regime não se faz por esta Ficha de alteração.");
-  }
   if (error.code === PG_VIOLACAO_DE_CHECK) {
     return new ValidationError("Há dados no formulário que o cadastro do Cliente não aceita.");
   }

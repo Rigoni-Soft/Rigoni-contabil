@@ -122,11 +122,13 @@ só o servidor lê).
 | Concluir aplica a alteração pela RPC `concluir_ficha_de_alteracao`: reconfere o "antes" (`PT409` "o Cliente mudou desde que o formulário foi aberto"), grava um evento de Mudança de cadastro por campo (uma linha por coleção: atividades, sócios, valores) com `ficha_id` | RPC, `mudancas_de_cadastro` |
 | Os documentos do sócio removido (RG, CPF, certidão) ficam no Cliente como histórico: `cliente_documentos.socio_ref` não tem FK e a conclusão não os arquiva (decisão do dono, 22/12) | RPC `concluir_ficha_de_alteracao` |
 | O evento de Mudança de cadastro das coleções sai por coleção, não por campo (decisão do dono, 22/12; a #481 pedia por campo) | RPC `concluir_ficha_de_alteracao` |
-| A troca de Regime não passa por esta conclusão (`23514`); tem fluxo próprio | RPC |
+| A troca de Regime (#483) passa por esta conclusão, só do Societário (`trocar_regime`): exige a alteração contratual anexada à Ficha (`23514` "faltam providências obrigatórias"), grava o Regime novo com evento `regime` e a `ficha_id`, cria o cadastro operacional do SN ao entrar no Simples Nacional ou MEI e não apaga nada | RPC `concluir_ficha_de_alteracao` |
+| Sair do Simples Nacional/MEI não apaga o cadastro operacional: a leitura (RLS, `cliente_e_do_simples_ou_mei`), `clientes_para_envio_base` (envios, lembretes, parcelamento) e o aviso de nova alteração olham o Regime | RLS, RPCs |
+| A alteração só tem providências quando troca o Regime (`fichas.regime_anterior` diferente do Regime do passo): as do catálogo com tipo `alteracao`, ou seja, a alteração contratual (documento obrigatório) e as do Regime novo; as postergáveis vão para `cliente_providencias` na conclusão | `modelosDaFicha`, `providencias_da_ficha_que_travam` |
 | A edição direta de empresa, CNPJ e e-mail (`editar_dados_do_cliente`) é recusada (`55000`) quando muda algo; salvar sem mudar segue aceito | RPC |
 | O aviso ao Líder do Societário do ADR 0016 não dispara na conclusão: os eventos levam a Ficha em `ficha_id` | `mudancas_de_cadastro.ficha_id` |
 
-Fora desta fatia: o botão e a revisão lado a lado (#482) e a troca de Regime (#483).
+Fora desta fatia: o botão e a revisão lado a lado (#482) e o aviso de mudança de Regime aos Setores (#492).
 
 ## Documentos do Cliente depois da conclusão
 

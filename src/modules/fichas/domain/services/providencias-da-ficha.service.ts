@@ -64,7 +64,10 @@ export function modelosDaFicha(
   catalogo: readonly ModeloDeProvidencia[],
   tipo: TipoDeFichaDoCatalogo,
   regime: string | null,
+  regimeAnterior: string | null = null,
 ): ModeloDeProvidencia[] {
+  // A alteração só tem providências quando troca o Regime: são as do Regime novo.
+  if (tipo === "alteracao" && (regimeAnterior === null || regimeAnterior === regime)) return [];
   return catalogo
     .filter(
       (modelo) =>
@@ -95,10 +98,11 @@ export function montarProvidencias(
   passos: Passos,
   registros: readonly RegistroDeProvidencia[],
   categoriasAnexadas: readonly string[],
+  regimeAnterior: string | null = null,
 ): ProvidenciaDaFicha[] {
   const regime = texto(passos.empresa?.regime);
   const dataBase = dataBaseDaFicha(tipo, passos);
-  return modelosDaFicha(catalogo, tipo, regime).map((modelo) => {
+  return modelosDaFicha(catalogo, tipo, regime, regimeAnterior).map((modelo) => {
     const registro = registros.find((item) => item.chave === modelo.chave);
     const estado = registro?.estado ?? "a_fazer";
     const documentoAnexado =

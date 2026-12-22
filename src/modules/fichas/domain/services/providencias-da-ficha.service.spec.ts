@@ -81,11 +81,41 @@ describe("catálogo por tipo e Regime", () => {
     ]);
   });
 
-  it("a alteração não tem providência padrão e a baixa só tem as postergáveis dela", () => {
+  it("a alteração sem troca de Regime não tem providência e a baixa só tem as postergáveis dela", () => {
     expect(modelosDaFicha(CATALOGO_INICIAL_DE_PROVIDENCIAS, "alteracao", "mei")).toEqual([]);
+    expect(modelosDaFicha(CATALOGO_INICIAL_DE_PROVIDENCIAS, "alteracao", "mei", "mei")).toEqual([]);
     expect(
       chaves(modelosDaFicha(CATALOGO_INICIAL_DE_PROVIDENCIAS, "baixa", "simples_nacional")),
     ).toEqual(["baixa_do_alvara", "baixa_na_receita_estadual"]);
+  });
+
+  it.each([
+    ["lucro_presumido", ["alteracao_contratual", "procuracao_da_receita", "receita_estadual"]],
+    ["simples_nacional", ["alteracao_contratual", "codigo_do_simples", "receita_estadual"]],
+    ["mei", ["alteracao_contratual"]],
+    ["lucro_real", ["alteracao_contratual"]],
+  ])("a troca de Regime para %s gera as providências do novo Regime", (novo, esperadas) => {
+    const anterior = novo === "mei" ? "simples_nacional" : "mei";
+
+    const modelos = modelosDaFicha(CATALOGO_INICIAL_DE_PROVIDENCIAS, "alteracao", novo, anterior);
+
+    expect(chaves(modelos)).toEqual(esperadas);
+    expect(modelos.every((modelo) => modelo.obrigatoria)).toBe(true);
+  });
+
+  it("a alteração contratual da troca é documento obrigatório e trava a conclusão", () => {
+    const montar = (categorias: string[]) =>
+      montarProvidencias(
+        CATALOGO_INICIAL_DE_PROVIDENCIAS,
+        "alteracao",
+        passosDe("lucro_real"),
+        [],
+        categorias,
+        "mei",
+      );
+
+    expect(chaves(pendentesParaConcluir(montar([])))).toEqual(["alteracao_contratual"]);
+    expect(pendentesParaConcluir(montar(["alteracoes_contratuais"]))).toEqual([]);
   });
 
   it("a cópia guardada na Ficha (JSON) monta a mesma lista, mesmo que o catálogo mude depois", () => {

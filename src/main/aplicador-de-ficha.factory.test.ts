@@ -28,6 +28,9 @@ const CNPJS = [
   "11222333000696",
   "11222333000777",
   "11222333000858",
+  "11222333000939",
+  "11222333001070",
+  "11222333001150",
 ];
 
 const ator = (nome: string): CasoDaFicha => {
@@ -578,13 +581,14 @@ describe("Ficha de alteração", () => {
   async function alteracaoConfirmada(
     propor: (passos: Record<string, Record<string, unknown>>) => void,
     passosSalvos = ["empresa", "endereco"],
+    doCliente = clienteId,
   ) {
     const id = crypto.randomUUID();
     idsCriados.push(id);
     const adm = await repositorioDe("Funcionário do ADM");
     const ficha = Ficha.builder().comId(id).comTipo("alteracao").comCriadaPor("qualquer").build();
     if (!ficha.ok) throw new Error(ficha.error.message);
-    const criada = await adm.criarDeAlteracao(ficha.value, clienteId);
+    const criada = await adm.criarDeAlteracao(ficha.value, doCliente);
     if (!criada.ok) throw new Error(criada.error.message);
     const lida = await adm.buscarPorId(id);
     if (!lida.ok || !lida.value) throw new Error("Ficha sumiu");
@@ -725,15 +729,122 @@ describe("Ficha de alteração", () => {
     expect((await linhas("fichas", "id", id))[0]).toMatchObject({ estado: "confirmada" });
   });
 
-  it("a troca de Regime não passa por esta Ficha", async () => {
-    await adminDoBanco().from("clientes").update({ porte: null }).eq("id", clienteId);
-    const id = await alteracaoConfirmada((passos) => {
-      passos.empresa.regime = "lucro_presumido";
+  describe("troca de Regime", () => {
+    const anexarAlteracaoContratual = async (fichaId: string, doCliente: string) => {
+      const { error } = await adminDoBanco()
+        .from("ficha_documentos")
+        .insert({
+          id: crypto.randomUUID(),
+          ficha_id: fichaId,
+          categoria: "alteracoes_contratuais",
+          versao: 1,
+          caminho: `${doCliente}/alteracoes-contratuais/${crypto.randomUUID()}.pdf`,
+          nome_do_arquivo: "alteracao.pdf",
+          tipo_mime: "application/pdf",
+          tamanho_em_bytes: 10,
+          enviado_por: await idDe(SOCIETARIO),
+        });
+      if (error) throw new Error(error.message);
+    };
+
+    const trocar = async (doCliente: string, cnpj: string, regime: string) => {
+      const id = await alteracaoConfirmada(
+        (passos) => {
+          passos.empresa.regime = regime;
+        },
+        ["empresa", "endereco"],
+        doCliente,
+      );
+      return { id, concluir: () => concluir(id, cnpj, SOCIETARIO, "alteracao") };
+    };
+
+    const doSimples = async (doCliente: string) =>
+      (
+        await (
+          await entrarComoAtor(ator("Funcionário do ADM"))
+        )
+          .from("cliente_cadastro_operacional_sn")
+          .select("cliente_id")
+          .eq("cliente_id", doCliente)
+      ).data ?? [];
+
+    const nosEnvios = async (doCliente: string) => {
+      const { data, error } = await adminDoBanco().rpc("clientes_para_envio_base");
+      if (error) throw new Error(error.message);
+      return (data as { cliente_id: string }[]).some((linha) => linha.cliente_id === doCliente);
+    };
+
+    it("do Simples para o Presumido esconde o cadastro operacional e para os envios, sem apagar nada", async () => {
+      const doCliente = await criarClienteDeTeste(CNPJS[10], "simples_nacional");
+      const contato = await adminDoBanco().from("cliente_contatos").insert({
+        id: crypto.randomUUID(),
+        cliente_id: doCliente,
+        nome: "Zé",
+        telefone: "45999990000",
+      });
+      if (contato.error) throw new Error(contato.error.message);
+      expect(await doSimples(doCliente)).toHaveLength(1);
+      expect(await nosEnvios(doCliente)).toBe(true);
+      const { id, concluir: concluirTroca } = await trocar(doCliente, CNPJS[10], "lucro_presumido");
+      await anexarAlteracaoContratual(id, doCliente);
+
+      const concluida = await concluirTroca();
+
+      expect(concluida.ok).toBe(true);
+      const [cliente] = await linhas("clientes", "id", doCliente);
+      expect(cliente).toMatchObject({ regime: "lucro_presumido" });
+      expect(await doSimples(doCliente)).toEqual([]);
+      expect(await nosEnvios(doCliente)).toBe(false);
+      expect(await linhas("cliente_cadastro_operacional_sn", "cliente_id", doCliente)).toHaveLength(
+        1,
+      );
+      expect(await linhas("cliente_contatos", "cliente_id", doCliente)).toHaveLength(1);
+      const mudancas = await linhas("mudancas_de_cadastro", "ficha_id", id);
+      expect(mudancas).toContainEqual(
+        expect.objectContaining({
+          campo: "regime",
+          valor_anterior: "simples_nacional",
+          valor_novo: "lucro_presumido",
+        }),
+      );
     });
 
-    const concluida = await concluirAlteracao(id);
+    it("do Presumido para o Simples cria o cadastro operacional e volta aos envios", async () => {
+      const doCliente = await criarClienteDeTeste(CNPJS[11], "lucro_presumido");
+      expect(await linhas("cliente_cadastro_operacional_sn", "cliente_id", doCliente)).toEqual([]);
+      const { id, concluir: concluirTroca } = await trocar(
+        doCliente,
+        CNPJS[11],
+        "simples_nacional",
+      );
+      await anexarAlteracaoContratual(id, doCliente);
 
-    expect(!concluida.ok && concluida.error).toBeInstanceOf(ValidationError);
+      const concluida = await concluirTroca();
+
+      expect(concluida.ok).toBe(true);
+      expect(await linhas("cliente_cadastro_operacional_sn", "cliente_id", doCliente)).toEqual([
+        expect.objectContaining({ das_status: "pendente", documento_obrigatorio: "negativo" }),
+      ]);
+      expect(await doSimples(doCliente)).toHaveLength(1);
+      expect(await nosEnvios(doCliente)).toBe(true);
+    });
+
+    it("sem a alteração contratual anexada a troca é recusada e o Cliente não muda", async () => {
+      const doCliente = await criarClienteDeTeste(CNPJS[12], "mei");
+      const { concluir: concluirTroca } = await trocar(doCliente, CNPJS[12], "lucro_real");
+
+      const concluida = await concluirTroca();
+
+      expect(!concluida.ok && concluida.error).toBeInstanceOf(ValidationError);
+      const [cliente] = await linhas("clientes", "id", doCliente);
+      expect(cliente).toMatchObject({ regime: "mei" });
+    });
+
+    it("a alteração sem troca de Regime segue sem a alteração contratual", async () => {
+      const id = await alteracaoConfirmada(() => undefined);
+
+      expect((await concluirAlteracao(id)).ok).toBe(true);
+    });
   });
 
   it("a edição direta dos dados da Ficha é recusada e a sem mudança segue aceita", async () => {

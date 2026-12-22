@@ -48,7 +48,7 @@ export class SupabaseProvidenciaRepository implements ProvidenciaRepository {
     const { data, error } = await this.supabase
       .from("fichas")
       .select(
-        "catalogo_de_providencias, ficha_providencias(chave, estado, data, observacao, valor, setor_do_acesso, responsavel, marcado_em)",
+        "catalogo_de_providencias, regime_anterior, ficha_providencias(chave, estado, data, observacao, valor, setor_do_acesso, responsavel, marcado_em)",
       )
       .eq("id", fichaId)
       .maybeSingle();
@@ -59,6 +59,7 @@ export class SupabaseProvidenciaRepository implements ProvidenciaRepository {
     if (!lida.success) return err(new ConsultaError(FORMATO_INESPERADO));
     return ok({
       catalogo: lida.data.catalogo_de_providencias ?? [],
+      regimeAnterior: lida.data.regime_anterior,
       registros: lida.data.ficha_providencias.map((linha) => ({
         chave: linha.chave,
         estado: linha.estado,

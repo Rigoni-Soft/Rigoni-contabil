@@ -10,6 +10,7 @@ import type { Result } from "@/shared/kernel/result";
 export type ProvidenciasLidasDaFicha = {
   catalogo: ModeloDeProvidencia[];
   registros: RegistroDeProvidencia[];
+  regimeAnterior?: string | null;
 };
 
 export interface ProvidenciaRepository {

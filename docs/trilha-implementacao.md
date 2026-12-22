@@ -100,7 +100,7 @@ Prioridade, nesta ordem, **sem intercalar**: (A) a **Ficha de ponta a ponta**, d
 
 - [ ] **A12: Troca de Regime, baixa e reativação** (spec #372; depende de A5, A9, C1; 3 tickets)
   - Nota: MARCO 2 da Ficha: Cliente alterado, baixado e reativado.
-    - [ ] #483 (backend): Troca de Regime pela Ficha de alteração (espera #464, #481)
+    - [x] #483 (backend): Troca de Regime pela Ficha de alteração (espera #464, #481)
     - [ ] #484 (backend): Ficha de baixa e reativação por alteração (espera #464, #479, #481)
     - [ ] #485 (frontend): Abrir Ficha de baixa e reativar empresa baixada (espera #480, #482, #484)
 
