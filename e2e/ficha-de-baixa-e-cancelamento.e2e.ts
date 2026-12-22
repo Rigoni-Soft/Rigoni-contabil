@@ -37,6 +37,7 @@ test.describe("Baixa, reativação e cancelamento da Ficha, dashboard do Societ�
   });
 
   test.afterAll(async () => {
+    await admin.from("fichas").delete().in("cliente_id", clientes);
     for (const id of clientes) await admin.from("clientes").delete().eq("id", id);
     await admin.auth.admin.deleteUser(societarioId);
   });

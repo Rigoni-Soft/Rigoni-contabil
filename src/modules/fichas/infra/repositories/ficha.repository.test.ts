@@ -216,7 +216,7 @@ describe("quem pode o quê no banco", () => {
     expect(rascunhos.ok && rascunhos.value.find((item) => item.id === fichaId)?.nome).toBe(
       "Padaria Pão Quente Ltda",
     );
-    expect(baixas.ok && baixas.value).toEqual([]);
+    expect(baixas.ok && baixas.value.some((item) => item.id === fichaId)).toBe(false);
   });
 
   it("ninguém escreve direto nas tabelas pela Data API", async () => {
