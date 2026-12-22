@@ -112,8 +112,12 @@ begin
               where ficha_id = p_ficha_id and decisao = 'pendente') then
     raise exception 'a Ficha já tem pedido de cancelamento' using errcode = '55000';
   end if;
-  insert into public.ficha_pedidos_de_cancelamento (ficha_id, pedido_por, justificativa)
-  values (p_ficha_id, auth.uid(), v_justificativa);
+  begin
+    insert into public.ficha_pedidos_de_cancelamento (ficha_id, pedido_por, justificativa)
+    values (p_ficha_id, auth.uid(), v_justificativa);
+  exception when unique_violation then
+    raise exception 'a Ficha já tem pedido de cancelamento' using errcode = '55000';
+  end;
   perform public.registrar_transicao_da_ficha(p_ficha_id, 'cancelamento_pedido', v_justificativa);
 end;
 $$;
@@ -183,6 +187,24 @@ CREATE TRIGGER fichas_exigir_pedido_de_cancelamento_decidido BEFORE UPDATE OF es
     FOR EACH ROW WHEN (new.estado = 'concluida' AND old.estado IS DISTINCT FROM 'concluida')
     EXECUTE FUNCTION public.fichas_exigir_pedido_de_cancelamento_decidido();
 
+CREATE FUNCTION public.fichas_encerrar_pedido_de_cancelamento_pendente() RETURNS trigger
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+begin
+  update public.ficha_pedidos_de_cancelamento
+     set decisao = 'negado', decidido_por = auth.uid(), decidido_em = now(),
+         motivo_da_decisao = 'A Ficha saiu de confirmada antes da decisão'
+   where ficha_id = new.id and decisao = 'pendente';
+  return new;
+end;
+$$;
+REVOKE ALL ON FUNCTION public.fichas_encerrar_pedido_de_cancelamento_pendente()
+    FROM PUBLIC, anon, authenticated;
+CREATE TRIGGER fichas_encerrar_pedido_de_cancelamento_pendente AFTER UPDATE OF estado ON public.fichas
+    FOR EACH ROW WHEN (old.estado = 'confirmada' AND new.estado NOT IN ('confirmada', 'concluida'))
+    EXECUTE FUNCTION public.fichas_encerrar_pedido_de_cancelamento_pendente();
+
 CREATE FUNCTION public.fichas_canceladas_para_expurgo(p_limite integer DEFAULT 100)
     RETURNS TABLE(ficha_id uuid, caminhos text[])
     LANGUAGE sql STABLE SECURITY DEFINER
@@ -210,14 +232,17 @@ begin
   if not found then
     return false;
   end if;
-  select l.ator_id into v_quem from public.ficha_linha_do_tempo l
-   where l.ficha_id = p_ficha_id and l.evento = 'cancelada' and l.ator_id is not null
-   order by l.criado_em desc limit 1;
-  if v_quem is not null then
-    insert into public.registros_auditoria (id, ator, setor, acao, alvo, resultado)
-    select gen_random_uuid(), p.id, p.setor, 'ficha.expurgada', p_ficha_id::text, 'sucesso'
-      from public.perfis p where p.id = v_quem;
-  end if;
+  -- registros_auditoria exige ator: quem cancelou; no cancelamento por abandono (sem ator), quem criou a Ficha.
+  select coalesce(
+           (select l.ator_id from public.ficha_linha_do_tempo l
+             where l.ficha_id = p_ficha_id and l.evento = 'cancelada' and l.ator_id is not null
+             order by l.criado_em desc limit 1),
+           f.criada_por)
+    into v_quem
+    from public.fichas f where f.id = p_ficha_id;
+  insert into public.registros_auditoria (id, ator, setor, acao, alvo, resultado)
+  select gen_random_uuid(), p.id, p.setor, 'ficha.expurgada', p_ficha_id::text, 'sucesso'
+    from public.perfis p where p.id = v_quem;
   delete from public.fichas where id = p_ficha_id;
   return true;
 end;
@@ -232,7 +257,8 @@ CREATE OR REPLACE FUNCTION public.contagens_do_dashboard_do_societario() RETURNS
 declare
   v_hoje date := (now() at time zone 'America/Sao_Paulo')::date;
 begin
-  if not public.pode_acao_da_ficha('ver_ficha') then
+  if not (public.pode_acao_da_ficha('ver_ficha')
+          and (public.meu_papel() = 'admin' or public.meu_setor() = 'societario')) then
     raise exception 'sem permissão para ler o dashboard' using errcode = '42501';
   end if;
   return jsonb_build_object(

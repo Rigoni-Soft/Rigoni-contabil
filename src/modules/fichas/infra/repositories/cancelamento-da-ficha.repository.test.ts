@@ -232,6 +232,34 @@ describe("pedir o cancelamento, anuir e negar", () => {
     expect(error?.code).toBe("55000");
   });
 
+  it("dois pedidos ao mesmo tempo: um passa e o outro recebe o conflito, não um erro cru", async () => {
+    const id = await novaFicha("alteracao", "confirmada");
+    const [um, outro] = await Promise.all([
+      (await fichasDe("Admin")).pedirCancelamento(id, "Primeiro"),
+      (await fichasDe("Funcionário do ADM")).pedirCancelamento(id, "Segundo"),
+    ]);
+
+    expect([um.ok, outro.ok].filter(Boolean)).toHaveLength(1);
+    const recusado = um.ok ? outro : um;
+    expect(!recusado.ok && recusado.error).toBeInstanceOf(ConflictError);
+    expect(!recusado.ok && recusado.error.message).toMatch(/já tem pedido/);
+  });
+
+  it("devolver a Ficha encerra o pedido pendente, que não fica órfão", async () => {
+    const id = await novaFicha("alteracao", "confirmada");
+    await (await fichasDe("Admin")).pedirCancelamento(id, "x");
+
+    const { error } = await adminDoBanco()
+      .from("fichas")
+      .update({ estado: "devolvida" })
+      .eq("id", id);
+
+    expect(error).toBeNull();
+    expect((await linhas("ficha_pedidos_de_cancelamento", "ficha_id", id))[0]).toMatchObject({
+      decisao: "negado",
+    });
+  });
+
   it("a concluída nunca se cancela nem aceita pedido", async () => {
     const id = await novaFicha("alteracao", "concluida");
 
@@ -417,5 +445,14 @@ describe("expurgo da Ficha cancelada há mais de 90 dias", () => {
     expect(await linhas("fichas", "id", velha)).toEqual([]);
     expect(await linhas("ficha_documentos", "ficha_id", velha)).toEqual([]);
     expect(await linhas("fichas", "id", recente)).toHaveLength(1);
+  });
+
+  it("audita o expurgo mesmo quando a Ficha foi cancelada sem ator na linha do tempo", async () => {
+    const velha = await canceladaHa(100);
+
+    await expurgos().expurgar(velha);
+
+    const auditoria = await linhas("registros_auditoria", "alvo", velha);
+    expect(auditoria).toEqual([expect.objectContaining({ acao: "ficha.expurgada" })]);
   });
 });
