@@ -124,7 +124,6 @@ describe("catálogo e cópia na Ficha", () => {
         valor: linha.valor,
         documento: linha.documento,
         prazoDias: linha.prazo_dias,
-        prazoBase: linha.prazo_base,
         acessoAPortal: linha.acesso_a_portal,
         ordem: linha.ordem,
       })),

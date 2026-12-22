@@ -14,7 +14,6 @@ export const modeloDoCatalogoSchema = z.object({
   valor: z.enum(["protocolo", "codigo_no_sistema_contabil"]).nullable(),
   documento: z.enum(CATEGORIAS_DE_DOCUMENTO).nullable(),
   prazoDias: z.number().int().nullable(),
-  prazoBase: z.literal("data_da_ficha").nullable(),
   acessoAPortal: z.boolean(),
   ordem: z.number().int(),
 });

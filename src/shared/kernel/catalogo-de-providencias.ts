@@ -1,5 +1,6 @@
 import type { CategoriaDeDocumento } from "@/shared/kernel/documentos-da-ficha";
 import type { RegimeValor } from "@/shared/kernel/regimes";
+import type { TipoDeFichaValor } from "@/shared/kernel/tipos-de-ficha";
 
 export const ESTADOS_DA_PROVIDENCIA = [
   "a_fazer",
@@ -9,7 +10,7 @@ export const ESTADOS_DA_PROVIDENCIA = [
 ] as const;
 export type EstadoDaProvidencia = (typeof ESTADOS_DA_PROVIDENCIA)[number];
 
-export type TipoDeFichaDoCatalogo = "abertura" | "alteracao" | "baixa" | "transferencia";
+export type TipoDeFichaDoCatalogo = TipoDeFichaValor;
 export type ValorDaProvidencia = "protocolo" | "codigo_no_sistema_contabil";
 
 export type ModeloDeProvidencia = {
@@ -21,7 +22,6 @@ export type ModeloDeProvidencia = {
   valor: ValorDaProvidencia | null;
   documento: CategoriaDeDocumento | null;
   prazoDias: number | null;
-  prazoBase: "data_da_ficha" | null;
   acessoAPortal: boolean;
   ordem: number;
 };

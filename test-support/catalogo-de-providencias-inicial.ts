@@ -16,13 +16,12 @@ const modelo = (
   valor: null,
   documento: null,
   prazoDias: null,
-  prazoBase: null,
   acessoAPortal: false,
   ordem,
   ...parcial,
 });
 
-const PRAZO_DE_30_DIAS = { prazoDias: 30, prazoBase: "data_da_ficha" } as const;
+const PRAZO_DE_30_DIAS = { prazoDias: 30 } as const;
 
 export const CATALOGO_INICIAL_DE_PROVIDENCIAS: readonly ModeloDeProvidencia[] = [
   modelo(10, "procuracao_do_escritorio", "Procuração do escritório", {

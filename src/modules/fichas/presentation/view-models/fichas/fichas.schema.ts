@@ -3,8 +3,9 @@ import { z } from "zod";
 import { ESTADOS_DA_PROVIDENCIA } from "@/shared/kernel/catalogo-de-providencias";
 import { TAMANHO_MAXIMO_DO_MOTIVO } from "@/shared/kernel/minimos-da-ficha";
 import { REGIMES } from "@/shared/kernel/regimes";
+import { TIPOS_DE_FICHA } from "@/shared/kernel/tipos-de-ficha";
 
-const TIPOS_DE_FICHA = ["abertura", "alteracao", "baixa", "transferencia"] as const;
+
 const ESTADOS_DA_FICHA = [
   "rascunho",
   "enviada",
