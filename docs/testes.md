@@ -100,7 +100,7 @@ Todo `*.e2e.ts` entra na suíte da regressão completa e ali permanece.
 
 **Seletor de título e de texto nos e2e.** `getByRole("heading", { name: "Atividade" })` e `getByText("Principal")` casam por substring, sem diferenciar maiúsculas: com "Atividade principal" na mesma tela o Playwright acusa mais de um elemento (strict mode). Quando o texto é prefixo ou parte de outro título ou rótulo da tela, use `exact: true` (ou uma regex ancorada). Sem esse risco, o nome simples basta; o ESLint não sabe distinguir os dois casos, então não há regra.
 
-**E2E no diff.** `yarn check:e2e-diff <base>` falha quando um commit `feat` ou `fix` muda tela (`.tsx` de `src`, fora de spec) e o diff não traz nenhum `*.e2e.ts`; `refactor`, `style` e `test` ficam de fora. Roda no `ci.yml` (PR) e no `ci:local`.
+**E2E no diff.** `yarn check:e2e-diff <base>` falha quando um commit `feat` ou `fix` muda tela (`.tsx` de `src`, fora de spec) e o diff não traz nenhum `*.e2e.ts`, ou quando um commit `feat` ou `fix` cria `page.tsx` ou organismo novo e o diff não traz nenhum `*.e2e.ts` novo; `refactor`, `style` e `test` ficam de fora. Roda no `ci.yml` (PR) e no `ci:local`.
 
 **Grants em migration.** `yarn check:grants <base>` falha quando uma migration do diff cria função (`CREATE FUNCTION`, fora as de trigger) sem `REVOKE ALL ON FUNCTION ... FROM PUBLIC, anon` no mesmo arquivo (`arquitetura.md`, seção 3.14). Roda no `ci.yml` (PR) e no `ci:local`.
 
