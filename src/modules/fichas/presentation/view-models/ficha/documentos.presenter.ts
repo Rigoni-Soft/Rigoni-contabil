@@ -7,11 +7,14 @@ import type {
   PendenciaDeDocumentoDto,
 } from "@/modules/fichas/application/dtos/ficha.dto";
 import { quandoFormatado } from "@/modules/fichas/presentation/view-models/ficha/ficha.presenter";
+import type { AtorDoAcesso } from "@/shared/kernel/acesso-ao-cliente";
 import {
   CATEGORIA_OUTROS,
   CATEGORIAS_DA_EMPRESA,
+  CATEGORIAS_DE_DOCUMENTO,
   CATEGORIAS_DO_SOCIO,
   ehCategoriaDeDocumento,
+  podeAnexarDocumentoNaFicha,
   ROTULO_DA_CATEGORIA,
 } from "@/shared/kernel/documentos-da-ficha";
 
@@ -34,6 +37,23 @@ export function sociosParaDocumento(socios: { id: string; nome: string }[]): Soc
     ref: socio.id,
     nome: socio.nome.trim() || `Sócio ${indice + 1}`,
   }));
+}
+
+/** Os sócios como o passo do formulário os guarda (JSON livre): só entram os com id e nome. */
+export function sociosDoPasso(passo: unknown): SocioParaDocumento[] {
+  if (!Array.isArray(passo)) return [];
+  const validos = passo.filter(
+    (socio): socio is { id: string; nome: string } =>
+      typeof socio?.id === "string" && typeof socio?.nome === "string",
+  );
+  return sociosParaDocumento(validos);
+}
+
+/** Categorias que o ator anexa no Cliente já existente (a regra é a da Ficha de alteração). */
+export function categoriasAnexaveis(ator: AtorDoAcesso): string[] {
+  return CATEGORIAS_DE_DOCUMENTO.filter((categoria) =>
+    podeAnexarDocumentoNaFicha(ator, categoria, "alteracao"),
+  );
 }
 
 function formatarTamanho(bytes: number): string {

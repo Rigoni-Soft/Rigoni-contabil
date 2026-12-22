@@ -2,8 +2,10 @@ import type { DocumentoDaFichaDto } from "@/modules/fichas/application/dtos/fich
 import { CATEGORIAS_DA_EMPRESA, CATEGORIAS_DO_SOCIO } from "@/shared/kernel/documentos-da-ficha";
 
 import {
+  categoriasAnexaveis,
   documentosDaFicha,
   pendenciasDeDocumentos,
+  sociosDoPasso,
   sociosParaDocumento,
   type AcoesDeDocumento,
 } from "./documentos.presenter";
@@ -26,6 +28,33 @@ function documento(parcial: Partial<DocumentoDaFichaDto>): DocumentoDaFichaDto {
 function acoes(parcial: Partial<AcoesDeDocumento> = {}): AcoesDeDocumento {
   return { anexar: jest.fn(), remover: jest.fn(), removivel: true, ...parcial };
 }
+
+describe("sociosDoPasso", () => {
+  it("lê os sócios do passo e descarta o que não tem id e nome", () => {
+    expect(
+      sociosDoPasso([{ id: "a1", nome: "Ana" }, { id: "b2" }, { nome: "Sem id" }, null, "x"]),
+    ).toEqual([{ ref: "a1", nome: "Ana" }]);
+  });
+
+  it.each([undefined, null, {}, "texto"])("%p não é lista de sócios", (valor) => {
+    expect(sociosDoPasso(valor)).toEqual([]);
+  });
+});
+
+describe("categoriasAnexaveis", () => {
+  it("o Societário anexa todas e o ADM só as do primeiro grupo", () => {
+    const todas = categoriasAnexaveis({ papel: "funcionario", setor: "societario" });
+    const doAdm = categoriasAnexaveis({ papel: "funcionario", setor: "administrativo" });
+
+    expect(todas).toContain("alvara");
+    expect(doAdm).toEqual(expect.arrayContaining(["contrato_social", "rg_e_cpf", "outros"]));
+    expect(doAdm).not.toContain("alvara");
+  });
+
+  it("quem é de outro Setor não anexa nada", () => {
+    expect(categoriasAnexaveis({ papel: "lider_setor", setor: "rh" })).toEqual([]);
+  });
+});
 
 describe("sociosParaDocumento", () => {
   it("usa o id do sócio como referência e dá nome ao sócio sem nome", () => {
