@@ -1,6 +1,6 @@
 import {
-  CAMPOS_VAZIOS_DA_BAIXA,
   baixaParaATela,
+  CAMPOS_VAZIOS_DA_BAIXA,
   dadosDaBaixa,
   errosDosCamposDaBaixa,
   passoDaBaixa,

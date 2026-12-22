@@ -82,10 +82,8 @@ const todasEmAberto = async (filtro: "vencidas" | "vencem_em_7_dias" | null = nu
   }
 };
 
-const daEmpresa = async (
-  fichaId: string,
-  filtro: "vencidas" | "vencem_em_7_dias" | null = null,
-) => (await todasEmAberto(filtro)).find((item) => item.fichaId === fichaId);
+const daEmpresa = async (fichaId: string, filtro: "vencidas" | "vencem_em_7_dias" | null = null) =>
+  (await todasEmAberto(filtro)).find((item) => item.fichaId === fichaId);
 
 beforeAll(async () => {
   await removerClientesDeTeste([CNPJ_DO_CLIENTE]);

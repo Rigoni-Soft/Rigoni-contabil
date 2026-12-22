@@ -1,10 +1,7 @@
 import { ConsultaError } from "@/shared/errors/consulta.error";
 import { err, ok } from "@/shared/kernel/result";
 
-import {
-  carregarFimDaResponsabilidade,
-  carregarOrigemDoCliente,
-} from "./origem-do-cliente.server";
+import { carregarFimDaResponsabilidade, carregarOrigemDoCliente } from "./origem-do-cliente.server";
 
 const executar = jest.fn();
 

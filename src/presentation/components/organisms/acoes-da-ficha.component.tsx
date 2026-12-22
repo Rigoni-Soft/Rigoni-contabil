@@ -1,8 +1,5 @@
 import { AvisoDeStatus } from "@/presentation/components/atoms/aviso-de-status.component";
-import {
-  BotaoNeutro,
-  BotaoSalvar,
-} from "@/presentation/components/atoms/botoes-de-acao.component";
+import { BotaoNeutro, BotaoSalvar } from "@/presentation/components/atoms/botoes-de-acao.component";
 import { Linha, Pilha } from "@/presentation/components/atoms/caixa.component";
 import { LinkDeAcao } from "@/presentation/components/atoms/link-de-acao.component";
 import { Texto } from "@/presentation/components/atoms/texto.component";

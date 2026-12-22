@@ -51,8 +51,7 @@ const TEXTOS_DO_ACEITE = {
   titulo: "Aceitar o cancelamento",
   rotulo: "Aceitar cancelamento",
   rotuloEmCurso: "Aceitando…",
-  aviso:
-    "A Ficha será cancelada e seus dados serão apagados em 90 dias. Não há como desfazer.",
+  aviso: "A Ficha será cancelada e seus dados serão apagados em 90 dias. Não há como desfazer.",
 };
 const TEXTOS_DA_NEGATIVA = {
   titulo: "Negar o cancelamento",
