@@ -42,7 +42,7 @@ export function PassoTransferencia({
         id="ficha-cnpj"
         rotulo="CNPJ"
         readOnly
-        disabled
+        visualizacao
         value={exibicao.cnpj}
         ajuda="O CNPJ não muda depois que o formulário é aberto."
         className="sm:col-span-2"

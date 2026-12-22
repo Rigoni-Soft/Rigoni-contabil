@@ -72,12 +72,20 @@ export function PassoEmpresa({
           onChange={(evento) => aoMudar({ data: evento.target.value })}
         />
       )}
-      {regimes && (
+      {regimes && alteracao && (
+        <CampoDeTexto
+          id="ficha-regime"
+          rotulo="Regime"
+          readOnly
+          visualizacao
+          value={regimes.find(([valor]) => valor === valores.regime)?.[1] ?? valores.regime}
+        />
+      )}
+      {regimes && !alteracao && (
         <CampoDeOpcoes
           id="ficha-regime"
           rotulo="Regime"
-          obrigatorio={!alteracao}
-          disabled={alteracao}
+          obrigatorio
           erro={erros.regime}
           onBlur={() => aoSair?.("regime")}
           value={valores.regime}

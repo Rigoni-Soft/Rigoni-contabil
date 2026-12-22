@@ -110,7 +110,6 @@ export default defineConfig([
       "src/presentation/components/organisms/cabecalho-do-cadastro.component.tsx",
       "src/presentation/components/organisms/dados-do-cliente-form.component.tsx",
       "src/presentation/components/organisms/das-do-cadastro.component.tsx",
-      "src/presentation/components/organisms/passo-transferencia.component.tsx",
     ],
     rules: rule(CLIENT, SERVER, CACHE, HOOK_CALL, HOOK_IMPORT, HOST_ELEMENT),
   },

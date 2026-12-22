@@ -36,7 +36,9 @@ describe("PassoEmpresa na alteração", () => {
     );
 
     expect(screen.queryByLabelText(/Data de início/)).not.toBeInTheDocument();
-    expect(screen.getByLabelText(/Regime/)).toBeDisabled();
+    expect(screen.getByLabelText(/Regime/)).toHaveValue("MEI");
+    expect(screen.getByLabelText(/Regime/)).toHaveAttribute("readonly");
+    expect(screen.getByLabelText(/Regime/)).toBeEnabled();
   });
 });
 
