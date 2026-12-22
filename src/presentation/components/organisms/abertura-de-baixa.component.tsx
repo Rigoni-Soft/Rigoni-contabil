@@ -17,6 +17,7 @@ type AberturaDeBaixaProps = {
   tamanhoDoMotivo: number;
   pendente: boolean;
   erro?: string;
+  errosDosCampos?: { dataDeFim?: string; motivo?: string };
   aoMudar: (parcial: Partial<CamposDaBaixa>) => void;
   aoAbrir: () => void;
   aoFechar: () => void;
@@ -29,6 +30,7 @@ export function AberturaDeBaixa({
   tamanhoDoMotivo,
   pendente,
   erro,
+  errosDosCampos = {},
   aoMudar,
   aoAbrir,
   aoFechar,
@@ -42,7 +44,6 @@ export function AberturaDeBaixa({
       rotuloEmCurso="Abrindo…"
       variante="destructive"
       pendente={pendente}
-      impedido={!campos.dataDeFim || !campos.motivo.trim()}
       erro={erro}
       aoAbrir={aoAbrir}
       aoFechar={aoFechar}
@@ -53,6 +54,7 @@ export function AberturaDeBaixa({
         rotulo="Fim da responsabilidade"
         type="date"
         obrigatorio
+        erro={errosDosCampos.dataDeFim}
         value={campos.dataDeFim}
         onChange={(evento) => aoMudar({ dataDeFim: evento.target.value })}
       />
@@ -62,6 +64,7 @@ export function AberturaDeBaixa({
         required
         rows={3}
         maxLength={tamanhoDoMotivo}
+        erro={errosDosCampos.motivo}
         value={campos.motivo}
         onChange={(evento) => aoMudar({ motivo: evento.target.value })}
       />

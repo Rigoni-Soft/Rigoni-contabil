@@ -16,6 +16,7 @@ describe("ConfirmacaoEmModal", () => {
         variante="destructive"
         pendente={false}
         impedido
+        dicaDoImpedimento="Escreva o motivo para confirmar."
         aoAbrir={jest.fn()}
         aoFechar={aoFechar}
         aoConfirmar={aoConfirmar}
@@ -29,6 +30,7 @@ describe("ConfirmacaoEmModal", () => {
     await userEvent.click(screen.getByRole("button", { name: "Cancelar", hidden: true }));
 
     expect(confirmar).toHaveAttribute("aria-disabled", "true");
+    expect(confirmar).toHaveAccessibleDescription("Escreva o motivo para confirmar.");
     expect(aoConfirmar).not.toHaveBeenCalled();
     expect(aoFechar).toHaveBeenCalled();
   });

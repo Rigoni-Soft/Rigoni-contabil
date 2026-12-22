@@ -55,26 +55,25 @@ describe("AberturaDeBaixa", () => {
     expect(screen.getByLabelText("Telefone do contato")).not.toBeRequired();
   });
 
-  it.each([
-    ["sem motivo", { dataDeFim: "2027-01-31", motivo: "  " }],
-    ["sem data", { dataDeFim: "", motivo: "Encerrou" }],
-  ])("%s, não confirma", async (_nome, parcial) => {
-    const { aoConfirmar } = montar({ campos: { ...CAMPOS, ...parcial } });
-
-    await userEvent.click(confirmar(), { pointerEventsCheck: 0 });
-
-    expect(confirmar()).toHaveAttribute("aria-disabled", "true");
-    expect(aoConfirmar).not.toHaveBeenCalled();
-  });
-
-  it("com data e motivo, confirma", async () => {
+  it("o confirmar fica livre e o erro de cada campo aparece no próprio campo", async () => {
     const { aoConfirmar } = montar({
-      campos: { ...CAMPOS, dataDeFim: "2027-01-31", motivo: "Encerrou" },
+      errosDosCampos: {
+        dataDeFim: "Informe a data de fim da responsabilidade.",
+        motivo: "Escreva o motivo da baixa.",
+      },
     });
 
     await userEvent.click(confirmar(), { pointerEventsCheck: 0 });
 
     expect(aoConfirmar).toHaveBeenCalledTimes(1);
+    const data = screen.getByLabelText(/Fim da responsabilidade/, { selector: "input" });
+    const motivo = screen.getByLabelText("Motivo da baixa (obrigatório)", {
+      selector: "textarea",
+    });
+    expect(data).toBeInvalid();
+    expect(data).toHaveAccessibleDescription("Informe a data de fim da responsabilidade.");
+    expect(motivo).toBeInvalid();
+    expect(motivo).toHaveAccessibleDescription("Escreva o motivo da baixa.");
   });
 
   it("avisa o que digitou nos campos e mostra o erro", async () => {

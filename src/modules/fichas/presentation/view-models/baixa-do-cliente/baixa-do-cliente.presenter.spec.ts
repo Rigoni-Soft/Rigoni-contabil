@@ -1,7 +1,7 @@
 import {
   CAMPOS_VAZIOS_DA_BAIXA,
   dadosDaBaixa,
-  erroDaBaixa,
+  errosDosCamposDaBaixa,
   passoDaBaixa,
   situacaoDaBaixa,
 } from "./baixa-do-cliente.presenter";
@@ -26,11 +26,14 @@ describe("erroDaBaixa e passoDaBaixa", () => {
   };
 
   it("exige a data de fim e o motivo", () => {
-    expect(erroDaBaixa(CAMPOS_VAZIOS_DA_BAIXA)).toBe("Informe a data de fim da responsabilidade.");
-    expect(erroDaBaixa({ ...CAMPOS_VAZIOS_DA_BAIXA, dataDeFim: "2027-01-31", motivo: "  " })).toBe(
-      "Escreva o motivo da baixa.",
-    );
-    expect(erroDaBaixa(completos)).toBeUndefined();
+    expect(errosDosCamposDaBaixa(CAMPOS_VAZIOS_DA_BAIXA)).toEqual({
+      dataDeFim: "Informe a data de fim da responsabilidade.",
+      motivo: "Escreva o motivo da baixa.",
+    });
+    expect(
+      errosDosCamposDaBaixa({ ...CAMPOS_VAZIOS_DA_BAIXA, dataDeFim: "2027-01-31", motivo: "  " }),
+    ).toEqual({ motivo: "Escreva o motivo da baixa." });
+    expect(errosDosCamposDaBaixa(completos)).toEqual({});
   });
 
   it("grava só o que foi preenchido, aparado", () => {

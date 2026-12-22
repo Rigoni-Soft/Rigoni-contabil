@@ -56,8 +56,12 @@ describe("useAberturaDeBaixa", () => {
     act(() => result.current.aoMudar({ dataDeFim: "2027-01-31", motivo: "  " }));
     await act(async () => result.current.aoConfirmar());
 
-    expect(result.current.erro).toBe("Escreva o motivo da baixa.");
+    expect(result.current.errosDosCampos).toEqual({ motivo: "Escreva o motivo da baixa." });
     expect(criarFichaDeBaixaAction).not.toHaveBeenCalled();
+
+    act(() => result.current.aoMudar({ motivo: "Encerrou" }));
+
+    expect(result.current.errosDosCampos).toEqual({});
   });
 
   it("cria a Ficha, grava o passo da baixa só com o preenchido e leva à Ficha", async () => {

@@ -61,6 +61,7 @@ function PainelComMotivo({ acao }: { acao: Devolucao }) {
       rotuloEmCurso={acao.textos.rotuloEmCurso}
       variante="destructive"
       impedido={!acao.motivo.trim()}
+      dicaDoImpedimento="Escreva o motivo para confirmar."
     >
       <CampoTextarea
         id={`${acao.painelId}-motivo`}
@@ -139,31 +140,7 @@ export function AcoesDaFicha({
           onClick={enviarAoAdm.aoAcionar}
         />
       )}
-      {devolver && (
-        <ConfirmacaoEmModal
-          painelId={devolver.painelId}
-          pendente={devolver.pendente}
-          erro={devolver.erro}
-          aoAbrir={devolver.aoAbrir}
-          aoFechar={devolver.aoFechar}
-          aoConfirmar={devolver.aoConfirmar}
-          titulo={devolver.textos.titulo}
-          rotulo={devolver.textos.rotulo}
-          rotuloEmCurso={devolver.textos.rotuloEmCurso}
-          variante="destructive"
-          impedido={!devolver.motivo.trim()}
-        >
-          <CampoTextarea
-            id={`${devolver.painelId}-motivo`}
-            rotulo={devolver.textos.campo}
-            required
-            rows={4}
-            maxLength={devolver.tamanhoMaximo}
-            value={devolver.motivo}
-            onChange={(evento) => devolver.aoMudarMotivo(evento.target.value)}
-          />
-        </ConfirmacaoEmModal>
-      )}
+      {devolver && <PainelComMotivo acao={devolver} />}
       {delegar && <PainelDeDelegacao {...delegar} />}
       {anuirCancelamento && (
         <BotaoExcluir

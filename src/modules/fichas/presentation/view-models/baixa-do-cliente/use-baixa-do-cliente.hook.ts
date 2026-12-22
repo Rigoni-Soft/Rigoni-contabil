@@ -7,10 +7,11 @@ import { hrefDaFicha } from "@/modules/fichas/presentation/view-models/lista-de-
 
 import {
   CAMPOS_VAZIOS_DA_BAIXA,
-  erroDaBaixa,
+  errosDosCamposDaBaixa,
   passoDaBaixa,
   TAMANHO_MAXIMO_DO_MOTIVO_DA_BAIXA,
   type CamposDaBaixa,
+  type ErrosDosCamposDaBaixa,
 } from "./baixa-do-cliente.presenter";
 import {
   useCriarFichaDeBaixaMutation,
@@ -27,13 +28,12 @@ export function useAberturaDeBaixa(clienteId: string) {
   const [campos, setCampos] = useState<CamposDaBaixa>(CAMPOS_VAZIOS_DA_BAIXA);
   const [pendente, setPendente] = useState(false);
   const [erro, setErro] = useState<string | undefined>();
+  const [errosDosCampos, setErrosDosCampos] = useState<ErrosDosCamposDaBaixa>({});
 
   const abrir = async () => {
-    const invalido = erroDaBaixa(campos);
-    if (invalido) {
-      setErro(invalido);
-      return;
-    }
+    const invalidos = errosDosCamposDaBaixa(campos);
+    setErrosDosCampos(invalidos);
+    if (Object.keys(invalidos).length > 0) return;
     setPendente(true);
     setErro(undefined);
     try {
@@ -63,10 +63,18 @@ export function useAberturaDeBaixa(clienteId: string) {
     tamanhoDoMotivo: TAMANHO_MAXIMO_DO_MOTIVO_DA_BAIXA,
     pendente,
     erro,
-    aoMudar: (parcial: Partial<CamposDaBaixa>) =>
-      setCampos((atuais) => ({ ...atuais, ...parcial })),
+    errosDosCampos,
+    aoMudar: (parcial: Partial<CamposDaBaixa>) => {
+      setCampos((atuais) => ({ ...atuais, ...parcial }));
+      setErrosDosCampos((atuais) => {
+        const restantes = { ...atuais };
+        for (const campo of Object.keys(parcial)) delete restantes[campo as keyof typeof restantes];
+        return restantes;
+      });
+    },
     aoAbrir: () => {
       setErro(undefined);
+      setErrosDosCampos({});
       setCampos(CAMPOS_VAZIOS_DA_BAIXA);
       abrirModal(PAINEL_DA_BAIXA);
     },

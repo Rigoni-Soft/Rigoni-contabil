@@ -30,10 +30,13 @@ export const dataPorExtenso = (iso: string): string => {
   return `${dia}/${mes}/${ano}`;
 };
 
-export function erroDaBaixa(campos: CamposDaBaixa): string | undefined {
-  if (!campos.dataDeFim) return "Informe a data de fim da responsabilidade.";
-  if (!campos.motivo.trim()) return "Escreva o motivo da baixa.";
-  return undefined;
+export type ErrosDosCamposDaBaixa = { dataDeFim?: string; motivo?: string };
+
+export function errosDosCamposDaBaixa(campos: CamposDaBaixa): ErrosDosCamposDaBaixa {
+  return {
+    ...(!campos.dataDeFim && { dataDeFim: "Informe a data de fim da responsabilidade." }),
+    ...(!campos.motivo.trim() && { motivo: "Escreva o motivo da baixa." }),
+  };
 }
 
 export function passoDaBaixa(campos: CamposDaBaixa): Record<string, string> {
