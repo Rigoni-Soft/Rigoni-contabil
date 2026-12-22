@@ -10,6 +10,7 @@ export const ROTA_ADM = "/administrativo";
 export const ROTA_ADM_SETORES = `${ROTA_ADM}/setores`;
 export const ROTA_ADM_FUNCIONARIOS = `${ROTA_ADM}/funcionarios`;
 export const ROTA_SN = "/simples-nacional";
+export const ROTA_SOCIETARIO = "/societario";
 export const ROTA_RH = "/rh";
 export const ROTA_RH_FUNCIONARIOS = `${ROTA_RH}/funcionarios`;
 export const ROTA_RH_SERVICOS = `${ROTA_RH}/servicos`;
@@ -18,6 +19,7 @@ export const ROTA_POR_SETOR: Record<string, string> = {
   [SETOR_ADM]: ROTA_ADM,
   [SETOR_SN]: ROTA_SN,
   [SETOR_RH]: ROTA_RH,
+  [SETOR_SOCIETARIO]: ROTA_SOCIETARIO,
 };
 
 export const rotaDoSetor = (slug: string): string | undefined =>
