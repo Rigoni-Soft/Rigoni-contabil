@@ -1,6 +1,5 @@
 import { ValidationError } from "@/shared/errors/validation.error";
 import { err, ok, type Result } from "@/shared/kernel/result";
-
 import { TIPOS_DE_FICHA, type TipoDeFichaValor } from "@/shared/kernel/tipos-de-ficha";
 
 export { TIPOS_DE_FICHA, type TipoDeFichaValor };

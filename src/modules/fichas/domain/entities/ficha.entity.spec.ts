@@ -113,9 +113,9 @@ describe("Ficha", () => {
     });
 
     it("na abertura o CNPJ vem de quem conclui", () => {
-      expect(comCnpj("abertura", "11222333000262").conferirCnpjDeConclusao("11222333000181")).toEqual(
-        { ok: true, value: "11222333000181" },
-      );
+      expect(
+        comCnpj("abertura", "11222333000262").conferirCnpjDeConclusao("11222333000181"),
+      ).toEqual({ ok: true, value: "11222333000181" });
     });
   });
 });

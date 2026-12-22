@@ -21,8 +21,8 @@ import {
   dadosDoProspect,
   estaComOAdm,
   eventosDaFicha,
-  motivoDaDevolucao,
   mostraADiferencaDaAlteracao,
+  motivoDaDevolucao,
   rotuloDoTipo,
   tipoDoAssistente,
 } from "@/modules/fichas/presentation/view-models/ficha/ficha.presenter";

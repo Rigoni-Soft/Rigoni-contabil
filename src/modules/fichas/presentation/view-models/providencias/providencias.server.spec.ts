@@ -1,9 +1,6 @@
 import { ok } from "@/shared/kernel/result";
 
-import {
-  carregarProvidenciasDaFicha,
-  carregarProvidenciasDoCliente,
-} from "./providencias.server";
+import { carregarProvidenciasDaFicha, carregarProvidenciasDoCliente } from "./providencias.server";
 
 const daFicha = jest.fn();
 const doCliente = jest.fn();

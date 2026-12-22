@@ -1,5 +1,5 @@
-import { err, ok } from "@/shared/kernel/result";
 import { ConsultaError } from "@/shared/errors/consulta.error";
+import { err, ok } from "@/shared/kernel/result";
 
 import { carregarDocumentosDoCliente } from "./documentos-do-cliente.server";
 
@@ -22,9 +22,11 @@ describe("carregarDocumentosDoCliente", () => {
   beforeEach(() => {
     executar.mockReset().mockResolvedValue(ok([]));
     proximoNumeroDeAlteracao.mockReset().mockResolvedValue(ok(4));
-    ler.mockReset().mockResolvedValue(
-      ok({ dados: { socios: { socios: [{ id: "s1", nome: "Ana" }, { id: "s2" }] } } }),
-    );
+    ler
+      .mockReset()
+      .mockResolvedValue(
+        ok({ dados: { socios: { socios: [{ id: "s1", nome: "Ana" }, { id: "s2" }] } } }),
+      );
   });
 
   it("o Societário anexa tudo, vê o próximo número da alteração e os sócios com nome", async () => {

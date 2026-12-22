@@ -158,18 +158,13 @@ describe("verificação do Societário", () => {
   it.each([
     ["abertura" as const, "Abertura de empresa: Padaria Pão Quente Ltda"],
     ["transferencia" as const, "Transferência: Padaria Pão Quente Ltda"],
-  ])(
-    "o aviso de %s diz o tipo",
-    async (tipo, mensagem) => {
-      const outra = await fichaConfirmada(PASSOS, false, tipo, false);
+  ])("o aviso de %s diz o tipo", async (tipo, mensagem) => {
+    const outra = await fichaConfirmada(PASSOS, false, tipo, false);
 
-      const avisos = await linhas("notificacoes", "ficha_id", outra);
+    const avisos = await linhas("notificacoes", "ficha_id", outra);
 
-      expect(avisos.find((aviso) => aviso.tipo === "formulario_confirmado")?.mensagem).toBe(
-        mensagem,
-      );
-    },
-  );
+    expect(avisos.find((aviso) => aviso.tipo === "formulario_confirmado")?.mensagem).toBe(mensagem);
+  });
 
   it("o banco não deixa o Societário alterar o formulário antes de verificar", async () => {
     const recusada = await (
@@ -612,8 +607,7 @@ describe("Ficha de alteração", () => {
     return id;
   }
 
-  const concluirAlteracao = async (id: string) =>
-    concluir(id, CNPJS[8], SOCIETARIO, "alteracao");
+  const concluirAlteracao = async (id: string) => concluir(id, CNPJS[8], SOCIETARIO, "alteracao");
 
   it("nasce pré-preenchida com os dados do Cliente e guarda o antes", async () => {
     const id = await alteracaoConfirmada(() => undefined);

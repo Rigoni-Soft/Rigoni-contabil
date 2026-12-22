@@ -1,12 +1,6 @@
 import { expect, test } from "./fixtures";
 import { adminLocal } from "./support/admin-local";
-import {
-  cnpjUnico,
-  empresaUnica,
-  gravarClienteDoE2E,
-  login,
-  pdf,
-} from "./support/criar-cliente";
+import { cnpjUnico, empresaUnica, gravarClienteDoE2E, login, pdf } from "./support/criar-cliente";
 
 const ADM = ["funcionario.adm@rigonicontabil.local", "func123"] as const;
 const URL_DA_FICHA = /\/admin\/formularios\/[0-9a-f-]{36}$/;
