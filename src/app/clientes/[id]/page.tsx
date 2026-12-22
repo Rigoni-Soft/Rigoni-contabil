@@ -32,7 +32,10 @@ import { ObservacoesDoRhContainer } from "@/modules/clientes/presentation/view-m
 import { ContatosDoAdmContainer } from "@/modules/clientes/presentation/view-models/editar-dados-do-cliente/contatos-do-adm.container";
 import { DadosDoClienteContainer } from "@/modules/clientes/presentation/view-models/editar-dados-do-cliente/dados-do-cliente.container";
 import { carregarDadosDoCliente } from "@/modules/clientes/presentation/view-models/editar-dados-do-cliente/dados-do-cliente.server";
-import { carregarOrigemDoCliente } from "@/modules/clientes/presentation/view-models/origem-do-cliente/origem-do-cliente.server";
+import {
+  carregarFimDaResponsabilidade,
+  carregarOrigemDoCliente,
+} from "@/modules/clientes/presentation/view-models/origem-do-cliente/origem-do-cliente.server";
 import { ResponsavelDoSetorContainer } from "@/modules/clientes/presentation/view-models/responsavel-do-setor/responsavel-do-setor.container";
 import { ondeAtribuirResponsavel } from "@/modules/clientes/presentation/view-models/responsavel-do-setor/responsavel-do-setor.presenter";
 import { carregarResponsavelDoSetor } from "@/modules/clientes/presentation/view-models/responsavel-do-setor/responsavel-do-setor.server";
@@ -41,7 +44,7 @@ import { alteracaoEmFocoDaUrl } from "@/modules/clientes/presentation/view-model
 import { carregarDocumentosContratuais } from "@/modules/clientes/presentation/view-models/visualizar-documento-contratual/visualizar-documento-contratual.server";
 import { AbrirAlteracaoContainer } from "@/modules/fichas/presentation/view-models/abrir-alteracao/abrir-alteracao.container";
 import { BaixaDoClienteContainer } from "@/modules/fichas/presentation/view-models/baixa-do-cliente/baixa-do-cliente.container";
-import { carregarSituacaoDaBaixa } from "@/modules/fichas/presentation/view-models/baixa-do-cliente/baixa-do-cliente.server";
+import { baixaParaATela } from "@/modules/fichas/presentation/view-models/baixa-do-cliente/baixa-do-cliente.presenter";
 import { DocumentosDoClienteContainer } from "@/modules/fichas/presentation/view-models/documentos-do-cliente/documentos-do-cliente.container";
 import { carregarDocumentosDoCliente } from "@/modules/fichas/presentation/view-models/documentos-do-cliente/documentos-do-cliente.server";
 import { gruposDeProvidencias } from "@/modules/fichas/presentation/view-models/providencias/providencias.presenter";
@@ -52,6 +55,7 @@ import { servicosDoCliente } from "@/modules/rh/presentation/view-models/acompan
 import { carregarAcompanhamentoMensal } from "@/modules/rh/presentation/view-models/acompanhamento-mensal/acompanhamento-mensal.server";
 import { pode } from "@/shared/kernel/acesso-ao-cliente";
 import { hrefSeguro } from "@/shared/kernel/href-seguro";
+import { hojeIso } from "@/shared/kernel/mes-atual";
 import {
   PAPEL_ADMIN,
   podeAtribuirResponsavel,
@@ -143,9 +147,10 @@ type Sessao = Awaited<ReturnType<typeof exigirSessao>>;
 
 async function acaoDeAlteracao(clienteId: string, sessao: Sessao) {
   if (!pode(sessao, "criar_ficha_de_alteracao")) return undefined;
-  const baixa = pode(sessao, "criar_ficha_de_baixa")
-    ? await carregarSituacaoDaBaixa(clienteId)
+  const origem = pode(sessao, "criar_ficha_de_baixa")
+    ? await carregarFimDaResponsabilidade(clienteId)
     : null;
+  const baixa = origem && baixaParaATela(origem.fim, hojeIso());
   return (
     <Pilha espaco={4}>
       <AbrirAlteracaoContainer clienteId={clienteId} />

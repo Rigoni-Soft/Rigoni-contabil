@@ -39,6 +39,13 @@ export function situacaoDaBaixa(dataDeFim: string | null, hoje: string): Situaca
   return dataDeFim > hoje ? "agendada" : "baixada";
 }
 
+export function baixaParaATela(dataDeFim: string | null, hoje: string) {
+  return {
+    situacao: situacaoDaBaixa(dataDeFim, hoje),
+    dataDeFim: dataDeFim ? formatarDataIso(dataDeFim) : undefined,
+  };
+}
+
 export type ErrosDosCamposDaBaixa = { dataDeFim?: string; motivo?: string };
 
 export function errosDosCamposDaBaixa(campos: CamposDaBaixa): ErrosDosCamposDaBaixa {

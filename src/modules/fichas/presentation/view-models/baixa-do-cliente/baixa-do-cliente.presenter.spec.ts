@@ -1,5 +1,6 @@
 import {
   CAMPOS_VAZIOS_DA_BAIXA,
+  baixaParaATela,
   dadosDaBaixa,
   errosDosCamposDaBaixa,
   passoDaBaixa,
@@ -14,6 +15,22 @@ describe("situacaoDaBaixa", () => {
     ["2026-12-23", "agendada"],
   ])("fim %j em 22/12/2026 é %s", (fim, esperada) => {
     expect(situacaoDaBaixa(fim, "2026-12-22")).toBe(esperada);
+  });
+});
+
+describe("baixaParaATela", () => {
+  it("sem fim, não há baixa nem data", () => {
+    expect(baixaParaATela(null, "2026-12-22")).toEqual({
+      situacao: "sem_baixa",
+      dataDeFim: undefined,
+    });
+  });
+
+  it("com fim futuro, a baixa está agendada e a data vem formatada", () => {
+    expect(baixaParaATela("2027-01-31", "2026-12-22")).toEqual({
+      situacao: "agendada",
+      dataDeFim: "31/01/2027",
+    });
   });
 });
 
