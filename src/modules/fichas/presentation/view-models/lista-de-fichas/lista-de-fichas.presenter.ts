@@ -20,10 +20,13 @@ export type Fila = {
     | "aberturas"
     | "transferencias"
     | "alteracoes"
-    | "baixas";
+    | "baixas"
+    | "para-concluir"
+    | "pedidos-a-anuir";
   titulo: string;
   estados: string[];
   tipo?: string;
+  comPedidoDeCancelamento?: boolean;
 };
 
 const PARA_COMPLETAR: Fila = {
@@ -55,6 +58,25 @@ export function filasDoAtor(ator: { papel: string; setor: string }): Fila[] {
   if (ator.papel === "admin") return [AGUARDANDO_CONFIRMACAO, DEVOLVIDOS, CONFIRMADOS];
   if (pode(ator, "completar_ficha")) return [PARA_COMPLETAR, DEVOLVIDOS, CONFIRMADOS];
   return pode(ator, "concluir_ficha") ? PENDENTES_DO_SOCIETARIO : [];
+}
+
+const PARA_CONCLUIR: Fila = {
+  id: "para-concluir",
+  titulo: "Formulários para concluir",
+  estados: ["confirmada"],
+};
+const PEDIDOS_A_ANUIR: Fila = {
+  id: "pedidos-a-anuir",
+  titulo: "Pedidos de cancelamento a anuir",
+  estados: ["confirmada"],
+  comPedidoDeCancelamento: true,
+};
+
+export function filasDeAtalho(ator: { papel: string; setor: string }): Fila[] {
+  if (!pode(ator, "concluir_ficha")) return [];
+  return pode(ator, "anuir_cancelamento_da_ficha")
+    ? [PARA_CONCLUIR, PEDIDOS_A_ANUIR]
+    : [PARA_CONCLUIR];
 }
 
 export function cardsDasFilas(filas: Fila[], fichasPorFila: FichaResumoDto[][]) {

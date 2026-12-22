@@ -68,7 +68,11 @@ export type EnderecoPorCepDto = {
   uf: string;
 };
 
-export type FiltroDeFichasDto = { tipo?: string; estado?: string };
+export type FiltroDeFichasDto = {
+  tipo?: string;
+  estado?: string;
+  comPedidoDeCancelamento?: boolean;
+};
 
 export type DocumentoDaFichaDto = {
   id: string;

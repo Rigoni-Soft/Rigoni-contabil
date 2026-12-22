@@ -35,9 +35,14 @@ async function carregarFichas() {
 async function carregarFila({
   estados,
   tipo,
-}: Pick<Fila, "estados" | "tipo">): Promise<Result<FichaResumoDto[], AppError>> {
+  comPedidoDeCancelamento,
+}: Pick<Fila, "estados" | "tipo" | "comPedidoDeCancelamento">): Promise<
+  Result<FichaResumoDto[], AppError>
+> {
   const listar = await makeListarFichas();
-  const porEstado = await Promise.all(estados.map((estado) => listar.execute({ estado, tipo })));
+  const porEstado = await Promise.all(
+    estados.map((estado) => listar.execute({ estado, tipo, comPedidoDeCancelamento })),
+  );
   const fichas: FichaResumoDto[] = [];
   for (const resultado of porEstado) {
     if (!resultado.ok) return resultado;

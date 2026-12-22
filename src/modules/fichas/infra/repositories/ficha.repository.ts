@@ -255,16 +255,23 @@ export class SupabaseFichaRepository implements FichaRepository {
   }
 
   async listar(filtro: FiltroDeFichasDto): Promise<Result<FichaResumoDto[], AppError>> {
+    const colunas =
+      "id, tipo, estado, verificada_em, criada_em, atualizada_em, ficha_passos(passo, dados)";
     let consulta = this.supabase
       .from("fichas")
       .select(
-        "id, tipo, estado, verificada_em, criada_em, atualizada_em, ficha_passos(passo, dados)",
+        filtro.comPedidoDeCancelamento
+          ? `${colunas}, ficha_pedidos_de_cancelamento!inner(decisao)`
+          : colunas,
       )
       .eq("ficha_passos.passo", "empresa")
       .order("criada_em", { ascending: false })
       .limit(LIMITE_DA_LISTA);
     if (filtro.tipo) consulta = consulta.eq("tipo", filtro.tipo);
     if (filtro.estado) consulta = consulta.eq("estado", filtro.estado);
+    if (filtro.comPedidoDeCancelamento) {
+      consulta = consulta.eq("ficha_pedidos_de_cancelamento.decisao", "pendente");
+    }
 
     const { data, error } = await consulta;
     if (error) return err(new ConsultaError(`Erro ao listar os formulários: ${error.message}`));

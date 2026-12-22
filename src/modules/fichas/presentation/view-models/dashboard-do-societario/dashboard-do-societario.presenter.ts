@@ -72,7 +72,7 @@ export function cardsDoDashboard(
       id: "para-concluir",
       titulo: "Formulários para concluir",
       quantidade: contagens.fichasParaConcluir,
-      href: ROTA_FICHAS,
+      href: `${ROTA_FICHAS}?fila=para-concluir`,
     },
     {
       id: "vencidas",
@@ -92,7 +92,7 @@ export function cardsDoDashboard(
       id: "pedidos-a-anuir",
       titulo: "Pedidos de cancelamento a anuir",
       quantidade: contagens.pedidosDeCancelamentoAAnuir,
-      href: ROTA_FICHAS,
+      href: `${ROTA_FICHAS}?fila=pedidos-a-anuir`,
     });
   }
   return cards;

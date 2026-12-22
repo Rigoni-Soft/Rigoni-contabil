@@ -1,4 +1,28 @@
-import { fichasDaBusca, fichasDaLista, hrefDaFicha } from "./lista-de-fichas.presenter";
+import {
+  fichasDaBusca,
+  fichasDaLista,
+  filasDeAtalho,
+  hrefDaFicha,
+} from "./lista-de-fichas.presenter";
+
+describe("filasDeAtalho", () => {
+  it("o Líder do Societário ganha Para concluir e os pedidos a anuir", () => {
+    const filas = filasDeAtalho({ papel: "lider_setor", setor: "societario" });
+
+    expect(filas.map(({ id }) => id)).toEqual(["para-concluir", "pedidos-a-anuir"]);
+    expect(filas[1].comPedidoDeCancelamento).toBe(true);
+  });
+
+  it("o Funcionário do Societário só ganha Para concluir", () => {
+    const filas = filasDeAtalho({ papel: "funcionario", setor: "societario" });
+
+    expect(filas.map(({ id }) => id)).toEqual(["para-concluir"]);
+  });
+
+  it("quem não conclui Ficha não ganha atalho", () => {
+    expect(filasDeAtalho({ papel: "lider_setor", setor: "sn" })).toEqual([]);
+  });
+});
 
 describe("fichasDaLista para o Societário", () => {
   const confirmada = (verificada: boolean) => ({

@@ -316,6 +316,25 @@ describe("contagem do dashboard", () => {
   });
 });
 
+describe("lista com pedido de cancelamento pendente", () => {
+  it("só traz a Ficha com pedido pendente, e some quando o pedido é decidido", async () => {
+    const comPedido = await novaFicha("alteracao", "confirmada");
+    const semPedido = await novaFicha("alteracao", "confirmada");
+    await (await fichasDe("Admin")).pedirCancelamento(comPedido, "x");
+    const lider = await fichasDe("Líder do Societário");
+
+    const durante = await lider.listar({ estado: "confirmada", comPedidoDeCancelamento: true });
+    await lider.decidirCancelamento(comPedido, false, "Segue");
+    const depois = await lider.listar({ estado: "confirmada", comPedidoDeCancelamento: true });
+
+    if (!durante.ok || !depois.ok) throw new Error("listas falharam");
+    const idsDurante = durante.value.map((ficha) => ficha.id);
+    expect(idsDurante).toContain(comPedido);
+    expect(idsDurante).not.toContain(semPedido);
+    expect(depois.value.map((ficha) => ficha.id)).not.toContain(comPedido);
+  });
+});
+
 describe("expurgo da Ficha cancelada há mais de 90 dias", () => {
   const expurgos = () => new SupabaseExpurgoDeFichasRepository(adminDoBanco());
   const diasAtras = (dias: number) => new Date(Date.now() - dias * 86_400_000).toISOString();
