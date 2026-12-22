@@ -8,7 +8,7 @@ import {
   exigirSessao,
 } from "@/presentation/view-models/shell/shell.server";
 import { ConclusaoDaFichaContainer } from "@/modules/fichas/presentation/view-models/ficha/conclusao-da-ficha.container";
-import type { TipoDoAssistente } from "@/modules/fichas/presentation/view-models/ficha/ficha.presenter";
+import { tipoDoAssistente } from "@/modules/fichas/presentation/view-models/ficha/ficha.presenter";
 import { carregarFicha } from "@/modules/fichas/presentation/view-models/ficha/ficha.server";
 import { ProvidenciarContainer } from "@/modules/fichas/presentation/view-models/providencias/providenciar.container";
 import { opcoesDeSetor } from "@/modules/fichas/presentation/view-models/providencias/providencias.presenter";
@@ -34,7 +34,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
     />
   );
   const tipo =
-    ficha.ok && ficha.value.acoes.concluir ? (ficha.value.tipo as TipoDoAssistente) : undefined;
+    ficha.ok && ficha.value.acoes.concluir ? tipoDoAssistente(ficha.value.tipo) : undefined;
   const cnpj = ficha.ok ? ficha.value.passos.empresa?.cnpj : undefined;
   const providencias = lidas.ok
     ? {

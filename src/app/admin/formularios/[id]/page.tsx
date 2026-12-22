@@ -22,8 +22,9 @@ import {
   estaComOAdm,
   eventosDaFicha,
   motivoDaDevolucao,
+  mostraADiferencaDaAlteracao,
   rotuloDoTipo,
-  type TipoDoAssistente,
+  tipoDoAssistente,
 } from "@/modules/fichas/presentation/view-models/ficha/ficha.presenter";
 import {
   carregarDiferencaDaAlteracao,
@@ -37,10 +38,6 @@ import { SinoNotificacoesContainer } from "@/modules/notificacoes/presentation/v
 import { pode } from "@/shared/kernel/acesso-ao-cliente";
 import { PAPEL_ADMIN } from "@/shared/kernel/papeis";
 import { ROTA_FICHAS } from "@/shared/kernel/rotas";
-
-function tipoDoAssistente(tipo: string): TipoDoAssistente {
-  return tipo === "transferencia" || tipo === "alteracao" ? tipo : "abertura";
-}
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -79,13 +76,9 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   const link = ficha.value.acoes.gerenciarLink ? await carregarLinkDaFicha(id) : undefined;
 
   const comOAdm = estaComOAdm(ficha.value.estado, sessao);
-  const diferenca =
-    ficha.value.tipo === "alteracao" &&
-    ficha.value.clienteId &&
-    !comOAdm &&
-    !["concluida", "cancelada"].includes(ficha.value.estado)
-      ? await carregarDiferencaDaAlteracao(id)
-      : undefined;
+  const diferenca = mostraADiferencaDaAlteracao(ficha.value, comOAdm)
+    ? await carregarDiferencaDaAlteracao(id)
+    : undefined;
 
   return (
     <FichaProviderContainer

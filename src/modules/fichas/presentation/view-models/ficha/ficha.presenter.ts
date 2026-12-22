@@ -409,6 +409,19 @@ export function pendenciasDaFicha(
     .map(([passoId, mensagens]) => ({ passoId, rotulo: ROTULOS[passoId], mensagens }));
 }
 
+export const tipoDoAssistente = (tipo: string): TipoDoAssistente =>
+  tipo === "transferencia" || tipo === "alteracao" ? tipo : "abertura";
+
+/** A diferença da alteração é de quem confere o formulário: não do Admin que o devolveu, nem depois de encerrado. */
+export const mostraADiferencaDaAlteracao = (
+  ficha: { tipo: string; clienteId?: string | null; estado: string },
+  comOAdm: boolean,
+): boolean =>
+  ficha.tipo === "alteracao" &&
+  !!ficha.clienteId &&
+  !comOAdm &&
+  !["concluida", "cancelada"].includes(ficha.estado);
+
 export const estaComOAdm = (estado: string, ator: Parameters<typeof pode>[0]): boolean =>
   estado === "devolvida" && (ator?.papel === PAPEL_ADMIN || !pode(ator, "completar_ficha"));
 

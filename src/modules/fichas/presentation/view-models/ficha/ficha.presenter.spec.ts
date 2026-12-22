@@ -4,11 +4,13 @@ import {
   errosDaEmpresa,
   estaComOAdm,
   eventosDaFicha,
+  mostraADiferencaDaAlteracao,
   passosDoAssistente,
   pendenciasDaFicha,
   podeEnviar,
   rotuloDoEstado,
   rotuloDoTipo,
+  tipoDoAssistente,
   trilhaDoAssistente,
 } from "./ficha.presenter";
 
@@ -303,6 +305,35 @@ describe("alteração", () => {
     expect(
       errosDaEmpresa(dados.empresa, new Set(["razaoSocial", "data", "regime"]), "alteracao"),
     ).toEqual({});
+  });
+});
+
+describe("tipoDoAssistente", () => {
+  it.each([
+    ["transferencia", "transferencia"],
+    ["alteracao", "alteracao"],
+    ["abertura", "abertura"],
+    ["baixa", "abertura"],
+  ])("%s vira %s", (tipo, esperado) => {
+    expect(tipoDoAssistente(tipo)).toBe(esperado);
+  });
+});
+
+describe("mostraADiferencaDaAlteracao", () => {
+  const alteracao = { tipo: "alteracao", clienteId: "c-1", estado: "enviada" };
+
+  it("mostra na alteração de um Cliente em andamento", () => {
+    expect(mostraADiferencaDaAlteracao(alteracao, false)).toBe(true);
+  });
+
+  it.each([
+    ["com o Admin", alteracao, true],
+    ["de outro tipo", { ...alteracao, tipo: "transferencia" }, false],
+    ["sem Cliente", { ...alteracao, clienteId: null }, false],
+    ["concluída", { ...alteracao, estado: "concluida" }, false],
+    ["cancelada", { ...alteracao, estado: "cancelada" }, false],
+  ])("não mostra %s", (_nome, ficha, comOAdm) => {
+    expect(mostraADiferencaDaAlteracao(ficha, comOAdm)).toBe(false);
   });
 });
 
