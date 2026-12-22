@@ -191,11 +191,18 @@ CREATE FUNCTION public.fichas_encerrar_pedido_de_cancelamento_pendente() RETURNS
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO 'public'
     AS $$
+declare
+  v_motivo constant text := 'A Ficha saiu de confirmada antes da decisão';
+  v_pedido_por uuid;
 begin
   update public.ficha_pedidos_de_cancelamento
      set decisao = 'negado', decidido_por = auth.uid(), decidido_em = now(),
-         motivo_da_decisao = 'A Ficha saiu de confirmada antes da decisão'
-   where ficha_id = new.id and decisao = 'pendente';
+         motivo_da_decisao = v_motivo
+   where ficha_id = new.id and decisao = 'pendente'
+  returning pedido_por into v_pedido_por;
+  if found and exists (select 1 from public.perfis where id = auth.uid()) then
+    perform public.registrar_transicao_da_ficha(new.id, 'cancelamento_negado', v_motivo, v_pedido_por);
+  end if;
   return new;
 end;
 $$;
@@ -205,12 +212,21 @@ CREATE TRIGGER fichas_encerrar_pedido_de_cancelamento_pendente AFTER UPDATE OF e
     FOR EACH ROW WHEN (old.estado = 'confirmada' AND new.estado NOT IN ('confirmada', 'concluida'))
     EXECUTE FUNCTION public.fichas_encerrar_pedido_de_cancelamento_pendente();
 
+CREATE TABLE public.fichas_arquivos_a_apagar (
+    ficha_id uuid NOT NULL,
+    criado_em timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT fichas_arquivos_a_apagar_pkey PRIMARY KEY (ficha_id)
+);
+ALTER TABLE public.fichas_arquivos_a_apagar ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON TABLE public.fichas_arquivos_a_apagar FROM PUBLIC, anon, authenticated;
+GRANT ALL ON TABLE public.fichas_arquivos_a_apagar TO service_role;
+
 CREATE FUNCTION public.fichas_canceladas_para_expurgo(p_limite integer DEFAULT 100)
-    RETURNS TABLE(ficha_id uuid, caminhos text[])
+    RETURNS TABLE(ficha_id uuid)
     LANGUAGE sql STABLE SECURITY DEFINER
     SET search_path TO 'public'
     AS $$
-  select f.id, coalesce(array(select d.caminho from public.ficha_documentos d where d.ficha_id = f.id), '{}')
+  select f.id
     from public.fichas f
    where f.estado = 'cancelada' and f.cancelada_em <= now() - interval '90 days'
    order by f.cancelada_em
@@ -248,12 +264,36 @@ begin
   if not found then
     raise exception 'sem perfil para assinar a auditoria do expurgo' using errcode = '55000';
   end if;
+  insert into public.fichas_arquivos_a_apagar (ficha_id) values (p_ficha_id)
+    on conflict (ficha_id) do nothing;
   delete from public.fichas where id = p_ficha_id;
   return true;
 end;
 $$;
 REVOKE ALL ON FUNCTION public.expurgar_ficha_cancelada(uuid) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.expurgar_ficha_cancelada(uuid) TO service_role;
+
+CREATE FUNCTION public.fichas_com_arquivos_a_apagar(p_limite integer DEFAULT 100)
+    RETURNS TABLE(ficha_id uuid)
+    LANGUAGE sql STABLE SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+  select a.ficha_id from public.fichas_arquivos_a_apagar a
+   order by a.criado_em
+   limit greatest(p_limite, 1);
+$$;
+REVOKE ALL ON FUNCTION public.fichas_com_arquivos_a_apagar(integer) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.fichas_com_arquivos_a_apagar(integer) TO service_role;
+
+CREATE FUNCTION public.concluir_arquivos_da_ficha_apagados(p_ficha_id uuid) RETURNS void
+    LANGUAGE sql SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+  delete from public.fichas_arquivos_a_apagar where ficha_id = p_ficha_id;
+$$;
+REVOKE ALL ON FUNCTION public.concluir_arquivos_da_ficha_apagados(uuid)
+    FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.concluir_arquivos_da_ficha_apagados(uuid) TO service_role;
 
 CREATE OR REPLACE FUNCTION public.contagens_do_dashboard_do_societario() RETURNS jsonb
     LANGUAGE plpgsql STABLE SECURITY DEFINER

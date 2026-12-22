@@ -1,15 +1,10 @@
 import type { ExpurgarFichasCanceladasPort } from "@/modules/fichas/application/ports/in/expurgar-fichas-canceladas.provider";
 import type { ArquivoDaFichaStorage } from "@/modules/fichas/application/ports/out/arquivo-da-ficha.provider";
-import type {
-  ExpurgoDeFichasRepository,
-  FichaParaExpurgoDto,
-} from "@/modules/fichas/application/ports/out/expurgo-de-fichas.repository";
+import type { ExpurgoDeFichasRepository } from "@/modules/fichas/application/ports/out/expurgo-de-fichas.repository";
 import type { AppError } from "@/shared/errors/app.error";
 import { ok, type Result } from "@/shared/kernel/result";
 
 const LOTE_POR_EXECUCAO = 100;
-
-type DesfechoDoExpurgo = "expurgada" | "ignorada" | "falhou";
 
 export class ExpurgarFichasCanceladas implements ExpurgarFichasCanceladasPort {
   constructor(
@@ -21,32 +16,37 @@ export class ExpurgarFichasCanceladas implements ExpurgarFichasCanceladasPort {
     const candidatas = await this.expurgos.listarCanceladasParaExpurgo(LOTE_POR_EXECUCAO);
     if (!candidatas.ok) return candidatas;
 
-    const desfechos: DesfechoDoExpurgo[] = [];
-    for (const ficha of candidatas.value)
-      desfechos.push(await this.expurgarNoBancoEDepoisNoStorage(ficha));
-    return ok({
-      expurgadas: desfechos.filter((desfecho) => desfecho === "expurgada").length,
-      falhas: desfechos.filter((desfecho) => desfecho === "falhou").length,
-    });
+    let expurgadas = 0;
+    let falhas = 0;
+    for (const fichaId of candidatas.value) {
+      const expurgada = await this.expurgos.expurgar(fichaId);
+      if (!expurgada.ok) {
+        console.error("Falha ao expurgar a Ficha cancelada", fichaId, expurgada.error);
+        falhas++;
+      } else if (expurgada.value) {
+        expurgadas++;
+      }
+    }
+
+    const pendentes = await this.expurgos.listarComArquivosAApagar(LOTE_POR_EXECUCAO);
+    if (!pendentes.ok) return pendentes;
+    for (const fichaId of pendentes.value) {
+      if (!(await this.apagarArquivos(fichaId))) falhas++;
+    }
+    return ok({ expurgadas, falhas });
   }
 
-  private async expurgarNoBancoEDepoisNoStorage(
-    ficha: FichaParaExpurgoDto,
-  ): Promise<DesfechoDoExpurgo> {
-    const expurgada = await this.expurgos.expurgar(ficha.fichaId);
-    if (!expurgada.ok) {
-      console.error("Falha ao expurgar a Ficha cancelada", ficha.fichaId, expurgada.error);
-      return "falhou";
-    }
-    if (!expurgada.value) return "ignorada";
-    const removidos = await this.arquivos.remover(ficha.caminhos);
+  private async apagarArquivos(fichaId: string): Promise<boolean> {
+    const removidos = await this.arquivos.removerTodosDaFicha(fichaId);
     if (!removidos.ok) {
-      console.error(
-        "Ficha expurgada com arquivos órfãos no Storage",
-        ficha.fichaId,
-        ficha.caminhos,
-      );
+      console.error("Arquivos da Ficha expurgada seguem no Storage", fichaId, removidos.error);
+      return false;
     }
-    return "expurgada";
+    const concluida = await this.expurgos.concluirArquivosApagados(fichaId);
+    if (!concluida.ok) {
+      console.error("Não foi possível concluir a limpeza dos arquivos", fichaId, concluida.error);
+      return false;
+    }
+    return true;
   }
 }

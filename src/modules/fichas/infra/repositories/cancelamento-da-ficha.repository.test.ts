@@ -280,6 +280,24 @@ describe("pedir o cancelamento, anuir e negar", () => {
     ).not.toBeNull();
   });
 
+  it("o pedido encerrado porque a Ficha foi devolvida deixa linha do tempo e auditoria", async () => {
+    const id = await novaFicha("alteracao", "confirmada");
+    await (await fichasDe("Admin")).pedirCancelamento(id, "x");
+
+    const devolvida = await (await fichasDe("Líder do Societário")).devolver(id, "Faltou o RG");
+
+    expect(devolvida.ok).toBe(true);
+    const encerramento = (await linhas("ficha_linha_do_tempo", "ficha_id", id)).find(
+      (evento) => evento.evento === "cancelamento_negado",
+    );
+    expect(encerramento).toMatchObject({
+      motivo: "A Ficha saiu de confirmada antes da decisão",
+    });
+    expect(await linhas("registros_auditoria", "alvo", id)).toContainEqual(
+      expect.objectContaining({ acao: "ficha.cancelamento_negado" }),
+    );
+  });
+
   it("a concluída nunca se cancela nem aceita pedido", async () => {
     const id = await novaFicha("alteracao", "concluida");
 
@@ -435,17 +453,36 @@ describe("expurgo da Ficha cancelada há mais de 90 dias", () => {
     return id;
   }
 
-  it("lista só as de mais de 90 dias, com os caminhos dos arquivos", async () => {
+  it("lista só as de mais de 90 dias", async () => {
     const velha = await canceladaHa(91);
     const recente = await canceladaHa(89);
 
     const lista = await expurgos().listarCanceladasParaExpurgo(1000);
 
-    expect(lista.ok && lista.value).toContainEqual({
-      fichaId: velha,
-      caminhos: [`${velha}/foto.pdf`],
-    });
-    expect(lista.ok && lista.value.map((item) => item.fichaId)).not.toContain(recente);
+    expect(lista.ok && lista.value).toContain(velha);
+    expect(lista.ok && lista.value).not.toContain(recente);
+  });
+
+  it("expurgada, a Ficha fica na lista de arquivos a apagar até a limpeza ser concluída", async () => {
+    const velha = await canceladaHa(100);
+
+    await expurgos().expurgar(velha);
+    const antes = await expurgos().listarComArquivosAApagar(1000);
+    const concluida = await expurgos().concluirArquivosApagados(velha);
+    const depois = await expurgos().listarComArquivosAApagar(1000);
+
+    expect(antes.ok && antes.value).toContain(velha);
+    expect(concluida.ok).toBe(true);
+    expect(depois.ok && depois.value).not.toContain(velha);
+  });
+
+  it("o expurgo recusado não deixa arquivos a apagar", async () => {
+    const recente = await canceladaHa(10);
+
+    await expurgos().expurgar(recente);
+
+    const lista = await expurgos().listarComArquivosAApagar(1000);
+    expect(lista.ok && lista.value).not.toContain(recente);
   });
 
   it("apaga a Ficha velha com o que depende dela e recusa a recente e a que não está cancelada", async () => {

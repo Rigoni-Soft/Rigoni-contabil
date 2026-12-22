@@ -6,6 +6,7 @@ import { PersistenciaError } from "@/shared/errors/persistencia.error";
 import { err, ok, type Result } from "@/shared/kernel/result";
 
 const BUCKET_DAS_FICHAS = "fichas";
+const LOTE_DA_LISTAGEM = 100;
 
 export class SupabaseArquivoDaFichaStorageGateway implements ArquivoDaFichaStorage {
   constructor(private readonly supabase: SupabaseClient) {}
@@ -40,5 +41,18 @@ export class SupabaseArquivoDaFichaStorageGateway implements ArquivoDaFichaStora
       );
     }
     return ok(undefined);
+  }
+
+  async removerTodosDaFicha(fichaId: string): Promise<Result<void, AppError>> {
+    const armazenamento = this.supabase.storage.from(BUCKET_DAS_FICHAS);
+    for (;;) {
+      const { data, error } = await armazenamento.list(fichaId, { limit: LOTE_DA_LISTAGEM });
+      if (error) {
+        return err(new PersistenciaError(`Não foi possível listar os arquivos: ${error.message}`));
+      }
+      if (!data?.length) return ok(undefined);
+      const removidos = await this.remover(data.map((arquivo) => `${fichaId}/${arquivo.name}`));
+      if (!removidos.ok) return removidos;
+    }
   }
 }

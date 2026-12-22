@@ -446,6 +446,11 @@ export class ArquivoDaFichaStorageEmMemoria implements ArquivoDaFichaStorage {
     this.removidos.push(...caminhos);
     return ok(undefined);
   }
+
+  async removerTodosDaFicha(fichaId: string): Promise<Result<void, AppError>> {
+    this.removidos.push(`${fichaId}/*`);
+    return ok(undefined);
+  }
 }
 
 export class ProvidenciaRepositoryEmMemoria implements ProvidenciaRepository {

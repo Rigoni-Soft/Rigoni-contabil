@@ -129,6 +129,25 @@ describe("storage dos documentos da Ficha (integração)", () => {
     expect(apagado.data).toHaveLength(1);
   });
 
+  it("removerTodosDaFicha apaga tudo sob a pasta da Ficha, com ou sem registro, e só dela", async () => {
+    const fichaId = await criarFicha("abertura");
+    const outraId = await criarFicha("abertura");
+    const { supabase } = await servicosComo("Líder do ADM");
+    const gateway = new SupabaseArquivoDaFichaStorageGateway(adminDoBanco());
+    const daFicha = [1, 2].map(() => `${fichaId}/${crypto.randomUUID()}.pdf`);
+    const daOutra = `${outraId}/${crypto.randomUUID()}.pdf`;
+    for (const caminho of [...daFicha, daOutra]) {
+      await supabase.storage.from("fichas").upload(caminho, arquivo());
+    }
+
+    const removida = await gateway.removerTodosDaFicha(fichaId);
+
+    expect(removida.ok).toBe(true);
+    expect(await existeNoStorage(daFicha[0])).toBe(false);
+    expect(await existeNoStorage(daFicha[1])).toBe(false);
+    expect(await existeNoStorage(daOutra)).toBe(true);
+  });
+
   it("o bucket só aceita os tipos, o tamanho e os nomes combinados", async () => {
     const fichaId = await criarFicha("abertura");
     const { supabase } = await servicosComo("Líder do ADM");
