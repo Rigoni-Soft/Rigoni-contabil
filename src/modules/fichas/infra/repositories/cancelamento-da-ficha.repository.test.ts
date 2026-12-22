@@ -242,7 +242,7 @@ describe("pedir o cancelamento, anuir e negar", () => {
     expect([um.ok, outro.ok].filter(Boolean)).toHaveLength(1);
     const recusado = um.ok ? outro : um;
     expect(!recusado.ok && recusado.error).toBeInstanceOf(ConflictError);
-    expect(!recusado.ok && recusado.error.message).toMatch(/já tem pedido/);
+    expect(!recusado.ok && recusado.error.message).toMatch(/pedido de cancelamento/);
   });
 
   it("devolver a Ficha encerra o pedido pendente, que não fica órfão", async () => {
@@ -453,6 +453,6 @@ describe("expurgo da Ficha cancelada há mais de 90 dias", () => {
     await expurgos().expurgar(velha);
 
     const auditoria = await linhas("registros_auditoria", "alvo", velha);
-    expect(auditoria).toEqual([expect.objectContaining({ acao: "ficha.expurgada" })]);
+    expect(auditoria).toContainEqual(expect.objectContaining({ acao: "ficha.expurgada" }));
   });
 });

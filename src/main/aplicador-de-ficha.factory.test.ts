@@ -938,7 +938,7 @@ describe("Ficha de alteração", () => {
 
       const concluida = await concluirBaixa(id, CNPJS[22]);
 
-      expect(!concluida.ok && concluida.error.message).toMatch(/data de fim/i);
+      expect(!concluida.ok && concluida.error.message).toMatch(/cadastro do Cliente não aceita/);
       expect(await situacaoDe(doCliente)).toBe("ativo");
       expect((await linhas("fichas", "id", id))[0]).toMatchObject({ estado: "confirmada" });
     });
