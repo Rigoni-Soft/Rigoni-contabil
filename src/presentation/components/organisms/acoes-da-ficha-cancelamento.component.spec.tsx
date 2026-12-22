@@ -3,7 +3,19 @@ import userEvent from "@testing-library/user-event";
 
 import { AcoesDaFicha, type AcoesDaFichaProps } from "./acoes-da-ficha.component";
 
-const acao = () => ({ ocupado: false, aoAcionar: jest.fn() });
+const comAceite = () => ({
+  painelId: "painel-aceite",
+  pendente: false,
+  aoAbrir: jest.fn(),
+  aoFechar: jest.fn(),
+  aoConfirmar: jest.fn(),
+  textos: {
+    titulo: "Aceitar o cancelamento",
+    rotulo: "Aceitar cancelamento",
+    rotuloEmCurso: "Aceitando…",
+    aviso: "Não há como desfazer.",
+  },
+});
 const comMotivo = (rotulo: string, motivo = "") => ({
   painelId: `painel-${rotulo}`,
   pendente: false,
@@ -30,14 +42,14 @@ describe("AcoesDaFicha: cancelamento", () => {
     expect(botoes()).toEqual(["Cancelar formulário"]);
   });
 
-  it("depois da confirmação, veem Pedir cancelamento; o Líder do Societário vê Anuir e Negar", () => {
+  it("depois da confirmação, veem Pedir cancelamento; o Líder do Societário vê Aceitar e Negar", () => {
     montar({
       pedirCancelamento: comMotivo("Pedir cancelamento"),
-      anuirCancelamento: acao(),
+      aceitarCancelamento: comAceite(),
       negarCancelamento: comMotivo("Negar"),
     });
 
-    expect(botoes()).toEqual(["Anuir cancelamento", "Negar", "Pedir cancelamento"]);
+    expect(botoes()).toEqual(["Aceitar cancelamento", "Negar", "Pedir cancelamento"]);
   });
 
   it("passado o ponto sem volta o botão de pedir não chega à tela", () => {
@@ -73,12 +85,26 @@ describe("AcoesDaFicha: cancelamento", () => {
     expect(cancelar.aoConfirmar).toHaveBeenCalledTimes(1);
   });
 
-  it("Anuir cancelamento chama a ação", async () => {
-    const anuir = acao();
-    montar({ anuirCancelamento: anuir });
+  it("Aceitar cancelamento só age depois da confirmação no modal", async () => {
+    const aceitar = comAceite();
+    montar({ aceitarCancelamento: aceitar });
 
-    await userEvent.click(screen.getByRole("button", { name: "Anuir cancelamento" }));
+    expect(aceitar.aoConfirmar).not.toHaveBeenCalled();
+    await userEvent.click(
+      screen.getByRole("button", { name: "Confirmar: aceitar cancelamento", hidden: true }),
+      { pointerEventsCheck: 0 },
+    );
 
-    expect(anuir.aoAcionar).toHaveBeenCalledTimes(1);
+    expect(aceitar.aoConfirmar).toHaveBeenCalledTimes(1);
+  });
+
+  it("o botão de abrir não aceita o cancelamento, só abre o modal", async () => {
+    const aceitar = comAceite();
+    montar({ aceitarCancelamento: aceitar });
+
+    await userEvent.click(screen.getByRole("button", { name: "Aceitar cancelamento" }));
+
+    expect(aceitar.aoAbrir).toHaveBeenCalledTimes(1);
+    expect(aceitar.aoConfirmar).not.toHaveBeenCalled();
   });
 });

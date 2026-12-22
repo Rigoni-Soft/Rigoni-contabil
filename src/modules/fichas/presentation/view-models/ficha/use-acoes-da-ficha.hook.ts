@@ -45,9 +45,18 @@ const TEXTOS_DO_PEDIDO_DE_CANCELAMENTO = {
   rotuloEmCurso: "Enviando…",
   campo: "Justificativa do pedido (obrigatória)",
 };
+const PAINEL_DO_ACEITE = "aceitar-cancelamento-da-ficha";
+
+const TEXTOS_DO_ACEITE = {
+  titulo: "Aceitar o cancelamento",
+  rotulo: "Aceitar cancelamento",
+  rotuloEmCurso: "Aceitando…",
+  aviso:
+    "A Ficha será cancelada e seus dados serão apagados em 90 dias. Não há como desfazer.",
+};
 const TEXTOS_DA_NEGATIVA = {
   titulo: "Negar o cancelamento",
-  rotulo: "Negar",
+  rotulo: "Negar cancelamento",
   rotuloEmCurso: "Negando…",
   campo: "Motivo de negar o pedido (obrigatório)",
 };
@@ -147,7 +156,6 @@ export function useAcoesDaFicha() {
       erroDe("confirmar") ??
       erroDe("verificar") ??
       erroDe("revogar_delegacao") ??
-      erroDe("anuir_cancelamento") ??
       ficha.erroDaBarra,
     pedidoDeCancelamento: ficha.pedidoDeCancelamento ?? undefined,
     cancelar: acoes.cancelar
@@ -171,15 +179,24 @@ export function useAcoesDaFicha() {
             ),
         }
       : undefined,
-    anuirCancelamento: acoes.anuirCancelamento
+    aceitarCancelamento: acoes.anuirCancelamento
       ? {
-          ocupado: emCurso === "anuir_cancelamento",
-          aoAcionar: () => void transitar({ acao: "anuir_cancelamento" }),
+          painelId: PAINEL_DO_ACEITE,
+          textos: TEXTOS_DO_ACEITE,
+          pendente: emCurso === "anuir_cancelamento",
+          erro: erroDe("anuir_cancelamento"),
+          aoAbrir: () => {
+            setFalha(null);
+            abrirModal(PAINEL_DO_ACEITE);
+          },
+          aoFechar: () => fecharModal(PAINEL_DO_ACEITE),
+          aoConfirmar: () => void transitar({ acao: "anuir_cancelamento" }, PAINEL_DO_ACEITE),
         }
       : undefined,
     negarCancelamento: acoes.negarCancelamento
       ? {
           ...baseDoPainel(PAINEL_DA_NEGATIVA, TEXTOS_DA_NEGATIVA, "negar_cancelamento"),
+          variante: "outline" as const,
           aoConfirmar: () =>
             void transitar(
               { acao: "negar_cancelamento", motivo: motivo.trim() },

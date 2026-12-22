@@ -1,6 +1,5 @@
 import { AvisoDeStatus } from "@/presentation/components/atoms/aviso-de-status.component";
 import {
-  BotaoExcluir,
   BotaoNeutro,
   BotaoSalvar,
 } from "@/presentation/components/atoms/botoes-de-acao.component";
@@ -24,6 +23,11 @@ type Devolucao = ConfirmacaoControlada & {
   motivo: string;
   tamanhoMaximo: number;
   aoMudarMotivo: (motivo: string) => void;
+  variante?: "outline" | "destructive";
+};
+
+type Aceite = ConfirmacaoControlada & {
+  textos: { titulo: string; rotulo: string; rotuloEmCurso: string; aviso: string };
 };
 
 export type AcoesDaFichaProps = {
@@ -43,9 +47,28 @@ export type AcoesDaFichaProps = {
   pedidoDeCancelamento?: { pedidoPorNome: string; justificativa: string };
   cancelar?: Devolucao;
   pedirCancelamento?: Devolucao;
-  anuirCancelamento?: Acao;
+  aceitarCancelamento?: Aceite;
   negarCancelamento?: Devolucao;
 };
+
+function PainelDeAceite({ acao }: { acao: Aceite }) {
+  return (
+    <ConfirmacaoEmModal
+      painelId={acao.painelId}
+      pendente={acao.pendente}
+      erro={acao.erro}
+      aoAbrir={acao.aoAbrir}
+      aoFechar={acao.aoFechar}
+      aoConfirmar={acao.aoConfirmar}
+      titulo={acao.textos.titulo}
+      rotulo={acao.textos.rotulo}
+      rotuloEmCurso={acao.textos.rotuloEmCurso}
+      variante="destructive"
+    >
+      <Texto>{acao.textos.aviso}</Texto>
+    </ConfirmacaoEmModal>
+  );
+}
 
 function PainelComMotivo({ acao }: { acao: Devolucao }) {
   return (
@@ -59,7 +82,7 @@ function PainelComMotivo({ acao }: { acao: Devolucao }) {
       titulo={acao.textos.titulo}
       rotulo={acao.textos.rotulo}
       rotuloEmCurso={acao.textos.rotuloEmCurso}
-      variante="destructive"
+      variante={acao.variante ?? "destructive"}
       impedido={!acao.motivo.trim()}
       dicaDoImpedimento="Escreva o motivo para confirmar."
     >
@@ -93,7 +116,7 @@ export function AcoesDaFicha({
   pedidoDeCancelamento,
   cancelar,
   pedirCancelamento,
-  anuirCancelamento,
+  aceitarCancelamento,
   negarCancelamento,
 }: AcoesDaFichaProps) {
   const temAcao =
@@ -106,7 +129,7 @@ export function AcoesDaFicha({
     revogar ||
     cancelar ||
     pedirCancelamento ||
-    anuirCancelamento ||
+    aceitarCancelamento ||
     negarCancelamento;
   const temAviso = motivoDaDevolucao || erro || delegadoNome || pedidoDeCancelamento;
   const acoes = temAcao && (
@@ -142,14 +165,7 @@ export function AcoesDaFicha({
       )}
       {devolver && <PainelComMotivo acao={devolver} />}
       {delegar && <PainelDeDelegacao {...delegar} />}
-      {anuirCancelamento && (
-        <BotaoExcluir
-          rotulo="Anuir cancelamento"
-          rotuloOcupado="Cancelando…"
-          ocupado={anuirCancelamento.ocupado}
-          onClick={anuirCancelamento.aoAcionar}
-        />
-      )}
+      {aceitarCancelamento && <PainelDeAceite acao={aceitarCancelamento} />}
       {negarCancelamento && <PainelComMotivo acao={negarCancelamento} />}
       {pedirCancelamento && <PainelComMotivo acao={pedirCancelamento} />}
       {cancelar && <PainelComMotivo acao={cancelar} />}

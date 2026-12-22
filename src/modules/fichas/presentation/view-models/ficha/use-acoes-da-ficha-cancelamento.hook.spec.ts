@@ -68,12 +68,12 @@ describe("useAcoesDaFicha: cancelamento", () => {
       acoes: { ...NENHUMA, anuirCancelamento: true, negarCancelamento: true },
     }).result.current;
 
-    expect(nenhuma.cancelar ?? nenhuma.pedirCancelamento ?? nenhuma.anuirCancelamento).toBe(
+    expect(nenhuma.cancelar ?? nenhuma.pedirCancelamento ?? nenhuma.aceitarCancelamento).toBe(
       undefined,
     );
     expect(doAdmin.cancelar).toBeDefined();
     expect(doAdmin.pedirCancelamento).toBeUndefined();
-    expect(doLider.anuirCancelamento).toBeDefined();
+    expect(doLider.aceitarCancelamento).toBeDefined();
     expect(doLider.negarCancelamento).toBeDefined();
     expect(doLider.cancelar).toBeUndefined();
   });
@@ -105,12 +105,12 @@ describe("useAcoesDaFicha: cancelamento", () => {
     });
   });
 
-  it("anuir e negar (com o motivo) chegam ao servidor", async () => {
+  it("aceitar e negar (com o motivo) chegam ao servidor", async () => {
     const { result } = montar({
       acoes: { ...NENHUMA, anuirCancelamento: true, negarCancelamento: true },
     });
 
-    await act(async () => result.current.anuirCancelamento?.aoAcionar());
+    await act(async () => result.current.aceitarCancelamento?.aoConfirmar());
     act(() => result.current.negarCancelamento?.aoMudarMotivo("Já em andamento"));
     await act(async () => result.current.negarCancelamento?.aoConfirmar());
 
