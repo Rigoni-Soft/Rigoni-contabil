@@ -2,8 +2,8 @@ import { expect, test } from "./fixtures";
 import { adminLocal } from "./support/admin-local";
 import {
   cnpjUnico,
-  criarClienteComoAdmin,
   empresaUnica,
+  gravarClienteDoE2E,
   login,
   pdf,
 } from "./support/criar-cliente";
@@ -29,10 +29,9 @@ test.describe("Formulários que não são de abertura e documentos do Cliente", 
 
   test("o ADM abre um formulário de alteração pelo cadastro do Cliente", async ({ page }) => {
     test.setTimeout(180_000);
-    const cnpj = await criarClienteComoAdmin(page, empresaUnica("Alteração E2E"));
+    const cnpj = await gravarClienteDoE2E(empresaUnica("Alteração E2E"));
     const id = await idDoCliente(cnpj);
 
-    await page.context().clearCookies();
     await login(page, ...ADM);
     await expect(page).toHaveURL("/administrativo");
     await page.goto(`/clientes/${id}`);
@@ -42,11 +41,10 @@ test.describe("Formulários que não são de abertura e documentos do Cliente", 
 
   test("o ADM anexa um documento em Outros no cadastro do Cliente", async ({ page }) => {
     test.setTimeout(180_000);
-    const cnpj = await criarClienteComoAdmin(page, empresaUnica("Documentos E2E"));
+    const cnpj = await gravarClienteDoE2E(empresaUnica("Documentos E2E"));
     const id = await idDoCliente(cnpj);
     const rotulo = `Comprovante E2E ${Date.now()}`;
 
-    await page.context().clearCookies();
     await login(page, ...ADM);
     await expect(page).toHaveURL("/administrativo");
     await page.goto(`/clientes/${id}`);
