@@ -239,7 +239,6 @@ begin
            f.criada_por)
     into v_quem
     from public.fichas f where f.id = p_ficha_id;
-  -- Sem perfil de quem cancelou nem de quem criou, o Admin ativo mais antigo assina a auditoria.
   insert into public.registros_auditoria (id, ator, setor, acao, alvo, resultado)
   select gen_random_uuid(), p.id, p.setor, 'ficha.expurgada', p_ficha_id::text, 'sucesso'
     from public.perfis p
