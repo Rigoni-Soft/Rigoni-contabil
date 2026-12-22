@@ -104,13 +104,13 @@ describe("SupabaseClienteQueryGateway.buscarPorTermo (#35, integração)", () =>
     const admin = await comoAdmin();
     const cliente = await criarClienteComContratoSocial(
       admin,
-      "Padaria Pão Quente Busca Ltda",
+      `Padaria Pão Quente ${marca} Busca Ltda`,
       cnpjUnico(),
     );
     const gateway = new SupabaseClienteQueryGateway(admin);
 
     const porCnpj = await gateway.buscarPorTermo(cliente.cnpj.valor.slice(0, 6), true);
-    const porNome = await gateway.buscarPorTermo("Pão Quente", true);
+    const porNome = await gateway.buscarPorTermo(`Pão Quente ${marca}`, true);
 
     expect(porCnpj.ok).toBe(true);
     if (porCnpj.ok) expect(porCnpj.value.some((s) => s.id === cliente.id)).toBe(true);
@@ -123,12 +123,12 @@ describe("SupabaseClienteQueryGateway.buscarPorTermo (#35, integração)", () =>
     const admin = await comoAdmin();
     const cliente = await criarClienteComContratoSocial(
       admin,
-      "Padaria Busca Funcionario Ltda",
+      `Padaria Busca Funcionario ${marca} Ltda`,
       cnpjUnico(),
     );
     const gateway = new SupabaseClienteQueryGateway(await comoLiderSN());
 
-    const resultado = await gateway.buscarPorTermo("Busca Funcionario", false);
+    const resultado = await gateway.buscarPorTermo(`Busca Funcionario ${marca}`, false);
 
     expect(resultado.ok).toBe(true);
     if (resultado.ok) expect(resultado.value.some((s) => s.id === cliente.id)).toBe(true);
@@ -173,11 +173,11 @@ describe("SupabaseClienteQueryGateway.buscarPorTermo (#35, integração)", () =>
 
   it("encontra Cliente MEI normalmente com apenasSnMei=true", async () => {
     const admin = await comoAdmin();
-    const empresa = "Oficina Busca MEI Ltda";
+    const empresa = `Oficina Busca MEI ${marca} Ltda`;
     const cliente = await criarClienteComContratoSocial(admin, empresa, cnpjUnico(), "mei");
     const gateway = new SupabaseClienteQueryGateway(admin);
 
-    const resultado = await gateway.buscarPorTermo("Busca MEI", true);
+    const resultado = await gateway.buscarPorTermo(`Busca MEI ${marca}`, true);
 
     expect(resultado.ok).toBe(true);
     if (resultado.ok) expect(resultado.value.some((s) => s.id === cliente.id)).toBe(true);
