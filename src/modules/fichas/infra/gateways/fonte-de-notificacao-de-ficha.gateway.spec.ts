@@ -8,6 +8,7 @@ const BASE = {
   mensagem: "Falta o telefone",
   regime: null,
   setor: null,
+  dados: null,
 };
 const HREF = "/admin/formularios/f1";
 const DESCRICAO = "Abertura de empresa: Padaria";
@@ -50,7 +51,22 @@ describe("FonteDeNotificacaoDeFicha", () => {
     expect(apresentar("formulario_devolvido", null).titulo).toBe("Formulário devolvido");
   });
 
-  it("é a fonte de todos os tipos de formulário do #490", () => {
-    expect(new FonteDeNotificacaoDeFicha().tipos).toHaveLength(9);
+  it("o link expirado leva ao formulário", () => {
+    expect(apresentar("formulario_link_expirado", DESCRICAO)).toEqual({
+      titulo: `Link do prospect expirou. ${DESCRICAO}`,
+      href: HREF,
+    });
+  });
+
+  it.each([
+    ["providencia_a_vencer", "Providência a vencer"],
+    ["providencia_vencida", "Providência vencida"],
+  ])("%s diz a providência, a empresa e o prazo, e leva ao dashboard", (tipo, titulo) => {
+    const dados = { empresa: "Padaria", providencia: "Procuração", prazo: "2026-03-09" };
+
+    expect(new FonteDeNotificacaoDeFicha().apresentar({ ...BASE, tipo, dados }, ADM)).toEqual({
+      titulo: `${titulo}: Procuração · Padaria · prazo 09/03/2026`,
+      href: "/societario/providencias",
+    });
   });
 });

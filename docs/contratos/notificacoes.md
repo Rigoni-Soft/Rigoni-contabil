@@ -77,6 +77,12 @@ Setor (só o Líder, sem Responsável). Quem concluiu e o Admin não recebem.
 A marca (`ficha_links.aviso_de_expiracao_em` e `ficha_avisos_de_prazo`) nasce na mesma transação da notificação. A
 resposta traz `links`, `prazos` e `falhas`.
 
+## Textos dos avisos de conclusão e de prazo
+
+`novo_cliente` (com os dados da conclusão), `cliente_baixado` e `regime_alterado` são apresentados pela fonte do
+`clientes` e levam ao Cliente. `formulario_link_expirado` leva à Ficha e `providencia_a_vencer` / `providencia_vencida`,
+ao dashboard do Societário (`/societario/providencias`); os três são da fonte do `fichas`.
+
 ## Server Actions do sino
 
 Em `modules/notificacoes/presentation/view-models/sino/notificacoes.actions.ts`:

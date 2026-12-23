@@ -6,6 +6,7 @@ export type NotificacaoParaApresentar = {
   mensagem: string | null;
   regime: string | null;
   setor: string | null;
+  dados: Record<string, string> | null;
 };
 
 type AtorDaNotificacao = { papel: string; setor: string };
