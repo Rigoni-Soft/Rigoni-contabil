@@ -68,6 +68,7 @@ export function BuscaDeCliente({
   idOpcao,
 }: BuscaDeClienteProps) {
   const situacao = andamento(buscando, abrindo, semResultado);
+  const falha = (falhouAoAbrir && "abrir o cliente") || (erroDaBusca && "buscar os clientes");
   return (
     <Pilha espaco={3} como="section">
       <Texto como="h2" variante="subtitulo">
@@ -98,19 +99,8 @@ export function BuscaDeCliente({
         {situacao || contagem(sugestoes.length)}
       </Texto>
       {situacao && <Texto variante="apoio">{situacao}</Texto>}
-      {erroDaBusca && (
-        <AvisoDeStatus
-          tipo="erro"
-          legivel
-          texto="Não foi possível buscar os clientes. Tente novamente."
-        />
-      )}
-      {falhouAoAbrir && (
-        <AvisoDeStatus
-          tipo="erro"
-          legivel
-          texto="Não foi possível abrir o cliente. Tente novamente."
-        />
+      {falha && (
+        <AvisoDeStatus tipo="erro" legivel texto={`Não foi possível ${falha}. Tente novamente.`} />
       )}
 
       {sugestoes.length > 0 && (
