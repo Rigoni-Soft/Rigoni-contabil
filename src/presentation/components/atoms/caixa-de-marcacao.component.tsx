@@ -13,7 +13,7 @@ export function CaixaDeMarcacao({
   ...props
 }: CaixaDeMarcacaoProps) {
   return (
-    <label className={cn("flex items-center gap-1.5 text-sm", className)}>
+    <label className={cn("flex items-center gap-1.5 text-sm pointer-coarse:min-h-11", className)}>
       <input
         type="checkbox"
         className="size-4 focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:size-6"
