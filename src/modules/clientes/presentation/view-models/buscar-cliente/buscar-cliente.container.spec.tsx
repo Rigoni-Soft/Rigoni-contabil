@@ -1,13 +1,20 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
+import { cadastroOperacionalDeTeste } from "../../../../../../test-support/cadastro-de-teste";
 import { BuscarClienteContainer } from "./buscar-cliente.container";
 import { useBuscaDeCliente } from "./use-busca-de-cliente.hook";
 
 jest.mock("./use-busca-de-cliente.hook", () => ({ useBuscaDeCliente: jest.fn() }));
+const mockFormulario = jest.fn();
 jest.mock(
   "@/modules/clientes/presentation/view-models/editar-cadastro-operacional/editar-cadastro-operacional.container",
-  () => ({ EditarCadastroOperacionalContainer: () => <p>formulário</p> }),
+  () => ({
+    EditarCadastroOperacionalContainer: (props: object) => {
+      mockFormulario(props);
+      return <p>formulário</p>;
+    },
+  }),
 );
 
 const BUSCA = {
@@ -45,12 +52,21 @@ describe("BuscarClienteContainer", () => {
 
   it("com painel, mostra o cadastro no lugar da busca e a nova busca chama o hook", async () => {
     const onNovaBusca = jest.fn();
+    const cadastro = {
+      dados: cadastroOperacionalDeTeste(),
+      ator: { papel: "funcionario", setor: "rh" },
+      readOnly: true,
+      podeAtribuirResponsavel: false,
+      onCancelar: jest.fn(),
+      aoSalvar: { tipo: "fechar", executar: jest.fn() },
+    };
     renderCom({
       busca: BUSCA,
-      painel: { titulo: "Editar cadastro operacional", onNovaBusca, cadastro: {} },
+      painel: { titulo: "Editar cadastro operacional", onNovaBusca, cadastro },
     });
 
     expect(screen.getByText("formulário")).toBeInTheDocument();
+    expect(mockFormulario).toHaveBeenLastCalledWith(cadastro);
     expect(screen.queryByLabelText(/empresa ou cnpj/i)).not.toBeInTheDocument();
     await userEvent.setup().click(screen.getByRole("button", { name: "Nova busca" }));
 
