@@ -98,31 +98,31 @@ Prioridade, nesta ordem, **sem intercalar**: (A) a **Ficha de ponta a ponta**, d
 
 ## Rodada 5 (2 PRs em paralelo, 5 tickets): Ficha
 
-- [ ] **A12: Troca de Regime, baixa e reativação** (spec #372; depende de A5, A9, C1; 3 tickets)
+- [x] **A12: Troca de Regime, baixa e reativação** (spec #372; depende de A5, A9, C1; 3 tickets)
   - Nota: MARCO 2 da Ficha: Cliente alterado, baixado e reativado.
     - [x] #483 (backend): Troca de Regime pela Ficha de alteração (espera #464, #481)
     - [x] #484 (backend): Ficha de baixa e reativação por alteração (espera #464, #479, #481)
-    - [ ] #485 (frontend): Abrir Ficha de baixa e reativar empresa baixada (espera #480, #482, #484)
+    - [x] #485 (frontend): Abrir Ficha de baixa e reativar empresa baixada (espera #480, #482, #484)
 
-- [ ] **C2: Dashboard do Societário** (spec #372; depende de C1; 2 tickets)
+- [x] **C2: Dashboard do Societário** (spec #372; depende de C1; 2 tickets)
   - [x] #466 (backend): Dashboard do Societário: contagens e lista de providências em aberto (espera #464)
-  - [ ] #467 (frontend): Dashboard do Societário com cards e lista de providências (espera #465, #466)
+  - [x] #467 (frontend): Dashboard do Societário com cards e lista de providências (espera #465, #466)
 
 ## Rodada 6 (1 PR, 2 tickets): Ficha
 
-- [ ] **C5: Cancelamento da Ficha** (spec #372; depende de A7, C1, C2; 2 tickets)
+- [x] **C5: Cancelamento da Ficha** (spec #372; depende de A7, C1, C2; 2 tickets)
   - [x] #470 (backend): Cancelamento da Ficha: cancelar, pedir, anuir e expurgo em 90 dias (espera #464, #460)
-  - [ ] #471 (frontend): Ações de cancelamento na Ficha e card "pedidos a anuir" (espera #461, #467, #470)
+  - [x] #471 (frontend): Ações de cancelamento na Ficha e card "pedidos a anuir" (espera #461, #467, #470)
 
 ## Rodada 7 (1 PR, 5 tickets): Ficha
 
-- [ ] **N3: Notificações da Ficha por Papel e Setor** (spec #372; depende de A11, A12, A2, A7, A8, C1, C5; 5 tickets)
+- [x] **N3: Notificações da Ficha por Papel e Setor** (spec #372; depende de A11, A12, A2, A7, A8, C1, C5; 5 tickets)
   - Nota: Fecha o aviso de Cliente alterado, baixado e de prazo. Se a janela for curta, veja a nota 3.
-    - [ ] #490 (backend): Notificador da Ficha por Papel e Setor nas transições (espera #443, #474, #472, #470, #460)
-    - [ ] #491 (frontend): Notificações da Ficha no sino e sino do Admin só com elas (espera #444, #490)
-    - [ ] #492 (backend): Notificações de conclusão: novo cliente transferido, Cliente baixado e mudança de Regime (espera #445, #490, #484, #483, #477)
-    - [ ] #493 (backend): Jobs de aviso: link expirou sem envio e prazos de providência (espera #474, #464, #490)
-    - [ ] #494 (frontend): Textos e links das notificações de conclusão e de prazo no sino (espera #491, #493, #492)
+    - [x] #490 (backend): Notificador da Ficha por Papel e Setor nas transições (espera #443, #474, #472, #470, #460)
+    - [x] #491 (frontend): Notificações da Ficha no sino e sino do Admin só com elas (espera #444, #490)
+    - [x] #492 (backend): Notificações de conclusão: novo cliente transferido, Cliente baixado e mudança de Regime (espera #445, #490, #484, #483, #477)
+    - [x] #493 (backend): Jobs de aviso: link expirou sem envio e prazos de providência (espera #474, #464, #490)
+    - [x] #494 (frontend): Textos e links das notificações de conclusão e de prazo no sino (espera #491, #493, #492)
 
 ## Rodada 8 (6 PRs em paralelo, 17 tickets): Administrativo
 
