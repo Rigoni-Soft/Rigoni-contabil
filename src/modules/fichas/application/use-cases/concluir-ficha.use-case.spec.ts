@@ -17,6 +17,7 @@ import {
   FichaRepositoryEmMemoria,
   FUNCIONARIO_SOCIETARIO,
   LIDER_ADM,
+  NotificadorEspiao,
   ProvidenciaRepositoryEmMemoria,
   sessaoDe,
 } from "../../../../../test-support/fichas-falsas";
@@ -49,8 +50,17 @@ function montar(ator = FUNCIONARIO_SOCIETARIO, estado = "confirmada") {
     })),
   };
   const documentos = new DocumentoDaFichaRepositoryEmMemoria();
-  const concluir = new ConcluirFicha(sessaoDe(ator), fichas, aplicador, providencias, documentos);
+  const notificador = new NotificadorEspiao();
+  const concluir = new ConcluirFicha(
+    sessaoDe(ator),
+    fichas,
+    aplicador,
+    providencias,
+    documentos,
+    notificador,
+  );
   return {
+    notificador,
     aplicadas,
     providencias,
     documentos,
@@ -73,6 +83,17 @@ describe("ConcluirFicha", () => {
         atorId: FUNCIONARIO_SOCIETARIO.id,
       },
     ]);
+  });
+
+  it("avisa o Notificador só quando a conclusão é gravada", async () => {
+    const gravada = montar();
+    const recusada = montar(LIDER_ADM);
+
+    await gravada.executar();
+    await recusada.executar();
+
+    expect(gravada.notificador.avisadas).toEqual(["ficha-1"]);
+    expect(recusada.notificador.avisadas).toEqual([]);
   });
 
   it.each([
@@ -102,6 +123,7 @@ describe("ConcluirFicha", () => {
         },
         base.providencias,
         base.documentos,
+        new NotificadorEspiao(),
       );
       return {
         aplicadas,

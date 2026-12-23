@@ -50,6 +50,20 @@ aviso; usuário desativado ou banido também não.
 "ADM" e "Societário" são todos os usuários ativos do Setor (não só o Líder); o Admin é o Papel. Delegar, revogar a
 delegação, verificar e cancelar direto não avisam.
 
+## Conclusão da Ficha
+
+O `ConcluirFicha` também chama o Notificador; `notificar_ficha` trata o evento `concluida`
+(`notificar_conclusao_da_ficha`). Os dados do aviso vão em `notificacoes.dados` (jsonb).
+
+| Ficha concluída | O que acontece | Dados |
+|---|---|---|
+| Abertura e transferência | Não cria linha: completa os `novo_cliente` já gerados pelo `INSERT` do Cliente (mesmos destinatários). | `origem`, razão social, CNPJ, Regime, data de início, telefone, e-mail e, na transferência, o escritório antigo. |
+| Baixa | `cliente_baixado` | Razão social, CNPJ e data de fim. |
+| Alteração com troca de Regime | `regime_alterado` (sem troca, nada). | Razão social, CNPJ, Regime anterior e novo. |
+
+`cliente_baixado` e `regime_alterado` vão, em cada Setor ativo menos a Recepção, ao Líder e ao Responsável do Cliente no
+Setor (só o Líder, sem Responsável). Quem concluiu e o Admin não recebem.
+
 ## Server Actions do sino
 
 Em `modules/notificacoes/presentation/view-models/sino/notificacoes.actions.ts`:

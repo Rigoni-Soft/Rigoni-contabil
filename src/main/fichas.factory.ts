@@ -295,6 +295,7 @@ export async function makeConcluirFicha(): Promise<ConcluirFichaPort> {
     makeAplicadorDeFichaNoCliente(),
     new SupabaseProvidenciaRepository(supabase),
     new SupabaseDocumentoDaFichaRepository(supabase),
+    new NotificadorDeFichaGateway(supabase),
   );
 }
 

@@ -10,6 +10,7 @@ export type NotificacaoDto = {
   mensagem: string | null;
   regime: string | null;
   setor: string | null;
+  dados: Record<string, string> | null;
   criadoEm: string;
   vistoEm: string | null;
   titulo: string;
