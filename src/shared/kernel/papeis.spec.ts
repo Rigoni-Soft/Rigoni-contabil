@@ -7,6 +7,7 @@ import {
   podeVerDashboardDoSetor,
   podeVerSemResponsavel,
   usaCadastroDoRh,
+  usaTelaDoSocietario,
   veCarteiraInteira,
 } from "./papeis";
 
@@ -54,6 +55,17 @@ describe("podeOperarParcelamento", () => {
     ["lider_setor", "pessoal", false],
   ])("%s do setor %s lê o PDF e mexe nas guias: %s", (papel, setor, esperado) => {
     expect(podeOperarParcelamento(papel, setor)).toBe(esperado);
+  });
+});
+
+describe("usaTelaDoSocietario", () => {
+  it.each([
+    ["lider_setor", "societario", true],
+    ["funcionario", "societario", true],
+    ["admin", "societario", false],
+    ["funcionario", "rh", false],
+  ])("%s do setor %s usa a tela do Societário: %s", (papel, setor, esperado) => {
+    expect(usaTelaDoSocietario(papel, setor)).toBe(esperado);
   });
 });
 

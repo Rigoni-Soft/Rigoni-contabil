@@ -6,8 +6,8 @@ import type {
 import type { SessaoPort } from "@/modules/clientes/application/ports/out/sessao.provider";
 import type { AppError } from "@/shared/errors/app.error";
 import { ForbiddenError } from "@/shared/errors/forbidden.error";
+import { usaTelaDoSocietario } from "@/shared/kernel/papeis";
 import { err, type Result } from "@/shared/kernel/result";
-import { SETOR_SOCIETARIO } from "@/shared/kernel/setores";
 
 export class ConsultarClienteDoSocietario implements ConsultarClienteDoSocietarioPort {
   constructor(
@@ -17,7 +17,7 @@ export class ConsultarClienteDoSocietario implements ConsultarClienteDoSocietari
 
   async execute(clienteId: string): Promise<Result<ClienteDoSocietarioDto | null, AppError>> {
     const ator = await this.sessao.usuarioAtual();
-    if (ator?.setor !== SETOR_SOCIETARIO) {
+    if (!ator || !usaTelaDoSocietario(ator.papel, ator.setor)) {
       return err(new ForbiddenError("Esta tela é do Societário."));
     }
     return this.consulta.buscarClienteDoSocietario(clienteId);
