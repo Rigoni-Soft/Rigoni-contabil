@@ -49,6 +49,10 @@ export function useLinkDoProspect(inicial?: LinkDaFichaDto | null) {
     setEmCurso(acao);
     setErro(undefined);
     setCopiado(undefined);
+    const refletirNaTela = () => {
+      if (ficha.jaGravada) return router.refresh();
+      ficha.marcarLinkNaFichaNova(acao === "gerar");
+    };
     try {
       const alvo = await ficha.salvarPendentes();
       if (!alvo) return;
@@ -59,8 +63,7 @@ export function useLinkDoProspect(inicial?: LinkDaFichaDto | null) {
       }
       const { token } = resultado.data;
       if (token) await copiar(enderecoDoLink(window.location.origin, token));
-      if (ficha.jaGravada) router.refresh();
-      else ficha.marcarLinkNaFichaNova(acao === "gerar");
+      refletirNaTela();
     } catch (falha) {
       console.error("Falha ao mexer no link do formulário", falha);
       setErro(mensagemDaFalha(falha));

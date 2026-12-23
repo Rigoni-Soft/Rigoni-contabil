@@ -40,8 +40,8 @@ export function useLeituraDoPdf(
   const definir = (id: string, leitura: EstadoDaLeitura | undefined) =>
     setLeituras((atual) => {
       const proximo = { ...atual };
+      delete proximo[id];
       if (leitura) proximo[id] = leitura;
-      else delete proximo[id];
       return proximo;
     });
 

@@ -47,6 +47,11 @@ export function useConclusaoDaFicha({
     if (clienteId) refDoResultado.current?.focus();
   }, [clienteId]);
 
+  const mostrarRecusa = (texto: string, fields?: Parameters<typeof atalhoDoCnpjEmUso>[0]) => {
+    if (fields) return setErro({ texto, atalho: atalhoDoCnpjEmUso(fields) });
+    setFalha(texto);
+  };
+
   const concluir = async () => {
     setConcluindo(true);
     setErro(undefined);
@@ -58,10 +63,7 @@ export function useConclusaoDaFicha({
       }
       const resultado = await conclusao.mutateAsync({ fichaId, cnpj });
       if (!resultado.ok) {
-        const texto = resultado.error.message || ERRO_DA_CONCLUSAO;
-        const { fields } = resultado.error;
-        if (fields) setErro({ texto, atalho: atalhoDoCnpjEmUso(fields) });
-        else setFalha(texto);
+        mostrarRecusa(resultado.error.message || ERRO_DA_CONCLUSAO, resultado.error.fields);
         aoFalhar?.();
         return;
       }

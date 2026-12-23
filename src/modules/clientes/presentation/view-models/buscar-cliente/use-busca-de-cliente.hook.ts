@@ -75,17 +75,20 @@ export function useBuscaDeCliente({
       setIndiceAtivo((atual) =>
         atual === null ? 0 : Math.min(atual + 1, sugestoesVisiveis.length - 1),
       );
-    } else if (evento.key === "ArrowUp") {
+      return;
+    }
+    if (evento.key === "ArrowUp") {
       evento.preventDefault();
       setIndiceAtivo((atual) =>
         atual === null ? sugestoesVisiveis.length - 1 : Math.max(atual - 1, 0),
       );
-    } else if (evento.key === "Enter" && indiceAtivoValido !== null) {
-      evento.preventDefault();
-      aoSelecionar(sugestoesVisiveis[indiceAtivoValido].id);
-    } else if (evento.key === "Escape") {
-      setTermo("");
+      return;
     }
+    if (evento.key === "Escape") return setTermo("");
+    if (evento.key !== "Enter" || indiceAtivoValido === null) return;
+
+    evento.preventDefault();
+    aoSelecionar(sugestoesVisiveis[indiceAtivoValido].id);
   };
 
   return {

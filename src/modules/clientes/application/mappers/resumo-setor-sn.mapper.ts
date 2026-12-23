@@ -136,8 +136,11 @@ function agrupar(buckets: readonly { id: string; grupo: string }[]): GrupoResumo
   const grupos: GrupoResumoDto[] = [];
   for (const bucket of buckets) {
     const grupo = grupos.find((g) => g.titulo === bucket.grupo);
-    if (grupo) grupo.cardIds.push(bucket.id);
-    else grupos.push({ titulo: bucket.grupo, cardIds: [bucket.id] });
+    if (!grupo) {
+      grupos.push({ titulo: bucket.grupo, cardIds: [bucket.id] });
+      continue;
+    }
+    grupo.cardIds.push(bucket.id);
   }
   return grupos;
 }

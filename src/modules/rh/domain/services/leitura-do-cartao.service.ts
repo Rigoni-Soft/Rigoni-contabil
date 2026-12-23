@@ -35,8 +35,11 @@ export function diasAGravar(
     const soAbono = dia.abono && dia.batidas.length === 0 && !dia.extra;
     if (soAbono && !ehDiaDeTrabalho(jornada[diaDaSemana(dia.data)], feriados.has(dia.data)))
       continue;
-    if (datasComDado.has(dia.data)) mantidos += 1;
-    else gravar.push(dia);
+    if (datasComDado.has(dia.data)) {
+      mantidos += 1;
+      continue;
+    }
+    gravar.push(dia);
   }
   return { gravar, mantidos };
 }

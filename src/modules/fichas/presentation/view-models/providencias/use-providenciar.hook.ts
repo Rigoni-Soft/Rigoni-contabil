@@ -67,10 +67,14 @@ export function useProvidenciar({
     }
   };
 
+  const avisarOuVoltar = () => {
+    if (permanece) return setSucesso("Providências salvas.");
+    router.push(voltarHref);
+  };
+
   const salvar = async () => {
     if (!(await gravar())) return;
-    if (permanece) setSucesso("Providências salvas.");
-    else router.push(voltarHref);
+    avisarOuVoltar();
     router.refresh();
   };
 
