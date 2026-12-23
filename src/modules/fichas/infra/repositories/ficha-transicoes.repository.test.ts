@@ -289,7 +289,7 @@ describe("devolver", () => {
     expect(avisos?.length).toBeGreaterThan(0);
     expect(avisos?.[0]).toMatchObject({
       tipo: "formulario_devolvido",
-      mensagem: "Falta o telefone.",
+      mensagem: expect.stringContaining("Motivo: Falta o telefone."),
     });
     expect(new Set(perfis?.map((perfil) => perfil.setor))).toEqual(new Set(["administrativo"]));
     expect(perfis?.map((perfil) => perfil.papel)).not.toContain("admin");

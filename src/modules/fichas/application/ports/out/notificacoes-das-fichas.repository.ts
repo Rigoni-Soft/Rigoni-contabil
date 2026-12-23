@@ -4,11 +4,13 @@ import type { Result } from "@/shared/kernel/result";
 
 export type PrazoEmAbertoDto = { fichaId: string; chave: string; prazo: string };
 
-export interface AvisosDasFichasRepository {
-  listarLinksExpiradosSemAviso(agora: Date): Promise<Result<string[], AppError>>;
-  avisarLinkExpirado(linkId: string): Promise<Result<boolean, AppError>>;
+export interface NotificacoesDasFichasRepository {
+  listarFichasComEventoPendente(): Promise<Result<string[], AppError>>;
+  notificarPendentes(fichaId: string): Promise<Result<boolean, AppError>>;
+  listarLinksExpiradosSemNotificacao(agora: Date): Promise<Result<string[], AppError>>;
+  notificarLinkExpirado(linkId: string): Promise<Result<boolean, AppError>>;
   listarPrazosEmAberto(): Promise<Result<PrazoEmAbertoDto[], AppError>>;
-  avisarPrazo(
+  notificarPrazo(
     fichaId: string,
     chave: string,
     marco: MarcoDoPrazo,

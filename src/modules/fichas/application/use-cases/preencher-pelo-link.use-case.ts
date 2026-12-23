@@ -5,11 +5,11 @@ import type {
 import type { AtividadeRepository } from "@/modules/fichas/application/ports/out/atividade.repository";
 import type { NotificadorPort } from "@/modules/fichas/application/ports/out/notificador.provider";
 import type { ProspectRepository } from "@/modules/fichas/application/ports/out/prospect.repository";
-import { avisando } from "@/modules/fichas/application/services/aviso-da-transicao.service";
 import {
   abrirParaEscrever,
   type FichaAberta,
 } from "@/modules/fichas/application/services/escrita-pelo-link.service";
+import { notificando } from "@/modules/fichas/application/services/notificacao-da-transicao.service";
 import {
   camposProibidos,
   ESCRITAS_POR_MINUTO,
@@ -134,6 +134,6 @@ export class PreencherPeloLink implements PreencherPeloLinkPort {
   }
 
   private async enviar({ hash, ficha }: FichaAberta): Promise<Result<void, AppError>> {
-    return avisando(this.notificador, ficha.fichaId, this.prospects.enviar(hash));
+    return notificando(this.notificador, ficha.fichaId, this.prospects.enviar(hash));
   }
 }

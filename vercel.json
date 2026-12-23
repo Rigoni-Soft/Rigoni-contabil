@@ -54,7 +54,7 @@
       "schedule": "0 11 * * *"
     },
     {
-      "path": "/api/jobs/fichas-avisos",
+      "path": "/api/jobs/fichas-notificacoes",
       "schedule": "0 11 * * *"
     },
     {

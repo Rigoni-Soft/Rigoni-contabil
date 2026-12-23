@@ -5,7 +5,7 @@ import type {
 import type { FichaRepository } from "@/modules/fichas/application/ports/out/ficha.repository";
 import type { NotificadorPort } from "@/modules/fichas/application/ports/out/notificador.provider";
 import type { SessaoPort } from "@/modules/fichas/application/ports/out/sessao.provider";
-import { avisando } from "@/modules/fichas/application/services/aviso-da-transicao.service";
+import { notificando } from "@/modules/fichas/application/services/notificacao-da-transicao.service";
 import type { AtorDaFicha, Ficha } from "@/modules/fichas/domain/entities/ficha.entity";
 import type { AppError } from "@/shared/errors/app.error";
 import { ForbiddenError } from "@/shared/errors/forbidden.error";
@@ -79,7 +79,7 @@ export class TransitarFicha implements TransitarFichaPort {
   }
 
   private avisar(fichaId: string, transicao: Promise<Result<void, AppError>>) {
-    return avisando(this.notificador, fichaId, transicao);
+    return notificando(this.notificador, fichaId, transicao);
   }
 
   private async cancelar(

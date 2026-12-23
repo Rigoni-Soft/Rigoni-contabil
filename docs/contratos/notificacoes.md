@@ -10,7 +10,7 @@ usuário (RLS).
 | Peça | Onde | Papel |
 |---|---|---|
 | `notificacoes` | tabela | Antes `avisos_cadastro`; as linhas foram preservadas. Ganhou a coluna `mensagem` (já existia) e o `CHECK` do tipo; `cliente_id` pode ser nulo só nos resumos de lote. |
-| `notificar(tipo, cliente, setor, alteração, número, mensagem, destinatário)` | função de banco, só `service_role` | A **única** regra de "quem recebe". Compõe "Líder ativo do setor" e "Responsável ativo do Cliente no setor" pelo tipo. |
+| `notificar(tipo, cliente, setor, alteração, número, mensagem, destinatário, regime, ficha, dados, ator)` | função de banco, só `service_role` | A **única** regra de "quem recebe", inclusive para os tipos da Ficha: decide pelo tipo (Líder, Responsável do Cliente, Setor, Papel, delegado) e tira quem fez a ação. |
 | `notificar_novo_cliente_sn`, `notificar_nova_alteracao`, `notificar_sem_meio_de_envio` | gatilhos e função | Só invocam `notificar`; as três cópias da regra deixaram de existir. |
 | `ListarNotificacoes`, `ContarNotificacoesNaoVistas`, `MarcarNotificacaoVista` | `modules/notificacoes/application` | Os três casos do sino, cada um com a autorização (sessão) no caso de uso e uma `makeXxx()` própria em `main/notificacoes.factory.ts`. Não se fundem. |
 | `FonteDeNotificacaoPort` | `shared/kernel/notificacoes.ts` | Contrato que o módulo dono do evento implementa: os `tipos` que possui e como `apresentar` o título e o destino do link, dado o ator da sessão. |
@@ -32,10 +32,10 @@ função não é executável por `anon` nem por `authenticated`.
 ## Tipos da Ficha
 
 O `fichas` chama a porta `Notificador` (adapter `NotificadorDeFichaGateway`, em `fichas/infra/gateways`) depois de
-cada transição. A função de banco `notificar_ficha(ficha)` lê os eventos da linha do tempo ainda não avisados **de quem a
-chama** (a sessão; no link do prospect, sem sessão), avisa cada um uma única vez e resolve os destinatários por Papel e
-Setor. Ela é executável por `authenticated` e `service_role`, nunca por `anon`. Quem fez a ação não recebe o próprio
-aviso; usuário desativado ou banido também não.
+cada transição. A função de banco `notificar_ficha(ficha)` lê os eventos da linha do tempo ainda não notificados **de quem a
+chama** (a sessão; no link do prospect, sem sessão) e notifica cada um uma única vez, por `notificar`. Se a chamada
+falhar, o erro vai para o log e o job diário reenvia o que ficou pendente (atraso de até um dia). Ela é executável por `authenticated` e `service_role`, nunca por `anon`. Quem fez a ação não recebe a própria
+notificação; usuário desativado ou banido também não.
 
 | Tipo | Destinatários |
 |---|---|
@@ -48,12 +48,12 @@ aviso; usuário desativado ou banido também não.
 | `formulario_cancelamento_anuido`, `formulario_cancelamento_negado` | ADM e Admin. |
 
 "ADM" e "Societário" são todos os usuários ativos do Setor (não só o Líder); o Admin é o Papel. Delegar, revogar a
-delegação, verificar e cancelar direto não avisam.
+delegação, verificar e cancelar direto não notificam.
 
 ## Conclusão da Ficha
 
 O `ConcluirFicha` também chama o Notificador; `notificar_ficha` trata o evento `concluida`
-(`notificar_conclusao_da_ficha`). Os dados do aviso vão em `notificacoes.dados` (jsonb).
+(`notificar_conclusao_da_ficha`). Os dados da notificação vão em `notificacoes.dados` (jsonb).
 
 | Ficha concluída | O que acontece | Dados |
 |---|---|---|
@@ -64,9 +64,9 @@ O `ConcluirFicha` também chama o Notificador; `notificar_ficha` trata o evento 
 `cliente_baixado` e `regime_alterado` vão, em cada Setor ativo menos a Recepção, ao Líder e ao Responsável do Cliente no
 Setor (só o Líder, sem Responsável). Quem concluiu e o Admin não recebem.
 
-## Jobs de aviso das Fichas
+## Job diário das Fichas
 
-`/api/jobs/fichas-avisos` (diário, 11h UTC, `AvisarPendenciasDasFichas`) avisa, uma vez por marco:
+`/api/jobs/fichas-notificacoes` (diário, 11h UTC, `NotificarPendenciasDasFichas`) primeiro reenvia os eventos pendentes e depois notifica, uma vez por marco:
 
 | Tipo | Quando | Destinatários |
 |---|---|---|
@@ -74,10 +74,12 @@ Setor (só o Líder, sem Responsável). Quem concluiu e o Admin não recebem.
 | `providencia_a_vencer` | Faltam 7 dias ou menos para o prazo de uma providência em aberto. | Líder do Societário. |
 | `providencia_vencida` | O prazo passou. | Líder do Societário. |
 
-A marca (`ficha_links.aviso_de_expiracao_em` e `ficha_avisos_de_prazo`) nasce na mesma transação da notificação. A
-resposta traz `links`, `prazos` e `falhas`.
+A marca (`ficha_links.expiracao_notificada_em` e `ficha_notificacoes_de_prazo`) nasce na mesma transação da notificação. A
+do prazo inclui a data: se o prazo mudar, os marcos valem de novo. Sem destinatário ativo a marca nasce do mesmo jeito
+(sem retroativo, como no Setor sem Líder). A resposta traz `pendentes`, `links`, `prazos` e `falhas`, com status 500
+quando `falhas > 0`.
 
-## Textos dos avisos de conclusão e de prazo
+## Textos das notificações de conclusão e de prazo
 
 `novo_cliente` (com os dados da conclusão), `cliente_baixado` e `regime_alterado` são apresentados pela fonte do
 `clientes` e levam ao Cliente. `formulario_link_expirado` leva à Ficha e `providencia_a_vencer` / `providencia_vencida`,

@@ -10,7 +10,9 @@ export class NotificadorDeFichaGateway implements NotificadorPort {
 
   async notificar(fichaId: string): Promise<Result<void, AppError>> {
     const { error } = await this.supabase.rpc("notificar_ficha", { p_ficha_id: fichaId });
-    if (error) return err(new PersistenciaError("Falha ao notificar sobre o formulário."));
+    if (error) {
+      return err(new PersistenciaError(`Falha ao notificar sobre o formulário: ${error.message}`));
+    }
     return ok(undefined);
   }
 }

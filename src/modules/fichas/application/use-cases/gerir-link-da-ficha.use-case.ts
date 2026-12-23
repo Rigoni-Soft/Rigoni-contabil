@@ -7,7 +7,7 @@ import type { FichaRepository } from "@/modules/fichas/application/ports/out/fic
 import type { LinkDaFichaRepository } from "@/modules/fichas/application/ports/out/link-da-ficha.repository";
 import type { NotificadorPort } from "@/modules/fichas/application/ports/out/notificador.provider";
 import type { SessaoPort } from "@/modules/fichas/application/ports/out/sessao.provider";
-import { avisando } from "@/modules/fichas/application/services/aviso-da-transicao.service";
+import { notificando } from "@/modules/fichas/application/services/notificacao-da-transicao.service";
 import type { AppError } from "@/shared/errors/app.error";
 import { ForbiddenError } from "@/shared/errors/forbidden.error";
 import { NotFoundError } from "@/shared/errors/not-found.error";
@@ -36,7 +36,7 @@ export class GerirLinkDaFicha implements GerirLinkDaFichaPort {
     if (!autorizada.ok) return autorizada;
 
     if (input.acao === "gerar") {
-      return avisando(this.notificador, input.fichaId, this.gerar(input.fichaId));
+      return notificando(this.notificador, input.fichaId, this.gerar(input.fichaId));
     }
     const feito = await this.links.revogar(input.fichaId);
     return feito.ok ? ok({ token: null }) : feito;

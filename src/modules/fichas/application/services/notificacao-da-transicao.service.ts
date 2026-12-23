@@ -2,7 +2,7 @@ import type { NotificadorPort } from "@/modules/fichas/application/ports/out/not
 import type { AppError } from "@/shared/errors/app.error";
 import type { Result } from "@/shared/kernel/result";
 
-export async function avisando<T>(
+export async function notificando<T>(
   notificador: NotificadorPort,
   fichaId: string,
   transicao: Promise<Result<T, AppError>>,

@@ -9,8 +9,8 @@ import type { FichaRepository } from "@/modules/fichas/application/ports/out/fic
 import type { NotificadorPort } from "@/modules/fichas/application/ports/out/notificador.provider";
 import type { ProvidenciaRepository } from "@/modules/fichas/application/ports/out/providencia.repository";
 import type { SessaoPort } from "@/modules/fichas/application/ports/out/sessao.provider";
-import { avisando } from "@/modules/fichas/application/services/aviso-da-transicao.service";
 import { lerProvidenciasDaFicha } from "@/modules/fichas/application/services/leitor-das-providencias-da-ficha.service";
+import { notificando } from "@/modules/fichas/application/services/notificacao-da-transicao.service";
 import type { Ficha } from "@/modules/fichas/domain/entities/ficha.entity";
 import { pendentesParaConcluir } from "@/modules/fichas/domain/services/providencias-da-ficha.service";
 import type { AppError } from "@/shared/errors/app.error";
@@ -58,7 +58,7 @@ export class ConcluirFicha implements ConcluirFichaPort {
         }),
       );
     }
-    return avisando(
+    return notificando(
       this.notificador,
       input.fichaId,
       this.aplicador.aplicar({

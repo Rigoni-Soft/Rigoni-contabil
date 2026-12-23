@@ -1,16 +1,16 @@
 /** @jest-environment node */
-import { GET, POST } from "./avisar-pendencias-das-fichas.webhook";
+import { GET, POST } from "./notificar-pendencias-das-fichas.webhook";
 
 const avisar = jest.fn();
 let autorizado = true;
 
 jest.mock("@/main/fichas-publica.factory", () => ({
   makeAutenticacaoJobDasFichas: () => ({ autorizado: () => autorizado }),
-  makeAvisarPendenciasDasFichas: () => ({ execute: avisar }),
+  makeNotificarPendenciasDasFichas: () => ({ execute: avisar }),
 }));
 
-const requisicao = () => new Request("http://localhost/api/jobs/fichas-avisos");
-const CONTAGENS = { links: 1, prazos: 2, falhas: 0 };
+const requisicao = () => new Request("http://localhost/api/jobs/fichas-notificacoes");
+const CONTAGENS = { pendentes: 0, links: 1, prazos: 2, falhas: 0 };
 
 describe("job dos avisos das Fichas", () => {
   beforeEach(() => {
@@ -31,6 +31,15 @@ describe("job dos avisos das Fichas", () => {
     const resposta = await GET(requisicao());
 
     expect(await resposta.json()).toEqual(CONTAGENS);
+  });
+
+  it("falha parcial responde 500, com as contagens, para o cron não passar por sucesso", async () => {
+    avisar.mockResolvedValue({ ok: true, value: { ...CONTAGENS, falhas: 1 } });
+
+    const resposta = await POST(requisicao());
+
+    expect(resposta.status).toBe(500);
+    expect(await resposta.json()).toMatchObject({ falhas: 1 });
   });
 
   it("falha do banco responde 502", async () => {

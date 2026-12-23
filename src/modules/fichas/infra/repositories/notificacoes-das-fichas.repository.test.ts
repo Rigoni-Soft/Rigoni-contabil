@@ -1,6 +1,6 @@
 /** @jest-environment node */
-import { AvisarPendenciasDasFichas } from "@/modules/fichas/application/use-cases/avisar-pendencias-das-fichas.use-case";
-import { SupabaseAvisosDasFichasRepository } from "@/modules/fichas/infra/repositories/avisos-das-fichas.repository";
+import { NotificarPendenciasDasFichas } from "@/modules/fichas/application/use-cases/notificar-pendencias-das-fichas.use-case";
+import { SupabaseNotificacoesDasFichasRepository } from "@/modules/fichas/infra/repositories/notificacoes-das-fichas.repository";
 
 import {
   adminDoBanco,
@@ -34,14 +34,19 @@ async function gravar(consulta: PromiseLike<{ error: { message: string } | null 
   if (error) throw new Error(error.message);
 }
 
-async function ficha(estado: string, empresa: Record<string, unknown>, catalogo: unknown = null) {
+async function ficha(
+  estado: string,
+  empresa: Record<string, unknown>,
+  catalogo: unknown = null,
+  tipo = "abertura",
+) {
   const id = crypto.randomUUID();
   fichasCriadas.push(id);
   const autor = ids["Funcionário do ADM"];
   await gravar(
     adminDoBanco().from("fichas").insert({
       id,
-      tipo: "abertura",
+      tipo,
       estado,
       criada_por: autor,
       catalogo_de_providencias: catalogo,
@@ -65,13 +70,18 @@ async function avisos(fichaId: string) {
 }
 
 const executar = () =>
-  new AvisarPendenciasDasFichas(new SupabaseAvisosDasFichasRepository(adminDoBanco())).execute();
+  new NotificarPendenciasDasFichas(
+    new SupabaseNotificacoesDasFichasRepository(adminDoBanco()),
+  ).execute();
 
 const EMPRESA = { razaoSocial: ["Padaria Pão Quente Ltda"] };
 
 describe("jobs de aviso das Fichas no banco", () => {
-  it("o link expirado sem envio avisa o ADM uma vez", async () => {
-    const id = await ficha("rascunho", EMPRESA);
+  it.each([
+    ["abertura", "Abertura de empresa"],
+    ["transferencia", "Transferência"],
+  ])("o link expirado sem envio de %s avisa o ADM uma vez", async (tipo, rotulo) => {
+    const id = await ficha("rascunho", EMPRESA, null, tipo);
     await gravar(
       adminDoBanco()
         .from("ficha_links")
@@ -93,7 +103,7 @@ describe("jobs de aviso das Fichas no banco", () => {
     expect(quem).not.toContain(ids["Líder do Societário"]);
     expect(primeira[0]).toMatchObject({
       tipo: "formulario_link_expirado",
-      mensagem: "Abertura de empresa: Padaria Pão Quente Ltda",
+      mensagem: `${rotulo}: Padaria Pão Quente Ltda`,
     });
     expect(await avisos(id)).toHaveLength(primeira.length);
   });
@@ -139,5 +149,55 @@ describe("jobs de aviso das Fichas no banco", () => {
       aVencer.length,
     );
     expect(todos).toHaveLength(aVencer.length * 2);
+
+    await gravar(
+      adminDoBanco()
+        .from("ficha_passos")
+        .update({ dados: { ...EMPRESA, data: emDias(-27) } })
+        .eq("ficha_id", id),
+    );
+    await executar();
+
+    expect(await avisos(id)).toHaveLength(aVencer.length * 3);
+  });
+
+  it("o job grava o evento que a transição deixou pendente", async () => {
+    const id = await ficha("rascunho", EMPRESA);
+    await gravar(
+      adminDoBanco().from("ficha_linha_do_tempo").insert({
+        ficha_id: id,
+        evento: "enviada_ao_adm",
+        ator_id: ids["Admin"],
+        ator_nome: "Admin",
+      }),
+    );
+
+    await executar();
+    const primeira = await avisos(id);
+    await executar();
+
+    expect(primeira.map((linha) => linha.destinatario_id)).toContain(ids["Funcionário do ADM"]);
+    expect(primeira[0].tipo).toBe("formulario_enviado_ao_adm");
+    expect(await avisos(id)).toHaveLength(primeira.length);
+  });
+
+  it("lê os prazos além do teto de linhas do PostgREST", async () => {
+    const paginas = [1000, 1, 0].map((tamanho, pagina) =>
+      Array.from({ length: tamanho }, (_, i) => ({
+        ficha_id: `f${pagina}-${i}`,
+        chave: "procuracao",
+        prazo: "2026-03-09",
+      })),
+    );
+    const consulta = {
+      not: () => consulta,
+      order: () => consulta,
+      range: async () => ({ data: paginas.shift(), error: null }),
+    };
+    const cliente = { rpc: () => consulta } as unknown as ReturnType<typeof adminDoBanco>;
+
+    const lidas = await new SupabaseNotificacoesDasFichasRepository(cliente).listarPrazosEmAberto();
+
+    expect(lidas.ok && lidas.value).toHaveLength(1001);
   });
 });

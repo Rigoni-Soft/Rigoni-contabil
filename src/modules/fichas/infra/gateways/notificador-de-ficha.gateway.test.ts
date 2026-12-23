@@ -135,7 +135,7 @@ describe("notificar_ficha: os destinatários por tipo", () => {
     await notificarComo("Admin", devolvida);
 
     expect((await avisos(link))[0].mensagem).toBe(`${DESCRICAO} (por ${ADM})`);
-    expect((await avisos(devolvida))[0].mensagem).toBe("Falta o telefone.");
+    expect((await avisos(devolvida))[0].mensagem).toBe(`${DESCRICAO}. Motivo: Falta o telefone.`);
   });
 
   it("cada evento avisa uma vez, e só a pedido de quem o fez", async () => {
