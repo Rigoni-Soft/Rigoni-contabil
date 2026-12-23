@@ -15,6 +15,12 @@ export type EntradaDaBusca = {
   apenasSnMei?: boolean;
 };
 
+function falhaDaAbertura(abertura: { isError: boolean; error: unknown; data: unknown }) {
+  if (abertura.isError) return mensagemDaFalha(abertura.error);
+  if (abertura.data === null) return "Não foi possível abrir o cliente. Tente novamente.";
+  return undefined;
+}
+
 export function useBuscarCliente({
   papel,
   setor,
@@ -54,12 +60,6 @@ export function useBuscarCliente({
       },
     });
 
-  let falhaAoAbrir: string | undefined;
-  if (abertura.isError) falhaAoAbrir = mensagemDaFalha(abertura.error);
-  else if (abertura.data === null) {
-    falhaAoAbrir = "Não foi possível abrir o cliente. Tente novamente.";
-  }
-
   const aoMudarTermo = (novo: string) => {
     abertura.reset();
     setTermo(novo);
@@ -85,7 +85,7 @@ export function useBuscarCliente({
     semResultado: respostaDoTermoAtual && query.isSuccess && query.data.length === 0,
     tentarBuscarDeNovo: () => void query.refetch(),
     abrindo: abertura.isPending,
-    falhaAoAbrir,
+    falhaAoAbrir: falhaDaAbertura(abertura),
     sugestoesVisiveis: query.data ?? [],
     clienteSelecionado,
     selecionarCliente,
