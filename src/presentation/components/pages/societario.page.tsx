@@ -7,6 +7,8 @@ import { TelaDeTrabalhoTemplate } from "@/presentation/components/templates/tela
 type SocietarioPageProps = {
   header: React.ReactNode;
   nav: React.ReactNode;
+  busca: React.ReactNode;
+  formularios?: React.ReactNode;
   cards?: React.ReactNode;
   providenciasHref: string;
   erro?: string;
@@ -16,6 +18,8 @@ type SocietarioPageProps = {
 export function SocietarioPage({
   header,
   nav,
+  busca,
+  formularios,
   cards,
   providenciasHref,
   erro,
@@ -32,16 +36,20 @@ export function SocietarioPage({
         </Texto>
       }
       conteudo={
-        erro ? (
-          <FalhaDeCarga texto={erro} tentarNovamenteHref={tentarNovamenteHref} />
-        ) : (
-          <Pilha espaco={4}>
-            {cards}
-            <LinkDeAcao href={providenciasHref} variant="link" className="self-start">
-              Ver providências em aberto
-            </LinkDeAcao>
-          </Pilha>
-        )
+        <Pilha espaco={8}>
+          {busca}
+          {erro ? (
+            <FalhaDeCarga texto={erro} tentarNovamenteHref={tentarNovamenteHref} />
+          ) : (
+            <Pilha espaco={4}>
+              {cards}
+              <LinkDeAcao href={providenciasHref} variant="link" className="self-start">
+                Ver providências em aberto
+              </LinkDeAcao>
+            </Pilha>
+          )}
+          {formularios}
+        </Pilha>
       }
     />
   );

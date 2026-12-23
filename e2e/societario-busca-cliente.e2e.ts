@@ -33,7 +33,7 @@ test.describe("Societário na busca de Clientes (#495)", () => {
 
   test("o Funcionário acha e abre um Cliente de que não é Responsável", async ({ page }) => {
     await login(page, EMAIL, SENHA_DE_TESTE);
-    await expect(page).toHaveURL("/");
+    await expect(page).toHaveURL("/societario");
 
     await page.getByLabel(/empresa ou cnpj/i).fill(EMPRESA);
     await page.getByRole("option", { name: new RegExp(EMPRESA) }).click();
