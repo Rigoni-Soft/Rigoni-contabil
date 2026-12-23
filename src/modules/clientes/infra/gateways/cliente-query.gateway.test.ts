@@ -448,7 +448,6 @@ describe("SupabaseClienteQueryGateway.buscarClienteDoSocietario (integração)",
     const ausente = await gateway.buscarClienteDoSocietario(crypto.randomUUID());
 
     expect(lido.ok && lido.value).toEqual({
-      id: clienteId,
       empresa: expect.any(String),
       cnpj,
       regime: "simples_nacional",

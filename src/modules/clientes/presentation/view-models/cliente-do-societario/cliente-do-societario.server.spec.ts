@@ -12,7 +12,7 @@ jest.mock("@/main/clientes.factory", () => ({
 describe("carregarClienteDoSocietario", () => {
   it("devolve o Cliente formatado para a tela", async () => {
     executar.mockResolvedValue(
-      ok({ id: "c-1", empresa: "Padaria", cnpj: "11444777000161", regime: "simples_nacional" }),
+      ok({ empresa: "Padaria", cnpj: "11444777000161", regime: "simples_nacional" }),
     );
 
     const carga = await carregarClienteDoSocietario("c-1");

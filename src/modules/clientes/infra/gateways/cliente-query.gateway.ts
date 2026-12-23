@@ -56,7 +56,6 @@ const dadosDoClienteSchema = z.object({
 });
 
 const clienteDoSocietarioSchema = dadosDoClienteSchema.pick({
-  id: true,
   empresa: true,
   cnpj: true,
   regime: true,
@@ -300,7 +299,7 @@ export class SupabaseClienteQueryGateway implements ClienteQueryPort {
   ): Promise<Result<ClienteDoSocietarioDto | null, AppError>> {
     const { data, error } = await this.supabase
       .from("clientes_basico")
-      .select("id, empresa, cnpj, regime")
+      .select("empresa, cnpj, regime")
       .eq("id", clienteId)
       .maybeSingle();
     if (error) return err(new ConsultaError(`Erro ao ler o Cliente: ${error.message}`));

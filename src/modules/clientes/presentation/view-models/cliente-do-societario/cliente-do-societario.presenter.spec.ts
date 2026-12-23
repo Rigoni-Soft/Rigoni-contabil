@@ -1,6 +1,6 @@
 import { clienteParaOSocietario } from "./cliente-do-societario.presenter";
 
-const CLIENTE = { id: "c1", empresa: "Padaria Ltda", cnpj: "11222333000181" };
+const CLIENTE = { empresa: "Padaria Ltda", cnpj: "11222333000181" };
 
 describe("clienteParaOSocietario", () => {
   it("formata o CNPJ e nomeia o Regime", () => {

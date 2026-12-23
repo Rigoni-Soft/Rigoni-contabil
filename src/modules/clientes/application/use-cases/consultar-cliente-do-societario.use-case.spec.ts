@@ -5,7 +5,6 @@ import { ok } from "@/shared/kernel/result";
 import { ConsultarClienteDoSocietario } from "./consultar-cliente-do-societario.use-case";
 
 const CLIENTE = {
-  id: "c1",
   empresa: "Padaria Ltda",
   cnpj: "11222333000181",
   regime: "simples_nacional",
