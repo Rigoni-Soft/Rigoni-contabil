@@ -46,6 +46,13 @@ const cadastroRhSchema = z.object({
   cliente_observacoes_setor: z.array(z.object({ observacoes: z.string() })),
 });
 
+const clienteDoSocietarioSchema = z.object({
+  id: z.string(),
+  empresa: z.string(),
+  cnpj: z.string(),
+  regime: z.string(),
+});
+
 const dadosDoClienteSchema = z.object({
   id: z.string(),
   empresa: z.string(),
@@ -297,7 +304,10 @@ export class SupabaseClienteQueryGateway implements ClienteQueryPort {
       .eq("id", clienteId)
       .maybeSingle();
     if (error) return err(new ConsultaError(`Erro ao ler o Cliente: ${error.message}`));
-    return ok(data as ClienteDoSocietarioDto | null);
+    if (!data) return ok(null);
+    const lido = clienteDoSocietarioSchema.safeParse(data);
+    if (!lido.success) return err(new ConsultaError("Erro ao ler o Cliente: formato inesperado."));
+    return ok(lido.data);
   }
 
   async buscarDadosDoCliente(

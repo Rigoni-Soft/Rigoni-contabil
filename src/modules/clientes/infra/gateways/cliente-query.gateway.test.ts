@@ -5,6 +5,13 @@ import { SupabaseClienteRepository } from "@/modules/clientes/infra/repositories
 import { mesAtual, primeiroDiaDoMesAtual } from "@/shared/kernel/mes-atual";
 
 import {
+  entrarComoAtor,
+  prepararAtores,
+  removerAtores,
+} from "../../../../../test-support/atores-de-acesso";
+import { casoDeAcesso } from "../../../../../test-support/casos-de-acesso-ao-cliente";
+import {
+  criarClienteDeTeste,
   gravarClienteDeTeste,
   removerClientesDeTeste,
 } from "../../../../../test-support/clientes-de-teste";
@@ -416,5 +423,36 @@ describe("SupabaseClienteQueryGateway.listarResumoOperacional (#36, integração
       FUNCIONARIO_SN_ID,
     );
     expect(doOutro.ok && doOutro.value.some((l) => l.clienteId === cliente.id)).toBe(false);
+  });
+});
+
+describe("SupabaseClienteQueryGateway.buscarClienteDoSocietario (integração)", () => {
+  const cnpj = cnpjUnico();
+  let clienteId: string;
+
+  beforeAll(async () => {
+    await prepararAtores();
+    clienteId = await criarClienteDeTeste(cnpj, "simples_nacional");
+  });
+
+  afterAll(async () => {
+    await removerClientesDeTeste([cnpj]);
+    await removerAtores();
+  });
+
+  it("lê só empresa, CNPJ e Regime, e devolve nulo para Cliente que não existe", async () => {
+    const societario = await entrarComoAtor(casoDeAcesso("Funcionário do Societário"));
+    const gateway = new SupabaseClienteQueryGateway(societario);
+
+    const lido = await gateway.buscarClienteDoSocietario(clienteId);
+    const ausente = await gateway.buscarClienteDoSocietario(crypto.randomUUID());
+
+    expect(lido.ok && lido.value).toEqual({
+      id: clienteId,
+      empresa: expect.any(String),
+      cnpj,
+      regime: "simples_nacional",
+    });
+    expect(ausente.ok && ausente.value).toBeNull();
   });
 });

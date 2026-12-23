@@ -107,24 +107,6 @@ async function editar(cnpj: string, empresa: string, email: string | null) {
   });
 }
 
-describe("leitura do Cliente pelo Societário", () => {
-  it("lê só empresa, CNPJ e Regime, e devolve nulo para Cliente que não existe", async () => {
-    const societario = await entrarComoAtor(casoDeAcesso("Funcionário do Societário"));
-    const gateway = new SupabaseClienteQueryGateway(societario);
-
-    const lido = await gateway.buscarClienteDoSocietario(clienteId);
-    const ausente = await gateway.buscarClienteDoSocietario(crypto.randomUUID());
-
-    expect(lido.ok && lido.value).toEqual({
-      id: clienteId,
-      empresa: expect.any(String),
-      cnpj: CNPJ,
-      regime: "simples_nacional",
-    });
-    expect(ausente.ok && ausente.value).toBeNull();
-  });
-});
-
 describe("edição dos dados do Cliente e Mudança de cadastro", () => {
   it("o cadastro do Cliente já deixa o evento do contrato social, sem o caminho", async () => {
     expect(await mudancasDesde([])).toEqual([
