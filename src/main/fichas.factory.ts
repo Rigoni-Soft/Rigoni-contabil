@@ -82,6 +82,7 @@ import { SalvarPassoDaFicha } from "@/modules/fichas/application/use-cases/salva
 import { TransitarFicha } from "@/modules/fichas/application/use-cases/transitar-ficha.use-case";
 import { ConsultorDeCepHttpGateway } from "@/modules/fichas/infra/gateways/consultor-de-cep-http.gateway";
 import { ConsultorDeCnpjHttpGateway } from "@/modules/fichas/infra/gateways/consultor-de-cnpj-http.gateway";
+import { NotificadorDeFichaGateway } from "@/modules/fichas/infra/gateways/notificador-de-ficha.gateway";
 import { SupabaseArquivoDaFichaStorageGateway } from "@/modules/fichas/infra/gateways/supabase-arquivo-da-ficha-storage.gateway";
 import { SupabaseLeitorDoClienteGateway } from "@/modules/fichas/infra/gateways/supabase-leitor-do-cliente.gateway";
 import { SupabaseAtividadeRepository } from "@/modules/fichas/infra/repositories/atividade.repository";
@@ -92,7 +93,6 @@ import { SupabaseDocumentoDoClienteRepository } from "@/modules/fichas/infra/rep
 import { SupabaseFichaRepository } from "@/modules/fichas/infra/repositories/ficha.repository";
 import { SupabaseLinkDaFichaRepository } from "@/modules/fichas/infra/repositories/link-da-ficha.repository";
 import { SupabaseProvidenciaRepository } from "@/modules/fichas/infra/repositories/providencia.repository";
-import { NotificadorDeFichaGateway } from "@/modules/notificacoes/infra/gateways/notificador-de-ficha.gateway";
 import { ObterSessao } from "@/modules/usuarios/application/use-cases/obter-sessao.use-case";
 import { ConsoleRegistroDeErrosGateway as ConsoleUsuarios } from "@/modules/usuarios/infra/gateways/console-registro-de-erros.gateway";
 import { SupabaseSessaoGateway } from "@/modules/usuarios/infra/gateways/supabase-sessao.gateway";

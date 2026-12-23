@@ -51,6 +51,8 @@ export class AvisarPendenciasDasFichas implements AvisarPendenciasDasFichasPort 
     if (!feito.ok) {
       console.error("Falha no aviso da Ficha", feito.error);
       contagem.falhas += 1;
-    } else if (feito.value) contagem.avisados += 1;
+      return;
+    }
+    if (feito.value) contagem.avisados += 1;
   }
 }

@@ -20,7 +20,7 @@ usuário (RLS).
 
 | Tipo | Destinatários |
 |---|---|
-| `novo_cliente` | Líder ativo do setor informado (hoje o Simples Nacional; muda no ticket de novo cliente para todos os Setores). |
+| `novo_cliente` | Líder ativo de cada Setor ativo fora a Recepção, inclusive os criados depois pelo ADM; dos Setores de Regime, só o do Regime do Cliente. |
 | `nova_alteracao`, `sem_meio_de_envio` | Líder ativo e Responsável ativo do Cliente no setor informado. |
 | `responsavel_atribuido` | Responsável ativo do Cliente no setor. |
 | `responsavel_retirado` | Líder ativo do setor. |
@@ -31,7 +31,7 @@ função não é executável por `anon` nem por `authenticated`.
 
 ## Tipos da Ficha
 
-O `fichas` chama a porta `Notificador` (adapter `NotificadorDeFichaGateway`, em `notificacoes/infra/gateways`) depois de
+O `fichas` chama a porta `Notificador` (adapter `NotificadorDeFichaGateway`, em `fichas/infra/gateways`) depois de
 cada transição. A função de banco `notificar_ficha(ficha)` lê os eventos da linha do tempo ainda não avisados **de quem a
 chama** (a sessão; no link do prospect, sem sessão), avisa cada um uma única vez e resolve os destinatários por Papel e
 Setor. Ela é executável por `authenticated` e `service_role`, nunca por `anon`. Quem fez a ação não recebe o próprio

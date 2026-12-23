@@ -1,7 +1,7 @@
 import { Ficha } from "@/modules/fichas/domain/entities/ficha.entity";
+import { NotificadorDeFichaGateway } from "@/modules/fichas/infra/gateways/notificador-de-ficha.gateway";
 import { SupabaseDocumentoDaFichaRepository } from "@/modules/fichas/infra/repositories/documento-da-ficha.repository";
 import { SupabaseFichaRepository } from "@/modules/fichas/infra/repositories/ficha.repository";
-import { NotificadorDeFichaGateway } from "@/modules/notificacoes/infra/gateways/notificador-de-ficha.gateway";
 import { ConflictError } from "@/shared/errors/conflict.error";
 import { ForbiddenError } from "@/shared/errors/forbidden.error";
 import { ValidationError } from "@/shared/errors/validation.error";

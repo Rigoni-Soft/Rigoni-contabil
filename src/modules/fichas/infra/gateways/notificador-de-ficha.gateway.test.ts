@@ -1,7 +1,7 @@
 /** @jest-environment node */
 import { createClient } from "@supabase/supabase-js";
 
-import { NotificadorDeFichaGateway } from "@/modules/notificacoes/infra/gateways/notificador-de-ficha.gateway";
+import { NotificadorDeFichaGateway } from "@/modules/fichas/infra/gateways/notificador-de-ficha.gateway";
 
 import { URL_LOCAL } from "../../../../../test-support/admin-supabase-local";
 import {

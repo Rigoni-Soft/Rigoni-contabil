@@ -253,4 +253,55 @@ REVOKE ALL ON FUNCTION public.avisar_prazo_da_providencia(uuid, text, text)
     FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.avisar_prazo_da_providencia(uuid, text, text) TO service_role;
 
+CREATE OR REPLACE FUNCTION public.notificar(
+    p_tipo text,
+    p_cliente_id uuid DEFAULT NULL,
+    p_setor text DEFAULT NULL,
+    p_alteracao_id uuid DEFAULT NULL,
+    p_alteracao_numero integer DEFAULT NULL,
+    p_mensagem text DEFAULT NULL,
+    p_destinatario_id uuid DEFAULT NULL,
+    p_regime public.regime DEFAULT NULL
+) RETURNS void
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+begin
+  if p_tipo not in ('novo_cliente', 'nova_alteracao', 'sem_meio_de_envio', 'responsavel_atribuido',
+                    'responsavel_retirado', 'resumo_de_atribuicao', 'resumo_de_retirada') then
+    raise exception 'tipo de notificação desconhecido: %', p_tipo using errcode = '22023';
+  end if;
+
+  insert into public.notificacoes
+    (destinatario_id, tipo, cliente_id, alteracao_id, alteracao_numero, mensagem, regime, setor)
+  select d.id, p_tipo, p_cliente_id, p_alteracao_id, p_alteracao_numero, p_mensagem,
+         case when p_tipo = 'novo_cliente' then p_regime end,
+         case when p_tipo = 'novo_cliente' then d.setor end
+    from (
+      select p.id, p.setor from public.perfis p
+       where p_tipo = 'novo_cliente'
+         and p.papel = 'lider_setor' and p.desativado_em is null
+         and p.setor in (
+           select s.slug from public.setores s
+            where s.ativo and not s.recepcao
+              and (s.slug not in (select rs.setor from public.regime_setor rs)
+                   or s.slug in (select rs.setor from public.regime_setor rs
+                                  where rs.regime = p_regime)))
+      union
+      select p.id, p.setor from public.perfis p
+       where p_tipo in ('nova_alteracao', 'sem_meio_de_envio', 'responsavel_retirado')
+         and p.setor = p_setor and p.papel = 'lider_setor' and p.desativado_em is null
+      union
+      select p.id, p.setor from public.cliente_responsaveis r
+        join public.perfis p on p.id = r.responsavel_id
+       where p_tipo in ('nova_alteracao', 'sem_meio_de_envio', 'responsavel_atribuido')
+         and r.cliente_id = p_cliente_id and r.setor = p_setor and p.desativado_em is null
+      union
+      select p.id, p.setor from public.perfis p
+       where p_tipo in ('resumo_de_atribuicao', 'resumo_de_retirada')
+         and p.id = p_destinatario_id and p.desativado_em is null
+    ) d;
+end;
+$$;
+
 COMMIT;

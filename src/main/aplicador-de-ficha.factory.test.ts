@@ -1,8 +1,8 @@
 import { AplicadorDeFichaNoClienteAdapter } from "@/main/aplicador-de-ficha.factory";
 import { SupabaseClienteDaFichaRepository } from "@/modules/clientes/infra/repositories/cliente-da-ficha.repository";
 import { Ficha } from "@/modules/fichas/domain/entities/ficha.entity";
+import { NotificadorDeFichaGateway } from "@/modules/fichas/infra/gateways/notificador-de-ficha.gateway";
 import { SupabaseFichaRepository } from "@/modules/fichas/infra/repositories/ficha.repository";
-import { NotificadorDeFichaGateway } from "@/modules/notificacoes/infra/gateways/notificador-de-ficha.gateway";
 import { ConflictError } from "@/shared/errors/conflict.error";
 import { ForbiddenError } from "@/shared/errors/forbidden.error";
 import { ValidationError } from "@/shared/errors/validation.error";

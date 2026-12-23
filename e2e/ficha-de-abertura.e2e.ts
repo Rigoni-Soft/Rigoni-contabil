@@ -6,6 +6,7 @@ const ADM = ["funcionario.adm@rigonicontabil.local", "func123"] as const;
 test.describe("Formulário de abertura em rascunho", () => {
   test("o ADM cria, preenche passo a passo, vê a pendência na revisão e envia @smoke", async ({
     page,
+    browser,
   }) => {
     test.setTimeout(180_000);
     await login(page, ...ADM);
@@ -46,5 +47,12 @@ test.describe("Formulário de abertura em rascunho", () => {
     await expect(page.getByRole("link", { name: new RegExp(razaoSocial) })).toBeVisible();
     await page.goto(urlDaFicha);
     await expect(page.getByRole("button", { name: /Empresa/ })).toBeVisible();
+
+    const admin = await (await browser.newContext()).newPage();
+    await login(admin, "admin@rigonicontabil.local", "admin123");
+    await expect(admin).toHaveURL("/");
+    await admin.getByRole("button", { name: /Notificações/ }).click();
+    await admin.getByRole("button", { name: new RegExp(razaoSocial) }).click();
+    await expect(admin).toHaveURL(urlDaFicha);
   });
 });

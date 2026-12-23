@@ -13,6 +13,8 @@ const SERVICE_KEY =
   process.env.SUPABASE_SERVICE_ROLE_KEY ??
   "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImV4cCI6MTk4MzgxMjk5Nn0.EGIM96RAZx35lJzdJsyH-qQwv8Hdp7fsn3W0YpN81IU";
 const CNPJ = "11222333000181";
+const CNPJ_DO_SETOR_NOVO = "11444777000161";
+const SETOR_NOVO = "setor_criado_492";
 let clienteId: string;
 
 let gateway: SupabaseNotificacoesGateway;
@@ -83,6 +85,46 @@ describe("SupabaseNotificacoesGateway (#142, integração)", () => {
       criadoEm: expect.any(String),
       vistoEm: null,
     });
+  });
+
+  it("Setor criado depois pelo ADM também recebe o Novo cliente (#492)", async () => {
+    const admin = criarAdminLocal(SERVICE_KEY);
+    const email = `lider-${SETOR_NOVO}@teste.local`;
+    const usuario = await admin.auth.admin.createUser({
+      email,
+      password: "lider123",
+      email_confirm: true,
+    });
+    if (usuario.error) throw new Error(usuario.error.message);
+    const id = usuario.data.user.id;
+    try {
+      const gravacoes = [
+        await admin.from("setores").insert({ slug: SETOR_NOVO, nome: "Setor Criado 492" }),
+        await admin.from("perfis").insert({
+          id,
+          nome: "Líder do Setor novo",
+          email,
+          papel: "lider_setor",
+          setor: SETOR_NOVO,
+          senha_trocada_em: new Date().toISOString(),
+        }),
+      ];
+      const falha = gravacoes.find(({ error }) => error);
+      if (falha?.error) throw new Error(falha.error.message);
+      await criarClienteDeTeste(CNPJ_DO_SETOR_NOVO, "lucro_presumido");
+
+      const { data, error } = await admin
+        .from("notificacoes")
+        .select("tipo, setor")
+        .eq("destinatario_id", id);
+      if (error) throw new Error(error.message);
+
+      expect(data).toEqual([{ tipo: "novo_cliente", setor: SETOR_NOVO }]);
+    } finally {
+      await removerClientesDeTeste([CNPJ_DO_SETOR_NOVO]);
+      await admin.auth.admin.deleteUser(id);
+      await admin.from("setores").delete().eq("slug", SETOR_NOVO);
+    }
   });
 
   it("conta os não vistos e marca como visto", async () => {
