@@ -1,387 +1,75 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { act, render, screen, waitFor } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-
-import type { CadastroOperacionalClienteDto } from "@/modules/clientes/application/ports/out/cliente-query.provider";
 
 import { cadastroOperacionalDeTeste } from "../../../../../../test-support/cadastro-de-teste";
 import { BuscarClienteContainer } from "./buscar-cliente.container";
+import { useBuscaDeCliente } from "./use-busca-de-cliente.hook";
 
-const routerRefresh = jest.fn();
-const routerPush = jest.fn();
-jest.mock("next/navigation", () => ({
-  useRouter: () => ({ push: routerPush, refresh: routerRefresh }),
-}));
+jest.mock("./use-busca-de-cliente.hook", () => ({ useBuscaDeCliente: jest.fn() }));
+const mockFormulario = jest.fn();
+jest.mock(
+  "@/modules/clientes/presentation/view-models/editar-cadastro-operacional/editar-cadastro-operacional.container",
+  () => ({
+    EditarCadastroOperacionalContainer: (props: object) => {
+      mockFormulario(props);
+      return <p>formulário</p>;
+    },
+  }),
+);
 
-const buscarClientesActionMock = jest.fn();
-const carregarCadastroOperacionalActionMock = jest.fn();
+const BUSCA = {
+  termo: "",
+  onTermoChange: jest.fn(),
+  inativos: false,
+  onInativosChange: jest.fn(),
+  onKeyDown: jest.fn(),
+  buscando: false,
+  campoRef: { current: null },
+  semResultado: false,
+  abrindo: false,
+  onTentarNovamente: jest.fn(),
+  sugestoes: [],
+  indiceAtivo: null,
+  onDestacar: jest.fn(),
+  onSelecionar: jest.fn(),
+  idLista: "lista",
+  idOpcao: (indice: number) => `opcao-${indice}`,
+};
 
-jest.mock("./buscar-cliente.actions", () => ({
-  buscarClientesAction: (input: unknown) => buscarClientesActionMock(input),
-  carregarCadastroOperacionalAction: (id: string) => carregarCadastroOperacionalActionMock(id),
-}));
-
-const editarExecuteMock = jest.fn();
-jest.mock("@/main/clientes.factory", () => ({
-  makeEditarCadastroOperacionalCliente: () => ({ execute: editarExecuteMock }),
-}));
-
-const CADASTRO: CadastroOperacionalClienteDto = cadastroOperacionalDeTeste();
-
-function renderComQueryClient(papel = "funcionario", setor = "simples_nacional") {
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  return render(
-    <QueryClientProvider client={client}>
-      <BuscarClienteContainer papel={papel} setor={setor} setorEhRecepcao={false} />
-    </QueryClientProvider>,
-  );
+function renderCom(estado: object) {
+  jest.mocked(useBuscaDeCliente).mockReturnValue(estado as ReturnType<typeof useBuscaDeCliente>);
+  render(<BuscarClienteContainer papel="funcionario" setor="rh" setorEhRecepcao={false} />);
 }
 
 describe("BuscarClienteContainer", () => {
-  beforeEach(() => {
-    buscarClientesActionMock.mockReset();
-    carregarCadastroOperacionalActionMock.mockReset();
-    editarExecuteMock.mockReset();
-    routerRefresh.mockReset();
-    routerPush.mockReset();
-    jest.useFakeTimers();
+  it("sem painel, mostra a busca do hook e entrega o que é digitado", async () => {
+    renderCom({ busca: BUSCA });
+
+    await userEvent.setup().type(screen.getByLabelText(/empresa ou cnpj/i), "P");
+
+    expect(BUSCA.onTermoChange).toHaveBeenCalledWith("P");
   });
 
-  afterEach(() => {
-    jest.useRealTimers();
-  });
-
-  it("digitar menos de 3 caracteres não chama a action", async () => {
-    const usuario = userEvent.setup({ delay: null });
-    renderComQueryClient();
-
-    await usuario.type(screen.getByLabelText(/empresa ou cnpj/i), "Pã");
-    act(() => jest.advanceTimersByTime(500));
-
-    expect(buscarClientesActionMock).not.toHaveBeenCalled();
-  });
-
-  it("marcar 'Só inativos' refaz a busca pedindo os inativos", async () => {
-    buscarClientesActionMock.mockResolvedValue({ ok: true, data: [] });
-    const usuario = userEvent.setup({ delay: null });
-    renderComQueryClient();
-
-    await usuario.type(screen.getByLabelText(/empresa ou cnpj/i), "Pão");
-    await usuario.click(screen.getByRole("checkbox", { name: "Só inativos" }));
-    await act(async () => {
-      jest.advanceTimersByTime(300);
+  it("com painel, mostra o cadastro no lugar da busca e a nova busca chama o hook", async () => {
+    const onNovaBusca = jest.fn();
+    const cadastro = {
+      dados: cadastroOperacionalDeTeste(),
+      ator: { papel: "funcionario", setor: "rh" },
+      readOnly: true,
+      podeAtribuirResponsavel: false,
+      onCancelar: jest.fn(),
+      aoSalvar: { tipo: "fechar", executar: jest.fn() },
+    };
+    renderCom({
+      busca: BUSCA,
+      painel: { titulo: "Editar cadastro operacional", onNovaBusca, cadastro },
     });
 
-    expect(buscarClientesActionMock).toHaveBeenLastCalledWith({
-      termo: "Pão",
-      apenasSnMei: false,
-      inativos: true,
-    });
-  });
+    expect(screen.getByText("formulário")).toBeInTheDocument();
+    expect(mockFormulario).toHaveBeenLastCalledWith(cadastro);
+    expect(screen.queryByLabelText(/empresa ou cnpj/i)).not.toBeInTheDocument();
+    await userEvent.setup().click(screen.getByRole("button", { name: "Nova busca" }));
 
-  it("digitar 3+ caracteres chama buscarClientesAction após o debounce", async () => {
-    buscarClientesActionMock.mockResolvedValue({ ok: true, data: [] });
-    const usuario = userEvent.setup({ delay: null });
-    renderComQueryClient();
-
-    await usuario.type(screen.getByLabelText(/empresa ou cnpj/i), "Pão");
-    await act(async () => {
-      jest.advanceTimersByTime(300);
-    });
-
-    expect(buscarClientesActionMock).toHaveBeenCalledWith({
-      termo: "Pão",
-      apenasSnMei: false,
-      inativos: false,
-    });
-  });
-
-  it("com apenasSnMei=true (busca do dashboard do SN), repassa a flag pra action", async () => {
-    buscarClientesActionMock.mockResolvedValue({ ok: true, data: [] });
-    const usuario = userEvent.setup({ delay: null });
-    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-    render(
-      <QueryClientProvider client={client}>
-        <BuscarClienteContainer
-          papel="funcionario"
-          setor="simples_nacional"
-          setorEhRecepcao={false}
-          apenasSnMei
-        />
-      </QueryClientProvider>,
-    );
-
-    await usuario.type(screen.getByLabelText(/empresa ou cnpj/i), "Pão");
-    await act(async () => {
-      jest.advanceTimersByTime(300);
-    });
-
-    expect(buscarClientesActionMock).toHaveBeenCalledWith({
-      termo: "Pão",
-      apenasSnMei: true,
-      inativos: false,
-    });
-  });
-
-  it("mostra 'Buscando…' enquanto a query está em andamento", async () => {
-    let resolver: (value: { ok: true; data: [] }) => void = () => {};
-    buscarClientesActionMock.mockReturnValue(
-      new Promise((resolve) => {
-        resolver = resolve;
-      }),
-    );
-    const usuario = userEvent.setup({ delay: null });
-    renderComQueryClient();
-
-    await usuario.type(screen.getByLabelText(/empresa ou cnpj/i), "Pão");
-    await act(async () => {
-      jest.advanceTimersByTime(300);
-    });
-
-    expect(screen.getAllByText("Buscando…").length).toBeGreaterThan(0);
-
-    await act(async () => {
-      resolver({ ok: true, data: [] });
-    });
-
-    await waitFor(() => {
-      expect(screen.queryAllByText("Buscando…")).toHaveLength(0);
-    });
-  });
-
-  it("buscar o mesmo termo de novo usa o cache do React Query e não duplica a chamada", async () => {
-    buscarClientesActionMock.mockResolvedValue({
-      ok: true,
-      data: [{ id: CADASTRO.id, empresa: CADASTRO.empresa, cnpj: CADASTRO.cnpj }],
-    });
-    const usuario = userEvent.setup({ delay: null });
-    renderComQueryClient();
-    const input = screen.getByLabelText(/empresa ou cnpj/i);
-
-    await usuario.type(input, "Pão");
-    await act(async () => {
-      jest.advanceTimersByTime(300);
-    });
-    expect(buscarClientesActionMock).toHaveBeenCalledTimes(1);
-
-    await usuario.clear(input);
-    await act(async () => {
-      jest.advanceTimersByTime(300);
-    });
-    await usuario.type(input, "Pão");
-    await act(async () => {
-      jest.advanceTimersByTime(300);
-    });
-
-    expect(buscarClientesActionMock).toHaveBeenCalledTimes(1);
-  });
-
-  it("quando a action falha, as sugestões ficam vazias e a tela não quebra", async () => {
-    buscarClientesActionMock.mockResolvedValue({
-      ok: false,
-      error: { code: "INTERNAL_ERROR", message: "falhou" },
-    });
-    const usuario = userEvent.setup({ delay: null });
-    renderComQueryClient();
-
-    await usuario.type(screen.getByLabelText(/empresa ou cnpj/i), "Pão");
-    await act(async () => {
-      jest.advanceTimersByTime(300);
-    });
-
-    expect(screen.queryByRole("list")).not.toBeInTheDocument();
-  });
-
-  it("clicar numa sugestão chama carregarCadastroOperacionalAction e renderiza o form de edição", async () => {
-    buscarClientesActionMock.mockResolvedValue({
-      ok: true,
-      data: [{ id: CADASTRO.id, empresa: CADASTRO.empresa, cnpj: CADASTRO.cnpj }],
-    });
-    carregarCadastroOperacionalActionMock.mockResolvedValue({ ok: true, data: CADASTRO });
-    const usuario = userEvent.setup({ delay: null });
-    renderComQueryClient();
-
-    await usuario.type(screen.getByLabelText(/empresa ou cnpj/i), "Pão");
-    await act(async () => {
-      jest.advanceTimersByTime(300);
-    });
-
-    await usuario.click(await screen.findByText(CADASTRO.empresa));
-
-    expect(carregarCadastroOperacionalActionMock).toHaveBeenCalledWith(CADASTRO.id);
-    expect(await screen.findByLabelText(/documento recebido/i)).toBeInTheDocument();
-  });
-
-  it("Admin, ao escolher um Cliente, vai à tela própria dele em vez do painel embutido", async () => {
-    buscarClientesActionMock.mockResolvedValue({
-      ok: true,
-      data: [{ id: CADASTRO.id, empresa: CADASTRO.empresa, cnpj: CADASTRO.cnpj }],
-    });
-    const usuario = userEvent.setup({ delay: null });
-    renderComQueryClient("admin", "administrativo");
-
-    await usuario.type(screen.getByLabelText(/empresa ou cnpj/i), "Pão");
-    await act(async () => {
-      jest.advanceTimersByTime(300);
-    });
-    await usuario.click(await screen.findByText(CADASTRO.empresa));
-
-    expect(routerPush).toHaveBeenCalledWith(`/clientes/${CADASTRO.id}`);
-    expect(carregarCadastroOperacionalActionMock).not.toHaveBeenCalled();
-    expect(screen.queryByLabelText(/documento recebido/i)).not.toBeInTheDocument();
-  });
-
-  it("o RH, ao escolher um Cliente, vai à tela dele (o cadastro do RH), voltando para o dashboard do RH", async () => {
-    buscarClientesActionMock.mockResolvedValue({
-      ok: true,
-      data: [{ id: CADASTRO.id, empresa: CADASTRO.empresa, cnpj: CADASTRO.cnpj }],
-    });
-    const usuario = userEvent.setup({ delay: null });
-    renderComQueryClient("funcionario", "rh");
-
-    await usuario.type(screen.getByLabelText(/empresa ou cnpj/i), "Pão");
-    await act(async () => {
-      jest.advanceTimersByTime(300);
-    });
-    await usuario.click(await screen.findByText(CADASTRO.empresa));
-
-    expect(routerPush).toHaveBeenCalledWith(`/clientes/${CADASTRO.id}?voltarPara=/rh`);
-    expect(carregarCadastroOperacionalActionMock).not.toHaveBeenCalled();
-  });
-
-  it.each(["funcionario", "lider_setor"] as const)(
-    "o ADM (%s), ao escolher um Cliente, vai à tela dele, voltando para a home do ADM",
-    async (papel) => {
-      buscarClientesActionMock.mockResolvedValue({
-        ok: true,
-        data: [{ id: CADASTRO.id, empresa: CADASTRO.empresa, cnpj: CADASTRO.cnpj }],
-      });
-      const usuario = userEvent.setup({ delay: null });
-      renderComQueryClient(papel, "administrativo");
-
-      await usuario.type(screen.getByLabelText(/empresa ou cnpj/i), "Pão");
-      await act(async () => {
-        jest.advanceTimersByTime(300);
-      });
-      await usuario.click(await screen.findByText(CADASTRO.empresa));
-
-      expect(routerPush).toHaveBeenCalledWith(
-        `/clientes/${CADASTRO.id}?voltarPara=/administrativo`,
-      );
-      expect(carregarCadastroOperacionalActionMock).not.toHaveBeenCalled();
-    },
-  );
-
-  it("o campo de busca é um combobox acessível ligado à lista de sugestões", async () => {
-    buscarClientesActionMock.mockResolvedValue({
-      ok: true,
-      data: [{ id: CADASTRO.id, empresa: CADASTRO.empresa, cnpj: CADASTRO.cnpj }],
-    });
-    const usuario = userEvent.setup({ delay: null });
-    renderComQueryClient();
-    const input = screen.getByLabelText(/empresa ou cnpj/i);
-
-    expect(input).toHaveAttribute("aria-expanded", "false");
-
-    await usuario.type(input, "Pão");
-    await act(async () => {
-      jest.advanceTimersByTime(300);
-    });
-    await screen.findByText(CADASTRO.empresa);
-
-    expect(input).toHaveAttribute("aria-expanded", "true");
-    expect(input).toHaveAttribute("aria-controls", "buscar-cliente-lista");
-    expect(screen.getByRole("listbox")).toHaveAttribute("id", "buscar-cliente-lista");
-    expect(screen.getByRole("option")).toBeInTheDocument();
-  });
-
-  it("ArrowDown destaca a sugestão e Enter seleciona o cliente destacado", async () => {
-    buscarClientesActionMock.mockResolvedValue({
-      ok: true,
-      data: [{ id: CADASTRO.id, empresa: CADASTRO.empresa, cnpj: CADASTRO.cnpj }],
-    });
-    carregarCadastroOperacionalActionMock.mockResolvedValue({ ok: true, data: CADASTRO });
-    const usuario = userEvent.setup({ delay: null });
-    renderComQueryClient();
-    const input = screen.getByLabelText(/empresa ou cnpj/i);
-
-    await usuario.type(input, "Pão");
-    await act(async () => {
-      jest.advanceTimersByTime(300);
-    });
-    await screen.findByText(CADASTRO.empresa);
-
-    await usuario.keyboard("{ArrowDown}");
-    expect(screen.getByRole("option")).toHaveAttribute("aria-selected", "true");
-
-    await usuario.keyboard("{Enter}");
-
-    expect(carregarCadastroOperacionalActionMock).toHaveBeenCalledWith(CADASTRO.id);
-    expect(await screen.findByLabelText(/documento recebido/i)).toBeInTheDocument();
-  });
-
-  it("selecionar um cliente move o foco pro título do painel", async () => {
-    buscarClientesActionMock.mockResolvedValue({
-      ok: true,
-      data: [{ id: CADASTRO.id, empresa: CADASTRO.empresa, cnpj: CADASTRO.cnpj }],
-    });
-    carregarCadastroOperacionalActionMock.mockResolvedValue({ ok: true, data: CADASTRO });
-    const usuario = userEvent.setup({ delay: null });
-    renderComQueryClient();
-
-    await usuario.type(screen.getByLabelText(/empresa ou cnpj/i), "Pão");
-    await act(async () => {
-      jest.advanceTimersByTime(300);
-    });
-    await usuario.click(await screen.findByText(CADASTRO.empresa));
-
-    const titulo = await screen.findByRole("heading", { name: "Editar cadastro operacional" });
-    await waitFor(() => expect(titulo).toHaveFocus());
-  });
-
-  it("clicar em Cancelar dentro do form fecha o painel e volta pro campo de busca", async () => {
-    buscarClientesActionMock.mockResolvedValue({
-      ok: true,
-      data: [{ id: CADASTRO.id, empresa: CADASTRO.empresa, cnpj: CADASTRO.cnpj }],
-    });
-    carregarCadastroOperacionalActionMock.mockResolvedValue({ ok: true, data: CADASTRO });
-    const usuario = userEvent.setup({ delay: null });
-    renderComQueryClient();
-
-    await usuario.type(screen.getByLabelText(/empresa ou cnpj/i), "Pão");
-    await act(async () => {
-      jest.advanceTimersByTime(300);
-    });
-    await usuario.click(await screen.findByText(CADASTRO.empresa));
-    await screen.findByLabelText(/documento recebido/i);
-
-    await usuario.click(screen.getByRole("button", { name: "Cancelar" }));
-
-    expect(screen.getByLabelText(/empresa ou cnpj/i)).toBeInTheDocument();
-    expect(screen.queryByLabelText(/documento recebido/i)).not.toBeInTheDocument();
-  });
-
-  it("salvar fecha o painel, volta pro campo de busca e atualiza a página (router.refresh)", async () => {
-    buscarClientesActionMock.mockResolvedValue({
-      ok: true,
-      data: [{ id: CADASTRO.id, empresa: CADASTRO.empresa, cnpj: CADASTRO.cnpj }],
-    });
-    carregarCadastroOperacionalActionMock.mockResolvedValue({ ok: true, data: CADASTRO });
-    editarExecuteMock.mockResolvedValue({ ok: true, value: { clienteId: CADASTRO.id } });
-    const usuario = userEvent.setup({ delay: null });
-    renderComQueryClient();
-
-    await usuario.type(screen.getByLabelText(/empresa ou cnpj/i), "Pão");
-    await act(async () => {
-      jest.advanceTimersByTime(300);
-    });
-    await usuario.click(await screen.findByText(CADASTRO.empresa));
-    await screen.findByLabelText(/documento recebido/i);
-
-    await usuario.click(screen.getByRole("button", { name: "Salvar" }));
-
-    expect(await screen.findByLabelText(/empresa ou cnpj/i)).toBeInTheDocument();
-    expect(screen.queryByLabelText(/documento recebido/i)).not.toBeInTheDocument();
-    expect(routerRefresh).toHaveBeenCalled();
+    expect(onNovaBusca).toHaveBeenCalled();
   });
 });

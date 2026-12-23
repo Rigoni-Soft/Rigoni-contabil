@@ -1,7 +1,9 @@
+import { AvisoDeStatus } from "@/presentation/components/atoms/aviso-de-status.component";
 import { CaixaDeMarcacao } from "@/presentation/components/atoms/caixa-de-marcacao.component";
 import { Caixa, Pilha } from "@/presentation/components/atoms/caixa.component";
 import { SeloDeSituacao } from "@/presentation/components/atoms/selo-de-situacao.component";
 import { Texto } from "@/presentation/components/atoms/texto.component";
+import { AvisoComAcao } from "@/presentation/components/molecules/aviso-com-acao.component";
 import { Input } from "@/presentation/components/ui/input";
 import { Label } from "@/presentation/components/ui/label";
 import { cn } from "@/presentation/lib/utils";
@@ -21,7 +23,13 @@ type BuscaDeClienteProps = {
   inativos: boolean;
   onInativosChange: (inativos: boolean) => void;
   onKeyDown: React.KeyboardEventHandler<HTMLInputElement>;
+  campoRef?: React.Ref<HTMLInputElement>;
   buscando: boolean;
+  falhaDaBusca?: string;
+  semResultado: boolean;
+  onTentarNovamente: () => void;
+  abrindo: boolean;
+  falhaAoAbrir?: string;
   sugestoes: Sugestao[];
   indiceAtivo: number | null;
   onDestacar: (indice: number) => void;
@@ -30,8 +38,13 @@ type BuscaDeClienteProps = {
   idOpcao: (indice: number) => string;
 };
 
-function anuncio(buscando: boolean, quantidade: number) {
+function mensagemDeSituacao(buscando: boolean, abrindo: boolean, semResultado: boolean) {
+  if (abrindo) return "Abrindo…";
   if (buscando) return "Buscando…";
+  return semResultado ? "Nenhum cliente encontrado." : "";
+}
+
+function contagem(quantidade: number) {
   if (quantidade === 0) return "";
   const plural = quantidade > 1;
   return `${quantidade} sugest${plural ? "ões" : "ão"} encontrada${plural ? "s" : ""}.`;
@@ -43,7 +56,13 @@ export function BuscaDeCliente({
   inativos,
   onInativosChange,
   onKeyDown,
+  campoRef,
   buscando,
+  falhaDaBusca,
+  semResultado,
+  onTentarNovamente,
+  abrindo,
+  falhaAoAbrir,
   sugestoes,
   indiceAtivo,
   onDestacar,
@@ -51,6 +70,7 @@ export function BuscaDeCliente({
   idLista,
   idOpcao,
 }: BuscaDeClienteProps) {
+  const situacao = mensagemDeSituacao(buscando, abrindo, semResultado);
   return (
     <Pilha espaco={3} como="section">
       <Texto como="h2" variante="subtitulo">
@@ -59,6 +79,7 @@ export function BuscaDeCliente({
       <Pilha espaco={1}>
         <Label htmlFor="buscar-cliente-termo">Empresa ou CNPJ</Label>
         <Input
+          ref={campoRef}
           id="buscar-cliente-termo"
           placeholder="Digite ao menos 3 caracteres"
           value={termo}
@@ -78,9 +99,17 @@ export function BuscaDeCliente({
       </Pilha>
 
       <Texto variante="somenteLeitor" role="status" aria-live="polite">
-        {anuncio(buscando, sugestoes.length)}
+        {situacao || contagem(sugestoes.length)}
       </Texto>
-      {buscando && <Texto variante="apoio">Buscando…</Texto>}
+      {situacao && <Texto variante="apoio">{situacao}</Texto>}
+      {falhaAoAbrir && <AvisoDeStatus tipo="erro" legivel texto={falhaAoAbrir} />}
+      {falhaDaBusca && !falhaAoAbrir && (
+        <AvisoComAcao
+          texto={falhaDaBusca}
+          rotuloDaAcao="Tentar novamente"
+          onAcao={onTentarNovamente}
+        />
+      )}
 
       {sugestoes.length > 0 && (
         <Caixa

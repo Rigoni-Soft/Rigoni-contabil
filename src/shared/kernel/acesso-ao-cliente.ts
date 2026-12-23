@@ -73,8 +73,12 @@ const MATRIZ = {
   editar_dados_do_cliente: DO_ADMIN_E_DO_ADM,
   ver_documentos_contratuais: {
     admin: SEM_RESTRICAO,
-    lider_setor: { setores: SN_E_RH, liberados: ADM },
-    funcionario: { setores: SN_E_RH, exigeResponsavel: "em_qualquer_setor", liberados: ADM },
+    lider_setor: { setores: SN_E_RH, liberados: SEM_RESPONSAVEL_POR_CLIENTE },
+    funcionario: {
+      setores: SN_E_RH,
+      exigeResponsavel: "em_qualquer_setor",
+      liberados: SEM_RESPONSAVEL_POR_CLIENTE,
+    },
   },
 } satisfies Record<string, Partial<Record<Papel, Regra>>>;
 

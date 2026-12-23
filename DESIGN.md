@@ -658,7 +658,11 @@ Contagem de resultados e estado de carregamento vão num
 que só ajuda quem enxerga a tela). Ao selecionar um resultado, o foco move
 pro título do painel que abre (`ref` + `tabIndex={-1}` + `.focus()`
 num `useEffect`) — sem isso, navegação por teclado/leitor de tela perde o
-contexto da troca de tela.
+contexto da troca de tela. Na falha da busca, o aviso vem com o botão
+"Tentar novamente" na mesma linha (`AvisoComAcao`), que repete a consulta
+sem mudar o termo e devolve o foco ao campo; na falha ao abrir basta escolher de novo, e o aviso some ao mudar o
+termo ou o "Só inativos". Só vale a última escolha: a resposta de uma
+anterior é descartada.
 
 **`CampoDeCnpj`:** molécula sobre o `CampoDeTexto` para o CNPJ do cadastro de
 Cliente e da edição dos dados (o "CNPJ do Cliente" do painel da URA ainda é um
@@ -1095,7 +1099,7 @@ que não atribui, vê uma por Setor em que falta ("… no Setor Contábil", `Fai
 
 ### Fichas: lista e assistente da abertura (#455)
 
-- **Entrada.** `SecaoDeFormularios` mora na tela inicial do Admin e do Societário (`/`) e no resumo do ADM
+- **Entrada.** `SecaoDeFormularios` mora na tela inicial do Admin (`/`), na do Societário (`/societario`) e no resumo do ADM
   (`/administrativo`), abaixo da busca de Cliente, só para quem a política deixa ver Ficha: título "Formulários", à
   direita o `ghost` "Abrir formulários" e embaixo as filas. O `ShellHeader` não tem item de formulários e a barra dos
   Setores não ganha chip.
@@ -1205,9 +1209,14 @@ que não atribui, vê uma por Setor em que falta ("… no Setor Contábil", `Fai
 
 ### Dashboard do Societário (#467)
 
-- **Tela** (`/societario`, `SocietarioPage` sobre `TelaDeTrabalhoTemplate`, largura `conteudo`): título "Societário", os cards e, abaixo, a lista; é a tela inicial do Setor e o Admin e o ADM também abrem. Sem efeito de movimento: é tela de trabalho.
+- **Tela** (`/societario`, `SocietarioPage` sobre `TelaDeTrabalhoTemplate`, largura `conteudo`): título "Societário", a busca de Cliente, o resumo (h2 só para leitor de tela: os cards e o link "Ver providências em aberto") e a `SecaoDeFormularios`; é a tela inicial do Setor e o Admin também abre. A lista vive em `/societario/providencias`. Se o resumo falha ao carregar, a busca e os formulários continuam. Sem efeito de movimento: é tela de trabalho.
 - **Cards** (`FilasDeFichas` com `rotulo="Resumo do Societário"`, sobre `CardDeContagem`, na malha `1>2>4`): "Formulários para concluir" (leva à lista de formulários filtrada, também para o Admin), "Providências vencidas" e "Vencem em 7 dias" (levam a `/societario/providencias?filtro=…`); o Líder do Societário ganha o quarto, "Pedidos de cancelamento a anuir". O número vai à direita do rótulo, em tabulares; zero aparece como 0, sem esconder o card.
 - **Lista** (`ProvidenciasEmAberto`, em `ListaComDivisores`, uma linha por empresa): nome, `Etiqueta` do tipo e, em vermelho e com ícone de alerta (não só cor), "N vencidas"; embaixo, cada providência com o prazo à direita ("Venceu em dd/mm/aaaa" em vermelho, "sem prazo" para as postergadas do Cliente) e "(pode ficar para depois)" nas que não travam. "Providenciar" é o botão de contorno da linha. Com filtro, o título vira o do card e "Ver todas as providências" tira o filtro; "Anterior" e "Próxima" paginam de 10 em 10 empresas, sem estado no cliente (a URL guarda filtro e página).
+
+### Tela do Cliente para o Societário
+
+- **Peças:** a página `ClienteDoSocietarioPage` monta o organismo `DadosDoClienteDoSocietario` (CNPJ, Regime e documento contratual; na falha de carga, `FalhaDeCarga` com "Tentar novamente") e as seções da Ficha. A consulta lê só empresa, CNPJ e Regime.
+- **Sem cadastro operacional:** o Societário cuida da situação do Cliente junto ao governo. Ao escolher um Cliente na busca vai a `/clientes/[id]`, com a empresa no título, um `CartaoDaTela` com CNPJ, Regime e o documento contratual, e depois a origem, as ações de formulário (alteração, baixa, reativação), os documentos e as providências.
 
 ### Baixa e reativação do Cliente (#485)
 
@@ -1557,9 +1566,9 @@ fixos, campo travado em cor plena, diálogo e lista das alterações); onde há 
   confirmação depois de anexar ("Alteração nº N anexada."), que aparece **acima do formulário**, colada
   ao cartão do documento que fica no topo dele (antes ficava abaixo, fora da vista). O contêiner do
   diálogo é `display: contents`, para o diálogo fechado não abrir vão acima do formulário.
-- **Busca de Cliente por papel**: o Admin e o ADM, ao escolher um resultado, vão à tela própria
-  `/clientes/[id]` (a única com "Anexar alteração"); os demais Líderes e Funcionários continuam no
-  painel embutido na busca.
+- **Busca de Cliente por papel**: o Admin, o ADM, o RH e o Societário (Líder e Funcionário), ao
+  escolher um resultado, vão à tela própria `/clientes/[id]` ("Anexar alteração" só aparece ali, para
+  o Admin e o ADM); os demais Líderes e Funcionários continuam no painel embutido na busca.
 - **Rótulo em campo desativado (harden, axe)**: Empresa, CNPJ e Regime da edição têm `id` e o
   `Label` com `htmlFor` (`cabecalho-empresa`, `cabecalho-cnpj`, `cabecalho-regime`). Campo desativado
   sem rótulo associado é lido como "campo de edição" sem nome; o `title` não substitui o rótulo. Medido com

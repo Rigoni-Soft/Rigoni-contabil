@@ -63,11 +63,8 @@ export function useSalvarCadastroOperacional({
   const concluir = () => {
     setCadastroSalvo(null);
     setSucesso(true);
-    if (aoSalvar?.tipo === "fechar") {
-      aoSalvar.executar();
-    } else if (aoSalvar?.tipo === "voltar") {
-      router.push(aoSalvar.href);
-    }
+    if (aoSalvar?.tipo === "fechar") return aoSalvar.executar();
+    if (aoSalvar?.tipo === "voltar") router.push(aoSalvar.href);
   };
 
   const salvar = async (valores: Valores) => {

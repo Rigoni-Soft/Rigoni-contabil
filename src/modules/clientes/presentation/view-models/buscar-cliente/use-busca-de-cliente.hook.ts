@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 
 import { formatarCnpj } from "@/presentation/lib/cnpj-mask";
-import { ehDoAdm, usaCadastroDoRh } from "@/shared/kernel/papeis";
-import { ROTA_ADM, ROTA_RH } from "@/shared/kernel/setores";
+import { ehDoAdm, usaCadastroDoRh, usaTelaDoSocietario } from "@/shared/kernel/papeis";
+import { ROTA_ADM, ROTA_RH, ROTA_SOCIETARIO } from "@/shared/kernel/setores";
 
 import { useBuscarCliente, type EntradaDaBusca } from "./use-buscar-cliente.hook";
 
@@ -16,6 +16,7 @@ function rotaDaTelaPropriaDoCliente(papel: string, setor: string, id: string): s
   if (papel === "admin") return `/clientes/${id}`;
   if (usaCadastroDoRh(papel, setor)) return `/clientes/${id}?voltarPara=${ROTA_RH}`;
   if (ehDoAdm(papel, setor)) return `/clientes/${id}?voltarPara=${ROTA_ADM}`;
+  if (usaTelaDoSocietario(papel, setor)) return `/clientes/${id}?voltarPara=${ROTA_SOCIETARIO}`;
   return null;
 }
 
@@ -32,6 +33,11 @@ export function useBuscaDeCliente({
     inativos,
     setInativos,
     buscando,
+    falhaDaBusca,
+    semResultado,
+    tentarBuscarDeNovo,
+    abrindo,
+    falhaAoAbrir,
     sugestoesVisiveis,
     clienteSelecionado,
     selecionarCliente,
@@ -55,6 +61,12 @@ export function useBuscaDeCliente({
     if (clienteSelecionado) tituloPainelRef.current?.focus();
   }, [clienteSelecionado]);
 
+  const campoRef = useRef<HTMLInputElement>(null);
+  const tentarNovamente = () => {
+    campoRef.current?.focus();
+    tentarBuscarDeNovo();
+  };
+
   const aoTeclar: React.KeyboardEventHandler<HTMLInputElement> = (evento) => {
     if (sugestoesVisiveis.length === 0) return;
 
@@ -63,17 +75,20 @@ export function useBuscaDeCliente({
       setIndiceAtivo((atual) =>
         atual === null ? 0 : Math.min(atual + 1, sugestoesVisiveis.length - 1),
       );
-    } else if (evento.key === "ArrowUp") {
+      return;
+    }
+    if (evento.key === "ArrowUp") {
       evento.preventDefault();
       setIndiceAtivo((atual) =>
         atual === null ? sugestoesVisiveis.length - 1 : Math.max(atual - 1, 0),
       );
-    } else if (evento.key === "Enter" && indiceAtivoValido !== null) {
-      evento.preventDefault();
-      aoSelecionar(sugestoesVisiveis[indiceAtivoValido].id);
-    } else if (evento.key === "Escape") {
-      setTermo("");
+      return;
     }
+    if (evento.key === "Escape") return setTermo("");
+    if (evento.key !== "Enter" || indiceAtivoValido === null) return;
+
+    evento.preventDefault();
+    aoSelecionar(sugestoesVisiveis[indiceAtivoValido].id);
   };
 
   return {
@@ -105,6 +120,12 @@ export function useBuscaDeCliente({
       onInativosChange: setInativos,
       onKeyDown: aoTeclar,
       buscando,
+      campoRef,
+      falhaDaBusca,
+      semResultado,
+      onTentarNovamente: tentarNovamente,
+      abrindo,
+      falhaAoAbrir,
       sugestoes: sugestoesVisiveis.map((sugestao) => ({
         id: sugestao.id,
         empresa: sugestao.empresa,

@@ -1,3 +1,4 @@
+import type { ClienteDoSocietarioDto } from "@/modules/clientes/application/dtos/cliente-do-societario.dto";
 import type { DadosDoClienteDto } from "@/modules/clientes/application/dtos/dados-do-cliente.dto";
 import type { ParcelamentoSalvo } from "@/modules/clientes/application/ports/out/cliente-parcelamento.repository";
 import type { ContatoProps } from "@/modules/clientes/domain/value-objects/contato.vo";
@@ -70,6 +71,10 @@ export interface ClienteQueryPort {
   ): Promise<Result<CadastroOperacionalClienteDto | null, AppError>>;
 
   buscarDadosDoCliente(clienteId: string): Promise<Result<DadosDoClienteDto | null, AppError>>;
+
+  buscarClienteDoSocietario(
+    clienteId: string,
+  ): Promise<Result<ClienteDoSocietarioDto | null, AppError>>;
 
   buscarCadastroRh(clienteId: string): Promise<Result<CadastroRhClienteDto | null, AppError>>;
 

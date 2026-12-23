@@ -85,8 +85,8 @@ export function ConclusaoDaFicha({
         aria-labelledby="conclusao-da-ficha"
         onSubmit={(evento: React.FormEvent) => {
           evento.preventDefault();
-          if (!podeConcluir) aoSairDoCnpj?.();
-          else if (!concluindo) aoConcluir();
+          if (!podeConcluir) return aoSairDoCnpj?.();
+          if (!concluindo) aoConcluir();
         }}
       >
         <Texto como="h2" variante="subtela" id="conclusao-da-ficha">

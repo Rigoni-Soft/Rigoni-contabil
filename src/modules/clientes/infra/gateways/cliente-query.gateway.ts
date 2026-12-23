@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 
+import type { ClienteDoSocietarioDto } from "@/modules/clientes/application/dtos/cliente-do-societario.dto";
 import type { DadosDoClienteDto } from "@/modules/clientes/application/dtos/dados-do-cliente.dto";
 import type {
   CadastroOperacionalClienteDto,
@@ -52,6 +53,12 @@ const dadosDoClienteSchema = z.object({
   regime: z.string(),
   email: z.string().nullable(),
   cliente_contatos: z.array(contatoRowSchema),
+});
+
+const clienteDoSocietarioSchema = dadosDoClienteSchema.pick({
+  empresa: true,
+  cnpj: true,
+  regime: true,
 });
 
 const destinosRowsSchema = z.array(
@@ -285,6 +292,21 @@ export class SupabaseClienteQueryGateway implements ClienteQueryPort {
       .order("nome");
     if (error) return err(new ConsultaError(`Erro ao listar Responsáveis: ${error.message}`));
     return ok((data as ResponsavelOpcaoDto[]) ?? []);
+  }
+
+  async buscarClienteDoSocietario(
+    clienteId: string,
+  ): Promise<Result<ClienteDoSocietarioDto | null, AppError>> {
+    const { data, error } = await this.supabase
+      .from("clientes_basico")
+      .select("empresa, cnpj, regime")
+      .eq("id", clienteId)
+      .maybeSingle();
+    if (error) return err(new ConsultaError(`Erro ao ler o Cliente: ${error.message}`));
+    if (!data) return ok(null);
+    const lido = clienteDoSocietarioSchema.safeParse(data);
+    if (!lido.success) return err(new ConsultaError("Erro ao ler o Cliente: formato inesperado."));
+    return ok(lido.data);
   }
 
   async buscarDadosDoCliente(

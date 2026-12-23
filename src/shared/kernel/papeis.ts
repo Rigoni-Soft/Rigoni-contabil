@@ -1,5 +1,5 @@
 import { pode } from "@/shared/kernel/acesso-ao-cliente";
-import { SETOR_ADM, SETOR_RH, SETOR_SN } from "@/shared/kernel/setores";
+import { SETOR_ADM, SETOR_RH, SETOR_SN, SETOR_SOCIETARIO } from "@/shared/kernel/setores";
 
 export const PAPEIS = ["admin", "lider_setor", "funcionario"] as const;
 export type Papel = (typeof PAPEIS)[number];
@@ -45,6 +45,10 @@ export function podeVerSemResponsavel(papel: string, setorDoAtor: string, setor:
 
 export function usaCadastroDoRh(papel: string, setor: string): boolean {
   return papel !== "admin" && setor === SETOR_RH;
+}
+
+export function usaTelaDoSocietario(papel: string, setor: string): boolean {
+  return papel !== PAPEL_ADMIN && setor === SETOR_SOCIETARIO;
 }
 
 export function podeEditarCadastroRh(papel: string, setor: string): boolean {
