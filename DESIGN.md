@@ -1465,8 +1465,8 @@ Painel novo sobre véu parte desta constante em vez de repetir as classes.
 
 ### Sino de Notificações (#143)
 
-Primeiro item da linha de ações do `ShellHeader`, em toda tela autenticada, menos para o Admin (ele não recebe
-notificação, então não vê o sino). Botão redondo de 48 px (`size-12`, maior que o alvo
+Primeiro item da linha de ações do `ShellHeader`, em toda tela autenticada, para todos os papéis (o Admin só
+recebe as notificações da Ficha, então o sino dele só traz essas). Botão redondo de 48 px (`size-12`, maior que o alvo
 padrão de 44 px), ícone `Bell` de 24 px. Sem notificação não vista: contorno `input`, fundo transparente.
 Com algum: preenchido `primary` com `primary-foreground`, e um selo `destructive` (borda de 2 px na
 cor do fundo) no canto superior direito com o contador, `99+` acima de 99. O selo é decorativo

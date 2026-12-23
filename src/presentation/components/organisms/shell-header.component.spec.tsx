@@ -18,7 +18,7 @@ describe("ShellHeader", () => {
     expect(screen.getByText(/acesso a todos os setores/)).toBeInTheDocument();
   });
 
-  it("Admin não vê o sino de notificações; Líder e Funcionário veem", () => {
+  it("Admin, Líder e Funcionário veem o sino de notificações", () => {
     const props = {
       nome: "N",
       setor: "simples_nacional",
@@ -28,9 +28,7 @@ describe("ShellHeader", () => {
     const { rerender } = render(
       <ShellHeader {...props} papel="admin" sino={<button>Notificações</button>} />,
     );
-    expect(screen.queryByRole("button", { name: "Notificações" })).not.toBeInTheDocument();
-
-    for (const papel of ["lider_setor", "funcionario"]) {
+    for (const papel of ["admin", "lider_setor", "funcionario"]) {
       rerender(<ShellHeader {...props} papel={papel} sino={<button>Notificações</button>} />);
       expect(screen.getByRole("button", { name: "Notificações" })).toBeInTheDocument();
     }

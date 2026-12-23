@@ -39,12 +39,15 @@ test.describe("Sino de Avisos de cadastro (#143)", () => {
     await expect.poll(() => naoVistos(page)).toBe(antes - 1);
   });
 
-  test("Admin não recebe Aviso de cadastro: não vê o sino", async ({ page }) => {
+  test("Admin vê o sino, mas não recebe Aviso de cadastro", async ({ page }) => {
     await login(page, "admin@rigonicontabil.local", "admin123");
     await expect(page).toHaveURL("/");
 
-    await expect(page.getByRole("link", { name: "Meu perfil" })).toBeVisible();
-    await expect(page.getByRole("button", { name: /Notificações/ })).toHaveCount(0);
+    await page.getByRole("button", { name: SINO }).click();
+    const modal = page.getByRole("dialog", { name: "Notificações" });
+
+    await expect(modal).toBeVisible();
+    await expect(modal.getByRole("button", { name: /Novo cliente/ })).toHaveCount(0);
   });
 
   test("polling: aviso criado por outra sessão entra no contador em até 30 s (relógio controlado)", async ({
