@@ -31,6 +31,18 @@ test.describe("Societário na busca de Clientes (#495)", () => {
     await admin.auth.admin.deleteUser(usuarioId);
   });
 
+  test("a busca sem resultado avisa que nenhum cliente foi encontrado", async ({ page }) => {
+    await login(page, EMAIL, SENHA_DE_TESTE);
+    await expect(page).toHaveURL("/societario");
+
+    await page.getByLabel(/empresa ou cnpj/i).fill(empresaUnica("Inexistente E2E Ltda"));
+
+    await expect(
+      page.getByRole("status").filter({ hasText: "Nenhum cliente encontrado." }),
+    ).toHaveCount(1);
+    await expect(page.getByRole("option")).toHaveCount(0);
+  });
+
   test("o Funcionário acha e abre um Cliente de que não é Responsável", async ({ page }) => {
     await login(page, EMAIL, SENHA_DE_TESTE);
     await expect(page).toHaveURL("/societario");

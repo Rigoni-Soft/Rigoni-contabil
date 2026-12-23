@@ -32,6 +32,25 @@ const BASE = {
 };
 
 describe("BuscaDeCliente", () => {
+  it("abrindo vence a busca e o sem resultado; a falha ao abrir vence a da busca", () => {
+    render(
+      <BuscaDeCliente
+        {...BASE}
+        sugestoes={[]}
+        buscando
+        semResultado
+        abrindo
+        erroDaBusca
+        falhouAoAbrir
+      />,
+    );
+
+    expect(screen.getByRole("status")).toHaveTextContent("Abrindo…");
+    expect(screen.queryByText("Buscando…")).not.toBeInTheDocument();
+    expect(screen.getByText(/Não foi possível abrir o cliente/)).toBeInTheDocument();
+    expect(screen.queryByText(/Não foi possível buscar/)).not.toBeInTheDocument();
+  });
+
   it("combobox expandido com a lista; escolher entrega o id", async () => {
     const aoSelecionar = jest.fn();
     render(<BuscaDeCliente {...BASE} onSelecionar={aoSelecionar} />);

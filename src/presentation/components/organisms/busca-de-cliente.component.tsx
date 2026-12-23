@@ -37,7 +37,7 @@ type BuscaDeClienteProps = {
 
 const SEM_RESULTADO = "Nenhum cliente encontrado.";
 
-function andamento(buscando: boolean, abrindo: boolean, semResultado: boolean) {
+function mensagemDeSituacao(buscando: boolean, abrindo: boolean, semResultado: boolean) {
   if (abrindo) return "Abrindo…";
   if (buscando) return "Buscando…";
   return semResultado ? SEM_RESULTADO : "";
@@ -67,7 +67,7 @@ export function BuscaDeCliente({
   idLista,
   idOpcao,
 }: BuscaDeClienteProps) {
-  const situacao = andamento(buscando, abrindo, semResultado);
+  const situacao = mensagemDeSituacao(buscando, abrindo, semResultado);
   const falha = (falhouAoAbrir && "abrir o cliente") || (erroDaBusca && "buscar os clientes");
   return (
     <Pilha espaco={3} como="section">
