@@ -2,8 +2,6 @@ import type { MarcoDoPrazo } from "@/modules/fichas/domain/services/providencias
 import type { AppError } from "@/shared/errors/app.error";
 import type { Result } from "@/shared/kernel/result";
 
-export type { MarcoDoPrazo };
-
 export type PrazoEmAbertoDto = { fichaId: string; chave: string; prazo: string };
 
 export interface AvisosDasFichasRepository {

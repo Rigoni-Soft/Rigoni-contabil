@@ -1,9 +1,7 @@
 /** @jest-environment node */
-import type {
-  AvisosDasFichasRepository,
-  MarcoDoPrazo,
-} from "@/modules/fichas/application/ports/out/avisos-das-fichas.repository";
+import type { AvisosDasFichasRepository } from "@/modules/fichas/application/ports/out/avisos-das-fichas.repository";
 import { AvisarPendenciasDasFichas } from "@/modules/fichas/application/use-cases/avisar-pendencias-das-fichas.use-case";
+import type { MarcoDoPrazo } from "@/modules/fichas/domain/services/providencias-da-ficha.service";
 import { PersistenciaError } from "@/shared/errors/persistencia.error";
 import { err, ok } from "@/shared/kernel/result";
 

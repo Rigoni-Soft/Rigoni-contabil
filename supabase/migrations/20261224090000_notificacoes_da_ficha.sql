@@ -4,6 +4,27 @@ ALTER TABLE public.ficha_linha_do_tempo
     ADD COLUMN notificada_em timestamp with time zone DEFAULT now();
 ALTER TABLE public.ficha_linha_do_tempo ALTER COLUMN notificada_em DROP DEFAULT;
 
+ALTER TABLE public.notificacoes ADD COLUMN dados jsonb;
+
+ALTER TABLE public.ficha_links ADD COLUMN aviso_de_expiracao_em timestamp with time zone;
+UPDATE public.ficha_links SET aviso_de_expiracao_em = now() WHERE expira_em <= now();
+
+CREATE TABLE public.ficha_avisos_de_prazo (
+    ficha_id uuid NOT NULL,
+    chave text NOT NULL,
+    marco text NOT NULL,
+    avisado_em timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT ficha_avisos_de_prazo_pkey PRIMARY KEY (ficha_id, chave, marco),
+    CONSTRAINT ficha_avisos_de_prazo_marco_check CHECK (marco IN ('a_vencer', 'vencida')),
+    CONSTRAINT ficha_avisos_de_prazo_ficha_fkey
+        FOREIGN KEY (ficha_id) REFERENCES public.fichas(id) ON DELETE CASCADE
+);
+ALTER TABLE public.ficha_avisos_de_prazo ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON TABLE public.ficha_avisos_de_prazo FROM PUBLIC, anon, authenticated;
+GRANT ALL ON TABLE public.ficha_avisos_de_prazo TO service_role;
+
+GRANT EXECUTE ON FUNCTION public.providencias_em_aberto_base() TO service_role;
+
 ALTER TABLE public.notificacoes DROP CONSTRAINT notificacoes_tipo_check;
 ALTER TABLE public.notificacoes ADD CONSTRAINT notificacoes_tipo_check CHECK (tipo IN (
     'novo_cliente', 'nova_alteracao', 'sem_meio_de_envio',
@@ -12,17 +33,76 @@ ALTER TABLE public.notificacoes ADD CONSTRAINT notificacoes_tipo_check CHECK (ti
     'formulario_link_gerado', 'formulario_enviado_pelo_prospect', 'formulario_enviado_ao_adm',
     'formulario_para_confirmar', 'formulario_confirmado', 'formulario_devolvido',
     'formulario_cancelamento_pedido', 'formulario_cancelamento_anuido',
-    'formulario_cancelamento_negado'));
+    'formulario_cancelamento_negado', 'cliente_baixado', 'regime_alterado',
+    'formulario_link_expirado', 'providencia_a_vencer', 'providencia_vencida'));
 ALTER TABLE public.notificacoes DROP CONSTRAINT notificacoes_cliente_do_tipo_check;
 ALTER TABLE public.notificacoes ADD CONSTRAINT notificacoes_cliente_do_tipo_check CHECK (
     cliente_id IS NOT NULL
     OR tipo IN ('resumo_de_atribuicao', 'resumo_de_retirada')
-    OR tipo LIKE 'formulario\_%');
+    OR tipo LIKE 'formulario\_%'
+    OR tipo LIKE 'providencia\_%');
 
 DROP TRIGGER ficha_linha_do_tempo_notificar_devolucao ON public.ficha_linha_do_tempo;
 DROP TRIGGER ficha_linha_do_tempo_notificar_confirmacao ON public.ficha_linha_do_tempo;
 DROP FUNCTION public.notificar_formulario_devolvido();
 DROP FUNCTION public.notificar_formulario_confirmado();
+
+CREATE FUNCTION public.notificar_conclusao_da_ficha(p_ficha_id uuid, p_ator_id uuid) RETURNS void
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+declare
+  v_ficha public.fichas;
+  v_cliente public.clientes;
+  v_tipo text;
+  v_dados jsonb;
+begin
+  select * into v_ficha from public.fichas where id = p_ficha_id and estado = 'concluida';
+  if not found then
+    return;
+  end if;
+  select * into v_cliente from public.clientes where id = v_ficha.cliente_id;
+  if not found then
+    return;
+  end if;
+  v_dados := jsonb_build_object('razaoSocial', v_cliente.empresa, 'cnpj', v_cliente.cnpj);
+
+  if v_ficha.tipo in ('abertura', 'transferencia') then
+    update public.notificacoes
+       set dados = v_dados || jsonb_strip_nulls(jsonb_build_object(
+             'origem', v_ficha.tipo, 'regime', v_cliente.regime,
+             'dataDeInicio', v_cliente.data_inicio_responsabilidade,
+             'telefone', nullif(v_cliente.telefone, ''), 'email', nullif(v_cliente.email, ''),
+             'escritorioAntigo', nullif(v_cliente.escritorio_antigo, '')))
+     where tipo = 'novo_cliente' and cliente_id = v_cliente.id;
+    return;
+  end if;
+
+  if v_ficha.tipo = 'baixa' then
+    v_tipo := 'cliente_baixado';
+    v_dados := v_dados || jsonb_build_object('dataDeFim', v_cliente.data_fim_responsabilidade);
+  elsif v_ficha.regime_anterior is distinct from v_cliente.regime::text then
+    v_tipo := 'regime_alterado';
+    v_dados := v_dados || jsonb_build_object(
+      'regimeAnterior', v_ficha.regime_anterior, 'regimeNovo', v_cliente.regime);
+  else
+    return;
+  end if;
+
+  insert into public.notificacoes (destinatario_id, tipo, cliente_id, ficha_id, dados)
+  select p.id, v_tipo, v_cliente.id, p_ficha_id, v_dados
+    from public.perfis p
+    join public.setores s on s.slug = p.setor
+   where s.ativo and not s.recepcao and p.papel <> 'admin'
+     and p.desativado_em is null and p.banido_em is null
+     and p.id is distinct from p_ator_id
+     and (p.papel = 'lider_setor' or exists (
+           select 1 from public.cliente_responsaveis r
+            where r.cliente_id = v_cliente.id and r.setor = p.setor and r.responsavel_id = p.id));
+end;
+$$;
+REVOKE ALL ON FUNCTION public.notificar_conclusao_da_ficha(uuid, uuid)
+    FROM PUBLIC, anon, authenticated;
 
 CREATE FUNCTION public.notificar_ficha(p_ficha_id uuid) RETURNS void
     LANGUAGE plpgsql SECURITY DEFINER
@@ -54,6 +134,10 @@ begin
        and ator_id is not distinct from auth.uid()
     returning evento, ator_id, ator_nome, motivo
   loop
+    if v_evento.evento = 'concluida' then
+      perform public.notificar_conclusao_da_ficha(p_ficha_id, v_evento.ator_id);
+      continue;
+    end if;
     v_tipo := case v_evento.evento
       when 'link_gerado' then 'formulario_link_gerado'
       when 'enviada_pelo_prospect' then 'formulario_enviado_pelo_prospect'
@@ -95,7 +179,78 @@ begin
   end loop;
 end;
 $$;
+
 REVOKE ALL ON FUNCTION public.notificar_ficha(uuid) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.notificar_ficha(uuid) TO authenticated, service_role;
+
+CREATE FUNCTION public.avisar_link_expirado(p_link_id uuid) RETURNS boolean
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+declare
+  v_ficha uuid;
+begin
+  update public.ficha_links l
+     set aviso_de_expiracao_em = now()
+    from public.fichas f
+   where l.id = p_link_id and f.id = l.ficha_id and f.estado = 'rascunho'
+     and l.revogado_em is null and l.aviso_de_expiracao_em is null and l.expira_em <= now()
+  returning f.id into v_ficha;
+  if not found then
+    return false;
+  end if;
+
+  insert into public.notificacoes (destinatario_id, tipo, ficha_id, mensagem)
+  select p.id, 'formulario_link_expirado', f.id,
+         case f.tipo when 'transferencia' then 'Transferência' else 'Abertura de empresa' end
+           || coalesce(': ' || nullif(btrim(e.dados -> 'razaoSocial' ->> 0), ''), '')
+    from public.fichas f
+    left join public.ficha_passos e on e.ficha_id = f.id and e.passo = 'empresa'
+   cross join public.perfis p
+   where f.id = v_ficha and p.setor = 'administrativo' and p.papel <> 'admin'
+     and p.desativado_em is null and p.banido_em is null;
+  return true;
+end;
+$$;
+REVOKE ALL ON FUNCTION public.avisar_link_expirado(uuid) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.avisar_link_expirado(uuid) TO service_role;
+
+CREATE FUNCTION public.avisar_prazo_da_providencia(p_ficha_id uuid, p_chave text, p_marco text)
+    RETURNS boolean
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+declare
+  v_providencia record;
+  v_linhas integer;
+begin
+  select b.empresa, b.nome, b.prazo into v_providencia
+    from public.providencias_em_aberto_base() b
+   where b.ficha_id = p_ficha_id and b.chave = p_chave and b.prazo is not null;
+  if not found then
+    return false;
+  end if;
+
+  insert into public.ficha_avisos_de_prazo (ficha_id, chave, marco)
+  values (p_ficha_id, p_chave, p_marco)
+  on conflict do nothing;
+  get diagnostics v_linhas = row_count;
+  if v_linhas = 0 then
+    return false;
+  end if;
+
+  insert into public.notificacoes (destinatario_id, tipo, ficha_id, dados)
+  select p.id, 'providencia_' || p_marco, p_ficha_id,
+         jsonb_build_object('empresa', v_providencia.empresa,
+                            'providencia', v_providencia.nome, 'prazo', v_providencia.prazo)
+    from public.perfis p
+   where p.setor = 'societario' and p.papel = 'lider_setor'
+     and p.desativado_em is null and p.banido_em is null;
+  return true;
+end;
+$$;
+REVOKE ALL ON FUNCTION public.avisar_prazo_da_providencia(uuid, text, text)
+    FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.avisar_prazo_da_providencia(uuid, text, text) TO service_role;
 
 COMMIT;

@@ -2,9 +2,9 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 import type {
   AvisosDasFichasRepository,
-  MarcoDoPrazo,
   PrazoEmAbertoDto,
 } from "@/modules/fichas/application/ports/out/avisos-das-fichas.repository";
+import type { MarcoDoPrazo } from "@/modules/fichas/domain/services/providencias-da-ficha.service";
 import {
   linksExpiradosRowSchema,
   prazosEmAbertoRowSchema,
