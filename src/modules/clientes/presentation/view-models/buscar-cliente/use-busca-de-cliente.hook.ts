@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 
-import { formatarCnpj } from "@/presentation/lib/cnpj-mask";
+import { formatarCnpj } from "@/shared/kernel/cnpj";
 import { ehDoAdm, usaCadastroDoRh, usaTelaDoSocietario } from "@/shared/kernel/papeis";
 import { ROTA_ADM, ROTA_RH, ROTA_SOCIETARIO } from "@/shared/kernel/setores";
 

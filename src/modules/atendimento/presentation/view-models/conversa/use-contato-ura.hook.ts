@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 
-import { formatarCnpj } from "@/presentation/lib/cnpj-mask";
 import type {
   ClienteParaConfirmar,
   ResultadoCadastroContatoUra,
@@ -10,6 +9,7 @@ import {
   useBuscarClienteParaContatoMutation,
   useCadastrarContatoUraMutation,
 } from "@/modules/atendimento/presentation/view-models/conversa/conversa.queries";
+import { formatarCnpj } from "@/shared/kernel/cnpj";
 
 type Etapa = "fechado" | "cliente" | "contato";
 

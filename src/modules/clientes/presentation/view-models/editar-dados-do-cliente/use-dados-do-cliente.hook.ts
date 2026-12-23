@@ -4,7 +4,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 
-import { formatarCnpj } from "@/presentation/lib/cnpj-mask";
 import { mensagemDaFalha } from "@/presentation/lib/mensagem-da-falha";
 import { recusarNoFormulario } from "@/presentation/lib/recusar-no-formulario";
 import { useHidratado } from "@/presentation/view-models/hidratacao/use-hidratado.hook";
@@ -12,6 +11,7 @@ import type {
   DadosDoCliente,
   DadosDoClienteDto,
 } from "@/modules/clientes/application/dtos/dados-do-cliente.dto";
+import { formatarCnpj } from "@/shared/kernel/cnpj";
 import { REGIME_LABEL } from "@/shared/kernel/regimes";
 
 import { buscarClientesKeys } from "../buscar-cliente/buscar-cliente.queries";

@@ -14,6 +14,7 @@ import {
   FichaRepositoryEmMemoria,
   LIDER_ADM,
   LIDER_SOCIETARIO,
+  NotificadorEspiao,
   sessaoDe,
 } from "../../../../../test-support/fichas-falsas";
 
@@ -22,7 +23,8 @@ const PEDIDO = { pedidoPor: "adm-1", justificativa: "Desistiu", pedidoEm: null }
 function cenario(ator: Parameters<typeof sessaoDe>[0], estado: string, extra = {}) {
   const fichas = new FichaRepositoryEmMemoria();
   fichas.fichas.set("ficha-1", fichaDeAbertura(FICHA_CONFIRMAVEL, estado, extra));
-  return { fichas, caso: new TransitarFicha(sessaoDe(ator), fichas) };
+  const notificador = new NotificadorEspiao();
+  return { fichas, notificador, caso: new TransitarFicha(sessaoDe(ator), fichas, notificador) };
 }
 
 describe("TransitarFicha: cancelamento", () => {
@@ -59,6 +61,31 @@ describe("TransitarFicha: cancelamento", () => {
 
     expect(resultado.ok).toBe(true);
     expect(fichas.transicoes).toEqual([["pedirCancelamento", "ficha-1", "Desistiu"]]);
+  });
+
+  it("o pedido e a decisão avisam o Notificador, e o cancelamento direto não", async () => {
+    const pedir = cenario(ADMIN, "confirmada");
+    const anuir = cenario(LIDER_SOCIETARIO, "confirmada", { pedidoDeCancelamento: PEDIDO });
+    const negar = cenario(LIDER_SOCIETARIO, "confirmada", { pedidoDeCancelamento: PEDIDO });
+    const direto = cenario(LIDER_ADM, "rascunho");
+
+    await pedir.caso.execute({
+      fichaId: "ficha-1",
+      acao: "pedir_cancelamento",
+      justificativa: "Desistiu",
+    });
+    await anuir.caso.execute({ fichaId: "ficha-1", acao: "anuir_cancelamento" });
+    await negar.caso.execute({
+      fichaId: "ficha-1",
+      acao: "negar_cancelamento",
+      motivo: "Em curso",
+    });
+    await direto.caso.execute({ fichaId: "ficha-1", acao: "cancelar", motivo: "Duplicada" });
+
+    expect(pedir.notificador.avisadas).toEqual(["ficha-1"]);
+    expect(anuir.notificador.avisadas).toEqual(["ficha-1"]);
+    expect(negar.notificador.avisadas).toEqual(["ficha-1"]);
+    expect(direto.notificador.avisadas).toEqual([]);
   });
 
   it("o Líder do Societário anui e nega, e só ele", async () => {

@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 
-import { formatarCnpj } from "@/presentation/lib/cnpj-mask";
 import { mensagemDaFalha } from "@/presentation/lib/mensagem-da-falha";
-import { CARACTERES_DO_CNPJ, normalizarCnpj } from "@/shared/kernel/cnpj";
+import { CARACTERES_DO_CNPJ, formatarCnpj, normalizarCnpj } from "@/shared/kernel/cnpj";
 
 import { atalhoDoCnpjEmUso, hrefDoClienteCriado, type TipoDoAssistente } from "./ficha.presenter";
 import { useConcluirFichaMutation } from "./ficha.queries";

@@ -1,6 +1,7 @@
 import { AplicadorDeFichaNoClienteAdapter } from "@/main/aplicador-de-ficha.factory";
 import { SupabaseClienteDaFichaRepository } from "@/modules/clientes/infra/repositories/cliente-da-ficha.repository";
 import { Ficha } from "@/modules/fichas/domain/entities/ficha.entity";
+import { NotificadorDeFichaGateway } from "@/modules/fichas/infra/gateways/notificador-de-ficha.gateway";
 import { SupabaseFichaRepository } from "@/modules/fichas/infra/repositories/ficha.repository";
 import { ConflictError } from "@/shared/errors/conflict.error";
 import { ForbiddenError } from "@/shared/errors/forbidden.error";
@@ -42,6 +43,10 @@ const CNPJS = [
   "11222333002040",
   "11222333002125",
   "11222333002206",
+  "77889900000166",
+  "77889900000247",
+  "77889900000328",
+  "77889900000409",
 ];
 
 const ator = (nome: string): CasoDaFicha => {
@@ -52,6 +57,8 @@ const ator = (nome: string): CasoDaFicha => {
 
 const repositorioDe = async (nome: string) =>
   new SupabaseFichaRepository(await entrarComoAtor(ator(nome)));
+const notificarComo = async (nome: string, fichaId: string) =>
+  new NotificadorDeFichaGateway(await entrarComoAtor(ator(nome))).notificar(fichaId);
 const aplicador = () =>
   new AplicadorDeFichaNoClienteAdapter(
     new SupabaseFichaRepository(adminDoBanco()),
@@ -93,6 +100,7 @@ async function fichaConfirmada(
     resultados.push(await adm.salvarPasso(id, passo, dados));
   }
   resultados.push(await adm.enviar(id), await (await repositorioDe("Admin")).confirmar(id));
+  await notificarComo("Admin", id);
   if (verificar) {
     resultados.push(await (await repositorioDe("Funcionário do Societário")).verificar(id));
   }
@@ -127,6 +135,29 @@ const concluir = async (
   tipo: "abertura" | "transferencia" | "alteracao" | "baixa" = "abertura",
 ) => aplicador().aplicar({ fichaId, tipo, cnpj, atorId: await idDe(nome) });
 
+const concluirEAvisar = async (...args: Parameters<typeof concluir>) => {
+  const concluida = await concluir(...args);
+  if (!concluida.ok) throw new Error(concluida.error.message);
+  await notificarComo("Funcionário do Societário", args[0]);
+};
+
+const anexarAlteracaoContratual = async (fichaId: string, doCliente: string) => {
+  const { error } = await adminDoBanco()
+    .from("ficha_documentos")
+    .insert({
+      id: crypto.randomUUID(),
+      ficha_id: fichaId,
+      categoria: "alteracoes_contratuais",
+      versao: 1,
+      caminho: `${doCliente}/alteracoes-contratuais/${crypto.randomUUID()}.pdf`,
+      nome_do_arquivo: "alteracao.pdf",
+      tipo_mime: "application/pdf",
+      tamanho_em_bytes: 10,
+      enviado_por: await idDe("Funcionário do Societário"),
+    });
+  if (error) throw new Error(error.message);
+};
+
 const linhas = async (tabela: string, coluna: string, valor: string, colunas = "*") => {
   const { data, error } = await adminDoBanco().from(tabela).select(colunas).eq(coluna, valor);
   if (error) throw new Error(`${tabela}: ${error.message}`);
@@ -148,6 +179,148 @@ afterAll(async () => {
   await removerAtores(CASOS_DA_FICHA);
 });
 
+describe("avisos da conclusão", () => {
+  const SOCIETARIO = "Funcionário do Societário";
+  const idsDosAvisos = async (tipo: string, clienteId: string) => {
+    const avisos = await linhas("notificacoes", "cliente_id", clienteId);
+    return avisos.filter((aviso) => aviso.tipo === tipo);
+  };
+  const recebedores = async (avisos: Record<string, unknown>[]) => {
+    const { data, error } = await adminDoBanco()
+      .from("perfis")
+      .select("id, papel, setor")
+      .in(
+        "id",
+        avisos.map((aviso) => aviso.destinatario_id),
+      );
+    if (error) throw new Error(error.message);
+    return data;
+  };
+
+  it.each([
+    ["abertura", "77889900000409", {}],
+    [
+      "transferencia",
+      "77889900000166",
+      { dataDeInicio: "2026-03-01", escritorioAntigo: "Escritório Antigo Ltda" },
+    ],
+  ] as const)(
+    "o novo cliente da %s ganha os dados, sem linha repetida",
+    async (tipo, cnpj, extras) => {
+      const id = await fichaConfirmada(
+        { ...PASSOS, empresa: { ...PASSOS.empresa, cnpj, ...extras } },
+        true,
+        tipo,
+      );
+      await concluirEAvisar(id, cnpj, SOCIETARIO, tipo);
+      const [cliente] = await clientesComCnpj(cnpj);
+
+      const avisos = await idsDosAvisos("novo_cliente", cliente.id as string);
+
+      expect(avisos.length).toBeGreaterThan(0);
+      expect(new Set(avisos.map((aviso) => aviso.destinatario_id)).size).toBe(avisos.length);
+      expect(avisos[0].dados).toMatchObject({
+        origem: tipo,
+        cnpj,
+        email: "contato@padaria.test",
+        ...extras,
+      });
+      expect(Object.hasOwn(avisos[0].dados as object, "escritorioAntigo")).toBe(
+        tipo === "transferencia",
+      );
+    },
+  );
+
+  it("a baixa avisa o Líder de cada Setor e o Responsável, sem Recepção nem Admin", async () => {
+    const clienteId = await criarClienteDeTeste("77889900000247", "simples_nacional");
+    const responsavel = await idDe("Funcionário do SN Responsável");
+    const { error } = await adminDoBanco()
+      .from("cliente_responsaveis")
+      .insert({ cliente_id: clienteId, setor: "simples_nacional", responsavel_id: responsavel });
+    if (error) throw new Error(error.message);
+    const id = await baixaPronta(clienteId);
+
+    await concluirEAvisar(id, "77889900000247", SOCIETARIO, "baixa");
+    const avisos = await idsDosAvisos("cliente_baixado", clienteId);
+    const quem = await recebedores(avisos);
+
+    expect(avisos[0].dados).toMatchObject({ dataDeFim: "2026-12-31", cnpj: "77889900000247" });
+    expect(quem.map((perfil) => perfil.id)).toContain(responsavel);
+    expect(quem.map((perfil) => perfil.id)).not.toContain(
+      await idDe("Funcionário do SN não Responsável"),
+    );
+    expect(quem.map((perfil) => perfil.id)).toContain(await idDe("Líder do RH"));
+    expect(quem.map((perfil) => perfil.papel)).not.toContain("admin");
+    expect(quem.map((perfil) => perfil.id)).not.toContain(await idDe("Líder da Recepção"));
+    expect(quem.map((perfil) => perfil.id)).not.toContain(await idDe(SOCIETARIO));
+  });
+
+  it("a troca de Regime diz o anterior e o novo, e a alteração sem troca não avisa", async () => {
+    const clienteId = await criarClienteDeTeste("77889900000328", "lucro_presumido");
+    const trocada = await alteracaoPronta(clienteId, "lucro_real");
+
+    await concluirEAvisar(trocada, "77889900000328", SOCIETARIO, "alteracao");
+    const depoisDaTroca = await idsDosAvisos("regime_alterado", clienteId);
+    const semTroca = await alteracaoPronta(clienteId, "lucro_real");
+    await concluirEAvisar(semTroca, "77889900000328", SOCIETARIO, "alteracao");
+
+    expect(depoisDaTroca[0].dados).toMatchObject({
+      regimeAnterior: "lucro_presumido",
+      regimeNovo: "lucro_real",
+    });
+    expect((await recebedores(depoisDaTroca)).map((perfil) => perfil.id)).toContain(
+      await idDe("Líder do RH"),
+    );
+    expect(await idsDosAvisos("regime_alterado", clienteId)).toHaveLength(depoisDaTroca.length);
+  });
+
+  async function alteracaoPronta(clienteId: string, regime: string) {
+    const id = crypto.randomUUID();
+    idsCriados.push(id);
+    const adm = await repositorioDe("Funcionário do ADM");
+    const ficha = Ficha.builder().comId(id).comTipo("alteracao").comCriadaPor("qualquer").build();
+    if (!ficha.ok) throw new Error(ficha.error.message);
+    const criada = await adm.criarDeAlteracao(ficha.value, clienteId);
+    if (!criada.ok) throw new Error(criada.error.message);
+    const lida = await adm.buscarPorId(id);
+    if (!lida.ok || !lida.value) throw new Error("Ficha sumiu");
+    const empresa = { ...(lida.value.passos.empresa as Record<string, unknown>), regime };
+    const resultados = [
+      await adm.salvarPasso(id, "empresa", empresa),
+      await adm.salvarPasso(id, "endereco", PASSOS.endereco),
+      await adm.enviar(id),
+      await (await repositorioDe("Admin")).confirmar(id),
+      await (await repositorioDe(SOCIETARIO)).verificar(id),
+    ];
+    const falha = resultados.find((resultado) => !resultado.ok);
+    if (falha && !falha.ok) throw new Error(falha.error.message);
+    if (regime !== lida.value.passos.empresa?.regime) {
+      await anexarAlteracaoContratual(id, clienteId);
+    }
+    await cumprirObrigatorias(id);
+    return id;
+  }
+
+  async function baixaPronta(clienteId: string) {
+    const id = crypto.randomUUID();
+    idsCriados.push(id);
+    const adm = await repositorioDe("Funcionário do ADM");
+    const ficha = Ficha.builder().comId(id).comTipo("baixa").comCriadaPor("qualquer").build();
+    if (!ficha.ok) throw new Error(ficha.error.message);
+    const resultados = [
+      await adm.criarDeBaixa(ficha.value, clienteId),
+      await adm.salvarPasso(id, "baixa", { dataDeFim: "2026-12-31", motivo: "Encerrou" }),
+      await adm.enviar(id),
+      await (await repositorioDe("Admin")).confirmar(id),
+      await (await repositorioDe(SOCIETARIO)).verificar(id),
+    ];
+    const falha = resultados.find((resultado) => !resultado.ok);
+    if (falha && !falha.ok) throw new Error(falha.error.message);
+    await cumprirObrigatorias(id);
+    return id;
+  }
+});
+
 describe("verificação do Societário", () => {
   let id: string;
 
@@ -155,7 +328,7 @@ describe("verificação do Societário", () => {
     id = await fichaConfirmada(PASSOS, false, "abertura", false);
   });
 
-  it("avisa o Societário quando o Admin confirma, com o tipo e o nome da empresa", async () => {
+  it("avisa o Societário e o ADM quando o Admin confirma, com o tipo e o nome da empresa", async () => {
     const avisos = await linhas("notificacoes", "ficha_id", id);
     const paraOSocietario = avisos.filter(
       (aviso) => aviso.destinatario_id !== undefined && aviso.tipo === "formulario_confirmado",
@@ -163,7 +336,7 @@ describe("verificação do Societário", () => {
     const societario = await idDe("Funcionário do Societário");
 
     expect(paraOSocietario.map((aviso) => aviso.destinatario_id)).toContain(societario);
-    expect(paraOSocietario.map((aviso) => aviso.destinatario_id)).not.toContain(
+    expect(paraOSocietario.map((aviso) => aviso.destinatario_id)).toContain(
       await idDe("Funcionário do ADM"),
     );
     expect(paraOSocietario[0].mensagem).toBe("Abertura de empresa: Padaria Pão Quente Ltda");
@@ -617,6 +790,7 @@ describe("Ficha de alteração", () => {
     for (const proxima of [
       await adm.enviar(id),
       await (await repositorioDe("Admin")).confirmar(id),
+      await notificarComo("Admin", id),
       await (await repositorioDe("Funcionário do Societário")).verificar(id),
     ]) {
       if (!proxima.ok) throw new Error(proxima.error.message);
@@ -743,23 +917,6 @@ describe("Ficha de alteração", () => {
   });
 
   describe("troca de Regime", () => {
-    const anexarAlteracaoContratual = async (fichaId: string, doCliente: string) => {
-      const { error } = await adminDoBanco()
-        .from("ficha_documentos")
-        .insert({
-          id: crypto.randomUUID(),
-          ficha_id: fichaId,
-          categoria: "alteracoes_contratuais",
-          versao: 1,
-          caminho: `${doCliente}/alteracoes-contratuais/${crypto.randomUUID()}.pdf`,
-          nome_do_arquivo: "alteracao.pdf",
-          tipo_mime: "application/pdf",
-          tamanho_em_bytes: 10,
-          enviado_por: await idDe(SOCIETARIO),
-        });
-      if (error) throw new Error(error.message);
-    };
-
     const trocar = async (doCliente: string, cnpj: string, regime: string) => {
       const id = await alteracaoConfirmada(
         (passos) => {
@@ -884,6 +1041,7 @@ describe("Ficha de alteração", () => {
       for (const proxima of [
         await adm.enviar(id),
         await (await repositorioDe("Admin")).confirmar(id),
+        await notificarComo("Admin", id),
         await (await repositorioDe("Funcionário do Societário")).verificar(id),
       ]) {
         if (!proxima.ok) throw new Error(proxima.error.message);

@@ -5,6 +5,7 @@ import { cn } from "@/presentation/lib/utils";
 export type NotificacaoDoSino = {
   id: string;
   titulo: string;
+  detalhes?: string;
   quando: string;
   visto: boolean;
   href: string;
@@ -42,14 +43,14 @@ export function ItemDeNotificacao({ notificacao, aoSelecionar }: ItemDeNotificac
             novo:{" "}
           </Texto>
         )}
-        <Texto
-          como="span"
-          variante="corpo"
-          title={notificacao.titulo}
-          className="line-clamp-3 block text-inherit"
-        >
+        <Texto como="span" variante="corpo" className="block break-words text-inherit">
           {notificacao.titulo}
         </Texto>
+        {notificacao.detalhes && (
+          <Texto como="span" variante="nota" className="block break-words">
+            {notificacao.detalhes}
+          </Texto>
+        )}
         <Texto como="span" variante="nota" className="block">
           {notificacao.quando}
         </Texto>

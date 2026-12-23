@@ -1,6 +1,5 @@
 import { CampoDeTexto } from "@/presentation/components/molecules/campo-de-texto.component";
-import { formatarCnpj } from "@/presentation/lib/cnpj-mask";
-import { CARACTERES_DO_CNPJ, normalizarCnpj } from "@/shared/kernel/cnpj";
+import { CARACTERES_DO_CNPJ, formatarCnpj, normalizarCnpj } from "@/shared/kernel/cnpj";
 
 const SEPARADOR = /[./-]/;
 

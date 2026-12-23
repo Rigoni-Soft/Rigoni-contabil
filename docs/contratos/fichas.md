@@ -44,7 +44,7 @@ o nome (a primeira das três opções de razão social), a data e o Regime; o ra
 |---|---|---|
 | `FichaRepository` | `SupabaseFichaRepository` | Ativo. |
 | `ConsultorDeCepPort` | `ConsultorDeCepHttpGateway` (BrasilAPI, reserva ViaCEP) | Ativo. Falha vira `ServicoExternoError`, e a tela deixa preencher à mão; CEP inexistente vira `NotFoundError`. |
-| `NotificadorPort` | `NotificadorNuloGateway` | Não faz nada até o módulo `notificacoes` implementá-la. |
+| `NotificadorPort` | `NotificadorDeFichaGateway` | Chama `notificar_ficha` depois de cada transição. |
 | `AplicadorDeFichaNoClientePort`, `LeitorDoClientePort` | nenhum ainda | Só declaradas; a conclusão da Ficha as usa. |
 
 ## Server Actions

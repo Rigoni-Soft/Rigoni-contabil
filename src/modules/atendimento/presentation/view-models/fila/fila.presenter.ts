@@ -1,8 +1,8 @@
-import { formatarCnpj } from "@/presentation/lib/cnpj-mask";
-import { telefoneParaExibicao } from "@/presentation/lib/telefone-mask";
 import type { ItemDaFilaVisto } from "@/modules/atendimento/application/ports/in/listar-fila.provider";
+import { formatarCnpj } from "@/shared/kernel/cnpj";
 import { formatarEspera } from "@/shared/kernel/espera";
 import { rotuloDoSetor } from "@/shared/kernel/setores";
+import { telefoneParaExibicao } from "@/shared/kernel/telefone";
 
 export type ItemDaFilaView = {
   id: string;

@@ -7,6 +7,7 @@ const nota = {
   alteracaoNumero: null,
   regime: null,
   setor: null,
+  dados: null,
 };
 
 describe("FonteDeNotificacaoDeAtendimento", () => {

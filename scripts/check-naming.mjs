@@ -1,4 +1,4 @@
-import { readdirSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 const ROOT = process.argv[2] ?? "src";
@@ -51,6 +51,9 @@ const ROLES = [
   [/\/main\//, ["factory"]],
 ];
 
+const ADAPTADOR = /\/infra\/.*\.(gateway|repository)\.ts$/;
+const CLASSE_EXPORTADA = /^export class (\w+)[^{]*\{/gm;
+
 const erros = [];
 
 function percorrer(dir) {
@@ -68,6 +71,7 @@ function percorrer(dir) {
 
 function verificar(caminho, arquivo) {
   const rel = `/${caminho}`;
+  if (ADAPTADOR.test(rel)) verificarPorta(caminho);
   if (rel.includes("/src/app/")) {
     if (!NEXT.test(arquivo))
       erros.push(`${caminho}: em app/ só são permitidos arquivos de convenção do Next.js`);
@@ -84,6 +88,12 @@ function verificar(caminho, arquivo) {
   const papel = partesSemExtensao.length > 1 ? partesSemExtensao.at(-1) : undefined;
   if (!regra[1].includes(papel))
     erros.push(`${caminho}: sufixo deve ser um de .${regra[1].join(", .")}`);
+}
+
+function verificarPorta(caminho) {
+  for (const [declaracao, classe] of readFileSync(caminho, "utf8").matchAll(CLASSE_EXPORTADA))
+    if (!/\b(implements|extends)\b/.test(declaracao))
+      erros.push(`${caminho}: classe ${classe} sem implements (arquitetura.md 3.9)`);
 }
 
 percorrer(ROOT);

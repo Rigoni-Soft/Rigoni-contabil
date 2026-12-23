@@ -12,6 +12,7 @@ import {
   FUNCIONARIO_SOCIETARIO,
   LIDER_ADM,
   LinkDaFichaRepositoryEmMemoria,
+  NotificadorEspiao,
   sessaoDe,
 } from "../../../../../test-support/fichas-falsas";
 
@@ -19,7 +20,8 @@ function cenario(estado = "rascunho", ator = LIDER_ADM) {
   const fichas = new FichaRepositoryEmMemoria();
   fichas.fichas.set("ficha-1", fichaDeAbertura({}, estado));
   const links = new LinkDaFichaRepositoryEmMemoria();
-  const gerir = new GerirLinkDaFicha(sessaoDe(ator), fichas, links, "segredo");
+  const notificador = new NotificadorEspiao();
+  const gerir = new GerirLinkDaFicha(sessaoDe(ator), fichas, links, "segredo", notificador);
   const ver = async (agora = links.agora) => {
     const lido = await new ObterLinkDaFicha(sessaoDe(ator), links, "segredo", () => agora).execute(
       "ficha-1",
@@ -28,7 +30,7 @@ function cenario(estado = "rascunho", ator = LIDER_ADM) {
     return lido.value;
   };
   const executar = (acao: "gerar" | "revogar") => gerir.execute({ fichaId: "ficha-1", acao });
-  return { links, gerir, executar, ver };
+  return { links, notificador, gerir, executar, ver };
 }
 
 const diasDepois = (data: Date, dias: number) => new Date(data.getTime() + dias * 86_400_000);
@@ -43,6 +45,15 @@ describe("link do prospect", () => {
     expect(token).toMatch(FORMATO_DO_TOKEN);
     expect(links.hashes).toEqual([await hashDoToken(token)]);
     expect((await ver())?.estado).toBe("ativo");
+  });
+
+  it("gerar avisa o Notificador, e revogar não", async () => {
+    const { notificador, executar } = cenario();
+
+    await executar("gerar");
+    await executar("revogar");
+
+    expect(notificador.avisadas).toEqual(["ficha-1"]);
   });
 
   it("o endereço pode ser revisto enquanto ativo, e some ao revogar", async () => {

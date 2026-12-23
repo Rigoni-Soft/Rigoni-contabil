@@ -77,7 +77,10 @@ test.describe("Destaque do botão Visualizar alteração ao chegar por aviso (#1
     await anexar(page, 3, "2026-04-01");
     await expect(page.getByRole("button", { name: ABRIR_3 })).toBeVisible();
 
-    await expect(page.getByRole("button", { name: /Notificações/ })).toHaveCount(0);
+    await page.getByRole("button", { name: SINO }).click();
+    await expect(page.getByText("Carregando…")).toHaveCount(0);
+    await expect(page.getByRole("button", { name: /Nova Alteração contratual/ })).toHaveCount(0);
+    await page.keyboard.press("Escape");
 
     for (const [pessoa, base] of [
       [lider, baseLider],

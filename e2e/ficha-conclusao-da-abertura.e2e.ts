@@ -138,6 +138,8 @@ test.describe("Formulário de abertura até o Cliente", () => {
 
     await trocarDeUsuario(page, ...ADM);
     await page.getByRole("button", { name: /^Notificações/ }).click();
-    await expect(page.getByText(`Formulário devolvido: ${motivo}`)).toBeVisible();
+    await expect(
+      page.getByText(new RegExp(`Formulário devolvido\\. .*Motivo: ${motivo}`)),
+    ).toBeVisible();
   });
 });

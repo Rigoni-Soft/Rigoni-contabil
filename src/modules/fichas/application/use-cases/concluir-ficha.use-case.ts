@@ -6,9 +6,11 @@ import type {
 import type { AplicadorDeFichaNoClientePort } from "@/modules/fichas/application/ports/out/aplicador-de-ficha-no-cliente.provider";
 import type { DocumentoDaFichaRepository } from "@/modules/fichas/application/ports/out/documento-da-ficha.repository";
 import type { FichaRepository } from "@/modules/fichas/application/ports/out/ficha.repository";
+import type { NotificadorPort } from "@/modules/fichas/application/ports/out/notificador.provider";
 import type { ProvidenciaRepository } from "@/modules/fichas/application/ports/out/providencia.repository";
 import type { SessaoPort } from "@/modules/fichas/application/ports/out/sessao.provider";
 import { lerProvidenciasDaFicha } from "@/modules/fichas/application/services/leitor-das-providencias-da-ficha.service";
+import { notificando } from "@/modules/fichas/application/services/notificacao-da-transicao.service";
 import type { Ficha } from "@/modules/fichas/domain/entities/ficha.entity";
 import { pendentesParaConcluir } from "@/modules/fichas/domain/services/providencias-da-ficha.service";
 import type { AppError } from "@/shared/errors/app.error";
@@ -26,6 +28,7 @@ export class ConcluirFicha implements ConcluirFichaPort {
     private readonly aplicador: AplicadorDeFichaNoClientePort,
     private readonly providencias: ProvidenciaRepository,
     private readonly documentos: DocumentoDaFichaRepository,
+    private readonly notificador: NotificadorPort,
   ) {}
 
   async execute(input: ConcluirFichaInput): Promise<Result<ConcluirFichaOutput, AppError>> {
@@ -55,12 +58,16 @@ export class ConcluirFicha implements ConcluirFichaPort {
         }),
       );
     }
-    return this.aplicador.aplicar({
-      fichaId: input.fichaId,
-      tipo: concluida.value.tipo.valor,
-      cnpj: cnpj.value,
-      atorId: ator.id,
-    });
+    return notificando(
+      this.notificador,
+      input.fichaId,
+      this.aplicador.aplicar({
+        fichaId: input.fichaId,
+        tipo: concluida.value.tipo.valor,
+        cnpj: cnpj.value,
+        atorId: ator.id,
+      }),
+    );
   }
 
   private async providenciasQueTravam(ficha: Ficha): Promise<Result<string[], AppError>> {

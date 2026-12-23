@@ -9,6 +9,7 @@ import {
   abrirParaEscrever,
   type FichaAberta,
 } from "@/modules/fichas/application/services/escrita-pelo-link.service";
+import { notificando } from "@/modules/fichas/application/services/notificacao-da-transicao.service";
 import {
   camposProibidos,
   ESCRITAS_POR_MINUTO,
@@ -133,15 +134,6 @@ export class PreencherPeloLink implements PreencherPeloLinkPort {
   }
 
   private async enviar({ hash, ficha }: FichaAberta): Promise<Result<void, AppError>> {
-    const enviada = await this.prospects.enviar(hash);
-    if (!enviada.ok) return enviada;
-    const notificada = await this.notificador.notificar({
-      tipo: "ficha_enviada",
-      fichaId: ficha.fichaId,
-    });
-    if (!notificada.ok) {
-      console.error("Falha ao notificar o envio da Ficha", ficha.fichaId, notificada.error);
-    }
-    return ok(undefined);
+    return notificando(this.notificador, ficha.fichaId, this.prospects.enviar(hash));
   }
 }

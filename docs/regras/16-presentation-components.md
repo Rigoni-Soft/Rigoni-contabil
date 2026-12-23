@@ -75,5 +75,5 @@ PasswordInput: rótulo fixo "Mostrar caracteres" com `aria-pressed`, sem a palav
 Onde vive: ui/password-input.tsx; ui/theme-toggle.tsx; ui/menu-suspenso.tsx; ui/botao-do-menu.tsx.
 
 ## Utilitários de lib
-`accept-documento`: dica do seletor (PDF, DOCX, DOC legado); a validação real é o schema Zod. `cnpj-mask`: máscara só visual, preserva letras (CNPJ alfanumérico); valida `cnpjValido`. `descricao-do-campo`: junta o describedby externo, a ajuda e o erro; vazio vira `undefined`.
-Onde vive: lib/accept-documento.ts; lib/cnpj-mask.ts; lib/descricao-do-campo.ts.
+`accept-documento`: dica do seletor (PDF, DOCX, DOC legado); a validação real é o schema Zod. `shared/kernel/cnpj`: máscara só visual, preserva letras (CNPJ alfanumérico); valida `cnpjValido`. `descricao-do-campo`: junta o describedby externo, a ajuda e o erro; vazio vira `undefined`.
+Onde vive: lib/accept-documento.ts; lib/descricao-do-campo.ts.

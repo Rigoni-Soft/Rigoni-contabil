@@ -82,7 +82,7 @@ import { SalvarPassoDaFicha } from "@/modules/fichas/application/use-cases/salva
 import { TransitarFicha } from "@/modules/fichas/application/use-cases/transitar-ficha.use-case";
 import { ConsultorDeCepHttpGateway } from "@/modules/fichas/infra/gateways/consultor-de-cep-http.gateway";
 import { ConsultorDeCnpjHttpGateway } from "@/modules/fichas/infra/gateways/consultor-de-cnpj-http.gateway";
-import { NotificadorNuloGateway } from "@/modules/fichas/infra/gateways/notificador-nulo.gateway";
+import { NotificadorDeFichaGateway } from "@/modules/fichas/infra/gateways/notificador-de-ficha.gateway";
 import { SupabaseArquivoDaFichaStorageGateway } from "@/modules/fichas/infra/gateways/supabase-arquivo-da-ficha-storage.gateway";
 import { SupabaseLeitorDoClienteGateway } from "@/modules/fichas/infra/gateways/supabase-leitor-do-cliente.gateway";
 import { SupabaseAtividadeRepository } from "@/modules/fichas/infra/repositories/atividade.repository";
@@ -264,7 +264,7 @@ export async function makeEnviarFicha(): Promise<EnviarFichaPort> {
   return new EnviarFicha(
     sessaoViaUsuarios(supabase),
     new SupabaseFichaRepository(supabase),
-    new NotificadorNuloGateway(),
+    new NotificadorDeFichaGateway(supabase),
     new SupabaseDocumentoDaFichaRepository(supabase),
     new SupabaseCnpjEmUsoRepository(supabase),
   );
@@ -272,7 +272,11 @@ export async function makeEnviarFicha(): Promise<EnviarFichaPort> {
 
 export async function makeTransitarFicha(): Promise<TransitarFichaPort> {
   const supabase = await createSupabaseServer();
-  return new TransitarFicha(sessaoViaUsuarios(supabase), new SupabaseFichaRepository(supabase));
+  return new TransitarFicha(
+    sessaoViaUsuarios(supabase),
+    new SupabaseFichaRepository(supabase),
+    new NotificadorDeFichaGateway(supabase),
+  );
 }
 
 export async function makeListarDelegaveisDaFicha(): Promise<ListarDelegaveisDaFichaPort> {
@@ -291,6 +295,7 @@ export async function makeConcluirFicha(): Promise<ConcluirFichaPort> {
     makeAplicadorDeFichaNoCliente(),
     new SupabaseProvidenciaRepository(supabase),
     new SupabaseDocumentoDaFichaRepository(supabase),
+    new NotificadorDeFichaGateway(supabase),
   );
 }
 
@@ -303,6 +308,7 @@ export async function makeGerirLinkDaFicha(): Promise<GerirLinkDaFichaPort> {
     new SupabaseFichaRepository(supabase),
     new SupabaseLinkDaFichaRepository(supabase),
     segredoDoLink(),
+    new NotificadorDeFichaGateway(supabase),
   );
 }
 

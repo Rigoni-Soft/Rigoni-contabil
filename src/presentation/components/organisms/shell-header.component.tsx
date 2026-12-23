@@ -81,7 +81,7 @@ export function ShellHeader({
       </Linha>
 
       <Linha alinhar="centro" espaco={1} className="shrink-0 sm:max-w-full lg:shrink-0">
-        {papel !== "admin" && sino}
+        {sino}
         <BotaoDoMenu alvoId={ID_DO_MENU} className="sm:hidden" />
         <Caixa id={ID_DO_MENU} popover="auto" className={MENU}>
           {rotuloCadastrar && (

@@ -9,12 +9,12 @@ import type { ValoresDoPassoTransferencia } from "@/presentation/components/orga
 import type { ValoresDoPassoValores } from "@/presentation/components/organisms/passo-valores.component";
 import type { PendenciaDoPasso } from "@/presentation/components/organisms/pendencias-da-ficha.component";
 import type { PassoDaTrilhaItem } from "@/presentation/components/organisms/trilha-de-passos.component";
-import { formatarCnpj } from "@/presentation/lib/cnpj-mask";
 import type {
   EventoDaLinhaDoTempoDto,
   FichaDto,
 } from "@/modules/fichas/application/dtos/ficha.dto";
 import { pode } from "@/shared/kernel/acesso-ao-cliente";
+import { formatarCnpj } from "@/shared/kernel/cnpj";
 import { formatarDataIso, FORMATO_DATA_ISO } from "@/shared/kernel/data-iso";
 import {
   MENSAGEM_DATA,

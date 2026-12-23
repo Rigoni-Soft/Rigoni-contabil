@@ -8,32 +8,65 @@ const BASE = {
   mensagem: "Falta o telefone",
   regime: null,
   setor: null,
+  dados: null,
 };
+const HREF = "/admin/formularios/f1";
+const DESCRICAO = "Abertura de empresa: Padaria";
+
+const ADM = { papel: "funcionario", setor: "administrativo" };
+const SOCIETARIO = { papel: "lider_setor", setor: "societario" };
+
+const apresentar = (tipo: string, mensagem: string | null, ator = ADM) =>
+  new FonteDeNotificacaoDeFicha().apresentar({ ...BASE, tipo, mensagem }, ator);
 
 describe("FonteDeNotificacaoDeFicha", () => {
-  it("o aviso diz o motivo e leva ao formulário devolvido", () => {
-    expect(new FonteDeNotificacaoDeFicha().apresentar(BASE)).toEqual({
-      titulo: "Formulário devolvido: Falta o telefone",
-      href: "/admin/formularios/f1",
+  it.each([
+    ["formulario_link_gerado", "Link do prospect gerado"],
+    ["formulario_enviado_pelo_prospect", "Enviado pelo prospect"],
+    ["formulario_enviado_ao_adm", "Para completar"],
+    ["formulario_para_confirmar", "Aguardando confirmação"],
+    ["formulario_confirmado", "Formulário confirmado"],
+    ["formulario_cancelamento_pedido", "Pedido de cancelamento"],
+    ["formulario_cancelamento_anuido", "Cancelamento anuído"],
+    ["formulario_cancelamento_negado", "Cancelamento negado"],
+  ])("%s diz o que aconteceu e leva ao formulário", (tipo, titulo) => {
+    expect(apresentar(tipo, DESCRICAO)).toEqual({
+      titulo: `${titulo}. ${DESCRICAO}`,
+      href: HREF,
+    });
+    expect(apresentar(tipo, null).titulo).toBe(titulo);
+  });
+
+  it("o confirmado pede a verificação ao Societário", () => {
+    expect(apresentar("formulario_confirmado", DESCRICAO, SOCIETARIO).titulo).toBe(
+      `Para verificar. ${DESCRICAO}`,
+    );
+  });
+
+  it("o devolvido diz o motivo", () => {
+    expect(apresentar("formulario_devolvido", "Falta o telefone")).toEqual({
+      titulo: "Formulário devolvido. Falta o telefone",
+      href: HREF,
+    });
+    expect(apresentar("formulario_devolvido", null).titulo).toBe("Formulário devolvido");
+  });
+
+  it("o link expirado leva ao formulário", () => {
+    expect(apresentar("formulario_link_expirado", DESCRICAO)).toEqual({
+      titulo: `Link do prospect expirou. ${DESCRICAO}`,
+      href: HREF,
     });
   });
 
   it.each([
-    ["Abertura de empresa: Padaria", "Para verificar. Abertura de empresa: Padaria"],
-    [null, "Formulário para verificar"],
-  ])("o confirmado avisa o Societário (%p)", (mensagem, titulo) => {
-    expect(
-      new FonteDeNotificacaoDeFicha().apresentar({
-        ...BASE,
-        tipo: "formulario_confirmado",
-        mensagem,
-      }),
-    ).toEqual({ titulo, href: "/admin/formularios/f1" });
-  });
+    ["providencia_a_vencer", "Providência a vencer"],
+    ["providencia_vencida", "Providência vencida"],
+  ])("%s diz a providência, a empresa e o prazo, e leva ao dashboard", (tipo, titulo) => {
+    const dados = { empresa: "Padaria", providencia: "Procuração", prazo: "2026-03-09" };
 
-  it("sem motivo gravado, diz só que foi devolvido", () => {
-    const { titulo } = new FonteDeNotificacaoDeFicha().apresentar({ ...BASE, mensagem: null });
-
-    expect(titulo).toBe("Formulário devolvido");
+    expect(new FonteDeNotificacaoDeFicha().apresentar({ ...BASE, tipo, dados }, ADM)).toEqual({
+      titulo: `${titulo}: Procuração · Padaria · prazo 09/03/2026`,
+      href: "/societario/providencias",
+    });
   });
 });

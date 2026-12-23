@@ -30,6 +30,7 @@ function crua(n: number, parcial: Partial<NotificacaoCrua> = {}): NotificacaoCru
     mensagem: null,
     regime: null,
     setor: null,
+    dados: null,
     criadoEm: `2026-02-01T10:${String(n).padStart(2, "0")}:00+00:00`,
     vistoEm: null,
     ...parcial,

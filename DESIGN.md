@@ -511,7 +511,7 @@ dois campos.
 canônico bem definido (CNPJ: `00.000.000/0000-00`), a formatação acontece
 progressivamente enquanto o usuário digita, via `Controller` controlado
 (não `register` — precisa interceptar `onChange` pra reformatar o valor).
-A máscara é puramente visual (`src/presentation/lib/cnpj-mask.ts`); a
+A máscara é puramente visual (`src/shared/kernel/cnpj.ts`); a
 validação de formato de verdade (dígito verificador) é uma função separada
 (`cnpj-validation.ts`, mesmo `presentation/lib/`) rodada via
 `.refine()` no schema Zod — `view-models` não podem importar `domain`
@@ -520,7 +520,7 @@ duplica de propósito o algoritmo do domínio só pra dar feedback cedo; a
 validação que vale de verdade continua do lado do servidor.
 
 **Confirmado em #34 (Telefone):** segundo consumidor do padrão de máscara —
-`telefone-mask.ts` formata progressivamente `(00) 0000-0000` (fixo, 10
+`src/shared/kernel/telefone.ts` formata progressivamente `(00) 0000-0000` (fixo, 10
 dígitos) ou `(00) 00000-0000` (celular, 11 dígitos), mesma técnica
 (`Controller` controlado, não `register`). Diferença do CNPJ: Telefone não
 tem VO próprio com dígito verificador no domínio (`Contato.criar` só exige
@@ -1465,8 +1465,8 @@ Painel novo sobre véu parte desta constante em vez de repetir as classes.
 
 ### Sino de Notificações (#143)
 
-Primeiro item da linha de ações do `ShellHeader`, em toda tela autenticada, menos para o Admin (ele não recebe
-notificação, então não vê o sino). Botão redondo de 48 px (`size-12`, maior que o alvo
+Primeiro item da linha de ações do `ShellHeader`, em toda tela autenticada, para todos os papéis (o Admin só
+recebe as notificações da Ficha, então o sino dele só traz essas). Botão redondo de 48 px (`size-12`, maior que o alvo
 padrão de 44 px), ícone `Bell` de 24 px. Sem notificação não vista: contorno `input`, fundo transparente.
 Com algum: preenchido `primary` com `primary-foreground`, e um selo `destructive` (borda de 2 px na
 cor do fundo) no canto superior direito com o contador, `99+` acima de 99. O selo é decorativo
@@ -1481,8 +1481,9 @@ véu. O Container abre e fecha o `<dialog>` (a View só recebe props). Sem pági
 visto em destaque (`bg-accent`, `font-medium`, contorno `primary` e um ponto `primary` de 10 px antes do texto, com "novo" só para leitor de tela; sem barra lateral grossa); visto
 esmaecido (`muted-foreground`, sem fundo, contorno `input` para o limite do alvo passar de 3:1 no tema claro) com o selo "visto" em texto. "Carregar mais" (`outline`)
 fecha a lista de 30 em 30. Abrir o modal não marca nada: só o clique na notificação marca como vista,
-fecha o modal e navega a `/clientes/[id]` (a de nova alteração, a `/clientes/[id]?alteracao=N`,
-que destaca o botão do documento, ver "Destaque ao chegar por aviso"). Contador por polling de 30 s e a cada navegação, sem som.
+fecha o modal e navega ao destino do aviso: as de Cliente a `/clientes/[id]` (a de nova alteração, a `/clientes/[id]?alteracao=N`,
+que destaca o botão do documento, ver "Destaque ao chegar por aviso"), as da Ficha a `/admin/formularios/[id]` e a de
+prazo de providência a `/societario/providencias`. O texto da notificação aparece inteiro, sem corte por linhas. A de Novo cliente traz o cabeçalho (com o Regime) como título e os dados da empresa numa segunda linha, no estilo de nota. Contador por polling de 30 s e a cada navegação, sem som.
 
 Robustez: uma região `status` visualmente oculta anuncia "N notificação(ões) não vista(s)"
 só quando o contador sobe depois da primeira leitura da tela (o foco não passa pelo sino durante o polling; o nome do botão já traz a contagem de quem acabou de chegar); o modal se nomeia pelo
