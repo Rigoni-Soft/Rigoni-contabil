@@ -38,16 +38,21 @@ export function SocietarioPage({
       conteudo={
         <Pilha espaco={8}>
           {busca}
-          {erro ? (
-            <FalhaDeCarga texto={erro} tentarNovamenteHref={tentarNovamenteHref} />
-          ) : (
-            <Pilha espaco={4}>
-              {cards}
-              <LinkDeAcao href={providenciasHref} variant="link" className="self-start">
-                Ver providências em aberto
-              </LinkDeAcao>
-            </Pilha>
-          )}
+          <Pilha espaco={4} como="section" aria-labelledby="resumo-do-societario">
+            <Texto como="h2" variante="somenteLeitor" id="resumo-do-societario">
+              Resumo
+            </Texto>
+            {erro ? (
+              <FalhaDeCarga texto={erro} tentarNovamenteHref={tentarNovamenteHref} />
+            ) : (
+              <>
+                {cards}
+                <LinkDeAcao href={providenciasHref} variant="link" className="self-start">
+                  Ver providências em aberto
+                </LinkDeAcao>
+              </>
+            )}
+          </Pilha>
           {formularios}
         </Pilha>
       }

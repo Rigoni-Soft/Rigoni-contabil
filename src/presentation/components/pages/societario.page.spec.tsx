@@ -18,7 +18,7 @@ describe("SocietarioPage", () => {
     expect(screen.getByRole("heading", { level: 1, name: "Societário" })).toBeInTheDocument();
     expect(screen.getByText("Busca")).toBeInTheDocument();
     expect(screen.getByText("Formulários")).toBeInTheDocument();
-    expect(screen.getByText("Cards")).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Resumo" })).toHaveTextContent("Cards");
     expect(screen.getByRole("link", { name: "Ver providências em aberto" })).toHaveAttribute(
       "href",
       "/societario/providencias",

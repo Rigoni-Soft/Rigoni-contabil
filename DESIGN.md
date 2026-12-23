@@ -1095,7 +1095,7 @@ que não atribui, vê uma por Setor em que falta ("… no Setor Contábil", `Fai
 
 ### Fichas: lista e assistente da abertura (#455)
 
-- **Entrada.** `SecaoDeFormularios` mora na tela inicial do Admin e do Societário (`/`) e no resumo do ADM
+- **Entrada.** `SecaoDeFormularios` mora na tela inicial do Admin (`/`), na do Societário (`/societario`) e no resumo do ADM
   (`/administrativo`), abaixo da busca de Cliente, só para quem a política deixa ver Ficha: título "Formulários", à
   direita o `ghost` "Abrir formulários" e embaixo as filas. O `ShellHeader` não tem item de formulários e a barra dos
   Setores não ganha chip.
@@ -1205,7 +1205,7 @@ que não atribui, vê uma por Setor em que falta ("… no Setor Contábil", `Fai
 
 ### Dashboard do Societário (#467)
 
-- **Tela** (`/societario`, `SocietarioPage` sobre `TelaDeTrabalhoTemplate`, largura `conteudo`): título "Societário", os cards e, abaixo, a lista; é a tela inicial do Setor e o Admin e o ADM também abrem. Sem efeito de movimento: é tela de trabalho.
+- **Tela** (`/societario`, `SocietarioPage` sobre `TelaDeTrabalhoTemplate`, largura `conteudo`): título "Societário", a busca de Cliente, o resumo (h2 só para leitor de tela: os cards e o link "Ver providências em aberto") e a `SecaoDeFormularios`; é a tela inicial do Setor e o Admin também abre. A lista vive em `/societario/providencias`. Se o resumo falha ao carregar, a busca e os formulários continuam. Sem efeito de movimento: é tela de trabalho.
 - **Cards** (`FilasDeFichas` com `rotulo="Resumo do Societário"`, sobre `CardDeContagem`, na malha `1>2>4`): "Formulários para concluir" (leva à lista de formulários filtrada, também para o Admin), "Providências vencidas" e "Vencem em 7 dias" (levam a `/societario/providencias?filtro=…`); o Líder do Societário ganha o quarto, "Pedidos de cancelamento a anuir". O número vai à direita do rótulo, em tabulares; zero aparece como 0, sem esconder o card.
 - **Lista** (`ProvidenciasEmAberto`, em `ListaComDivisores`, uma linha por empresa): nome, `Etiqueta` do tipo e, em vermelho e com ícone de alerta (não só cor), "N vencidas"; embaixo, cada providência com o prazo à direita ("Venceu em dd/mm/aaaa" em vermelho, "sem prazo" para as postergadas do Cliente) e "(pode ficar para depois)" nas que não travam. "Providenciar" é o botão de contorno da linha. Com filtro, o título vira o do card e "Ver todas as providências" tira o filtro; "Anterior" e "Próxima" paginam de 10 em 10 empresas, sem estado no cliente (a URL guarda filtro e página).
 
