@@ -35,6 +35,7 @@ describe("composicaoDoCadastro", () => {
     ["lider_setor", "rh", "rh", false, false, false],
     ["funcionario", "rh", "rh", false, false, false],
     ["funcionario", "recepcao", "operacional", false, false, true],
+    ["admin", "societario", "operacional", true, true, false],
     ["lider_setor", "societario", "societario", false, false, true],
     ["funcionario", "societario", "societario", false, false, true],
   ])(

@@ -19,6 +19,7 @@ import type { AnexarGuiaParcelaPgfnPort } from "@/modules/clientes/application/p
 import type { AtribuirResponsavelClientePort } from "@/modules/clientes/application/ports/in/atribuir-responsavel-cliente.provider";
 import type { CarteiraSemResponsavelPort } from "@/modules/clientes/application/ports/in/carteira-sem-responsavel.provider";
 import type { ConfirmarGuiaParcelaPgfnPort } from "@/modules/clientes/application/ports/in/confirmar-guia-parcela-pgfn.provider";
+import type { ConsultarClienteDoSocietarioPort } from "@/modules/clientes/application/ports/in/consultar-cliente-do-societario.provider";
 import type { ConsultarDadosDoClientePort } from "@/modules/clientes/application/ports/in/consultar-dados-do-cliente.provider";
 import type { DefinirTiposDeEnvioDoContatoPort } from "@/modules/clientes/application/ports/in/definir-tipos-de-envio-do-contato.provider";
 import type {
@@ -46,6 +47,7 @@ import { CarteiraSemResponsavel } from "@/modules/clientes/application/use-cases
 import { ConfirmarGuiaParcelaPgfn } from "@/modules/clientes/application/use-cases/confirmar-guia-parcela-pgfn.use-case";
 import { ConsultarCadastroOperacionalCliente } from "@/modules/clientes/application/use-cases/consultar-cadastro-operacional-cliente.use-case";
 import { ConsultarCadastroRhCliente } from "@/modules/clientes/application/use-cases/consultar-cadastro-rh-cliente.use-case";
+import { ConsultarClienteDoSocietario } from "@/modules/clientes/application/use-cases/consultar-cliente-do-societario.use-case";
 import { ConsultarDadosDoCliente } from "@/modules/clientes/application/use-cases/consultar-dados-do-cliente.use-case";
 import { ConsultarResponsavelDoSetor } from "@/modules/clientes/application/use-cases/consultar-responsavel-do-setor.use-case";
 import { DefinirTiposDeEnvioDoContato } from "@/modules/clientes/application/use-cases/definir-tipos-de-envio-do-contato.use-case";
@@ -119,6 +121,14 @@ export async function makeAnexarAlteracaoContratual(): Promise<AnexarAlteracaoCo
     new SupabaseClienteRepository(supabase),
     new SupabaseArquivoStorageGateway(supabase),
     errosClientes,
+  );
+}
+
+export async function makeConsultarClienteDoSocietario(): Promise<ConsultarClienteDoSocietarioPort> {
+  const supabase = await createSupabaseServer();
+  return new ConsultarClienteDoSocietario(
+    sessaoViaUsuarios(supabase),
+    new SupabaseClienteQueryGateway(supabase),
   );
 }
 

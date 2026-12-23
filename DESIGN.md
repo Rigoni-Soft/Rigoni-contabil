@@ -658,7 +658,11 @@ Contagem de resultados e estado de carregamento vão num
 que só ajuda quem enxerga a tela). Ao selecionar um resultado, o foco move
 pro título do painel que abre (`ref` + `tabIndex={-1}` + `.focus()`
 num `useEffect`) — sem isso, navegação por teclado/leitor de tela perde o
-contexto da troca de tela.
+contexto da troca de tela. Na falha da busca, o aviso vem com o botão
+"Tentar novamente" (`outline`, `sm`), que repete a consulta sem mudar o
+termo; na falha ao abrir basta escolher de novo, e o aviso some ao mudar o
+termo ou o "Só inativos". Só vale a última escolha: a resposta de uma
+anterior é descartada.
 
 **`CampoDeCnpj`:** molécula sobre o `CampoDeTexto` para o CNPJ do cadastro de
 Cliente e da edição dos dados (o "CNPJ do Cliente" do painel da URA ainda é um
@@ -1211,7 +1215,7 @@ que não atribui, vê uma por Setor em que falta ("… no Setor Contábil", `Fai
 
 ### Tela do Cliente para o Societário
 
-- **Sem cadastro operacional** (decisão do dono, 23/12): o Societário cuida da situação do Cliente junto ao governo. Ao escolher um Cliente na busca vai a `/clientes/[id]`, com a empresa no título, um `CartaoDaTela` com CNPJ, Regime e o documento contratual, e depois a origem, as ações de formulário (alteração, baixa, reativação), os documentos e as providências.
+- **Sem cadastro operacional:** o Societário cuida da situação do Cliente junto ao governo. Ao escolher um Cliente na busca vai a `/clientes/[id]`, com a empresa no título, um `CartaoDaTela` com CNPJ, Regime e o documento contratual, e depois a origem, as ações de formulário (alteração, baixa, reativação), os documentos e as providências.
 
 ### Baixa e reativação do Cliente (#485)
 

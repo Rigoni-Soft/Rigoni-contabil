@@ -6,6 +6,7 @@ import type {
   CadastroOperacionalClienteDto,
   CadastroRhClienteDto,
   ClienteDaBuscaDto,
+  ClienteDoSocietarioDto,
   ClienteQueryPort,
   DestinosDoSetorDto,
   ResponsavelOpcaoDto,
@@ -285,6 +286,18 @@ export class SupabaseClienteQueryGateway implements ClienteQueryPort {
       .order("nome");
     if (error) return err(new ConsultaError(`Erro ao listar Responsáveis: ${error.message}`));
     return ok((data as ResponsavelOpcaoDto[]) ?? []);
+  }
+
+  async buscarClienteDoSocietario(
+    clienteId: string,
+  ): Promise<Result<ClienteDoSocietarioDto | null, AppError>> {
+    const { data, error } = await this.supabase
+      .from("clientes_basico")
+      .select("id, empresa, cnpj, regime")
+      .eq("id", clienteId)
+      .maybeSingle();
+    if (error) return err(new ConsultaError(`Erro ao ler o Cliente: ${error.message}`));
+    return ok(data as ClienteDoSocietarioDto | null);
   }
 
   async buscarDadosDoCliente(

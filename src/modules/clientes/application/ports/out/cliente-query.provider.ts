@@ -40,6 +40,8 @@ export type ResponsavelOpcaoDto = { id: string; nome: string };
 
 type SugestaoClienteDto = { id: string; empresa: string; cnpj: string };
 
+export type ClienteDoSocietarioDto = SugestaoClienteDto & { regime: string };
+
 export type ClienteDaBuscaDto = SugestaoClienteDto & {
   situacao: SituacaoDoCliente;
   iniciaEm: string | null;
@@ -70,6 +72,10 @@ export interface ClienteQueryPort {
   ): Promise<Result<CadastroOperacionalClienteDto | null, AppError>>;
 
   buscarDadosDoCliente(clienteId: string): Promise<Result<DadosDoClienteDto | null, AppError>>;
+
+  buscarClienteDoSocietario(
+    clienteId: string,
+  ): Promise<Result<ClienteDoSocietarioDto | null, AppError>>;
 
   buscarCadastroRh(clienteId: string): Promise<Result<CadastroRhClienteDto | null, AppError>>;
 
