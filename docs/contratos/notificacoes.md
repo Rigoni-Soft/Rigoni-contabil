@@ -64,6 +64,19 @@ O `ConcluirFicha` também chama o Notificador; `notificar_ficha` trata o evento 
 `cliente_baixado` e `regime_alterado` vão, em cada Setor ativo menos a Recepção, ao Líder e ao Responsável do Cliente no
 Setor (só o Líder, sem Responsável). Quem concluiu e o Admin não recebem.
 
+## Jobs de aviso das Fichas
+
+`/api/jobs/fichas-avisos` (diário, 11h UTC, `AvisarPendenciasDasFichas`) avisa, uma vez por marco:
+
+| Tipo | Quando | Destinatários |
+|---|---|---|
+| `formulario_link_expirado` | O link do prospect venceu e a Ficha segue em rascunho (link revogado não conta). | ADM. |
+| `providencia_a_vencer` | Faltam 7 dias ou menos para o prazo de uma providência em aberto. | Líder do Societário. |
+| `providencia_vencida` | O prazo passou. | Líder do Societário. |
+
+A marca (`ficha_links.aviso_de_expiracao_em` e `ficha_avisos_de_prazo`) nasce na mesma transação da notificação. A
+resposta traz `links`, `prazos` e `falhas`.
+
 ## Server Actions do sino
 
 Em `modules/notificacoes/presentation/view-models/sino/notificacoes.actions.ts`:

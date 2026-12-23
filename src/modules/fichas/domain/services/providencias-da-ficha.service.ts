@@ -86,6 +86,14 @@ export function somarDias(dataBase: string, dias: number): string {
   return new Date(Date.UTC(ano, mes - 1, dia) + dias * DIA_EM_MS).toISOString().slice(0, 10);
 }
 
+export type MarcoDoPrazo = "a_vencer" | "vencida";
+
+export function marcoDoPrazo(prazo: string, hoje: string): MarcoDoPrazo | null {
+  const dias = diasParaVencer(prazo, hoje);
+  if (dias < 0) return "vencida";
+  return dias <= 7 ? "a_vencer" : null;
+}
+
 export function diasParaVencer(prazo: string, hoje: string): number {
   const dia = (iso: string) => Date.parse(`${iso}T00:00:00Z`);
   return Math.round((dia(prazo) - dia(hoje)) / DIA_EM_MS);

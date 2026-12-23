@@ -17,5 +17,8 @@ export const TIPOS_DE_NOTIFICACAO = [
   "formulario_cancelamento_negado",
   "cliente_baixado",
   "regime_alterado",
+  "formulario_link_expirado",
+  "providencia_a_vencer",
+  "providencia_vencida",
 ] as const;
 export type TipoDeNotificacaoValor = (typeof TIPOS_DE_NOTIFICACAO)[number];
