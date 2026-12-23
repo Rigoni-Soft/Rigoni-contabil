@@ -1,4 +1,4 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { onlineManager, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
@@ -177,6 +177,7 @@ describe("BuscarClienteContainer", () => {
   });
 
   it("quando a action falha, as sugestões ficam vazias e a tela não quebra", async () => {
+    const registro = jest.spyOn(console, "error").mockImplementation(() => {});
     buscarClientesActionMock.mockResolvedValue({
       ok: false,
       error: { code: "INTERNAL_ERROR", message: "falhou" },
@@ -191,9 +192,48 @@ describe("BuscarClienteContainer", () => {
 
     expect(screen.queryByRole("list")).not.toBeInTheDocument();
     expect(
-      await screen.findByText("Não foi possível buscar os clientes. Tente novamente."),
+      await screen.findByText(/Não foi possível buscar os clientes\. Erro inesperado no servidor/),
     ).toBeInTheDocument();
     expect(screen.queryByText("Nenhum cliente encontrado.")).not.toBeInTheDocument();
+    expect(registro).toHaveBeenCalledWith(new Error("falhou"));
+    registro.mockRestore();
+  });
+
+  async function buscar(termo: string) {
+    const usuario = userEvent.setup({ delay: null });
+    renderComQueryClient();
+    await usuario.type(screen.getByLabelText(/empresa ou cnpj/i), termo);
+    await act(async () => {
+      jest.advanceTimersByTime(300);
+    });
+    return usuario;
+  }
+
+  it("sem conexão, a busca avisa a causa em vez de ficar parada", async () => {
+    const registro = jest.spyOn(console, "error").mockImplementation(() => {});
+    buscarClientesActionMock.mockRejectedValue(new TypeError("fetch failed"));
+    onlineManager.setOnline(false);
+    try {
+      await buscar("Pão");
+
+      expect(await screen.findByText(/Sem conexão com o servidor/)).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Tentar novamente" })).toBeInTheDocument();
+    } finally {
+      onlineManager.setOnline(true);
+      registro.mockRestore();
+    }
+  });
+
+  it("o resultado vazio some ao mudar o termo, e um espaço no fim não o esconde", async () => {
+    buscarClientesActionMock.mockResolvedValue({ ok: true, data: [] });
+    const usuario = await buscar("Pão");
+    expect(await screen.findAllByText("Nenhum cliente encontrado.")).not.toHaveLength(0);
+
+    await usuario.type(screen.getByLabelText(/empresa ou cnpj/i), " ");
+    expect(screen.queryAllByText("Nenhum cliente encontrado.")).not.toHaveLength(0);
+
+    await usuario.type(screen.getByLabelText(/empresa ou cnpj/i), "x");
+    expect(screen.queryAllByText("Nenhum cliente encontrado.")).toHaveLength(0);
   });
 
   it("sem resultado, avisa que nenhum cliente foi encontrado", async () => {
@@ -512,7 +552,8 @@ describe("BuscarClienteContainer", () => {
     expect(screen.queryByText(/Não foi possível abrir o cliente/)).not.toBeInTheDocument();
   });
 
-  it("na falha da busca, 'Tentar novamente' repete a consulta", async () => {
+  it("na falha da busca, 'Tentar novamente' repete a consulta e devolve o foco ao campo", async () => {
+    const registro = jest.spyOn(console, "error").mockImplementation(() => {});
     buscarClientesActionMock.mockResolvedValueOnce({
       ok: false,
       error: { code: "X", message: "x" },
@@ -529,6 +570,21 @@ describe("BuscarClienteContainer", () => {
 
     expect(buscarClientesActionMock).toHaveBeenCalledTimes(2);
     expect(await screen.findAllByText("Nenhum cliente encontrado.")).not.toHaveLength(0);
+    expect(screen.getByLabelText(/empresa ou cnpj/i)).toHaveFocus();
+    registro.mockRestore();
+  });
+
+  it("abertura recusada registra o erro devolvido", async () => {
+    const registro = jest.spyOn(console, "error").mockImplementation(() => {});
+    const error = { code: "X", message: "recusado" };
+    carregarCadastroOperacionalActionMock.mockResolvedValue({ ok: false, error });
+    const usuario = await buscarDoisClientes();
+
+    await usuario.click(screen.getByText(CADASTRO.empresa));
+
+    expect(await screen.findByText(/Não foi possível abrir o cliente/)).toBeInTheDocument();
+    expect(registro).toHaveBeenCalledWith(error);
+    registro.mockRestore();
   });
 
   it("salvar fecha o painel, volta pro campo de busca e atualiza a página (router.refresh)", async () => {

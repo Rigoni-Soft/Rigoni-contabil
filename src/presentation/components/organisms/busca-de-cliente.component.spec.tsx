@@ -11,7 +11,6 @@ const BASE = {
   onInativosChange: jest.fn(),
   onKeyDown: jest.fn(),
   buscando: false,
-  erroDaBusca: false,
   semResultado: false,
   abrindo: false,
   onTentarNovamente: jest.fn(),
@@ -40,7 +39,7 @@ describe("BuscaDeCliente", () => {
         buscando
         semResultado
         abrindo
-        erroDaBusca
+        falhaDaBusca="Não foi possível buscar os clientes."
         falhaAoAbrir="Não foi possível abrir o cliente. Tente novamente."
       />,
     );

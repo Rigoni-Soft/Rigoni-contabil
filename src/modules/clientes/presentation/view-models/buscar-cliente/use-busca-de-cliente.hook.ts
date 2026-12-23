@@ -33,7 +33,7 @@ export function useBuscaDeCliente({
     inativos,
     setInativos,
     buscando,
-    erroDaBusca,
+    falhaDaBusca,
     semResultado,
     tentarBuscarDeNovo,
     abrindo,
@@ -60,6 +60,12 @@ export function useBuscaDeCliente({
   useEffect(() => {
     if (clienteSelecionado) tituloPainelRef.current?.focus();
   }, [clienteSelecionado]);
+
+  const campoRef = useRef<HTMLInputElement>(null);
+  const tentarNovamente = () => {
+    campoRef.current?.focus();
+    tentarBuscarDeNovo();
+  };
 
   const aoTeclar: React.KeyboardEventHandler<HTMLInputElement> = (evento) => {
     if (sugestoesVisiveis.length === 0) return;
@@ -111,9 +117,10 @@ export function useBuscaDeCliente({
       onInativosChange: setInativos,
       onKeyDown: aoTeclar,
       buscando,
-      erroDaBusca,
+      campoRef,
+      falhaDaBusca,
       semResultado,
-      onTentarNovamente: tentarBuscarDeNovo,
+      onTentarNovamente: tentarNovamente,
       abrindo,
       falhaAoAbrir,
       sugestoes: sugestoesVisiveis.map((sugestao) => ({

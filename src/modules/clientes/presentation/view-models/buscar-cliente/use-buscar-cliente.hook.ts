@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 
 import { mensagemDaFalha } from "@/presentation/lib/mensagem-da-falha";
@@ -31,11 +31,19 @@ export function useBuscarCliente({
   const abertura = useMutation({
     mutationFn: async (id: string) => {
       const resultado = await carregarCadastroOperacionalAction(id);
-      return resultado.ok ? resultado.data : null;
+      if (resultado.ok) return resultado.data;
+      console.error(resultado.error);
+      return null;
     },
     onError: (erro) => console.error(erro),
     networkMode: "always",
   });
+
+  useEffect(() => {
+    if (query.error) console.error(query.error);
+  }, [query.error]);
+
+  const respostaDoTermoAtual = termo.trim() === termoDebounced && !query.isFetching;
 
   const selecionarCliente = (id: string) =>
     abertura.mutate(id, {
@@ -70,8 +78,11 @@ export function useBuscarCliente({
     inativos,
     setInativos: aoMudarInativos,
     buscando: query.isFetching,
-    erroDaBusca: query.isError && !query.isFetching,
-    semResultado: query.isSuccess && !query.isFetching && query.data.length === 0,
+    falhaDaBusca:
+      respostaDoTermoAtual && query.isError
+        ? `Não foi possível buscar os clientes. ${mensagemDaFalha(query.error)}`
+        : undefined,
+    semResultado: respostaDoTermoAtual && query.isSuccess && query.data.length === 0,
     tentarBuscarDeNovo: () => void query.refetch(),
     abrindo: abertura.isPending,
     falhaAoAbrir,

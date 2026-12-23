@@ -20,5 +20,6 @@ export function useBuscarClientes(termo: string, apenasSnMei: boolean, inativos:
     },
     enabled: termo.length >= TAMANHO_MINIMO_TERMO,
     staleTime: 30_000,
+    networkMode: "always",
   });
 }

@@ -659,8 +659,8 @@ que só ajuda quem enxerga a tela). Ao selecionar um resultado, o foco move
 pro título do painel que abre (`ref` + `tabIndex={-1}` + `.focus()`
 num `useEffect`) — sem isso, navegação por teclado/leitor de tela perde o
 contexto da troca de tela. Na falha da busca, o aviso vem com o botão
-"Tentar novamente" (`outline`, `sm`), que repete a consulta sem mudar o
-termo; na falha ao abrir basta escolher de novo, e o aviso some ao mudar o
+"Tentar novamente" na mesma linha (`AvisoComAcao`), que repete a consulta
+sem mudar o termo e devolve o foco ao campo; na falha ao abrir basta escolher de novo, e o aviso some ao mudar o
 termo ou o "Só inativos". Só vale a última escolha: a resposta de uma
 anterior é descartada.
 
