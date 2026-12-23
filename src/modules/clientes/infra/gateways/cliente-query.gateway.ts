@@ -46,13 +46,6 @@ const cadastroRhSchema = z.object({
   cliente_observacoes_setor: z.array(z.object({ observacoes: z.string() })),
 });
 
-const clienteDoSocietarioSchema = z.object({
-  id: z.string(),
-  empresa: z.string(),
-  cnpj: z.string(),
-  regime: z.string(),
-});
-
 const dadosDoClienteSchema = z.object({
   id: z.string(),
   empresa: z.string(),
@@ -60,6 +53,13 @@ const dadosDoClienteSchema = z.object({
   regime: z.string(),
   email: z.string().nullable(),
   cliente_contatos: z.array(contatoRowSchema),
+});
+
+const clienteDoSocietarioSchema = dadosDoClienteSchema.pick({
+  id: true,
+  empresa: true,
+  cnpj: true,
+  regime: true,
 });
 
 const destinosRowsSchema = z.array(
