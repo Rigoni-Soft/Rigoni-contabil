@@ -37,7 +37,6 @@ export function useBuscarCliente({
     networkMode: "always",
   });
 
-  // O onSuccess do mutate só dispara para a última escolha ainda não descartada por reset().
   const selecionarCliente = (id: string) =>
     abertura.mutate(id, {
       onSuccess: (cadastro) => {
