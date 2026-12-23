@@ -1,6 +1,6 @@
 import { expect, test } from "./fixtures";
 import { adminLocal } from "./support/admin-local";
-import { cnpjUnico, empresaUnica, login } from "./support/criar-cliente";
+import { cnpjUnico, empresaUnica, gravarClienteDoE2E, login } from "./support/criar-cliente";
 import { criarUsuario, SENHA_DE_TESTE } from "./support/criar-usuario";
 
 const admin = adminLocal();
@@ -57,5 +57,32 @@ test.describe("Societário na busca de Clientes (#495)", () => {
     await expect(page.getByRole("button", { name: "Abrir formulário de alteração" })).toBeVisible();
     await expect(page.getByLabel("Observações gerais")).toHaveCount(0);
     await expect(page.getByLabel(/^Empresa/)).toHaveCount(0);
+  });
+
+  test("o Funcionário abre o contrato social, sem o botão de anexar do cartão", async ({
+    page,
+  }) => {
+    const empresa = empresaUnica("Contrato do Societário E2E Ltda");
+    const cnpj = await gravarClienteDoE2E(empresa);
+    try {
+      await login(page, EMAIL, SENHA_DE_TESTE);
+      await expect(page).toHaveURL("/societario");
+
+      await page.getByLabel(/empresa ou cnpj/i).fill(empresa);
+      await page.getByRole("option", { name: new RegExp(empresa) }).click();
+      await expect(page.getByRole("heading", { level: 1, name: empresa })).toBeVisible();
+
+      const assinado = page.context().waitForEvent("request", (pedido) => {
+        const url = pedido.url();
+        return url.includes("/object/sign/documentos-clientes/") && url.includes("token=");
+      });
+      await page.getByRole("button", { name: /^Abrir em nova aba: Contrato social/ }).click();
+      await assinado;
+      await expect(page.getByRole("button", { name: "Anexar alteração", exact: true })).toHaveCount(
+        0,
+      );
+    } finally {
+      await admin.from("clientes").delete().eq("cnpj", cnpj);
+    }
   });
 });
