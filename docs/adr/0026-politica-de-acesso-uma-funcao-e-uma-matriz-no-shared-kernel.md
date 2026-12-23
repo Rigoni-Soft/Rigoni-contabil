@@ -62,3 +62,7 @@ O Líder e o Funcionário do Societário veem todos os Clientes (na matriz e em 
 - `criar_cliente` **continua só do Admin** até o ticket que remove a gravação antiga: o Cliente criado pela Ficha usa `criar_cliente_pela_ficha`, e a emenda do ADR 0020 vale quando a antiga sair.
 - A regra de envio mínimo da Ficha de abertura (nome da empresa, data e Regime) mora em `shared/kernel/minimos-da-ficha.ts`: o domain a usa para recusar o envio e a tela, para apontar o que falta, sem que a presentation importe o domain. É a segunda exceção do §3.3 de `arquitetura.md` além da política de acesso.
 - Espelho no banco: `pode_acao_da_ficha(acao, delegado)` (a mesma tabela de regras, em dados) e `pode_ver_atividade_do_cliente(cliente_id)`, conferidas pela tabela `CASOS_DA_FICHA` em `acesso-da-ficha-paridade.repository.test.ts`.
+
+## Emenda (2026-12-23, revisão da PR #534): o Societário vê os documentos contratuais
+
+Por decisão do dono, o Líder e o Funcionário do Societário veem, em só leitura, o contrato social e as alterações de todos os Clientes (`ver_documentos_contratuais` na matriz e `pode_ver_documentos_contratuais` no banco), como o `CONTEXT.md` já dizia. Substitui o "não ganha outra ação" da emenda de 07/12 (#495). Anexar pelo cadastro segue só do Admin e do ADM.
