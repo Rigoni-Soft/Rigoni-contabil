@@ -1,5 +1,5 @@
-import { telefoneParaExibicao } from "@/presentation/lib/telefone-mask";
 import type { AtendimentoVisto } from "@/modules/atendimento/application/ports/in/listar-meus-atendimentos.provider";
+import { telefoneParaExibicao } from "@/shared/kernel/telefone";
 
 export type AtendimentoEmAndamentoView = {
   id: string;

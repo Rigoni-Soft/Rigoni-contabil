@@ -24,7 +24,7 @@ Onde vive: src/presentation/lib/superficie-de-painel.ts, src/presentation/lib/mo
 
 ## Máscara de telefone
 Só exibição, sem contraparte de normalização no domínio (telefone só tem presença obrigatória). O telefone do Atendimento vem com DDI; a máscara é DDD + número.
-Onde vive: src/presentation/lib/telefone-mask.ts
+Onde vive: src/shared/kernel/telefone.ts
 
 ## Tema
 Light é o padrão do produto; `enableSystem` fica desligado para não sobrepor a decisão com a preferência de SO (arquitetura.md §5.2).

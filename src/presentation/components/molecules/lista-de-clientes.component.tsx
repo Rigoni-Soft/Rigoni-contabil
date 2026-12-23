@@ -1,7 +1,7 @@
 import { Caixa } from "@/presentation/components/atoms/caixa.component";
 import { ListaComDivisores } from "@/presentation/components/atoms/lista-com-divisores.component";
 import { LinhaDeCliente } from "@/presentation/components/molecules/linha-de-cliente.component";
-import { formatarCnpj } from "@/presentation/lib/cnpj-mask";
+import { formatarCnpj } from "@/shared/kernel/cnpj";
 
 type Cliente = {
   clienteId: string;

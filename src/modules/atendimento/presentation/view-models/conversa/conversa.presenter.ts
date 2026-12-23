@@ -1,5 +1,3 @@
-import { formatarCnpj } from "@/presentation/lib/cnpj-mask";
-import { telefoneParaExibicao } from "@/presentation/lib/telefone-mask";
 import type { ResultadoCadastroContatoUra } from "@/modules/atendimento/application/ports/in/cadastrar-contato-ura.provider";
 import type { DocumentoParaEnviar } from "@/modules/atendimento/application/ports/in/enviar-documento-ao-cliente.provider";
 import type {
@@ -9,8 +7,10 @@ import type {
   UltimaTransferencia,
 } from "@/modules/atendimento/application/ports/in/obter-conversa.provider";
 import { ANEXO_LINK_MARGEM_MS, type TipoAnexoMensagem } from "@/shared/kernel/anexo";
+import { formatarCnpj } from "@/shared/kernel/cnpj";
 import { FUSO_DE_NEGOCIO } from "@/shared/kernel/mes-atual";
 import { rotuloDoSetor } from "@/shared/kernel/setores";
+import { telefoneParaExibicao } from "@/shared/kernel/telefone";
 
 type AnexoView = {
   tipo: TipoAnexoMensagem;

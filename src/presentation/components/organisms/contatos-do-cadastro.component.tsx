@@ -13,7 +13,7 @@ import {
 } from "@/presentation/components/molecules/linha-de-contato.component";
 import { Button } from "@/presentation/components/ui/button";
 import { Label } from "@/presentation/components/ui/label";
-import { formatarTelefone } from "@/presentation/lib/telefone-mask";
+import { formatarTelefone } from "@/shared/kernel/telefone";
 
 import type { EditarCadastroOperacionalFormValues } from "./editar-cadastro-operacional-form.component";
 
