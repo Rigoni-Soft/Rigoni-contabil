@@ -43,13 +43,14 @@ export class AvisarPendenciasDasFichas implements AvisarPendenciasDasFichasPort 
 
   private async avisar(avisos: Aviso[]): Promise<Contagem> {
     const contagem = { avisados: 0, falhas: 0 };
-    for (const aviso of avisos) {
-      const feito = await aviso();
-      if (!feito.ok) {
-        console.error("Falha no aviso da Ficha", feito.error);
-        contagem.falhas += 1;
-      } else if (feito.value) contagem.avisados += 1;
-    }
+    for (const aviso of avisos) this.contar(contagem, await aviso());
     return contagem;
+  }
+
+  private contar(contagem: Contagem, feito: Result<boolean, AppError>): void {
+    if (!feito.ok) {
+      console.error("Falha no aviso da Ficha", feito.error);
+      contagem.falhas += 1;
+    } else if (feito.value) contagem.avisados += 1;
   }
 }
