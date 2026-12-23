@@ -303,6 +303,24 @@ describe("BuscarClienteContainer", () => {
     expect(carregarCadastroOperacionalActionMock).not.toHaveBeenCalled();
   });
 
+  it("o Societário, ao escolher um Cliente, vai à tela dele em vez do cadastro operacional", async () => {
+    buscarClientesActionMock.mockResolvedValue({
+      ok: true,
+      data: [{ id: CADASTRO.id, empresa: CADASTRO.empresa, cnpj: CADASTRO.cnpj }],
+    });
+    const usuario = userEvent.setup({ delay: null });
+    renderComQueryClient("funcionario", "societario");
+
+    await usuario.type(screen.getByLabelText(/empresa ou cnpj/i), "Pão");
+    await act(async () => {
+      jest.advanceTimersByTime(300);
+    });
+    await usuario.click(await screen.findByText(CADASTRO.empresa));
+
+    expect(routerPush).toHaveBeenCalledWith(`/clientes/${CADASTRO.id}?voltarPara=/societario`);
+    expect(carregarCadastroOperacionalActionMock).not.toHaveBeenCalled();
+  });
+
   it.each(["funcionario", "lider_setor"] as const)(
     "o ADM (%s), ao escolher um Cliente, vai à tela dele, voltando para a home do ADM",
     async (papel) => {

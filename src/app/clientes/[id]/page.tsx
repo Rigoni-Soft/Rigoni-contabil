@@ -2,12 +2,15 @@ import { redirect } from "next/navigation";
 
 import { Pilha } from "@/presentation/components/atoms/caixa.component";
 import { CampoResponsavel } from "@/presentation/components/molecules/campo-responsavel.component";
+import { CartaoDaTela } from "@/presentation/components/molecules/cartao-da-tela.component";
+import { DadosEmLista } from "@/presentation/components/molecules/dados-em-lista.component";
 import { FalhaDeCarga } from "@/presentation/components/molecules/falha-de-carga.component";
 import { OrigemDoCliente } from "@/presentation/components/molecules/origem-do-cliente.component";
 import { CartaoDosDadosDoCliente } from "@/presentation/components/organisms/cartao-dos-dados-do-cliente.component";
 import { FaixasSemResponsavel } from "@/presentation/components/organisms/faixas-sem-responsavel.component";
 import { ProvidenciasDaFicha } from "@/presentation/components/organisms/providencias-da-ficha.component";
 import { EditarCadastroOperacionalPage } from "@/presentation/components/pages/editar-cadastro-operacional.page";
+import { formatarCnpj } from "@/presentation/lib/cnpj-mask";
 import { CabecalhoDoShellContainer } from "@/presentation/view-models/shell/cabecalho-do-shell.container";
 import {
   carregarRotulosDeSetor,
@@ -61,6 +64,7 @@ import {
   podeAtribuirResponsavel,
   podeVerAcompanhamentoRh,
 } from "@/shared/kernel/papeis";
+import { REGIME_LABEL } from "@/shared/kernel/regimes";
 import { rotuloDoSetor } from "@/shared/kernel/setores";
 
 type Props = {
@@ -301,6 +305,55 @@ function tituloDaPagina(readOnly: boolean) {
   return readOnly ? "Visualizar cadastro operacional" : "Editar cadastro operacional";
 }
 
+async function clienteDoSocietario(
+  id: string,
+  sessao: Sessao,
+  voltarPara?: string,
+  alteracao?: string | string[],
+) {
+  const { operacional, documentos } = await carregarClienteParaPagina(
+    id,
+    sessao.papel,
+    sessao.setor,
+  );
+  if (operacional?.ok && !operacional.value) redirect("/");
+  const cliente = operacional?.ok ? operacional.value : null;
+  const secoes = cliente ? await secoesDaFicha(id, sessao, voltarPara) : {};
+
+  return (
+    <EditarCadastroOperacionalPage
+      header={
+        <CabecalhoDoShellContainer
+          sessao={sessao}
+          sino={<SinoNotificacoesContainer usuarioId={sessao.id} />}
+        />
+      }
+      titulo={cliente?.empresa ?? "Não foi possível carregar o cliente"}
+      voltarHref={hrefSeguro(voltarPara)}
+      {...secoes}
+      formulario={
+        cliente ? (
+          <CartaoDaTela>
+            <DadosEmLista
+              dados={[
+                { rotulo: "CNPJ", valor: formatarCnpj(cliente.cnpj) },
+                { rotulo: "Regime", valor: REGIME_LABEL[cliente.regime] ?? cliente.regime },
+              ]}
+            />
+            <DocumentoContratualDoClienteContainer
+              clienteId={id}
+              documentosIniciais={documentos?.ok ? documentos.value : undefined}
+              alteracaoEmFoco={alteracaoEmFocoDaUrl(alteracao)}
+            />
+          </CartaoDaTela>
+        ) : (
+          falhaDaSecao(id, "o Cliente", voltarPara)
+        )
+      }
+    />
+  );
+}
+
 export default async function Page({ params, searchParams }: Props) {
   const { id } = await params;
   const { voltarPara, alteracao, aba } = await searchParams;
@@ -308,6 +361,8 @@ export default async function Page({ params, searchParams }: Props) {
   const composicao = composicaoDoCadastro(sessao);
   if (composicao.tela === "adm")
     return cadastroDoAdm(id, sessao, composicao.anexarAlteracao, voltarPara, alteracao);
+  if (composicao.tela === "societario")
+    return clienteDoSocietario(id, sessao, voltarPara, alteracao);
   const dadosEditaveis = composicao.podeEditarDados
     ? carregarDadosDoCliente(id)
     : Promise.resolve(null);

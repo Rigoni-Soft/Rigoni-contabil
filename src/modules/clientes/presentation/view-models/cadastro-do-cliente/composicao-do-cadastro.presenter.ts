@@ -1,12 +1,19 @@
 import { pode } from "@/shared/kernel/acesso-ao-cliente";
-import { ehDoAdm, usaCadastroDoRh } from "@/shared/kernel/papeis";
+import { ehDoAdm, PAPEL_ADMIN, usaCadastroDoRh } from "@/shared/kernel/papeis";
+import { SETOR_SOCIETARIO } from "@/shared/kernel/setores";
 
-type TelaDoCadastro = "adm" | "rh" | "operacional";
+type TelaDoCadastro = "adm" | "rh" | "societario" | "operacional";
+
+function telaDoCadastro(papel: string, setor: string): TelaDoCadastro {
+  if (ehDoAdm(papel, setor)) return "adm";
+  if (usaCadastroDoRh(papel, setor)) return "rh";
+  return papel !== PAPEL_ADMIN && setor === SETOR_SOCIETARIO ? "societario" : "operacional";
+}
 
 export function composicaoDoCadastro({ papel, setor }: { papel: string; setor: string }) {
   const ator = { papel, setor };
   const rh = usaCadastroDoRh(papel, setor);
-  const tela: TelaDoCadastro = ehDoAdm(papel, setor) ? "adm" : rh ? "rh" : "operacional";
+  const tela = telaDoCadastro(papel, setor);
   return {
     tela,
     podeEditarDados: pode(ator, "editar_dados_do_cliente"),

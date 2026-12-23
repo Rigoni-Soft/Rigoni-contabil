@@ -50,10 +50,11 @@ test.describe("Societário na busca de Clientes (#495)", () => {
     await page.getByLabel(/empresa ou cnpj/i).fill(EMPRESA);
     await page.getByRole("option", { name: new RegExp(EMPRESA) }).click();
 
-    await expect(
-      page.getByRole("heading", { name: "Visualizar cadastro operacional" }),
-    ).toBeVisible();
-    await expect(page.getByLabel(/^Empresa/)).toHaveValue(EMPRESA);
-    await expect(page.getByRole("button", { name: "Salvar Responsável" })).toHaveCount(0);
+    await expect(page).toHaveURL(`/clientes/${clienteId}?voltarPara=/societario`);
+    await expect(page.getByRole("heading", { level: 1, name: EMPRESA })).toBeVisible();
+    await expect(page.getByText("Simples Nacional", { exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Abrir formulário de alteração" })).toBeVisible();
+    await expect(page.getByLabel("Observações gerais")).toHaveCount(0);
+    await expect(page.getByLabel(/^Empresa/)).toHaveCount(0);
   });
 });

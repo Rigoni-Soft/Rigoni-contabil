@@ -1209,6 +1209,10 @@ que não atribui, vê uma por Setor em que falta ("… no Setor Contábil", `Fai
 - **Cards** (`FilasDeFichas` com `rotulo="Resumo do Societário"`, sobre `CardDeContagem`, na malha `1>2>4`): "Formulários para concluir" (leva à lista de formulários filtrada, também para o Admin), "Providências vencidas" e "Vencem em 7 dias" (levam a `/societario/providencias?filtro=…`); o Líder do Societário ganha o quarto, "Pedidos de cancelamento a anuir". O número vai à direita do rótulo, em tabulares; zero aparece como 0, sem esconder o card.
 - **Lista** (`ProvidenciasEmAberto`, em `ListaComDivisores`, uma linha por empresa): nome, `Etiqueta` do tipo e, em vermelho e com ícone de alerta (não só cor), "N vencidas"; embaixo, cada providência com o prazo à direita ("Venceu em dd/mm/aaaa" em vermelho, "sem prazo" para as postergadas do Cliente) e "(pode ficar para depois)" nas que não travam. "Providenciar" é o botão de contorno da linha. Com filtro, o título vira o do card e "Ver todas as providências" tira o filtro; "Anterior" e "Próxima" paginam de 10 em 10 empresas, sem estado no cliente (a URL guarda filtro e página).
 
+### Tela do Cliente para o Societário
+
+- **Sem cadastro operacional** (decisão do dono, 23/12): o Societário cuida da situação do Cliente junto ao governo. Ao escolher um Cliente na busca vai a `/clientes/[id]`, com a empresa no título, um `CartaoDaTela` com CNPJ, Regime e o documento contratual, e depois a origem, as ações de formulário (alteração, baixa, reativação), os documentos e as providências.
+
 ### Baixa e reativação do Cliente (#485)
 
 - **Onde**: na tela do Cliente, junto do aviso "Abrir formulário de alteração" (mesma faixa de ação, sem cartão próprio), para quem abre formulário de baixa (Admin, ADM e Societário).
