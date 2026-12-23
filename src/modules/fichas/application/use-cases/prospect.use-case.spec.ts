@@ -215,7 +215,7 @@ describe("o que o prospect alcança", () => {
     expect(!vazio.ok && vazio.error).toBeInstanceOf(ValidationError);
     expect(enviada.ok).toBe(true);
     expect(prospects.chamadas.map(([acao]) => acao)).toEqual(["identificar", "enviar"]);
-    expect(notificador.eventos).toEqual([{ tipo: "ficha_enviada", fichaId: "ficha-1" }]);
+    expect(notificador.avisadas).toEqual(["ficha-1"]);
   });
 
   it("anexa documento de sócio e recusa o que é do Societário", async () => {

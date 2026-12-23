@@ -7,6 +7,7 @@ import type { DocumentoDaFichaRepository } from "@/modules/fichas/application/po
 import type { FichaRepository } from "@/modules/fichas/application/ports/out/ficha.repository";
 import type { NotificadorPort } from "@/modules/fichas/application/ports/out/notificador.provider";
 import type { SessaoPort } from "@/modules/fichas/application/ports/out/sessao.provider";
+import { avisando } from "@/modules/fichas/application/services/aviso-da-transicao.service";
 import type { Ficha } from "@/modules/fichas/domain/entities/ficha.entity";
 import { recusaDoCnpjEmUso } from "@/modules/fichas/domain/services/cnpj-em-uso.service";
 import type { AppError } from "@/shared/errors/app.error";
@@ -44,17 +45,7 @@ export class EnviarFicha implements EnviarFichaPort {
     const barrada = await this.barrarTransferencia(lida.value);
     if (!barrada.ok) return barrada;
 
-    const gravada = await this.fichas.enviar(input.fichaId);
-    if (!gravada.ok) return gravada;
-
-    const notificada = await this.notificador.notificar({
-      tipo: "ficha_enviada",
-      fichaId: input.fichaId,
-    });
-    if (!notificada.ok) {
-      console.error("Falha ao notificar o envio da Ficha", input.fichaId, notificada.error);
-    }
-    return ok(undefined);
+    return avisando(this.notificador, input.fichaId, this.fichas.enviar(input.fichaId));
   }
 
   private async barrarTransferencia(ficha: Ficha): Promise<Result<void, AppError>> {

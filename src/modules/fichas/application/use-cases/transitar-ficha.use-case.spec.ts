@@ -15,6 +15,7 @@ import {
   LIDER_ADM,
   LIDER_SN,
   LIDER_SOCIETARIO,
+  NotificadorEspiao,
   sessaoDe,
 } from "../../../../../test-support/fichas-falsas";
 
@@ -22,9 +23,10 @@ function cenario(ator: AtorDaSessaoDto, estado = "aguardando_confirmacao", deleg
   const fichas = new FichaRepositoryEmMemoria();
   fichas.fichas.set("ficha-1", fichaDeAbertura(FICHA_CONFIRMAVEL, estado, { delegadoId }));
   fichas.lideres = [{ id: LIDER_SOCIETARIO.id, nome: "Líder", setor: "societario" }];
-  const caso = new TransitarFicha(sessaoDe(ator), fichas);
+  const notificador = new NotificadorEspiao();
+  const caso = new TransitarFicha(sessaoDe(ator), fichas, notificador);
   const executar = (transicao: TransitarFichaInput) => caso.execute(transicao);
-  return { fichas, executar };
+  return { fichas, notificador, executar };
 }
 
 describe("TransitarFicha", () => {
@@ -45,6 +47,27 @@ describe("TransitarFicha", () => {
 
     expect(resultado.ok).toBe(true);
     expect(fichas.transicoes).toEqual([chamada]);
+  });
+
+  it.each<TransitarFichaInput>([
+    { fichaId: "ficha-1", acao: "confirmar" },
+    { fichaId: "ficha-1", acao: "devolver", motivo: "Falta o RG." },
+  ])("%o avisa o Notificador", async (entrada) => {
+    const { notificador, executar } = cenario(ADMIN);
+
+    await executar(entrada);
+
+    expect(notificador.avisadas).toEqual(["ficha-1"]);
+  });
+
+  it("delegar não avisa, nem a transição recusada", async () => {
+    const delegada = cenario(ADMIN);
+    await delegada.executar({ fichaId: "ficha-1", acao: "delegar", liderId: LIDER_SOCIETARIO.id });
+    const recusada = cenario(LIDER_SN);
+    await recusada.executar({ fichaId: "ficha-1", acao: "confirmar" });
+
+    expect(delegada.notificador.avisadas).toEqual([]);
+    expect(recusada.notificador.avisadas).toEqual([]);
   });
 
   it("o Admin revoga a delegação", async () => {

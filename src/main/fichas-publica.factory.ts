@@ -18,12 +18,12 @@ import { BuscarAtividadeDoProspect } from "@/modules/fichas/application/use-case
 import { CancelarFichasAbandonadas } from "@/modules/fichas/application/use-cases/cancelar-fichas-abandonadas.use-case";
 import { ExpurgarFichasCanceladas } from "@/modules/fichas/application/use-cases/expurgar-fichas-canceladas.use-case";
 import { PreencherPeloLink } from "@/modules/fichas/application/use-cases/preencher-pelo-link.use-case";
-import { NotificadorNuloGateway } from "@/modules/fichas/infra/gateways/notificador-nulo.gateway";
 import { SupabaseArquivoDaFichaStorageGateway } from "@/modules/fichas/infra/gateways/supabase-arquivo-da-ficha-storage.gateway";
 import { SupabaseAtividadesFonteDeBusca } from "@/modules/fichas/infra/gateways/supabase-atividades-fonte-de-busca.gateway";
 import { SupabaseAtividadeRepository } from "@/modules/fichas/infra/repositories/atividade.repository";
 import { SupabaseExpurgoDeFichasRepository } from "@/modules/fichas/infra/repositories/expurgo-de-fichas.repository";
 import { SupabaseProspectRepository } from "@/modules/fichas/infra/repositories/prospect.repository";
+import { NotificadorDeFichaGateway } from "@/modules/notificacoes/infra/gateways/notificador-de-ficha.gateway";
 
 export function makeAbrirLinkDoProspect(): AbrirLinkDoProspectPort {
   return new AbrirLinkDoProspect(new SupabaseProspectRepository(createSupabaseAdmin()));
@@ -41,7 +41,7 @@ export function makePreencherPeloLink(): PreencherPeloLinkPort {
   return new PreencherPeloLink(
     new SupabaseProspectRepository(supabase),
     new SupabaseAtividadeRepository(supabase),
-    new NotificadorNuloGateway(),
+    new NotificadorDeFichaGateway(supabase),
   );
 }
 

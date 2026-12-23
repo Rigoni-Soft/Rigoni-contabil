@@ -82,7 +82,6 @@ import { SalvarPassoDaFicha } from "@/modules/fichas/application/use-cases/salva
 import { TransitarFicha } from "@/modules/fichas/application/use-cases/transitar-ficha.use-case";
 import { ConsultorDeCepHttpGateway } from "@/modules/fichas/infra/gateways/consultor-de-cep-http.gateway";
 import { ConsultorDeCnpjHttpGateway } from "@/modules/fichas/infra/gateways/consultor-de-cnpj-http.gateway";
-import { NotificadorNuloGateway } from "@/modules/fichas/infra/gateways/notificador-nulo.gateway";
 import { SupabaseArquivoDaFichaStorageGateway } from "@/modules/fichas/infra/gateways/supabase-arquivo-da-ficha-storage.gateway";
 import { SupabaseLeitorDoClienteGateway } from "@/modules/fichas/infra/gateways/supabase-leitor-do-cliente.gateway";
 import { SupabaseAtividadeRepository } from "@/modules/fichas/infra/repositories/atividade.repository";
@@ -93,6 +92,7 @@ import { SupabaseDocumentoDoClienteRepository } from "@/modules/fichas/infra/rep
 import { SupabaseFichaRepository } from "@/modules/fichas/infra/repositories/ficha.repository";
 import { SupabaseLinkDaFichaRepository } from "@/modules/fichas/infra/repositories/link-da-ficha.repository";
 import { SupabaseProvidenciaRepository } from "@/modules/fichas/infra/repositories/providencia.repository";
+import { NotificadorDeFichaGateway } from "@/modules/notificacoes/infra/gateways/notificador-de-ficha.gateway";
 import { ObterSessao } from "@/modules/usuarios/application/use-cases/obter-sessao.use-case";
 import { ConsoleRegistroDeErrosGateway as ConsoleUsuarios } from "@/modules/usuarios/infra/gateways/console-registro-de-erros.gateway";
 import { SupabaseSessaoGateway } from "@/modules/usuarios/infra/gateways/supabase-sessao.gateway";
@@ -264,7 +264,7 @@ export async function makeEnviarFicha(): Promise<EnviarFichaPort> {
   return new EnviarFicha(
     sessaoViaUsuarios(supabase),
     new SupabaseFichaRepository(supabase),
-    new NotificadorNuloGateway(),
+    new NotificadorDeFichaGateway(supabase),
     new SupabaseDocumentoDaFichaRepository(supabase),
     new SupabaseCnpjEmUsoRepository(supabase),
   );
@@ -272,7 +272,11 @@ export async function makeEnviarFicha(): Promise<EnviarFichaPort> {
 
 export async function makeTransitarFicha(): Promise<TransitarFichaPort> {
   const supabase = await createSupabaseServer();
-  return new TransitarFicha(sessaoViaUsuarios(supabase), new SupabaseFichaRepository(supabase));
+  return new TransitarFicha(
+    sessaoViaUsuarios(supabase),
+    new SupabaseFichaRepository(supabase),
+    new NotificadorDeFichaGateway(supabase),
+  );
 }
 
 export async function makeListarDelegaveisDaFicha(): Promise<ListarDelegaveisDaFichaPort> {
@@ -303,6 +307,7 @@ export async function makeGerirLinkDaFicha(): Promise<GerirLinkDaFichaPort> {
     new SupabaseFichaRepository(supabase),
     new SupabaseLinkDaFichaRepository(supabase),
     segredoDoLink(),
+    new NotificadorDeFichaGateway(supabase),
   );
 }
 

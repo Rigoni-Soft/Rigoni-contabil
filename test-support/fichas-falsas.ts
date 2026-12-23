@@ -17,10 +17,7 @@ import type {
   LinkDaFichaRepository,
   LinkGravadoDto,
 } from "@/modules/fichas/application/ports/out/link-da-ficha.repository";
-import type {
-  EventoDeFicha,
-  NotificadorPort,
-} from "@/modules/fichas/application/ports/out/notificador.provider";
+import type { NotificadorPort } from "@/modules/fichas/application/ports/out/notificador.provider";
 import type {
   FichaPeloTokenDto,
   ProspectRepository,
@@ -325,10 +322,10 @@ export class ProspectRepositoryEmMemoria implements ProspectRepository {
 }
 
 export class NotificadorEspiao implements NotificadorPort {
-  readonly eventos: EventoDeFicha[] = [];
+  readonly avisadas: string[] = [];
 
-  async notificar(evento: EventoDeFicha): Promise<Result<void, AppError>> {
-    this.eventos.push(evento);
+  async notificar(fichaId: string): Promise<Result<void, AppError>> {
+    this.avisadas.push(fichaId);
     return ok(undefined);
   }
 }

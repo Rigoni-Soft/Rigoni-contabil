@@ -1,6 +1,7 @@
 import { Ficha } from "@/modules/fichas/domain/entities/ficha.entity";
 import { SupabaseDocumentoDaFichaRepository } from "@/modules/fichas/infra/repositories/documento-da-ficha.repository";
 import { SupabaseFichaRepository } from "@/modules/fichas/infra/repositories/ficha.repository";
+import { NotificadorDeFichaGateway } from "@/modules/notificacoes/infra/gateways/notificador-de-ficha.gateway";
 import { ConflictError } from "@/shared/errors/conflict.error";
 import { ForbiddenError } from "@/shared/errors/forbidden.error";
 import { ValidationError } from "@/shared/errors/validation.error";
@@ -25,6 +26,9 @@ const ator = (nome: string): CasoDaFicha => {
 
 const repositorioDe = async (nome: string) =>
   new SupabaseFichaRepository(await entrarComoAtor(ator(nome)));
+
+const notificarComo = async (nome: string, fichaId: string) =>
+  new NotificadorDeFichaGateway(await entrarComoAtor(ator(nome))).notificar(fichaId);
 
 const idsCriados: string[] = [];
 
@@ -236,6 +240,8 @@ describe("devolver", () => {
 
     await (await repositorioDe("Admin")).devolver(peloAdmin, "Rever.");
     await (await repositorioDe("Funcionário do Societário")).devolver(peloSocietario, "Rever.");
+    await notificarComo("Admin", peloAdmin);
+    await notificarComo("Funcionário do Societário", peloSocietario);
 
     expect(await avisados(peloAdmin)).toBe(0);
     expect(await avisados(peloSocietario)).toBeGreaterThan(0);
@@ -264,12 +270,14 @@ describe("devolver", () => {
     const id = await fichaPronta();
 
     await (await repositorioDe("Admin")).devolver(id, "Falta o telefone.");
+    await notificarComo("Admin", id);
 
     const banco = adminDoBanco();
     const { data: avisos } = await banco
       .from("notificacoes")
       .select("destinatario_id, tipo, mensagem")
-      .eq("ficha_id", id);
+      .eq("ficha_id", id)
+      .eq("tipo", "formulario_devolvido");
     const { data: perfis } = await banco
       .from("perfis")
       .select("setor, papel")

@@ -3,7 +3,9 @@ import type {
   TransitarFichaPort,
 } from "@/modules/fichas/application/ports/in/transitar-ficha.provider";
 import type { FichaRepository } from "@/modules/fichas/application/ports/out/ficha.repository";
+import type { NotificadorPort } from "@/modules/fichas/application/ports/out/notificador.provider";
 import type { SessaoPort } from "@/modules/fichas/application/ports/out/sessao.provider";
+import { avisando } from "@/modules/fichas/application/services/aviso-da-transicao.service";
 import type { AtorDaFicha, Ficha } from "@/modules/fichas/domain/entities/ficha.entity";
 import type { AppError } from "@/shared/errors/app.error";
 import { ForbiddenError } from "@/shared/errors/forbidden.error";
@@ -16,6 +18,7 @@ export class TransitarFicha implements TransitarFichaPort {
   constructor(
     private readonly sessao: SessaoPort,
     private readonly fichas: FichaRepository,
+    private readonly notificador: NotificadorPort,
   ) {}
 
   async execute(input: TransitarFichaInput): Promise<Result<void, AppError>> {
@@ -37,11 +40,13 @@ export class TransitarFicha implements TransitarFichaPort {
     if (input.acao === "delegar") return this.delegar(ficha, ator, input.liderId);
     if (input.acao === "devolver") {
       const devolvida = ficha.devolver(ator, input.motivo);
-      return devolvida.ok ? this.fichas.devolver(ficha.id, input.motivo.trim()) : devolvida;
+      return devolvida.ok
+        ? this.avisar(ficha.id, this.fichas.devolver(ficha.id, input.motivo.trim()))
+        : devolvida;
     }
     if (input.acao === "confirmar") {
       const confirmada = ficha.confirmar(ator);
-      return confirmada.ok ? this.fichas.confirmar(ficha.id) : confirmada;
+      return confirmada.ok ? this.avisar(ficha.id, this.fichas.confirmar(ficha.id)) : confirmada;
     }
     if (input.acao === "verificar") {
       const verificada = ficha.verificar(ator);
@@ -51,21 +56,30 @@ export class TransitarFicha implements TransitarFichaPort {
     if (input.acao === "pedir_cancelamento") {
       const pedida = ficha.pedirCancelamento(ator, input.justificativa);
       return pedida.ok
-        ? this.fichas.pedirCancelamento(ficha.id, input.justificativa.trim())
+        ? this.avisar(ficha.id, this.fichas.pedirCancelamento(ficha.id, input.justificativa.trim()))
         : pedida;
     }
     if (input.acao === "anuir_cancelamento") {
       const anuida = ficha.anuirCancelamento(ator);
-      return anuida.ok ? this.fichas.decidirCancelamento(ficha.id, true, null) : anuida;
+      return anuida.ok
+        ? this.avisar(ficha.id, this.fichas.decidirCancelamento(ficha.id, true, null))
+        : anuida;
     }
     if (input.acao === "negar_cancelamento") {
       const negada = ficha.negarCancelamento(ator, input.motivo);
       return negada.ok
-        ? this.fichas.decidirCancelamento(ficha.id, false, input.motivo.trim())
+        ? this.avisar(
+            ficha.id,
+            this.fichas.decidirCancelamento(ficha.id, false, input.motivo.trim()),
+          )
         : negada;
     }
     const revogada = ficha.revogarDelegacao(ator);
     return revogada.ok ? this.fichas.revogarDelegacao(ficha.id) : revogada;
+  }
+
+  private avisar(fichaId: string, transicao: Promise<Result<void, AppError>>) {
+    return avisando(this.notificador, fichaId, transicao);
   }
 
   private async cancelar(

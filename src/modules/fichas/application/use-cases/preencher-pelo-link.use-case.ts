@@ -5,6 +5,7 @@ import type {
 import type { AtividadeRepository } from "@/modules/fichas/application/ports/out/atividade.repository";
 import type { NotificadorPort } from "@/modules/fichas/application/ports/out/notificador.provider";
 import type { ProspectRepository } from "@/modules/fichas/application/ports/out/prospect.repository";
+import { avisando } from "@/modules/fichas/application/services/aviso-da-transicao.service";
 import {
   abrirParaEscrever,
   type FichaAberta,
@@ -133,15 +134,6 @@ export class PreencherPeloLink implements PreencherPeloLinkPort {
   }
 
   private async enviar({ hash, ficha }: FichaAberta): Promise<Result<void, AppError>> {
-    const enviada = await this.prospects.enviar(hash);
-    if (!enviada.ok) return enviada;
-    const notificada = await this.notificador.notificar({
-      tipo: "ficha_enviada",
-      fichaId: ficha.fichaId,
-    });
-    if (!notificada.ok) {
-      console.error("Falha ao notificar o envio da Ficha", ficha.fichaId, notificada.error);
-    }
-    return ok(undefined);
+    return avisando(this.notificador, ficha.fichaId, this.prospects.enviar(hash));
   }
 }

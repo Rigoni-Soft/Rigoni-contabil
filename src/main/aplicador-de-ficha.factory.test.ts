@@ -2,6 +2,7 @@ import { AplicadorDeFichaNoClienteAdapter } from "@/main/aplicador-de-ficha.fact
 import { SupabaseClienteDaFichaRepository } from "@/modules/clientes/infra/repositories/cliente-da-ficha.repository";
 import { Ficha } from "@/modules/fichas/domain/entities/ficha.entity";
 import { SupabaseFichaRepository } from "@/modules/fichas/infra/repositories/ficha.repository";
+import { NotificadorDeFichaGateway } from "@/modules/notificacoes/infra/gateways/notificador-de-ficha.gateway";
 import { ConflictError } from "@/shared/errors/conflict.error";
 import { ForbiddenError } from "@/shared/errors/forbidden.error";
 import { ValidationError } from "@/shared/errors/validation.error";
@@ -52,6 +53,8 @@ const ator = (nome: string): CasoDaFicha => {
 
 const repositorioDe = async (nome: string) =>
   new SupabaseFichaRepository(await entrarComoAtor(ator(nome)));
+const notificarComo = async (nome: string, fichaId: string) =>
+  new NotificadorDeFichaGateway(await entrarComoAtor(ator(nome))).notificar(fichaId);
 const aplicador = () =>
   new AplicadorDeFichaNoClienteAdapter(
     new SupabaseFichaRepository(adminDoBanco()),
@@ -93,6 +96,7 @@ async function fichaConfirmada(
     resultados.push(await adm.salvarPasso(id, passo, dados));
   }
   resultados.push(await adm.enviar(id), await (await repositorioDe("Admin")).confirmar(id));
+  await notificarComo("Admin", id);
   if (verificar) {
     resultados.push(await (await repositorioDe("Funcionário do Societário")).verificar(id));
   }
@@ -155,7 +159,7 @@ describe("verificação do Societário", () => {
     id = await fichaConfirmada(PASSOS, false, "abertura", false);
   });
 
-  it("avisa o Societário quando o Admin confirma, com o tipo e o nome da empresa", async () => {
+  it("avisa o Societário e o ADM quando o Admin confirma, com o tipo e o nome da empresa", async () => {
     const avisos = await linhas("notificacoes", "ficha_id", id);
     const paraOSocietario = avisos.filter(
       (aviso) => aviso.destinatario_id !== undefined && aviso.tipo === "formulario_confirmado",
@@ -163,7 +167,7 @@ describe("verificação do Societário", () => {
     const societario = await idDe("Funcionário do Societário");
 
     expect(paraOSocietario.map((aviso) => aviso.destinatario_id)).toContain(societario);
-    expect(paraOSocietario.map((aviso) => aviso.destinatario_id)).not.toContain(
+    expect(paraOSocietario.map((aviso) => aviso.destinatario_id)).toContain(
       await idDe("Funcionário do ADM"),
     );
     expect(paraOSocietario[0].mensagem).toBe("Abertura de empresa: Padaria Pão Quente Ltda");
@@ -617,6 +621,7 @@ describe("Ficha de alteração", () => {
     for (const proxima of [
       await adm.enviar(id),
       await (await repositorioDe("Admin")).confirmar(id),
+      await notificarComo("Admin", id),
       await (await repositorioDe("Funcionário do Societário")).verificar(id),
     ]) {
       if (!proxima.ok) throw new Error(proxima.error.message);
@@ -884,6 +889,7 @@ describe("Ficha de alteração", () => {
       for (const proxima of [
         await adm.enviar(id),
         await (await repositorioDe("Admin")).confirmar(id),
+        await notificarComo("Admin", id),
         await (await repositorioDe("Funcionário do Societário")).verificar(id),
       ]) {
         if (!proxima.ok) throw new Error(proxima.error.message);

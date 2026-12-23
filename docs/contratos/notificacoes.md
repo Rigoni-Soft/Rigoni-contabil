@@ -29,6 +29,27 @@ usuário (RLS).
 Tipo fora dessa lista é recusado (`22023`) e pelo `CHECK`. Setor sem Líder ativo, ou usuário desativado, não gera linha. A
 função não é executável por `anon` nem por `authenticated`.
 
+## Tipos da Ficha
+
+O `fichas` chama a porta `Notificador` (adapter `NotificadorDeFichaGateway`, em `notificacoes/infra/gateways`) depois de
+cada transição. A função de banco `notificar_ficha(ficha)` lê os eventos da linha do tempo ainda não avisados **de quem a
+chama** (a sessão; no link do prospect, sem sessão), avisa cada um uma única vez e resolve os destinatários por Papel e
+Setor. Ela é executável por `authenticated` e `service_role`, nunca por `anon`. Quem fez a ação não recebe o próprio
+aviso; usuário desativado ou banido também não.
+
+| Tipo | Destinatários |
+|---|---|
+| `formulario_link_gerado`, `formulario_enviado_pelo_prospect` | ADM e Admin. |
+| `formulario_enviado_ao_adm` | ADM. |
+| `formulario_para_confirmar` | Admin e o delegado da confirmação. |
+| `formulario_confirmado` | Societário e ADM. |
+| `formulario_devolvido` | ADM; também o Admin quando quem devolve é do Societário. |
+| `formulario_cancelamento_pedido` | Societário. |
+| `formulario_cancelamento_anuido`, `formulario_cancelamento_negado` | ADM e Admin. |
+
+"ADM" e "Societário" são todos os usuários ativos do Setor (não só o Líder); o Admin é o Papel. Delegar, revogar a
+delegação, verificar e cancelar direto não avisam.
+
 ## Server Actions do sino
 
 Em `modules/notificacoes/presentation/view-models/sino/notificacoes.actions.ts`:

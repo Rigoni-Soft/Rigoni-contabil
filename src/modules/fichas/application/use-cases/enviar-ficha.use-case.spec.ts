@@ -49,7 +49,7 @@ describe("EnviarFicha", () => {
 
     expect(resultado.ok).toBe(true);
     expect(fichas.enviadas).toEqual(["ficha-1"]);
-    expect(notificador.eventos).toEqual([{ tipo: "ficha_enviada", fichaId: "ficha-1" }]);
+    expect(notificador.avisadas).toEqual(["ficha-1"]);
   });
 
   it("a falha do Notificador não desfaz o envio e fica registrada", async () => {
@@ -63,7 +63,7 @@ describe("EnviarFicha", () => {
     expect(resultado.ok).toBe(true);
     expect(fichas.enviadas).toEqual(["ficha-1"]);
     expect(console.error).toHaveBeenCalledWith(
-      "Falha ao notificar o envio da Ficha",
+      "Falha ao notificar sobre a Ficha",
       "ficha-1",
       falha,
     );
@@ -80,7 +80,7 @@ describe("EnviarFicha", () => {
 
     expect(!resultado.ok && resultado.error).toBeInstanceOf(ValidationError);
     expect(fichas.enviadas).toHaveLength(0);
-    expect(notificador.eventos).toHaveLength(0);
+    expect(notificador.avisadas).toHaveLength(0);
   });
 
   it("recusa a Ficha sem passo nenhum", async () => {

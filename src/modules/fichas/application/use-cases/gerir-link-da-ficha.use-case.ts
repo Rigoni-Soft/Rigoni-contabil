@@ -5,7 +5,9 @@ import type {
 } from "@/modules/fichas/application/ports/in/gerir-link-da-ficha.provider";
 import type { FichaRepository } from "@/modules/fichas/application/ports/out/ficha.repository";
 import type { LinkDaFichaRepository } from "@/modules/fichas/application/ports/out/link-da-ficha.repository";
+import type { NotificadorPort } from "@/modules/fichas/application/ports/out/notificador.provider";
 import type { SessaoPort } from "@/modules/fichas/application/ports/out/sessao.provider";
+import { avisando } from "@/modules/fichas/application/services/aviso-da-transicao.service";
 import type { AppError } from "@/shared/errors/app.error";
 import { ForbiddenError } from "@/shared/errors/forbidden.error";
 import { NotFoundError } from "@/shared/errors/not-found.error";
@@ -19,6 +21,7 @@ export class GerirLinkDaFicha implements GerirLinkDaFichaPort {
     private readonly fichas: FichaRepository,
     private readonly links: LinkDaFichaRepository,
     private readonly segredo: string,
+    private readonly notificador: NotificadorPort,
   ) {}
 
   async execute(input: GerirLinkDaFichaInput): Promise<Result<GerirLinkDaFichaOutput, AppError>> {
@@ -32,7 +35,9 @@ export class GerirLinkDaFicha implements GerirLinkDaFichaPort {
     const autorizada = lida.value.autorizaLink(ator, input.acao);
     if (!autorizada.ok) return autorizada;
 
-    if (input.acao === "gerar") return this.gerar(input.fichaId);
+    if (input.acao === "gerar") {
+      return avisando(this.notificador, input.fichaId, this.gerar(input.fichaId));
+    }
     const feito = await this.links.revogar(input.fichaId);
     return feito.ok ? ok({ token: null }) : feito;
   }
