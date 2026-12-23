@@ -1,8 +1,6 @@
+import type { ClienteDoSocietarioDto } from "@/modules/clientes/application/dtos/cliente-do-societario.dto";
 import type { ConsultarClienteDoSocietarioPort } from "@/modules/clientes/application/ports/in/consultar-cliente-do-societario.provider";
-import type {
-  ClienteDoSocietarioDto,
-  ClienteQueryPort,
-} from "@/modules/clientes/application/ports/out/cliente-query.provider";
+import type { ClienteQueryPort } from "@/modules/clientes/application/ports/out/cliente-query.provider";
 import type { SessaoPort } from "@/modules/clientes/application/ports/out/sessao.provider";
 import type { AppError } from "@/shared/errors/app.error";
 import { ForbiddenError } from "@/shared/errors/forbidden.error";

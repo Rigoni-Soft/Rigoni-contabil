@@ -1,12 +1,12 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 
+import type { ClienteDoSocietarioDto } from "@/modules/clientes/application/dtos/cliente-do-societario.dto";
 import type { DadosDoClienteDto } from "@/modules/clientes/application/dtos/dados-do-cliente.dto";
 import type {
   CadastroOperacionalClienteDto,
   CadastroRhClienteDto,
   ClienteDaBuscaDto,
-  ClienteDoSocietarioDto,
   ClienteQueryPort,
   DestinosDoSetorDto,
   ResponsavelOpcaoDto,

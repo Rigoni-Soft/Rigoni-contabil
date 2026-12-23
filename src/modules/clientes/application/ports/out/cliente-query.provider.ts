@@ -1,3 +1,4 @@
+import type { ClienteDoSocietarioDto } from "@/modules/clientes/application/dtos/cliente-do-societario.dto";
 import type { DadosDoClienteDto } from "@/modules/clientes/application/dtos/dados-do-cliente.dto";
 import type { ParcelamentoSalvo } from "@/modules/clientes/application/ports/out/cliente-parcelamento.repository";
 import type { ContatoProps } from "@/modules/clientes/domain/value-objects/contato.vo";
@@ -39,8 +40,6 @@ export type CadastroRhClienteDto = SugestaoClienteDto &
 export type ResponsavelOpcaoDto = { id: string; nome: string };
 
 type SugestaoClienteDto = { id: string; empresa: string; cnpj: string };
-
-export type ClienteDoSocietarioDto = SugestaoClienteDto & { regime: string };
 
 export type ClienteDaBuscaDto = SugestaoClienteDto & {
   situacao: SituacaoDoCliente;
