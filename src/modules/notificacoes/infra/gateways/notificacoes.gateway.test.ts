@@ -19,7 +19,18 @@ let clienteId: string;
 
 let gateway: SupabaseNotificacoesGateway;
 
+const EMAIL_DO_SETOR_NOVO = `lider-${SETOR_NOVO}@teste.local`;
+
+async function removerSetorNovo() {
+  const admin = criarAdminLocal(SERVICE_KEY);
+  await removerClientesDeTeste([CNPJ_DO_SETOR_NOVO]);
+  const { data } = await admin.from("perfis").select("id").eq("email", EMAIL_DO_SETOR_NOVO);
+  for (const { id } of data ?? []) await admin.auth.admin.deleteUser(id);
+  await admin.from("setores").delete().eq("slug", SETOR_NOVO);
+}
+
 beforeAll(async () => {
+  await removerSetorNovo();
   await removerClientesDeTeste([CNPJ]);
   clienteId = await criarClienteDeTeste(CNPJ, "simples_nacional");
   const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
@@ -31,7 +42,10 @@ beforeAll(async () => {
   gateway = new SupabaseNotificacoesGateway(supabase);
 });
 
-afterAll(() => removerClientesDeTeste([CNPJ]));
+afterAll(async () => {
+  await removerSetorNovo();
+  await removerClientesDeTeste([CNPJ]);
+});
 
 describe("SupabaseNotificacoesGateway (#142, integração)", () => {
   it("lista mapeando a linha para o DTO, sem expor nomes de coluna do banco", async () => {
@@ -89,7 +103,7 @@ describe("SupabaseNotificacoesGateway (#142, integração)", () => {
 
   it("Setor criado depois pelo ADM também recebe o Novo cliente (#492)", async () => {
     const admin = criarAdminLocal(SERVICE_KEY);
-    const email = `lider-${SETOR_NOVO}@teste.local`;
+    const email = EMAIL_DO_SETOR_NOVO;
     const usuario = await admin.auth.admin.createUser({
       email,
       password: "lider123",
@@ -97,34 +111,28 @@ describe("SupabaseNotificacoesGateway (#142, integração)", () => {
     });
     if (usuario.error) throw new Error(usuario.error.message);
     const id = usuario.data.user.id;
-    try {
-      const gravacoes = [
-        await admin.from("setores").insert({ slug: SETOR_NOVO, nome: "Setor Criado 492" }),
-        await admin.from("perfis").insert({
-          id,
-          nome: "Líder do Setor novo",
-          email,
-          papel: "lider_setor",
-          setor: SETOR_NOVO,
-          senha_trocada_em: new Date().toISOString(),
-        }),
-      ];
-      const falha = gravacoes.find(({ error }) => error);
-      if (falha?.error) throw new Error(falha.error.message);
-      await criarClienteDeTeste(CNPJ_DO_SETOR_NOVO, "lucro_presumido");
+    const gravacoes = [
+      await admin.from("setores").insert({ slug: SETOR_NOVO, nome: "Setor Criado 492" }),
+      await admin.from("perfis").insert({
+        id,
+        nome: "Líder do Setor novo",
+        email,
+        papel: "lider_setor",
+        setor: SETOR_NOVO,
+        senha_trocada_em: new Date().toISOString(),
+      }),
+    ];
+    const falha = gravacoes.find(({ error }) => error);
+    if (falha?.error) throw new Error(falha.error.message);
+    await criarClienteDeTeste(CNPJ_DO_SETOR_NOVO, "lucro_presumido");
 
-      const { data, error } = await admin
-        .from("notificacoes")
-        .select("tipo, setor")
-        .eq("destinatario_id", id);
-      if (error) throw new Error(error.message);
+    const { data, error } = await admin
+      .from("notificacoes")
+      .select("tipo, setor")
+      .eq("destinatario_id", id);
+    if (error) throw new Error(error.message);
 
-      expect(data).toEqual([{ tipo: "novo_cliente", setor: SETOR_NOVO }]);
-    } finally {
-      await removerClientesDeTeste([CNPJ_DO_SETOR_NOVO]);
-      await admin.auth.admin.deleteUser(id);
-      await admin.from("setores").delete().eq("slug", SETOR_NOVO);
-    }
+    expect(data).toEqual([{ tipo: "novo_cliente", setor: SETOR_NOVO }]);
   });
 
   it("conta os não vistos e marca como visto", async () => {

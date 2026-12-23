@@ -46,6 +46,7 @@ const CNPJS = [
   "77889900000166",
   "77889900000247",
   "77889900000328",
+  "77889900000409",
 ];
 
 const ator = (nome: string): CasoDaFicha => {
@@ -196,35 +197,39 @@ describe("avisos da conclusão", () => {
     return data;
   };
 
-  it("o novo cliente da transferência ganha os dados, sem linha repetida", async () => {
-    const id = await fichaConfirmada(
-      {
-        ...PASSOS,
-        empresa: {
-          ...PASSOS.empresa,
-          cnpj: "77889900000166",
-          dataDeInicio: "2026-03-01",
-          escritorioAntigo: "Escritório Antigo Ltda",
-        },
-      },
-      true,
+  it.each([
+    ["abertura", "77889900000409", {}],
+    [
       "transferencia",
-    );
-    await concluirEAvisar(id, "77889900000166", SOCIETARIO, "transferencia");
-    const [cliente] = await clientesComCnpj("77889900000166");
+      "77889900000166",
+      { dataDeInicio: "2026-03-01", escritorioAntigo: "Escritório Antigo Ltda" },
+    ],
+  ] as const)(
+    "o novo cliente da %s ganha os dados, sem linha repetida",
+    async (tipo, cnpj, extras) => {
+      const id = await fichaConfirmada(
+        { ...PASSOS, empresa: { ...PASSOS.empresa, cnpj, ...extras } },
+        true,
+        tipo,
+      );
+      await concluirEAvisar(id, cnpj, SOCIETARIO, tipo);
+      const [cliente] = await clientesComCnpj(cnpj);
 
-    const avisos = await idsDosAvisos("novo_cliente", cliente.id as string);
+      const avisos = await idsDosAvisos("novo_cliente", cliente.id as string);
 
-    expect(avisos.length).toBeGreaterThan(0);
-    expect(new Set(avisos.map((aviso) => aviso.destinatario_id)).size).toBe(avisos.length);
-    expect(avisos[0].dados).toMatchObject({
-      origem: "transferencia",
-      cnpj: "77889900000166",
-      dataDeInicio: "2026-03-01",
-      escritorioAntigo: "Escritório Antigo Ltda",
-      email: "contato@padaria.test",
-    });
-  });
+      expect(avisos.length).toBeGreaterThan(0);
+      expect(new Set(avisos.map((aviso) => aviso.destinatario_id)).size).toBe(avisos.length);
+      expect(avisos[0].dados).toMatchObject({
+        origem: tipo,
+        cnpj,
+        email: "contato@padaria.test",
+        ...extras,
+      });
+      expect(Object.hasOwn(avisos[0].dados as object, "escritorioAntigo")).toBe(
+        tipo === "transferencia",
+      );
+    },
+  );
 
   it("a baixa avisa o Líder de cada Setor e o Responsável, sem Recepção nem Admin", async () => {
     const clienteId = await criarClienteDeTeste("77889900000247", "simples_nacional");
