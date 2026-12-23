@@ -1215,6 +1215,7 @@ que não atribui, vê uma por Setor em que falta ("… no Setor Contábil", `Fai
 
 ### Tela do Cliente para o Societário
 
+- **Peças:** a página `ClienteDoSocietarioPage` monta o organismo `DadosDoClienteDoSocietario` (CNPJ, Regime e documento contratual; na falha de carga, `FalhaDeCarga` com "Tentar novamente") e as seções da Ficha. A consulta lê só empresa, CNPJ e Regime.
 - **Sem cadastro operacional:** o Societário cuida da situação do Cliente junto ao governo. Ao escolher um Cliente na busca vai a `/clientes/[id]`, com a empresa no título, um `CartaoDaTela` com CNPJ, Regime e o documento contratual, e depois a origem, as ações de formulário (alteração, baixa, reativação), os documentos e as providências.
 
 ### Baixa e reativação do Cliente (#485)
