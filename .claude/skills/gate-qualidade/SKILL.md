@@ -22,7 +22,7 @@ Argumento: `$ARGUMENTS` = base do diff. Sem base: `gh pr view --json baseRefName
 3. **Registrar** no ledger e **rodar de novo** a mesma etapa. Só avança com zero apontamentos novos.
 4. **Teto: 5 rodadas por etapa** (esperar resposta do usuário não conta). Estourou → pare e reporte o que falta e por quê (apontamento que reaparece indica causa raiz não tratada).
 5. **Etapa posterior que muda UI** (`*.tsx`, `*.css`, `DESIGN.md`) reabre a etapa 1: ao fechar essa etapa, rode o `impeccable audit` de novo, mandando o auditor varrer só os arquivos que ela tocou, e registre a nota no ledger. A nota 20/20 (ou 19/20) vale para o código que ela auditou, não para o que mudou depois.
-6. Etapa que mudou arquivo → **um commit** (Conventional Commits). Antes de commitar rode `npx eslint` nos `*.ts`/`*.tsx` do commit (a regra de HTML cru fora de `atoms/` e `ui/` só o lint pega) e confira `git diff --cached --name-only`: só entram arquivos que o gate tocou, nunca `git add -A`.
+6. Etapa que mudou arquivo → **um commit** (Conventional Commits). Antes de commitar rode `npx eslint` nos `*.ts`/`*.tsx` do commit (a regra de HTML cru fora de `atoms/` e `ui/` só o lint pega) e `npx prettier --write` nos arquivos do commit, e confira `git diff --cached --name-only`: só entram arquivos que o gate tocou, nunca `git add -A`.
 
 ## Etapas (nesta ordem, sem pular)
 
