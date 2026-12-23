@@ -42,12 +42,7 @@ export function ItemDeNotificacao({ notificacao, aoSelecionar }: ItemDeNotificac
             novo:{" "}
           </Texto>
         )}
-        <Texto
-          como="span"
-          variante="corpo"
-          title={notificacao.titulo}
-          className="line-clamp-3 block text-inherit"
-        >
+        <Texto como="span" variante="corpo" className="block break-words text-inherit">
           {notificacao.titulo}
         </Texto>
         <Texto como="span" variante="nota" className="block">

@@ -1,5 +1,6 @@
 import { Bell } from "lucide-react";
 
+import { AvisoDeStatus } from "@/presentation/components/atoms/aviso-de-status.component";
 import { Caixa, Pilha } from "@/presentation/components/atoms/caixa.component";
 import { Texto } from "@/presentation/components/atoms/texto.component";
 import {
@@ -78,9 +79,11 @@ export function SinoNotificacoes({
         <Pilha espaco={2} className="min-h-0 flex-1 overflow-auto p-3">
           {estado === "erro" && (
             <>
-              <Texto variante="alerta" role="alert">
-                Não foi possível carregar as notificações.
-              </Texto>
+              <AvisoDeStatus
+                tipo="erro"
+                legivel
+                texto="Não foi possível carregar as notificações."
+              />
               <Button type="button" variant="outline" onClick={aoTentarDeNovo}>
                 Tentar de novo
               </Button>

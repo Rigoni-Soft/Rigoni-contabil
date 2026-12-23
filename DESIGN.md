@@ -1481,8 +1481,9 @@ véu. O Container abre e fecha o `<dialog>` (a View só recebe props). Sem pági
 visto em destaque (`bg-accent`, `font-medium`, contorno `primary` e um ponto `primary` de 10 px antes do texto, com "novo" só para leitor de tela; sem barra lateral grossa); visto
 esmaecido (`muted-foreground`, sem fundo, contorno `input` para o limite do alvo passar de 3:1 no tema claro) com o selo "visto" em texto. "Carregar mais" (`outline`)
 fecha a lista de 30 em 30. Abrir o modal não marca nada: só o clique na notificação marca como vista,
-fecha o modal e navega a `/clientes/[id]` (a de nova alteração, a `/clientes/[id]?alteracao=N`,
-que destaca o botão do documento, ver "Destaque ao chegar por aviso"). Contador por polling de 30 s e a cada navegação, sem som.
+fecha o modal e navega ao destino do aviso: as de Cliente a `/clientes/[id]` (a de nova alteração, a `/clientes/[id]?alteracao=N`,
+que destaca o botão do documento, ver "Destaque ao chegar por aviso"), as da Ficha a `/admin/formularios/[id]` e a de
+prazo de providência a `/societario/providencias`. O texto do aviso aparece inteiro, sem corte por linhas. Contador por polling de 30 s e a cada navegação, sem som.
 
 Robustez: uma região `status` visualmente oculta anuncia "N notificação(ões) não vista(s)"
 só quando o contador sobe depois da primeira leitura da tela (o foco não passa pelo sino durante o polling; o nome do botão já traz a contagem de quem acabou de chegar); o modal se nomeia pelo
