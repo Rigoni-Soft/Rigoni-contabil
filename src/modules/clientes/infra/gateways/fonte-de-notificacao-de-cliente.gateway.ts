@@ -2,11 +2,14 @@ import { formatarCnpj } from "@/shared/kernel/cnpj";
 import { formatarDataIso } from "@/shared/kernel/data-iso";
 import type {
   ApresentacaoDaNotificacao,
+  DadosDaNotificacao,
   FonteDeNotificacaoPort,
   NotificacaoParaApresentar,
 } from "@/shared/kernel/notificacoes";
 import { REGIME_LABEL } from "@/shared/kernel/regimes";
 import { rotaDoSetor } from "@/shared/kernel/setores";
+import { telefoneParaExibicao } from "@/shared/kernel/telefone";
+import { juntar } from "@/shared/kernel/texto";
 
 const TITULOS: Record<string, string> = {
   novo_cliente: "Novo cliente",
@@ -18,13 +21,10 @@ const TITULOS: Record<string, string> = {
 const rotuloDoRegime = (regime: string | null | undefined): string | null =>
   regime && Object.hasOwn(REGIME_LABEL, regime) ? REGIME_LABEL[regime] : null;
 
-const juntar = (partes: (string | false | null | undefined)[]) =>
-  partes.filter(Boolean).join(" · ");
-
-const empresaDe = (dados: Record<string, string>) =>
+const empresaDe = (dados: DadosDaNotificacao) =>
   juntar([dados.razaoSocial, dados.cnpj && formatarCnpj(dados.cnpj)]);
 
-function tituloDaConclusao(tipo: string, dados: Record<string, string>): string {
+function tituloDaConclusao(tipo: string, dados: DadosDaNotificacao): string {
   if (tipo === "cliente_baixado") {
     const fim = dados.dataDeFim && `fim em ${formatarDataIso(dados.dataDeFim)}`;
     return `${TITULOS[tipo]}: ${juntar([empresaDe(dados), fim])}`;
@@ -35,21 +35,24 @@ function tituloDaConclusao(tipo: string, dados: Record<string, string>): string 
   return `${TITULOS[tipo]}: ${juntar([dados.razaoSocial, regimes.join(" → ")])}`;
 }
 
-function tituloDoNovoCliente(regime: string | null, dados: Record<string, string> | null): string {
+function apresentarNovoCliente(
+  regime: string | null,
+  dados: DadosDaNotificacao | null,
+): { titulo: string; detalhes?: string } {
   const cabecalho =
     dados?.origem === "transferencia"
       ? `${TITULOS.novo_cliente}, transferido de outro escritório`
       : TITULOS.novo_cliente;
   const titulo = juntar([cabecalho, rotuloDoRegime(regime)]);
-  if (!dados) return titulo;
+  if (!dados) return { titulo };
   const detalhes = juntar([
     empresaDe(dados),
     dados.dataDeInicio && `início em ${formatarDataIso(dados.dataDeInicio)}`,
-    dados.telefone,
+    dados.telefone && telefoneParaExibicao(dados.telefone),
     dados.email,
     dados.escritorioAntigo && `antes em ${dados.escritorioAntigo}`,
   ]);
-  return `${titulo}: ${detalhes}`;
+  return { titulo, detalhes };
 }
 
 function linkDoNovoCliente(clienteId: string | null, setor: string | null): string {
@@ -64,7 +67,9 @@ export class FonteDeNotificacaoDeCliente implements FonteDeNotificacaoPort {
   apresentar(notificacao: NotificacaoParaApresentar): ApresentacaoDaNotificacao {
     if (notificacao.tipo === "novo_cliente") {
       return {
-        titulo: notificacao.mensagem ?? tituloDoNovoCliente(notificacao.regime, notificacao.dados),
+        ...(notificacao.mensagem
+          ? { titulo: notificacao.mensagem }
+          : apresentarNovoCliente(notificacao.regime, notificacao.dados)),
         href: linkDoNovoCliente(notificacao.clienteId, notificacao.setor),
       };
     }

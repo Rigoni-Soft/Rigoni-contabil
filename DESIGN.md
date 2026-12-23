@@ -511,7 +511,7 @@ dois campos.
 canônico bem definido (CNPJ: `00.000.000/0000-00`), a formatação acontece
 progressivamente enquanto o usuário digita, via `Controller` controlado
 (não `register` — precisa interceptar `onChange` pra reformatar o valor).
-A máscara é puramente visual (`src/presentation/lib/cnpj-mask.ts`); a
+A máscara é puramente visual (`src/shared/kernel/cnpj.ts`); a
 validação de formato de verdade (dígito verificador) é uma função separada
 (`cnpj-validation.ts`, mesmo `presentation/lib/`) rodada via
 `.refine()` no schema Zod — `view-models` não podem importar `domain`
@@ -520,7 +520,7 @@ duplica de propósito o algoritmo do domínio só pra dar feedback cedo; a
 validação que vale de verdade continua do lado do servidor.
 
 **Confirmado em #34 (Telefone):** segundo consumidor do padrão de máscara —
-`telefone-mask.ts` formata progressivamente `(00) 0000-0000` (fixo, 10
+`src/shared/kernel/telefone.ts` formata progressivamente `(00) 0000-0000` (fixo, 10
 dígitos) ou `(00) 00000-0000` (celular, 11 dígitos), mesma técnica
 (`Controller` controlado, não `register`). Diferença do CNPJ: Telefone não
 tem VO próprio com dígito verificador no domínio (`Contato.criar` só exige
@@ -1483,7 +1483,7 @@ esmaecido (`muted-foreground`, sem fundo, contorno `input` para o limite do alvo
 fecha a lista de 30 em 30. Abrir o modal não marca nada: só o clique na notificação marca como vista,
 fecha o modal e navega ao destino do aviso: as de Cliente a `/clientes/[id]` (a de nova alteração, a `/clientes/[id]?alteracao=N`,
 que destaca o botão do documento, ver "Destaque ao chegar por aviso"), as da Ficha a `/admin/formularios/[id]` e a de
-prazo de providência a `/societario/providencias`. O texto do aviso aparece inteiro, sem corte por linhas. Contador por polling de 30 s e a cada navegação, sem som.
+prazo de providência a `/societario/providencias`. O texto da notificação aparece inteiro, sem corte por linhas. A de Novo cliente traz o cabeçalho (com o Regime) como título e os dados da empresa numa segunda linha, no estilo de nota. Contador por polling de 30 s e a cada navegação, sem som.
 
 Robustez: uma região `status` visualmente oculta anuncia "N notificação(ões) não vista(s)"
 só quando o contador sobe depois da primeira leitura da tela (o foco não passa pelo sino durante o polling; o nome do botão já traz a contagem de quem acabou de chegar); o modal se nomeia pelo

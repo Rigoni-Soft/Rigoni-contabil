@@ -52,3 +52,7 @@ export function emojiValido(texto: string): boolean {
     TEM_PICTOGRAMA.test(texto)
   );
 }
+
+export function juntar(partes: (string | false | null | undefined)[]): string {
+  return partes.filter(Boolean).join(" · ");
+}

@@ -14,6 +14,7 @@ export function notificacaoParaView(notificacao: NotificacaoDto): NotificacaoDoS
   return {
     id: notificacao.id,
     titulo: notificacao.titulo,
+    detalhes: notificacao.detalhes,
     quando: QUANDO.format(new Date(notificacao.criadoEm)),
     visto: notificacao.vistoEm !== null,
     href: notificacao.href,

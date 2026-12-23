@@ -45,7 +45,7 @@ describe("FonteDeNotificacaoDeFicha", () => {
 
   it("o devolvido diz o motivo", () => {
     expect(apresentar("formulario_devolvido", "Falta o telefone")).toEqual({
-      titulo: "Formulário devolvido: Falta o telefone",
+      titulo: "Formulário devolvido. Falta o telefone",
       href: HREF,
     });
     expect(apresentar("formulario_devolvido", null).titulo).toBe("Formulário devolvido");

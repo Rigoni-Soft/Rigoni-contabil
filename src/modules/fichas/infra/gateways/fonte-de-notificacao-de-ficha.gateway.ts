@@ -1,11 +1,13 @@
 import { formatarDataIso } from "@/shared/kernel/data-iso";
 import type {
   ApresentacaoDaNotificacao,
+  DadosDaNotificacao,
   FonteDeNotificacaoPort,
   NotificacaoParaApresentar,
 } from "@/shared/kernel/notificacoes";
 import { ROTA_FICHAS } from "@/shared/kernel/rotas";
 import { ROTA_SOCIETARIO_PROVIDENCIAS, SETOR_SOCIETARIO } from "@/shared/kernel/setores";
+import { juntar } from "@/shared/kernel/texto";
 
 const TITULOS: Readonly<Record<string, string>> = {
   formulario_link_gerado: "Link do prospect gerado",
@@ -27,7 +29,7 @@ const TITULOS_DE_PRAZO: Readonly<Record<string, string>> = {
 
 function apresentarPrazo(
   tipo: string,
-  dados: Record<string, string> | null,
+  dados: DadosDaNotificacao | null,
 ): ApresentacaoDaNotificacao {
   const partes = [
     dados?.providencia,
@@ -35,7 +37,7 @@ function apresentarPrazo(
     dados?.prazo && `prazo ${formatarDataIso(dados.prazo)}`,
   ];
   return {
-    titulo: `${TITULOS_DE_PRAZO[tipo]}: ${partes.filter(Boolean).join(" · ")}`,
+    titulo: `${TITULOS_DE_PRAZO[tipo]}: ${juntar(partes)}`,
     href: ROTA_SOCIETARIO_PROVIDENCIAS,
   };
 }
@@ -52,9 +54,8 @@ export class FonteDeNotificacaoDeFicha implements FonteDeNotificacaoPort {
       tipo === "formulario_confirmado" && ator.setor === SETOR_SOCIETARIO
         ? "Para verificar"
         : TITULOS[tipo];
-    const separador = tipo === "formulario_devolvido" ? ": " : ". ";
     return {
-      titulo: mensagem ? `${titulo}${separador}${mensagem}` : titulo,
+      titulo: mensagem ? `${titulo}. ${mensagem}` : titulo,
       href: `${ROTA_FICHAS}/${fichaId}`,
     };
   }

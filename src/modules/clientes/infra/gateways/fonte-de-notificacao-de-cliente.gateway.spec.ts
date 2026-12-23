@@ -34,7 +34,7 @@ describe("FonteDeNotificacaoDeCliente", () => {
   const empresa = { razaoSocial: "Padaria Ltda", cnpj: "11222333000181" };
 
   it("o novo cliente da conclusão traz os dados da empresa", () => {
-    const { titulo } = fonte.apresentar({
+    const { titulo, detalhes } = fonte.apresentar({
       ...base,
       tipo: "novo_cliente",
       regime: "mei",
@@ -42,27 +42,27 @@ describe("FonteDeNotificacaoDeCliente", () => {
         ...empresa,
         origem: "abertura",
         dataDeInicio: "2026-03-01",
-        telefone: "(45) 3000-0000",
+        telefone: "4530000000",
         email: "contato@padaria.test",
       },
     });
 
-    expect(titulo).toBe(
-      "Novo cliente · MEI: Padaria Ltda · 11.222.333/0001-81 · início em 01/03/2026 · (45) 3000-0000 · contato@padaria.test",
+    expect(titulo).toBe("Novo cliente · MEI");
+    expect(detalhes).toBe(
+      "Padaria Ltda · 11.222.333/0001-81 · início em 01/03/2026 · (45) 3000-0000 · contato@padaria.test",
     );
   });
 
   it("o transferido diz que veio de outro escritório, e de qual", () => {
-    const { titulo } = fonte.apresentar({
+    const { titulo, detalhes } = fonte.apresentar({
       ...base,
       tipo: "novo_cliente",
       regime: "lucro_real",
       dados: { ...empresa, origem: "transferencia", escritorioAntigo: "Contábil Antiga" },
     });
 
-    expect(titulo).toBe(
-      "Novo cliente, transferido de outro escritório · Lucro Real: Padaria Ltda · 11.222.333/0001-81 · antes em Contábil Antiga",
-    );
+    expect(titulo).toBe("Novo cliente, transferido de outro escritório · Lucro Real");
+    expect(detalhes).toBe("Padaria Ltda · 11.222.333/0001-81 · antes em Contábil Antiga");
   });
 
   it("o baixado diz a data de fim e leva ao Cliente", () => {
