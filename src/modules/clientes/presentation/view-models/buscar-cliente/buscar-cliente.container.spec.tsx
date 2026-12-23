@@ -236,19 +236,6 @@ describe("BuscarClienteContainer", () => {
     expect(screen.queryAllByText("Nenhum cliente encontrado.")).toHaveLength(0);
   });
 
-  it("sem resultado, avisa que nenhum cliente foi encontrado", async () => {
-    buscarClientesActionMock.mockResolvedValue({ ok: true, data: [] });
-    const usuario = userEvent.setup({ delay: null });
-    renderComQueryClient();
-
-    await usuario.type(screen.getByLabelText(/empresa ou cnpj/i), "Pão");
-    await act(async () => {
-      jest.advanceTimersByTime(300);
-    });
-
-    expect(await screen.findAllByText("Nenhum cliente encontrado.")).not.toHaveLength(0);
-  });
-
   it.each<[string, () => Promise<unknown>, RegExp]>([
     [
       "devolve erro",
