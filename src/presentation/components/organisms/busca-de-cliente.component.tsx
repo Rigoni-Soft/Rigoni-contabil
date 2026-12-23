@@ -3,6 +3,7 @@ import { CaixaDeMarcacao } from "@/presentation/components/atoms/caixa-de-marcac
 import { Caixa, Pilha } from "@/presentation/components/atoms/caixa.component";
 import { SeloDeSituacao } from "@/presentation/components/atoms/selo-de-situacao.component";
 import { Texto } from "@/presentation/components/atoms/texto.component";
+import { Button } from "@/presentation/components/ui/button";
 import { Input } from "@/presentation/components/ui/input";
 import { Label } from "@/presentation/components/ui/label";
 import { cn } from "@/presentation/lib/utils";
@@ -25,8 +26,9 @@ type BuscaDeClienteProps = {
   buscando: boolean;
   erroDaBusca: boolean;
   semResultado: boolean;
+  onTentarNovamente: () => void;
   abrindo: boolean;
-  falhouAoAbrir: boolean;
+  falhaAoAbrir?: string;
   sugestoes: Sugestao[];
   indiceAtivo: number | null;
   onDestacar: (indice: number) => void;
@@ -58,8 +60,9 @@ export function BuscaDeCliente({
   buscando,
   erroDaBusca,
   semResultado,
+  onTentarNovamente,
   abrindo,
-  falhouAoAbrir,
+  falhaAoAbrir,
   sugestoes,
   indiceAtivo,
   onDestacar,
@@ -68,7 +71,9 @@ export function BuscaDeCliente({
   idOpcao,
 }: BuscaDeClienteProps) {
   const situacao = mensagemDeSituacao(buscando, abrindo, semResultado);
-  const falha = (falhouAoAbrir && "abrir o cliente") || (erroDaBusca && "buscar os clientes");
+  const falha =
+    falhaAoAbrir ??
+    (erroDaBusca ? "Não foi possível buscar os clientes. Tente novamente." : undefined);
   return (
     <Pilha espaco={3} como="section">
       <Texto como="h2" variante="subtitulo">
@@ -99,8 +104,11 @@ export function BuscaDeCliente({
         {situacao || contagem(sugestoes.length)}
       </Texto>
       {situacao && <Texto variante="apoio">{situacao}</Texto>}
-      {falha && (
-        <AvisoDeStatus tipo="erro" legivel texto={`Não foi possível ${falha}. Tente novamente.`} />
+      {falha && <AvisoDeStatus tipo="erro" legivel texto={falha} />}
+      {erroDaBusca && !falhaAoAbrir && (
+        <Button variant="outline" size="sm" className="self-start" onClick={onTentarNovamente}>
+          Tentar novamente
+        </Button>
       )}
 
       {sugestoes.length > 0 && (

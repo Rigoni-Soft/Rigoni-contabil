@@ -14,7 +14,7 @@ const BASE = {
   erroDaBusca: false,
   semResultado: false,
   abrindo: false,
-  falhouAoAbrir: false,
+  onTentarNovamente: jest.fn(),
   sugestoes: [
     {
       id: "1",
@@ -41,7 +41,7 @@ describe("BuscaDeCliente", () => {
         semResultado
         abrindo
         erroDaBusca
-        falhouAoAbrir
+        falhaAoAbrir="Não foi possível abrir o cliente. Tente novamente."
       />,
     );
 

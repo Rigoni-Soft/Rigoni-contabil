@@ -1,5 +1,7 @@
 import { useState } from "react";
+import { useMutation } from "@tanstack/react-query";
 
+import { mensagemDaFalha } from "@/presentation/lib/mensagem-da-falha";
 import { useTermoDeBuscaAdiado } from "@/presentation/view-models/busca/use-termo-de-busca-adiado.hook";
 import type { CadastroOperacionalClienteDto } from "@/modules/clientes/application/ports/out/cliente-query.provider";
 import { carregarCadastroOperacionalAction } from "@/modules/clientes/presentation/view-models/buscar-cliente/buscar-cliente.actions";
@@ -26,23 +28,39 @@ export function useBuscarCliente({
     useState<CadastroOperacionalClienteDto | null>(null);
 
   const query = useBuscarClientes(termoDebounced, apenasSnMei, inativos);
-  const [abrindo, setAbrindo] = useState(false);
-  const [falhouAoAbrir, setFalhouAoAbrir] = useState(false);
+  const abertura = useMutation({
+    mutationFn: async (id: string) => {
+      const resultado = await carregarCadastroOperacionalAction(id);
+      return resultado.ok ? resultado.data : null;
+    },
+    onError: (erro) => console.error(erro),
+    networkMode: "always",
+  });
 
-  const selecionarCliente = async (id: string) => {
-    setAbrindo(true);
-    setFalhouAoAbrir(false);
-    const resultado = await carregarCadastroOperacionalAction(id).catch(() => null);
-    setAbrindo(false);
-    const cadastro = resultado?.ok ? resultado.data : null;
-    if (!cadastro) return setFalhouAoAbrir(true);
-    setClienteSelecionado(cadastro);
-    setTermo("");
-  };
+  // O onSuccess do mutate só dispara para a última escolha ainda não descartada por reset().
+  const selecionarCliente = (id: string) =>
+    abertura.mutate(id, {
+      onSuccess: (cadastro) => {
+        if (!cadastro) return;
+        setClienteSelecionado(cadastro);
+        setTermo("");
+      },
+    });
+
+  let falhaAoAbrir: string | undefined;
+  if (abertura.isError) falhaAoAbrir = mensagemDaFalha(abertura.error);
+  else if (abertura.data === null) {
+    falhaAoAbrir = "Não foi possível abrir o cliente. Tente novamente.";
+  }
 
   const aoMudarTermo = (novo: string) => {
-    setFalhouAoAbrir(false);
+    abertura.reset();
     setTermo(novo);
+  };
+
+  const aoMudarInativos = (novo: boolean) => {
+    abertura.reset();
+    setInativos(novo);
   };
 
   const fecharPainel = () => setClienteSelecionado(null);
@@ -51,12 +69,13 @@ export function useBuscarCliente({
     termo,
     setTermo: aoMudarTermo,
     inativos,
-    setInativos,
+    setInativos: aoMudarInativos,
     buscando: query.isFetching,
     erroDaBusca: query.isError && !query.isFetching,
     semResultado: query.isSuccess && !query.isFetching && query.data.length === 0,
-    abrindo,
-    falhouAoAbrir,
+    tentarBuscarDeNovo: () => void query.refetch(),
+    abrindo: abertura.isPending,
+    falhaAoAbrir,
     sugestoesVisiveis: query.data ?? [],
     clienteSelecionado,
     selecionarCliente,

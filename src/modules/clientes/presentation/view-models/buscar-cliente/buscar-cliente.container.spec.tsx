@@ -209,11 +209,17 @@ describe("BuscarClienteContainer", () => {
     expect(await screen.findAllByText("Nenhum cliente encontrado.")).not.toHaveLength(0);
   });
 
-  it.each<[string, () => Promise<unknown>]>([
-    ["devolve erro", () => Promise.resolve({ ok: false, error: { code: "X", message: "x" } })],
-    ["não acha o cadastro", () => Promise.resolve({ ok: true, data: null })],
-    ["rejeita", () => Promise.reject(new Error("rede"))],
-  ])("abrindo o cliente, mostra a espera e, se a action %s, o erro", async (_caso, responder) => {
+  it.each<[string, () => Promise<unknown>, RegExp]>([
+    [
+      "devolve erro",
+      () => Promise.resolve({ ok: false, error: { code: "X", message: "x" } }),
+      /abrir o cliente/,
+    ],
+    ["não acha o cadastro", () => Promise.resolve({ ok: true, data: null }), /abrir o cliente/],
+    ["rejeita", () => Promise.reject(new Error("rede")), /Erro inesperado no servidor/],
+  ])("abrindo o cliente, mostra a espera e, se a action %s, o erro", async (...caso) => {
+    const [, responder, mensagem] = caso;
+    jest.spyOn(console, "error").mockImplementation(() => {});
     buscarClientesActionMock.mockResolvedValue({
       ok: true,
       data: [{ id: CADASTRO.id, empresa: CADASTRO.empresa, cnpj: CADASTRO.cnpj }],
@@ -239,9 +245,7 @@ describe("BuscarClienteContainer", () => {
       soltar();
     });
 
-    expect(
-      await screen.findByText("Não foi possível abrir o cliente. Tente novamente."),
-    ).toBeInTheDocument();
+    expect(await screen.findByText(mensagem)).toBeInTheDocument();
     expect(screen.queryByText("Abrindo…")).not.toBeInTheDocument();
     expect(screen.getByLabelText(/empresa ou cnpj/i)).toHaveValue("Pão");
   });
@@ -431,6 +435,100 @@ describe("BuscarClienteContainer", () => {
 
     expect(screen.getByLabelText(/empresa ou cnpj/i)).toBeInTheDocument();
     expect(screen.queryByLabelText(/documento recebido/i)).not.toBeInTheDocument();
+  });
+
+  const OUTRO = { ...CADASTRO, id: "outro-cliente", empresa: "Segunda Padaria Ltda" };
+
+  async function buscarDoisClientes() {
+    buscarClientesActionMock.mockResolvedValue({
+      ok: true,
+      data: [CADASTRO, OUTRO].map(({ id, empresa, cnpj }) => ({ id, empresa, cnpj })),
+    });
+    const usuario = userEvent.setup({ delay: null });
+    renderComQueryClient();
+    await usuario.type(screen.getByLabelText(/empresa ou cnpj/i), "Pad");
+    await act(async () => {
+      jest.advanceTimersByTime(300);
+    });
+    await screen.findByText(OUTRO.empresa);
+    return usuario;
+  }
+
+  function aberturasEmEspera() {
+    const soltar = new Map<string, (dados: CadastroOperacionalClienteDto) => void>();
+    carregarCadastroOperacionalActionMock.mockImplementation(
+      (id: string) =>
+        new Promise((resolve) => soltar.set(id, (data) => resolve({ ok: true, data }))),
+    );
+    return soltar;
+  }
+
+  it("a resposta atrasada da primeira escolha não sobrescreve a segunda", async () => {
+    const soltar = aberturasEmEspera();
+    const usuario = await buscarDoisClientes();
+
+    await usuario.click(screen.getByText(CADASTRO.empresa));
+    await usuario.click(screen.getByText(OUTRO.empresa));
+    await act(async () => soltar.get(OUTRO.id)?.(OUTRO));
+    await act(async () => soltar.get(CADASTRO.id)?.(CADASTRO));
+
+    expect(await screen.findByDisplayValue(OUTRO.empresa)).toBeInTheDocument();
+    expect(screen.queryByDisplayValue(CADASTRO.empresa)).not.toBeInTheDocument();
+  });
+
+  it("voltar a digitar durante a abertura descarta a resposta", async () => {
+    const soltar = aberturasEmEspera();
+    const usuario = await buscarDoisClientes();
+
+    await usuario.click(screen.getByText(CADASTRO.empresa));
+    await usuario.type(screen.getByLabelText(/empresa ou cnpj/i), "a");
+    await act(async () => soltar.get(CADASTRO.id)?.(CADASTRO));
+
+    expect(screen.getByLabelText(/empresa ou cnpj/i)).toHaveValue("Pada");
+    expect(screen.queryByLabelText(/documento recebido/i)).not.toBeInTheDocument();
+  });
+
+  it("abertura rejeitada diz a causa e registra o erro", async () => {
+    const registro = jest.spyOn(console, "error").mockImplementation(() => {});
+    const falha = new TypeError("fetch failed");
+    carregarCadastroOperacionalActionMock.mockRejectedValue(falha);
+    const usuario = await buscarDoisClientes();
+
+    await usuario.click(screen.getByText(CADASTRO.empresa));
+
+    expect(await screen.findByText(/Sem conexão com o servidor/)).toBeInTheDocument();
+    expect(registro).toHaveBeenCalledWith(falha);
+    registro.mockRestore();
+  });
+
+  it("marcar 'Só inativos' limpa a falha ao abrir", async () => {
+    carregarCadastroOperacionalActionMock.mockResolvedValue({ ok: true, data: null });
+    const usuario = await buscarDoisClientes();
+    await usuario.click(screen.getByText(CADASTRO.empresa));
+    await screen.findByText(/Não foi possível abrir o cliente/);
+
+    await usuario.click(screen.getByRole("checkbox", { name: "Só inativos" }));
+
+    expect(screen.queryByText(/Não foi possível abrir o cliente/)).not.toBeInTheDocument();
+  });
+
+  it("na falha da busca, 'Tentar novamente' repete a consulta", async () => {
+    buscarClientesActionMock.mockResolvedValueOnce({
+      ok: false,
+      error: { code: "X", message: "x" },
+    });
+    buscarClientesActionMock.mockResolvedValue({ ok: true, data: [] });
+    const usuario = userEvent.setup({ delay: null });
+    renderComQueryClient();
+    await usuario.type(screen.getByLabelText(/empresa ou cnpj/i), "Pão");
+    await act(async () => {
+      jest.advanceTimersByTime(300);
+    });
+
+    await usuario.click(await screen.findByRole("button", { name: "Tentar novamente" }));
+
+    expect(buscarClientesActionMock).toHaveBeenCalledTimes(2);
+    expect(await screen.findAllByText("Nenhum cliente encontrado.")).not.toHaveLength(0);
   });
 
   it("salvar fecha o painel, volta pro campo de busca e atualiza a página (router.refresh)", async () => {
