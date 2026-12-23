@@ -1,3 +1,4 @@
+import { AvisoDeStatus } from "@/presentation/components/atoms/aviso-de-status.component";
 import { CaixaDeMarcacao } from "@/presentation/components/atoms/caixa-de-marcacao.component";
 import { Caixa, Pilha } from "@/presentation/components/atoms/caixa.component";
 import { SeloDeSituacao } from "@/presentation/components/atoms/selo-de-situacao.component";
@@ -22,6 +23,10 @@ type BuscaDeClienteProps = {
   onInativosChange: (inativos: boolean) => void;
   onKeyDown: React.KeyboardEventHandler<HTMLInputElement>;
   buscando: boolean;
+  erroDaBusca: boolean;
+  semResultado: boolean;
+  abrindo: boolean;
+  falhouAoAbrir: boolean;
   sugestoes: Sugestao[];
   indiceAtivo: number | null;
   onDestacar: (indice: number) => void;
@@ -30,8 +35,15 @@ type BuscaDeClienteProps = {
   idOpcao: (indice: number) => string;
 };
 
-function anuncio(buscando: boolean, quantidade: number) {
+const SEM_RESULTADO = "Nenhum cliente encontrado.";
+
+function andamento(buscando: boolean, abrindo: boolean, semResultado: boolean) {
+  if (abrindo) return "Abrindo…";
   if (buscando) return "Buscando…";
+  return semResultado ? SEM_RESULTADO : "";
+}
+
+function contagem(quantidade: number) {
   if (quantidade === 0) return "";
   const plural = quantidade > 1;
   return `${quantidade} sugest${plural ? "ões" : "ão"} encontrada${plural ? "s" : ""}.`;
@@ -44,6 +56,10 @@ export function BuscaDeCliente({
   onInativosChange,
   onKeyDown,
   buscando,
+  erroDaBusca,
+  semResultado,
+  abrindo,
+  falhouAoAbrir,
   sugestoes,
   indiceAtivo,
   onDestacar,
@@ -51,6 +67,7 @@ export function BuscaDeCliente({
   idLista,
   idOpcao,
 }: BuscaDeClienteProps) {
+  const situacao = andamento(buscando, abrindo, semResultado);
   return (
     <Pilha espaco={3} como="section">
       <Texto como="h2" variante="subtitulo">
@@ -78,9 +95,23 @@ export function BuscaDeCliente({
       </Pilha>
 
       <Texto variante="somenteLeitor" role="status" aria-live="polite">
-        {anuncio(buscando, sugestoes.length)}
+        {situacao || contagem(sugestoes.length)}
       </Texto>
-      {buscando && <Texto variante="apoio">Buscando…</Texto>}
+      {situacao && <Texto variante="apoio">{situacao}</Texto>}
+      {erroDaBusca && (
+        <AvisoDeStatus
+          tipo="erro"
+          legivel
+          texto="Não foi possível buscar os clientes. Tente novamente."
+        />
+      )}
+      {falhouAoAbrir && (
+        <AvisoDeStatus
+          tipo="erro"
+          legivel
+          texto="Não foi possível abrir o cliente. Tente novamente."
+        />
+      )}
 
       {sugestoes.length > 0 && (
         <Caixa

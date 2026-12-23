@@ -26,21 +26,37 @@ export function useBuscarCliente({
     useState<CadastroOperacionalClienteDto | null>(null);
 
   const query = useBuscarClientes(termoDebounced, apenasSnMei, inativos);
+  const [abrindo, setAbrindo] = useState(false);
+  const [falhouAoAbrir, setFalhouAoAbrir] = useState(false);
 
   const selecionarCliente = async (id: string) => {
-    const resultado = await carregarCadastroOperacionalAction(id);
-    setClienteSelecionado(resultado.ok ? resultado.data : null);
+    setAbrindo(true);
+    setFalhouAoAbrir(false);
+    const resultado = await carregarCadastroOperacionalAction(id).catch(() => null);
+    setAbrindo(false);
+    const cadastro = resultado?.ok ? resultado.data : null;
+    if (!cadastro) return setFalhouAoAbrir(true);
+    setClienteSelecionado(cadastro);
     setTermo("");
+  };
+
+  const aoMudarTermo = (novo: string) => {
+    setFalhouAoAbrir(false);
+    setTermo(novo);
   };
 
   const fecharPainel = () => setClienteSelecionado(null);
 
   return {
     termo,
-    setTermo,
+    setTermo: aoMudarTermo,
     inativos,
     setInativos,
     buscando: query.isFetching,
+    erroDaBusca: query.isError && !query.isFetching,
+    semResultado: query.isSuccess && !query.isFetching && query.data.length === 0,
+    abrindo,
+    falhouAoAbrir,
     sugestoesVisiveis: query.data ?? [],
     clienteSelecionado,
     selecionarCliente,

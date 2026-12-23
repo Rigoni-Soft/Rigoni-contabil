@@ -11,6 +11,10 @@ const BASE = {
   onInativosChange: jest.fn(),
   onKeyDown: jest.fn(),
   buscando: false,
+  erroDaBusca: false,
+  semResultado: false,
+  abrindo: false,
+  falhouAoAbrir: false,
   sugestoes: [
     {
       id: "1",

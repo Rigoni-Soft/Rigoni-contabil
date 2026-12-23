@@ -190,6 +190,60 @@ describe("BuscarClienteContainer", () => {
     });
 
     expect(screen.queryByRole("list")).not.toBeInTheDocument();
+    expect(
+      await screen.findByText("Não foi possível buscar os clientes. Tente novamente."),
+    ).toBeInTheDocument();
+    expect(screen.queryByText("Nenhum cliente encontrado.")).not.toBeInTheDocument();
+  });
+
+  it("sem resultado, avisa que nenhum cliente foi encontrado", async () => {
+    buscarClientesActionMock.mockResolvedValue({ ok: true, data: [] });
+    const usuario = userEvent.setup({ delay: null });
+    renderComQueryClient();
+
+    await usuario.type(screen.getByLabelText(/empresa ou cnpj/i), "Pão");
+    await act(async () => {
+      jest.advanceTimersByTime(300);
+    });
+
+    expect(await screen.findAllByText("Nenhum cliente encontrado.")).not.toHaveLength(0);
+  });
+
+  it.each<[string, () => Promise<unknown>]>([
+    ["devolve erro", () => Promise.resolve({ ok: false, error: { code: "X", message: "x" } })],
+    ["não acha o cadastro", () => Promise.resolve({ ok: true, data: null })],
+    ["rejeita", () => Promise.reject(new Error("rede"))],
+  ])("abrindo o cliente, mostra a espera e, se a action %s, o erro", async (_caso, responder) => {
+    buscarClientesActionMock.mockResolvedValue({
+      ok: true,
+      data: [{ id: CADASTRO.id, empresa: CADASTRO.empresa, cnpj: CADASTRO.cnpj }],
+    });
+    let soltar: () => void = () => {};
+    carregarCadastroOperacionalActionMock.mockReturnValue(
+      new Promise<void>((resolve) => {
+        soltar = resolve;
+      }).then(responder),
+    );
+    const usuario = userEvent.setup({ delay: null });
+    renderComQueryClient();
+
+    await usuario.type(screen.getByLabelText(/empresa ou cnpj/i), "Pão");
+    await act(async () => {
+      jest.advanceTimersByTime(300);
+    });
+    await usuario.click(await screen.findByText(CADASTRO.empresa));
+
+    expect(screen.getAllByText("Abrindo…").length).toBeGreaterThan(0);
+
+    await act(async () => {
+      soltar();
+    });
+
+    expect(
+      await screen.findByText("Não foi possível abrir o cliente. Tente novamente."),
+    ).toBeInTheDocument();
+    expect(screen.queryByText("Abrindo…")).not.toBeInTheDocument();
+    expect(screen.getByLabelText(/empresa ou cnpj/i)).toHaveValue("Pão");
   });
 
   it("clicar numa sugestão chama carregarCadastroOperacionalAction e renderiza o form de edição", async () => {
