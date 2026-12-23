@@ -21,7 +21,7 @@ Server Action é endpoint público (arquitetura.md §3.13): o cursor e o cliente
 Onde vive: src/modules/notificacoes/presentation/view-models/sino/ (actions, queries, hook, presenter, sino-notificacoes.container.tsx).
 
 ## Busca de Cliente
-Admin e RH vão à tela própria /clientes/[id]; os demais papéis editam no painel embutido. A busca embutida no dashboard do Simples Nacional restringe a Regime simples_nacional/mei. Ao salvar no painel embutido, ele fecha e a página atualiza para os cards refletirem. Destaque de teclado é estado visual efêmero e fica no Container (arquitetura.md §4.7); o foco vai ao título do painel ao selecionar. Debounce simples; cache e estado ficam no React Query.
+Admin, ADM, RH e Societário vão à tela própria /clientes/[id]; os demais papéis usam o painel embutido (edição ou só leitura, conforme a permissão). A busca embutida no dashboard do Simples Nacional restringe a Regime simples_nacional/mei. Ao salvar no painel embutido, ele fecha e a página atualiza para os cards refletirem. Destaque de teclado é estado visual efêmero e fica no Container (arquitetura.md §4.7); o foco vai ao título do painel ao selecionar. Debounce simples; cache e estado ficam no React Query.
 Onde vive: src/modules/clientes/presentation/view-models/buscar-cliente/.
 
 ## Cadastro operacional: contatos e Responsável

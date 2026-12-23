@@ -1566,9 +1566,9 @@ fixos, campo travado em cor plena, diálogo e lista das alterações); onde há 
   confirmação depois de anexar ("Alteração nº N anexada."), que aparece **acima do formulário**, colada
   ao cartão do documento que fica no topo dele (antes ficava abaixo, fora da vista). O contêiner do
   diálogo é `display: contents`, para o diálogo fechado não abrir vão acima do formulário.
-- **Busca de Cliente por papel**: o Admin e o ADM, ao escolher um resultado, vão à tela própria
-  `/clientes/[id]` (a única com "Anexar alteração"); os demais Líderes e Funcionários continuam no
-  painel embutido na busca.
+- **Busca de Cliente por papel**: o Admin, o ADM, o RH e o Societário (Líder e Funcionário), ao
+  escolher um resultado, vão à tela própria `/clientes/[id]` ("Anexar alteração" só aparece ali, para
+  o Admin e o ADM); os demais Líderes e Funcionários continuam no painel embutido na busca.
 - **Rótulo em campo desativado (harden, axe)**: Empresa, CNPJ e Regime da edição têm `id` e o
   `Label` com `htmlFor` (`cabecalho-empresa`, `cabecalho-cnpj`, `cabecalho-regime`). Campo desativado
   sem rótulo associado é lido como "campo de edição" sem nome; o `title` não substitui o rótulo. Medido com
